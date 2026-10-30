@@ -1,0 +1,40 @@
+{
+  "materials": [
+    {
+      "count": 3,
+      "ingredient": {
+        "item": "custommusic:coil"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "custommusic:membrane"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "custommusic:circuit"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "custommusic:chassis"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      }
+    }
+  ],
+  "category": "audio",
+  "type": "custommusic:engineering",
+  "result": {
+    "id": "custommusic:concert_speaker",
+    "count": 1
+  }
+}

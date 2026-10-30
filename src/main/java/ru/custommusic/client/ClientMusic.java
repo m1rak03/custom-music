@@ -1,0 +1,270 @@
+package ru.custommusic.client;
+
+import ru.custommusic.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundSource;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import java.nio.file.*;
+import java.io.*;
+import java.net.*;
+import java.net.http.*;
+import java.time.Duration;
+import java.util.*;
+import java.util.concurrent.*;
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
+@EventBusSubscriber(modid = CustomMusic.ID, value = Dist.CLIENT)
+public final class ClientMusic {
+    public static volatile String status = "";
+    public static volatile boolean busy;
+    private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "CustomMusic files"); t.setDaemon(true); return t;
+    });
+    private record SourceKey(String dimension, BlockPos pos) {}
+    private static final PlaybackSessions<SourceKey, MusicSound> PLAYBACK = new PlaybackSessions<>(MusicSound::dispose);
+    private static final Map<SourceKey, Long> RETRY_AFTER = new HashMap<>();
+    private static final ExecutorService DOWNLOAD_IO = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "CustomMusic cache"); t.setDaemon(true); return t;
+    });
+    private static final Path CACHE = Minecraft.getInstance().gameDirectory.toPath().resolve("custommusic-cache");
+    private static InputStream upload;
+    private static Path temporary;
+    private static long uploaded;
+    private static long uploadSize;
+    private static volatile int session;
+    private static final Map<String, Download> DOWNLOADS = new HashMap<>();
+    private static class Download {
+        final String id;
+        final int token = session;
+        final String dimension = Minecraft.getInstance().level.dimension().location().toString();
+        BlockPos pos;
+        long offset, lastRequest;
+        boolean writing;
+        Download(String id, BlockPos pos) { this.id = id; this.pos = pos; }
+    }
+    private static int ticks;
+    private static final List<MusicEntity> nearby = new ArrayList<>();
+    private static final List<SpeakerEntity> speakers = new ArrayList<>();
+    private record Output(MusicEntity source,SpeakerEntity speaker) {}
+
+    public static void chooseFile(BlockPos pos) {
+        if (busy) return;
+        busy = true; status = ru.custommusic.Texts.tr("legacy.custommusic.m037");
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            try {
+                JFileChooser chooser = new JFileChooser();
+                chooser.setDialogTitle(ru.custommusic.Texts.tr("legacy.custommusic.m038"));
+                chooser.setFileFilter(new FileNameExtensionFilter("MP3", "mp3"));
+                if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION)
+                    prepare(pos, chooser.getSelectedFile().toPath(), false);
+                else { busy = false; status = ru.custommusic.Texts.tr("legacy.custommusic.m039"); }
+            } catch (Exception ex) { busy = false; status = ru.custommusic.Texts.tr("legacy.custommusic.m040"); }
+        });
+    }
+    public static void fromText(BlockPos pos, String text) {
+        fromText(pos,text,null);
+    }
+    public static void fromText(BlockPos pos, String text, String title) {
+        if (busy) return;
+        busy = true;
+        int token = session;
+        IO.execute(() -> {
+            Path temp = null;
+            try {
+                String input = text.trim();
+                if (input.startsWith("https://") || input.startsWith("http://")) {
+                    status = ru.custommusic.Texts.tr("legacy.custommusic.m041");
+                    URI uri = URI.create(input);
+                    Files.createDirectories(CACHE);
+                    temp = Files.createTempFile(CACHE, "import-", ".mp3");
+                    HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).followRedirects(HttpClient.Redirect.NORMAL).build();
+                    HttpResponse<InputStream> response = http.send(HttpRequest.newBuilder(uri).timeout(Duration.ofHours(24)).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
+                    try (InputStream in = response.body(); OutputStream out = Files.newOutputStream(temp)) {
+                        if (response.statusCode() != 200) throw new IOException("HTTP " + response.statusCode());
+                        byte[] buffer = new byte[65536]; int n; long count = 0;
+                        while ((n = in.read(buffer)) != -1) {
+                            if (token != session) throw new IOException(ru.custommusic.Texts.tr("legacy.custommusic.m042"));
+                            out.write(buffer, 0, n); count += n; status = ru.custommusic.Texts.tr("legacy.custommusic.m043") + count / 1048576 + ru.custommusic.Texts.tr("legacy.custommusic.m044");
+                        }
+                    }
+                    prepareNow(pos, temp, true, token, title);
+                } else prepareNow(pos, Path.of(input.replaceAll("^\"|\"$", "")), false, token);
+            } catch (Exception ex) {
+                if (temp != null) try { Files.deleteIfExists(temp); } catch (IOException ignored) {}
+                fail(ru.custommusic.Texts.tr("legacy.custommusic.m045") + ex.getMessage());
+            }
+        });
+    }
+    private static void prepare(BlockPos pos, Path path, boolean temp) {
+        int token = session;
+        IO.execute(() -> {
+            try { prepareNow(pos, path, temp, token); }
+            catch (Exception ex) { fail(ru.custommusic.Texts.tr("legacy.custommusic.m016") + ex.getMessage()); }
+        });
+    }
+    private static void prepareNow(BlockPos pos, Path path, boolean temp, int token) throws Exception {
+        prepareNow(pos,path,temp,token,null);
+    }
+    private static void prepareNow(BlockPos pos, Path path, boolean temp, int token, String title) throws Exception {
+        status = ru.custommusic.Texts.tr("legacy.custommusic.m046");
+        if (!Files.isRegularFile(path)) throw new IOException(ru.custommusic.Texts.tr("legacy.custommusic.m047"));
+        Mp3.duration(path);
+        if (token != session) { if (temp) Files.deleteIfExists(path); return; }
+        closeUpload();
+        upload = new BufferedInputStream(Files.newInputStream(path)); temporary = temp ? path : null;
+        uploaded = 0; uploadSize = Files.size(path);
+        String name = title!=null && !title.isBlank() ? title : temp ? ru.custommusic.Texts.tr("legacy.custommusic.m048") : path.getFileName().toString();
+        name = name.substring(0, Math.min(128, name.length()));
+        Network.Packet packet = Network.packet(1, pos, "", name, 0, new byte[0]);
+        sendOnMain(packet, token);
+    }
+    private static void sendOnMain(Network.Packet packet, int token) {
+        Minecraft.getInstance().execute(() -> {
+            if (token == session && Minecraft.getInstance().getConnection() != null) Network.send(packet);
+        });
+    }
+    public static void receive(Network.Packet p) {
+        int token = session;
+        if (p.kind() == 10) IO.execute(() -> {
+            try {
+                if (token != session || upload == null) return;
+                if (p.offset() != uploaded) throw new IOException(ru.custommusic.Texts.tr("legacy.custommusic.m049"));
+                byte[] data = upload.readNBytes(Network.CHUNK);
+                Network.Packet next = Network.packet(data.length == 0 ? 3 : 2, p.pos(), p.id(), "", uploaded, data);
+                uploaded += data.length;
+                status = data.length == 0 ? ru.custommusic.Texts.tr("legacy.custommusic.m050") : ru.custommusic.Texts.tr("legacy.custommusic.m051") + uploaded / 1048576 + " / " + uploadSize / 1048576 + ru.custommusic.Texts.tr("legacy.custommusic.m044");
+                sendOnMain(next, token);
+            } catch (Exception ex) { fail(ru.custommusic.Texts.tr("legacy.custommusic.m052") + ex.getMessage()); }
+        });
+        else if (p.kind() == 12 || p.kind() == 13) {
+            status = ru.custommusic.Texts.resolve(p.text()); busy = false; IO.execute(ClientMusic::closeUpload);
+        } else if (p.kind() == 11) {
+            Download download = DOWNLOADS.get(p.id());
+            if (download == null || download.writing || p.offset() != download.offset || download.token != session) return;
+            download.writing = true;
+            DOWNLOAD_IO.execute(() -> {
+                try {
+                    Files.createDirectories(CACHE);
+                    Path part = CACHE.resolve(download.id + ".part");
+                    if (download.token != session) return;
+                    try (RandomAccessFile out = new RandomAccessFile(part.toFile(), "rw")) {
+                        if (p.offset() == 0) out.setLength(0);
+                        out.seek(p.offset()); out.write(p.bytes());
+                    }
+                    boolean complete = p.offset() + p.bytes().length >= p.duration();
+                    if (complete) Files.move(part, CACHE.resolve(download.id + ".mp3"), StandardCopyOption.REPLACE_EXISTING);
+                    Minecraft.getInstance().execute(() -> {
+                        if (DOWNLOADS.get(download.id) != download || download.token != session) return;
+                        download.offset += p.bytes().length; download.writing = false;
+                        if (complete) { DOWNLOADS.remove(download.id); if (!busy) status = ""; }
+                        else requestDownload(download);
+                    });
+                } catch (IOException ex) {
+                    Minecraft.getInstance().execute(() -> { DOWNLOADS.remove(download.id, download); status = ru.custommusic.Texts.tr("legacy.custommusic.m053"); });
+                }
+            });
+        }
+    }
+    private static void fail(String message) {
+        status = ru.custommusic.Texts.resolve(message); busy = false; closeUpload();
+        sendOnMain(Network.packet(5, BlockPos.ZERO, "", "", 0, new byte[0]), session);
+    }
+    private static void closeUpload() {
+        try { if (upload != null) upload.close(); if (temporary != null) Files.deleteIfExists(temporary); } catch (IOException ignored) {}
+        upload = null; temporary = null;
+    }
+    public static void cancelUpload() {
+        session++; busy = false; DOWNLOADS.clear();
+        IO.execute(ClientMusic::closeUpload);
+        if (Minecraft.getInstance().getConnection() != null) Network.send(Network.packet(5, BlockPos.ZERO, "", "", 0, new byte[0]));
+    }
+    private static void requestDownload(Download d) {
+        if (d.token != session || Minecraft.getInstance().level == null
+                || !d.dimension.equals(Minecraft.getInstance().level.dimension().location().toString())) return;
+        d.lastRequest = System.currentTimeMillis();
+        Network.send(Network.packet(4, d.pos, d.id, "", d.offset, new byte[0]));
+        if (!busy) status = ru.custommusic.Texts.tr("legacy.custommusic.m054") + DOWNLOADS.size();
+    }
+    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        var listener=ru.custommusic.compat.MovingAudio.worldPosition(mc.level,mc.player.position());
+        if (++ticks % 10 == 0) {
+            nearby.clear(); speakers.clear();
+            int cx = mc.player.chunkPosition().x, cz = mc.player.chunkPosition().z;
+            for (int x = cx-16; x <= cx+16; x++) for (int z = cz-16; z <= cz+16; z++) {
+                if (!mc.level.hasChunk(x, z)) continue;
+                for (var be : mc.level.getChunk(x, z).getBlockEntities().values()) {
+                    if(be instanceof SpeakerEntity speaker&&speaker.equipment().emits())speakers.add(speaker);
+                    if (be instanceof MusicEntity e && !e.writer() && e.playing) {
+                        double distance = listener.distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(mc.level,e.getBlockPos()));
+                        if (distance < 32 * 32) nearby.add(e);
+                    }
+                }
+            }
+            for(var speaker:ru.custommusic.compat.MovingAudio.loadedSpeakers(mc.level))if(speaker.equipment().emits()&&!speakers.contains(speaker))speakers.add(speaker);
+            for(var entity:ru.custommusic.compat.MovingAudio.loadedMusic(mc.level))
+                if(!entity.writer() && entity.playing && !nearby.contains(entity)
+                    && listener.distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(mc.level,entity.getBlockPos()))<32*32) nearby.add(entity);
+        }
+        if (mc.isPaused()) return; // Minecraft pauses/unpauses its own channels.
+        Set<SourceKey> audible = new HashSet<>();
+        String dimension = mc.level.dimension().location().toString();
+        long now = System.currentTimeMillis();
+        List<Output> outputs=new ArrayList<>();
+        for(MusicEntity entity:nearby)if(entity.volumePercent>0)outputs.add(new Output(entity,null));
+        for(SpeakerEntity speaker:speakers)if(!speaker.isRemoved()&&speaker.enabled&&speaker.volumePercent>0){MusicEntity source=speaker.sourceEntity();if(source!=null&&source.playing)outputs.add(new Output(source,speaker));}
+        MusicSound.mixNormalizer=1/Math.max(1,outputs.stream().mapToDouble(o->{var pos=o.speaker()==null?o.source().getBlockPos():o.speaker().getBlockPos();double radius=o.speaker()==null?32:o.speaker().soundRange;double distance=listener.distanceTo(ru.custommusic.compat.MovingAudio.worldPosition(mc.level,pos));double gain=(o.speaker()==null?o.source().volumePercent:o.speaker().volumePercent)/100.0;return gain*Math.clamp(1-distance/Math.max(1,radius),0,1);}).sum());
+        PLAYBACK.forEach(MusicSound::updateMix);
+        mc.getSoundManager().updateSourceVolume(SoundSource.RECORDS,mc.options.getSoundSourceVolume(SoundSource.RECORDS));
+        for (Output output : outputs) {
+            MusicEntity entity=output.source();SpeakerEntity speaker=output.speaker();
+            BlockPos outputPos=speaker==null?entity.getBlockPos():speaker.getBlockPos();int range=speaker==null?32:speaker.soundRange;
+            if (entity.isRemoved() || entity.getLevel() != mc.level || !entity.playing
+                    || listener.distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(mc.level,outputPos)) >= range * range) continue;
+            String id = entity.liveRadio()?"radio:"+entity.radioUrl:DiscData.id(entity.getItem(entity.selected));
+            if (id.isEmpty()) continue;
+            Path file = entity.liveRadio()?null:CACHE.resolve(id + ".mp3");
+            if (!entity.liveRadio() && !Files.exists(file)) {
+                Download d = DOWNLOADS.get(id);
+                if (d == null) {
+                    d = new Download(id, outputPos); DOWNLOADS.put(id, d); requestDownload(d);
+                } else {
+                    d.pos = outputPos;
+                    if (!d.writing && now - d.lastRequest > 15000) requestDownload(d);
+                }
+                continue;
+            }
+            if (mc.options.getSoundSourceVolume(SoundSource.MASTER) <= 0
+                    || mc.options.getSoundSourceVolume(SoundSource.RECORDS) <= 0) continue;
+            SourceKey key = new SourceKey(dimension, outputPos);
+            if (now < RETRY_AFTER.getOrDefault(key, 0L)) continue;
+            audible.add(key);
+            MusicSound voice = PLAYBACK.ensure(key, id+"@"+entity.getBlockPos().asLong(), entity.revision, () -> {
+                MusicSound sound = new MusicSound(entity, file, speaker);
+                mc.getSoundManager().play(sound); return sound;
+            });
+            voice.updateMix();
+            if (!voice.error.isEmpty()) {
+                status = voice.error; PLAYBACK.remove(key); RETRY_AFTER.put(key, now + 5000);
+            } else if (ticks % 40 == 0 && !mc.getSoundManager().isActive(voice)) {
+                // Recover after resource reload, device change, or a temporarily exhausted channel pool.
+                PLAYBACK.remove(key); RETRY_AFTER.put(key, now + 1000);
+            }
+        }
+        PLAYBACK.retain(audible);
+        DOWNLOADS.values().removeIf(d -> !d.dimension.equals(dimension)
+            || (!d.writing && now - d.lastRequest > 30000));
+        RETRY_AFTER.entrySet().removeIf(e -> now - e.getValue() > 30000);
+    }
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        session++; PLAYBACK.clear(); RETRY_AFTER.clear(); nearby.clear(); speakers.clear(); MusicSound.clearStreams(); DOWNLOADS.clear(); busy = false; status = "";
+        IO.execute(ClientMusic::closeUpload);
+    }
+}

@@ -1,0 +1,46 @@
+{
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 6
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:chassis"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:quartz"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:coil"
+      },
+      "count": 2
+    }
+  ],
+  "type": "custommusic:engineering",
+  "category": "computers",
+  "result": {
+    "count": 1,
+    "id": "custommusic:multimedia_computer"
+  }
+}

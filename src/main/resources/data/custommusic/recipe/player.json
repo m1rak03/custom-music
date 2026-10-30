@@ -1,0 +1,34 @@
+{
+  "type": "custommusic:engineering",
+  "category": "audio",
+  "materials": [
+    {
+      "count": 5,
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:note_block"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:jukebox"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:redstone"
+      }
+    }
+  ],
+  "result": {
+    "id": "custommusic:player",
+    "count": 1
+  }
+}

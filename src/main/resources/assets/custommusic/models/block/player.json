@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "particle": "custommusic:block/wood_side",
+    "side": "custommusic:block/wood_side",
+    "front": "custommusic:block/player_front",
+    "top": "custommusic:block/wood_side"
+  }
+}
+

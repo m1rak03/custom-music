@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "custommusic:block/line_array_speaker",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "custommusic:block/line_array_speaker",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "custommusic:block/line_array_speaker",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "custommusic:block/line_array_speaker",
+      "y": 270
+    }
+  }
+}

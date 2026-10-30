@@ -1,0 +1,46 @@
+{
+  "materials": [
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "custommusic:coil"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "custommusic:circuit"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "custommusic:membrane"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "custommusic:antenna"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "custommusic:chassis"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "custommusic:receiver"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "custommusic:radio"
+  },
+  "category": "radio",
+  "type": "custommusic:engineering"
+}

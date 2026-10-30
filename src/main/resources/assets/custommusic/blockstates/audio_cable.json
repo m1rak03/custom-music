@@ -1,0 +1,68 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "custommusic:block/audio_cable"
+      }
+    },
+    {
+      "apply": {
+        "uvlock": true,
+        "y": 180,
+        "model": "custommusic:block/audio_cable_arm"
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "custommusic:block/audio_cable_arm",
+        "uvlock": true
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "uvlock": true,
+        "y": 90,
+        "model": "custommusic:block/audio_cable_arm"
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "uvlock": true,
+        "y": 270,
+        "model": "custommusic:block/audio_cable_arm"
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "uvlock": true,
+        "x": 90,
+        "model": "custommusic:block/audio_cable_arm"
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "uvlock": true,
+        "x": 270,
+        "model": "custommusic:block/audio_cable_arm"
+      },
+      "when": {
+        "up": "true"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>com.cinemamod</groupId><artifactId>mcef-neoforge</artifactId><version>2.1.6-1.21.1</version><name>MCEF NeoForge</name><licenses><license><name>LGPL-2.1</name><url>https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html</url></license></licenses></project>

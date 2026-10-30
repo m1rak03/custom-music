@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "custommusic:block/player",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "custommusic:block/player",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "custommusic:block/player",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "custommusic:block/player",
+      "y": 270
+    }
+  }
+}

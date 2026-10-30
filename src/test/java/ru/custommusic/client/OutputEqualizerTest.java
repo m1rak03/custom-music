@@ -1,0 +1,9 @@
+package ru.custommusic.client;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+class OutputEqualizerTest {
+ private double rms(int hz,int bass,int mid,int high,boolean sub){var e=new OutputEqualizer(44100);e.configure(bass,mid,high,sub,120);double sum=0;for(int i=0;i<44100;i++){double y=e.process(.1*Math.sin(2*Math.PI*hz*i/44100));if(i>=22050)sum+=y*y;}return Math.sqrt(sum/22050);}
+ @Test void subwooferActuallyRemovesHighFrequencies(){assertTrue(rms(60,0,0,0,true)>rms(1000,0,0,0,true)*100);}
+ @Test void threeBandsChangeFrequencyResponse(){assertTrue(rms(60,12,0,0,false)>rms(2000,12,0,0,false)*2);assertTrue(rms(1000,0,12,0,false)>rms(100,0,12,0,false)*3);assertTrue(rms(10000,0,0,12,false)>rms(100,0,0,12,false)*3);}
+ @Test void boostAndCorrelatedSpeakersStayBounded(){var e=new OutputEqualizer(8000);e.configure(12,12,12,true,200);for(int i=0;i<100000;i++){double sample=e.process(Math.sin(i*.1));assertTrue(Double.isFinite(sample));assertTrue(Math.abs(sample)<=1);for(int n=1;n<=64;n++)assertTrue(Math.abs(n*(sample/n))<=1.000000001);}}
+}

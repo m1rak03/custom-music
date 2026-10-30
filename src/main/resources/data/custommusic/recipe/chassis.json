@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "tools",
+  "materials": [
+    {
+      "count": 5,
+      "ingredient": {
+        "item": "minecraft:iron_block"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:netherite_ingot"
+      }
+    },
+    {
+      "count": 3,
+      "ingredient": {
+        "item": "minecraft:copper_block"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "custommusic:chassis"
+  }
+}

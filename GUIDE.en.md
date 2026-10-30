@@ -1,0 +1,70 @@
+# CustomMusic Multimedia — English user guide
+
+Minecraft 1.21.1 · NeoForge 21.1.262 or a compatible newer 21.1 build · Java 21
+
+## Installation and building
+
+Use `dist/custommusic-1.21.1-1.9.0.jar` from this repository or the supplied release JAR. Replace the previous CustomMusic JAR on the server and every client; do not install multiple versions together. JLayer and MCEF are bundled. Chromium native libraries may download on first startup. Build from source with `gradlew.bat build` on Windows or `./gradlew build` on Linux/macOS, using Java 21. Output is in `build/libs`.
+
+## Engineering and creative inventory
+
+Technical equipment is made exclusively at the Engineering Table. Categories, search, result previews, material quantities and missing-material highlighting are available. Materials are taken from the six staging slots and player inventory. Leftovers return when closing the screen. Recipes use the `custommusic:engineering` type and support datapacks.
+
+The table itself and blank recordable discs retain their ordinary crafting recipes. The dedicated **CustomMusic · Multimedia** creative tab is in the top row and contains every mod item.
+
+## MP3 discs and player
+
+Place a blank disc in the Recording Studio. Choose a local MP3 or enter a local path/direct HTTP(S) MP3 URL, then record it. Files are transferred to server storage in chunks and cached by listeners. There is no artificial total-file-size cap; disk space and download time still apply. A file is downloaded before playback starts.
+
+The music player accepts 20 discs. It supports sequential playback, disc selection, pause/resume, previous/next and ±10-second seek. Every audible source has its own session. Several players can play simultaneously. Stereo MP3 is averaged to mono for positional OpenAL playback. Perfectly opposite-phase channels can cancel when folded to mono.
+
+Online music search uses Internet Archive, direct MP3 links or an explicitly configured resolver. Spotify/Yandex service pages open in the existing browser; service pages are not automatically extracted as downloadable MP3s. Account, codec and DRM restrictions of websites still apply.
+
+## Internet radio and browser
+
+FM Radio searches public MP3 broadcasts and presents them on a virtual FM dial. The displayed scale is not terrestrial radio reception. Volume and bass are adjustable. AAC/HLS broadcasts are not added by this version.
+
+The real MCEF/Chromium mini browser stays inside Minecraft. Websites play locally on the player's client; their audio is not routed into world speakers. External browser navigation only happens when the player explicitly chooses the external-browser button. The mod does not change OS browser defaults.
+
+## Cables and wireless links
+
+Connect Audio Cable to any of the six sides of an audio device. Adjacent cables connect automatically; branches and loops are supported. Default limits are 256 cable blocks and 64 devices per loaded component. Change them in the world's `serverconfig/custommusic-audio-network.toml`. Oversized components are disabled until split or reduced.
+
+Connectivity is cached and updated after block/chunk changes. Unloaded server chunks interrupt paths; reloading restores them. The mod does not force-load chunks. A nearby speaker receives the source state even when the source chunk is absent on the listener's client.
+
+A Wireless Transmitter joins a source network; a Wireless Receiver joins a speaker network. Place both devices yourself. Copy the transmitter UUID from its screen and paste it into the receiver binding field. Names are labels only: matching names or knowing another owner's UUID cannot authorize a connection. Both endpoints must have the same owner. Default range is 64 blocks; the transmitter GUI allows 1–128. Settings and binding persist. The link disappears when out of range or unloaded, and reconnects automatically. The bridge is bidirectional; wired and wireless branches can coexist.
+
+## Speakers, DSP and group controls
+
+Default radii: Small Speaker 16, Home Speaker 32, Wall Speaker 48, Outdoor Speaker 96, Concert Speaker 192, Line Array Speaker 256 blocks. Subwoofer defaults to 32. Each output radius can be adjusted between 1 and 256. Distant speakers must be in loaded client/server chunks; increase viewing distance for 192–256-block tests.
+
+All outputs use real mono positional sound and smooth linear distance gain. Source decoding is shared: connected outputs read one source's PCM buffer, not independent MP3 decoders. Per-output EQ is actual PCM processing: low shelf 180 Hz, mid peak 1 kHz and high shelf 4 kHz, ±12 dB. The subwoofer additionally applies a fourth-order low-pass filter with a 60–200 Hz cutoff. It is not a simple volume boost.
+
+Audio Amplifier and Audio Controller do not emit sound. Connect them to a group, set power/volume/EQ and press **Apply to group**. Individual radii remain unchanged. Applied settings persist in the speakers. Audio Controller also provides network-wide previous/next and pause/resume controls.
+
+EQ reserves headroom and uses a soft limiter. World-output gains are normalized using their summed volume/distance weights, protecting the mod's overlapping signals against overload. More overlapping speakers can therefore become quieter individually. Vanilla sounds, other mods and external device processing are outside this normalization.
+
+## Multimedia Computer
+
+Craft it at the Engineering Table, Computers category: 6 circuits, 2 chassis, 4 glass, 8 quartz, 8 redstone and 2 coils. The block has a monitor, tower, keyboard and stand. Right-click to open its desktop. The placing player owns it; owners and server operators can change settings and control playback.
+
+Connect it to an audio cable network or a receiver/transmitter bridge. It becomes a control hub, not another decoder or loudspeaker. Powering it off closes its apps and browser, while independent music devices keep playing.
+
+Desktop shortcuts and the taskbar launch Browser, Music, Devices, Video and Settings. Drag window title bars, resize at the lower-right corner, minimize with `_`, close with `×`, or restore via the taskbar. Escape closes the active window first.
+
+- **Browser:** the existing BrowserScreen/MCEF surface inside a movable desktop window. This reuses the browser already shipped with the mod.
+- **Music:** controls a connected existing player/radio: source selection, transport, ±10-second seek, volume and bass. Physical discs stay in the player, and imports use the original Recording Studio.
+- **Devices:** paged list of connected external devices with localized names and coordinates.
+- **Settings:** three desktop themes and an HTTP/HTTPS homepage. Save the URL with Save. Power, theme, homepage, selected source, owner and device UUID persist in world NBT. Open window layout belongs to the current GUI session.
+- **Video:** a reserved workspace for a future video player. No video playback, TVs or projectors are claimed in this release. The common MultimediaEndpoint contract prepares device identity, position, power and capabilities for future outputs.
+
+Website accounts/cookies stay in the player's client profile. Minimizing a browser window retains its session; closing the desktop or shutting down closes the browser surface. The computer does not replace the player's system browser.
+
+## Language and testing
+
+Select Russian or English in Minecraft's language settings. Mod items, screens, hints, statuses and errors use matching language dictionaries. Server status markers are translated on the receiving client. User-created track names/network labels and external website content remain unchanged.
+
+Build/unit/server tests cover recipes, persistence, networks, permissions, DSP and translation coverage. The packaged client scenario checks localized desktop windows, drag/minimize, device listing, settings round-trip, a real Chromium page in the existing embedded browser, shutdown cleanup and creative-tab contents in both languages. Audio fixtures are silent; use a familiar track for perceptual speaker/EQ checks.
+
+Release validation: 74 unit tests passed, one optional live-network probe skipped, 35 server GameTests passed. The packaged JAR passed the desktop/embedded-Chromium scenario in both ru_ru and en_us, including complete creative-tab contents.
+

@@ -1,0 +1,48 @@
+package ru.custommusic;
+import net.minecraft.core.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.*;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import ru.custommusic.network.AudioNetworks;
+import java.util.Objects;
+
+public final class SpeakerEntity extends BlockEntity implements MenuProvider {
+    public static final int RANGE=16;
+    public boolean enabled=true,autoConnect=true;
+    public int volumePercent=100,soundRange,bassDb,midDb,trebleDb,cutoff=120;
+    public AudioEquipment equipment(){return AudioEquipment.of(getBlockState());}
+    public BlockPos source,preferredSource;
+    public String networkState="pending";
+    private CompoundTag sourceData;
+    private boolean sourceRadio;
+    private MusicEntity remote;
+    public SpeakerEntity(BlockPos pos,BlockState state){super(CustomMusic.SPEAKER_ENTITY.get(),pos,state);soundRange=AudioEquipment.of(state).defaultRange;}
+    @Override public void onLoad(){super.onLoad();if(level!=null&&!level.isClientSide){source=null;sourceData=null;networkState="pending";AudioNetworks.changed(level,worldPosition);}}
+    public MusicEntity sourceEntity(){
+        if(level==null||source==null||!networkState.equals("connected"))return null;
+        if(level.isClientSide){if(sourceData==null)return null;if(remote==null){remote=new MusicEntity(source,(sourceRadio?CustomMusic.RADIO.get():CustomMusic.PLAYER.get()).defaultBlockState());remote.setLevel(level);remote.loadWithComponents(sourceData,level.registryAccess());}return remote;}
+        return level.hasChunkAt(source)&&level.getBlockEntity(source) instanceof MusicEntity music&&!music.writer()?music:null;
+    }
+    public void cycleSource(){AudioNetworks.cycle(this);}
+    public void applyRoute(MusicEntity music,String status){
+        BlockPos next=music==null?null:music.getBlockPos();CompoundTag data=music==null?null:music.getUpdateTag(level.registryAccess());boolean radio=music!=null&&music.radio();
+        if(Objects.equals(source,next)&&networkState.equals(status)&&Objects.equals(sourceData,data)&&sourceRadio==radio)return;
+        source=next;networkState=status;sourceData=data;sourceRadio=radio;remote=null;sync();
+    }
+    public void sync(){setChanged();if(level!=null&&!level.isClientSide)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
+    @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider lookup){super.saveAdditional(tag,lookup);tag.putInt("SoundRange",soundRange);tag.putInt("Bass",bassDb);tag.putInt("Mid",midDb);tag.putInt("Treble",trebleDb);tag.putInt("Cutoff",cutoff);tag.putBoolean("Enabled",enabled);tag.putInt("Volume",volumePercent);tag.putBoolean("AutoConnect",autoConnect);if(source!=null)tag.putLong("Source",source.asLong());if(preferredSource!=null)tag.putLong("PreferredSource",preferredSource.asLong());tag.putString("NetworkState",networkState);if(sourceData!=null)tag.put("SourceData",sourceData.copy());tag.putBoolean("SourceRadio",sourceRadio);}
+    @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider lookup){
+        super.loadAdditional(tag,lookup);soundRange=equipment().emits()?(tag.contains("SoundRange")?Math.clamp(tag.getInt("SoundRange"),1,256):equipment().defaultRange):0;bassDb=Math.clamp(tag.getInt("Bass"),-12,12);midDb=Math.clamp(tag.getInt("Mid"),-12,12);trebleDb=Math.clamp(tag.getInt("Treble"),-12,12);cutoff=tag.contains("Cutoff")?Math.clamp(tag.getInt("Cutoff"),60,200):120;enabled=!tag.contains("Enabled")||tag.getBoolean("Enabled");volumePercent=tag.contains("Volume")?Math.clamp(tag.getInt("Volume"),0,100):100;autoConnect=!tag.contains("AutoConnect")||tag.getBoolean("AutoConnect");source=tag.contains("Source")?BlockPos.of(tag.getLong("Source")):null;preferredSource=tag.contains("PreferredSource")?BlockPos.of(tag.getLong("PreferredSource")):source;networkState=tag.contains("NetworkState")?tag.getString("NetworkState"):"pending";sourceData=tag.contains("SourceData")?tag.getCompound("SourceData").copy():null;sourceRadio=tag.getBoolean("SourceRadio");
+        // Keep a client's proxy identity across volume/EQ updates to avoid restarting its output.
+        if(remote!=null&&source!=null&&remote.getBlockPos().equals(source)&&sourceData!=null&&remote.radio()==sourceRadio)remote.loadWithComponents(sourceData,lookup);else remote=null;
+    }
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup){return saveWithoutMetadata(lookup);}
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}
+    @Override public Component getDisplayName(){return Component.translatable("block.custommusic."+equipment().id);}
+    @Override public AbstractContainerMenu createMenu(int id,Inventory inv,Player player){return new SpeakerMenu(id,inv,this);}
+}

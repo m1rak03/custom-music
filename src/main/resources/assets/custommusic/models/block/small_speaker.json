@@ -1,0 +1,80 @@
+{
+  "elements": [
+    {
+      "to": [
+        13,
+        12,
+        12
+      ],
+      "from": [
+        3,
+        0,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "custommusic:block/small_speaker_side",
+    "back": "custommusic:block/small_speaker_back",
+    "particle": "custommusic:block/small_speaker_side",
+    "front": "custommusic:block/small_speaker_front",
+    "top": "custommusic:block/small_speaker_top"
+  }
+}

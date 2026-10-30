@@ -1,0 +1,34 @@
+{
+  "category": "radio",
+  "type": "custommusic:engineering",
+  "result": {
+    "id": "custommusic:wireless_transmitter",
+    "count": 1
+  },
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:antenna"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:receiver"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 4
+    }
+  ]
+}

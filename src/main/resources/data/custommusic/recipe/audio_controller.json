@@ -1,0 +1,40 @@
+{
+  "materials": [
+    {
+      "count": 5,
+      "ingredient": {
+        "item": "custommusic:coil"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "custommusic:membrane"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "custommusic:circuit"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "custommusic:chassis"
+      }
+    },
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      }
+    }
+  ],
+  "category": "audio",
+  "type": "custommusic:engineering",
+  "result": {
+    "id": "custommusic:audio_controller",
+    "count": 1
+  }
+}

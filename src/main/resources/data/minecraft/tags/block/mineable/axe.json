@@ -1,0 +1,19 @@
+{
+  "values": [
+    "custommusic:writer",
+    "custommusic:player",
+    "custommusic:radio",
+    "custommusic:engineering_table",
+    "custommusic:small_speaker",
+    "custommusic:home_speaker",
+    "custommusic:wall_speaker",
+    "custommusic:outdoor_speaker",
+    "custommusic:concert_speaker",
+    "custommusic:line_array_speaker",
+    "custommusic:subwoofer",
+    "custommusic:audio_amplifier",
+    "custommusic:audio_controller",
+    "custommusic:multimedia_computer"
+  ],
+  "replace": false
+}

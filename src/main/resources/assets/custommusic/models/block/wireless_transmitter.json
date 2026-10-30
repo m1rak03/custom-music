@@ -1,0 +1,9 @@
+{
+  "textures": {
+    "particle": "custommusic:block/copper_side",
+    "front": "custommusic:block/writer_front",
+    "side": "custommusic:block/copper_side",
+    "top": "custommusic:block/radio_side"
+  },
+  "parent": "minecraft:block/orientable"
+}

@@ -1,0 +1,117 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+version = '1.9.0'
+group = 'ru.custommusic'
+base { archivesName = 'custommusic-1.21.1' }
+layout.buildDirectory = file(findProperty('custommusicBuildDir') ?: 'build')
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+repositories {
+    maven { url = uri('libs/maven') }
+    mavenCentral()
+}
+neoForge {
+    version = '21.1.262'
+    runs {
+        client {
+            client()
+            if (project.hasProperty('musicSmoke')) systemProperty 'custommusic.smokeTest', 'true'
+            if (project.hasProperty('computerSmoke')) systemProperty 'custommusic.computerSmoke', 'true'
+                if (project.hasProperty('speakerSmoke')) systemProperty 'custommusic.speakerSmoke', 'true'
+            if (project.hasProperty('engineeringSmoke')) systemProperty 'custommusic.engineeringSmoke', 'true'
+            if (project.hasProperty('uiSmoke')) {
+                systemProperty 'custommusic.uiSmoke', 'true'
+                if (project.hasProperty('computerSmoke')) systemProperty 'custommusic.computerSmoke', 'true'
+                if (project.hasProperty('speakerSmoke')) systemProperty 'custommusic.speakerSmoke', 'true'
+                programArguments.addAll '--quickPlaySingleplayer', 'UiTest'
+            }
+        }
+        server { server(); programArgument '--nogui' }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'custommusic'
+        }
+        configureEach { gameDirectory = file(findProperty('custommusicRunDir') ?: 'run') }
+    }
+    mods { custommusic { sourceSet(sourceSets.main) } }
+}
+dependencies {
+    implementation 'javazoom:jlayer:1.0.1'
+    jarJar 'javazoom:jlayer:[1.0.1,1.1)'
+    // Keep the original MCEF mod and its manifest intact inside our one installable JAR.
+    jarJar 'com.cinemamod:mcef-neoforge:[2.1.6-1.21.1,2.1.7)'
+    if (!project.hasProperty('packedSmoke')) additionalRuntimeClasspath 'javazoom:jlayer:1.0.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+test {
+    useJUnitPlatform()
+    if(project.hasProperty('radioProbe')) systemProperty 'custommusic.radioProbeFile', file(project.property('radioProbe')).absolutePath
+}
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+tasks.named('jar') {
+    exclude 'ru/custommusic/testing/**'
+    exclude 'data/custommusic/structure/test_empty.nbt'
+}
+
+// Optional artifact test harness: the real release is loaded from mods/, never from main dev output.
+if (project.hasProperty('packedSmoke')) {
+    def generated = layout.buildDirectory.dir('generated/packedSmoke')
+    def prepareSmoke = tasks.register('preparePackedSmoke') {
+        inputs.dir('src/main/java/ru/custommusic/testing')
+        outputs.dir(generated)
+        doLast {
+            def root = generated.get().asFile
+            def javaDir = new File(root, 'java/ru/custommusic/packedtest')
+            javaDir.mkdirs()
+            fileTree('src/main/java/ru/custommusic/testing').matching { include '*.java' }.each { src ->
+                def text = src.getText('UTF-8').replace('package ru.custommusic.testing;', 'package ru.custommusic.packedtest;')
+                    .replaceAll(/modid\s*=\s*CustomMusic.ID/, 'modid="custommusic_smoke"')
+                    .replace('GameTestHolder(CustomMusic.ID)', 'GameTestHolder("custommusic_smoke")')
+                new File(javaDir, src.name).setText(text, 'UTF-8')
+            }
+            new File(javaDir, 'PackedSmokeMod.java').setText('package ru.custommusic.packedtest; @net.neoforged.fml.common.Mod("custommusic_smoke") public final class PackedSmokeMod {}', 'UTF-8')
+            def meta = new File(root, 'resources/META-INF/neoforge.mods.toml')
+            meta.parentFile.mkdirs()
+            meta.setText('modLoader="javafml"\nloaderVersion="[4,)"\nlicense="MIT"\n[[mods]]\nmodId="custommusic_smoke"\nversion="1"\ndisplayName="CustomMusic artifact tests"\n', 'UTF-8')
+            copy {
+                from 'src/main/resources/data/custommusic/structure/test_empty.nbt'
+                into new File(root, 'resources/data/custommusic_smoke/structure')
+            }
+        }
+    }
+    sourceSets {
+        packedSmoke {
+            java.srcDir generated.map { it.dir('java') }
+            resources.srcDir generated.map { it.dir('resources') }
+            compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        }
+    }
+    tasks.named('compilePackedSmokeJava') { dependsOn prepareSmoke }
+    tasks.named('processPackedSmokeResources') { dependsOn prepareSmoke }
+    neoForge {
+        addModdingDependenciesTo sourceSets.packedSmoke
+        mods { custommusic_smoke { sourceSet sourceSets.packedSmoke } }
+        runs {
+            clientPacked {
+                client()
+                loadedMods = [mods.custommusic_smoke]
+                systemProperty 'custommusic.uiSmoke', 'true'
+                if (project.hasProperty('computerSmoke')) systemProperty 'custommusic.computerSmoke', 'true'
+                if (project.hasProperty('speakerSmoke')) systemProperty 'custommusic.speakerSmoke', 'true'
+                programArguments.addAll '--quickPlaySingleplayer', 'UiTest'
+            }
+            serverPacked {
+                type = 'gameTestServer'
+                loadedMods = [mods.custommusic_smoke]
+                systemProperty 'neoforge.enabledGameTestNamespaces', 'custommusic_smoke'
+            }
+        }
+    }
+}
+
+
+

@@ -1,0 +1,17 @@
+JLayer 1.0.1 — JavaZOOM, 1999–2008.
+Unmodified library, dynamically linked as a nested JAR through NeoForge Jar-in-Jar.
+License: GNU Lesser General Public License, version 2.1 or later.
+License text: META-INF/licenses/JLayer-LGPL-2.1.txt
+Corresponding source: third-party/jlayer-1.0.1-sources.jar in the source distribution.
+Source download: https://repo.maven.apache.org/maven2/javazoom/jlayer/1.0.1/jlayer-1.0.1-sources.jar
+To replace/rebuild: edit the JLayer dependency in build.gradle and run gradlew build.
+The source distribution permits modification and relinking with a modified JLayer.
+Custom block/item artwork was generated for this mod. Minecraft resources remain part of the installed game.
+
+MCEF NeoForge 2.1.6-1.21.1 — CinemaMod Group.
+Unmodified mod embedded through NeoForge Jar-in-Jar. Its own manifest and mod identity are preserved.
+License: LGPL 2.1. Full text: META-INF/licenses/MCEF-LGPL-2.1.txt.
+Source: https://github.com/CinemaMod/mcef
+Original version: https://modrinth.com/mod/mcef/version/euXLgkSB
+Corresponding original binary is also supplied in libs/ in the CustomMusic source distribution.
+The separate Chromium runtime is downloaded by MCEF for the current platform.

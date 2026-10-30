@@ -1,0 +1,22 @@
+{
+  "type": "custommusic:engineering",
+  "category": "audio",
+  "materials": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:copper_block"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "custommusic:coil"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "create",
+      "type": "neoforge:mod_loaded"
+    }
+  ]
+}
