@@ -1,0 +1,34 @@
+{
+  "type": "custommusic:engineering",
+  "category": "video",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glowstone_dust"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "custommusic:cinema_light",
+    "count": 1
+  }
+}

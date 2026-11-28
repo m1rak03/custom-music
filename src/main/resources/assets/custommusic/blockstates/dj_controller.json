@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "custommusic:block/dj_controller"
+    },
+    "facing=east": {
+      "model": "custommusic:block/dj_controller",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "custommusic:block/dj_controller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "custommusic:block/dj_controller",
+      "y": 270
+    }
+  }
+}

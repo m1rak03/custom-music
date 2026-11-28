@@ -1,10 +1,18 @@
+> **1.25.0 setup:** [one JAR, screen sharing, LAN and Porthole](ONE-JAR-1.25.0.md). Older version-specific validation notes below are historical results, not a validation claim for this build.
+
+[Серверная медиатека / Server media library](MEDIA-LIBRARY.md) — 1.17.0.
+
+[Совместный URL-просмотр и книга / Shared viewing and handbook](SHARED-VIDEO.md) — 1.16.0.
+
+See [version 1.15.0: independent systems, permissions, old TVs and configurable channels](MULTIPLAYER.md#english).
+
 # CustomMusic Multimedia — English user guide
 
 Minecraft 1.21.1 · NeoForge 21.1.262 or a compatible newer 21.1 build · Java 21
 
 ## Installation and building
 
-Use `dist/custommusic-1.21.1-1.9.0.jar` from this repository or the supplied release JAR. Replace the previous CustomMusic JAR on the server and every client; do not install multiple versions together. JLayer and MCEF are bundled. Chromium native libraries may download on first startup. Build from source with `gradlew.bat build` on Windows or `./gradlew build` on Linux/macOS, using Java 21. Output is in `build/libs`.
+Use the supplied `custommusic-1.21.1-1.25.0.jar`. Replace the previous CustomMusic JAR on the server and every client; do not install multiple versions together. JLayer, MCEF and the Windows x64 Chromium runtime are bundled in the JAR. The runtime is automatically extracted to the instance cache without another download. This browser payload supports Windows x64 clients; the dedicated server may use another OS. To show the selected computer application on connected screens, click Share screen: media travels over the existing Minecraft connection, without another LAN/Porthole video port. Optional HTTP library publishing remains a separate mode. Build from source with `gradlew.bat build` on Windows or `./gradlew build` on Linux/macOS, using Java 21. Output is in `build/libs`.
 
 ## Engineering and creative inventory
 
@@ -24,7 +32,7 @@ Online music search uses Internet Archive, direct MP3 links or an explicitly con
 
 FM Radio searches public MP3 broadcasts and presents them on a virtual FM dial. The displayed scale is not terrestrial radio reception. Volume and bass are adjustable. AAC/HLS broadcasts are not added by this version.
 
-The real MCEF/Chromium mini browser stays inside Minecraft. Websites play locally on the player's client; their audio is not routed into world speakers. External browser navigation only happens when the player explicitly chooses the external-browser button. The mod does not change OS browser defaults.
+The real MCEF/Chromium mini browser stays inside Minecraft. Website playback starts locally; clicking Share screen explicitly sends the selected application to connected displays and their routed audio outputs. External browser navigation only happens when the player explicitly chooses the external-browser button. The mod does not change OS browser defaults.
 
 ## Cables and wireless links
 
@@ -68,3 +76,12 @@ Build/unit/server tests cover recipes, persistence, networks, permissions, DSP a
 
 Release validation: 74 unit tests passed, one optional live-network probe skipped, 35 server GameTests passed. The packaged JAR passed the desktop/embedded-Chromium scenario in both ru_ru and en_us, including complete creative-tab contents.
 
+
+
+## Browser update 1.10.0
+
+The existing MCEF 2.1.6 Chromium engine is retained with a Chrome-style tab strip and address/search toolbar. Up to 16 tabs, bookmarks, local history, back/forward, reload/stop, zoom (25–300%) and HTML5 media volume (0–100%) are available. Shortcuts: Ctrl+L/T/W/Tab/D/B/H/R, F5, Alt+Left/Right, Ctrl+plus/minus/0 and Ctrl+wheel. Esc closes an open panel before closing the browser.
+
+Only the selected tab has a live Chromium surface. Switching tabs or hiding the computer browser discards its renderer and stops its media/scripts; returning reloads the URL and loses unsaved forms and JavaScript state. Tab navigation is URL-based. Bookmarks, up to 1000 history entries, volume and zoom persist locally in config/custommusic/browser.json. Tabs themselves are not restored after closing the GUI. Cookies remain in the normal MCEF cache; clearing history does not clear cookies.
+
+Volume controls HTML5 audio/video elements in CEF frames, including dynamically inserted media. Web Audio output is not guaranteed to follow this element-level setting. Browser audio remains local and independent from the existing spatial MP3/radio engine. Site availability does not imply media playback: codecs, DRM, login, subscriptions and region still apply. No DRM bypass, certificate bypass, User-Agent spoofing or security-disabling flags are added. Google Chrome is not installed or made the default browser. See BROWSER-TESTS.md for actual test observations.

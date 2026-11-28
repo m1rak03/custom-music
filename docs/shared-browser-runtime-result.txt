@@ -1,0 +1,1 @@
+PASS: real release MCEF, two independent native textures, three displays reuse two computer mirrors, controller limited to open computer A, token absent from saved history, closing A preserves B, cleanup. Stream/control endpoint is MOCK: real Selkies/Linux isolation/YouTube/two real viewers still require manual validation.

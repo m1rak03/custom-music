@@ -10,15 +10,32 @@ import java.util.*;
 
 /** Windowed desktop; Chromium is the existing BrowserScreen, composed as a child surface. */
 public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> {
- public enum App { BROWSER,MUSIC,DEVICES,VIDEO,SETTINGS }
+ public enum App { BROWSER,MUSIC,DEVICES,VIDEO,SETTINGS,FILES,SYSTEM,WEB_DISPLAY }
  private final List<DesktopWindow> windows=new ArrayList<>();
  private final List<Hit> hits=new ArrayList<>();
- private EditBox home;
+ private EditBox home, fileName, fileUrl;
+ private VirtualDrive drive;
+ private String fileFolder="", fileSelection="", fileStatus="";
+ private List<VirtualDrive.Entry> fileRows=List.of();
+ private int filePage;
+ private boolean fileBusy;
+ private long uploadNonce,uploadRequestedAt;
+ private java.nio.file.Path uploadFile;
+ private boolean uploadPlay;
+ private net.minecraft.core.BlockPos uploadTarget;
+ private String confirmDelete="";
+ private boolean publishedView;
+ private java.util.List<PublishedLibraryNetwork.Item> publishedItems=java.util.List.of();
+ private int publishedOffset,publishedTotal,targetIndex;
+ private java.util.UUID selectedPublished;
+ private java.util.UUID confirmUnpublish;
+ private long publishedNonce;
  private String notice="";
  private DesktopWindow dragging,resizing;
  private double grabX,grabY;
  private int devicePage;
- private boolean wasPowered;
+ private boolean wasPowered,pendingCast;private DesktopProfile desktop;private UUID desktopComputer;private int desktopPage;private net.minecraft.client.gui.screens.Screen overlay;
+ private boolean layoutDirty;private String lastLayout="";private long lastLayoutMs;
  private record Hit(DesktopWindow window,int x,int y,int width,int height,Runnable action){boolean contains(double px,double py){return px>=x&&px<x+width&&py>=y&&py<y+height;}}
  private static final class DesktopWindow {
   final App app;int x,y,w,h;boolean minimized;BrowserScreen browser;
@@ -27,49 +44,335 @@ public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> 
  }
  public ComputerScreen(ComputerMenu menu,Inventory inv,Component title){super(menu,inv,title);imageWidth=0;imageHeight=0;}
  private Component tr(String k,Object...args){return Component.translatable("computer.custommusic."+k,args);}
- private void command(int id){var c=menu.computer();if(c==null||!c.allowed(minecraft.player)){notice=tr("permission").getString();return;}if(minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,id);}
- @Override protected void renderBg(GuiGraphics g,float partial,int x,int y){}
- @Override protected void init(){super.init();home=new EditBox(font,0,0,180,18,tr("home"));home.setMaxLength(256);var c=menu.computer();if(c!=null)home.setValue(c.home);for(var w:windows){clamp(w);if(w.browser!=null)w.browser.init(minecraft,w.w-8,w.h-26);}}
- private void clamp(DesktopWindow w){w.w=Math.clamp(w.w,Math.min(240,width-16),width-16);w.h=Math.clamp(w.h,Math.min(150,height-44),height-44);w.x=Math.clamp(w.x,4,Math.max(4,width-w.w-4));w.y=Math.clamp(w.y,4,Math.max(4,height-w.h-26));}
- public void launch(App app){var c=menu.computer();if(c==null||!c.powered)return;DesktopWindow existing=windows.stream().filter(w->w.app==app).findFirst().orElse(null);if(existing!=null){existing.minimized=false;windows.remove(existing);windows.add(existing);return;}int offset=windows.size()*9;DesktopWindow w=new DesktopWindow(app,70+offset,18+offset,Math.min(width-80,370),Math.min(height-48,238));if(app==App.BROWSER){w.w=width-16;w.h=height-44;w.x=8;w.y=8;}clamp(w);windows.add(w);if(app==App.BROWSER){String initial;try{initial=BrowserScreenBridge.normalize(c.home);}catch(IllegalArgumentException e){initial=BrowserScreenBridge.HOME;}createBrowser(w,initial);}if(app==App.SETTINGS)home.setValue(c.home);if(app==App.DEVICES||app==App.MUSIC)command(1);}
- public void launchBrowser(String url){launch(App.BROWSER);DesktopWindow w=windows.stream().filter(a->a.app==App.BROWSER).findFirst().orElse(null);if(w!=null){if(w.browser!=null)w.browser.removed();createBrowser(w,url);}}
- private void createBrowser(DesktopWindow w,String url){w.browser=new BrowserScreen(this,url,()->close(w));w.browser.init(minecraft,w.w-8,w.h-26);}
- public BrowserScreen embeddedBrowser(){return windows.stream().filter(w->w.browser!=null).map(w->w.browser).findFirst().orElse(null);}
- private void saveHome(){var c=menu.computer();if(c==null||!c.allowed(minecraft.player)){notice=tr("permission").getString();return;}try{String url=BrowserScreenBridge.normalize(home.getValue());if(url.length()>256)throw new IllegalArgumentException(ru.custommusic.Texts.tr("legacy.custommusic.m080"));Network.send(Network.packet(8,menu.pos,"",url,0,new byte[0]));notice=tr("saved").getString();}catch(IllegalArgumentException e){notice=e.getMessage();}} private void close(DesktopWindow w){if(w.browser!=null){w.browser.removed();w.browser=null;}windows.remove(w);}
- private void closeAll(){for(var w:List.copyOf(windows))close(w);}
- @Override protected void containerTick(){super.containerTick();var c=menu.computer();if(c==null)return;if(!c.powered&&wasPowered)closeAll();wasPowered=c.powered;for(var w:List.copyOf(windows))if(w.browser!=null)w.browser.tick();}
- private void button(GuiGraphics g,DesktopWindow w,int x,int y,int width,String label,Runnable action){g.fill(x,y,x+width,y+18,0xff15231d);g.fill(x+1,y+1,x+width-1,y+17,0xff405a42);g.drawString(font,font.plainSubstrByWidth(label,width-6),x+3,y+5,StudioUi.INK,false);hits.add(new Hit(w,x,y,width,18,action));}
- @Override public void render(GuiGraphics g,int mx,int my,float partial){
-  hits.clear();var c=menu.computer();int theme=c==null?0:c.theme;int color=theme==0?0xff18382f:theme==1?0xff24334b:0xff403029;g.fill(0,0,width,height,color);for(int x=0;x<width;x+=24)g.fill(x,0,x+1,height,0x153f8b64);g.drawString(font,title,8,8,StudioUi.INK,false);
-  if(c!=null&&c.powered){int row=0;for(App app:App.values()){int y=30+row++*32;g.fill(10,y,30,y+20,app==App.BROWSER?StudioUi.COPPER:StudioUi.GREEN);g.drawString(font,tr("short."+app.name().toLowerCase()),16,y+6,StudioUi.DARK,false);g.drawString(font,font.plainSubstrByWidth(tr("app."+app.name().toLowerCase()).getString(),66),8,y+21,StudioUi.INK,false);hits.add(new Hit(null,7,y,66,30,()->launch(app)));}int layer=0;for(var w:List.copyOf(windows))if(!w.minimized){g.flush();g.pose().pushPose();g.pose().translate(0,0,layer+=400);renderWindow(g,w,mx,my,partial);g.flush();g.pose().popPose();}
-  }else{g.drawCenteredString(font,tr("off"),width/2,height/2-10,StudioUi.INK);}
-  g.fill(0,height-23,width,height,0xff101b17);button(g,null,5,height-21,65,tr(c!=null&&c.powered?"shutdown":"power").getString(),()->command(0));int bw=Math.max(35,Math.min(58,(width-80)/5));int n=0;if(c!=null&&c.powered)for(App app:App.values()){button(g,null,75+(n++)*bw,height-21,bw-3,tr("short."+app.name().toLowerCase()).getString(),()->launch(app));}
+  /** Only app type and geometry are shared. No private tab URL or actual browser pixels. */
+ private String publicLayout(){
+  var rows=new ArrayList<DesktopLayout.Window>();
+  int screenW=Math.max(1,width),screenH=Math.max(1,height);
+  for(var w:windows){
+   int x=Math.clamp((int)(1000L*w.x/screenW),0,999),y=Math.clamp((int)(1000L*w.y/screenH),0,999);
+   int right=Math.clamp((int)(1000L*(w.x+w.w)/screenW),x+1,1000);
+   int bottom=Math.clamp((int)(1000L*(w.y+w.h)/screenH),y+1,1000);
+   rows.add(new DesktopLayout.Window(w.app.ordinal(),x,y,right-x,bottom-y,w.minimized));
+  }
+  return DesktopLayout.encode(rows);
  }
+ private void sendLayout(){sendLayout(false);}
+ private void sendLayout(boolean force){
+  var c=menu.computer();if(!layoutDirty||c==null||!c.powered||!c.presenting||minecraft.gameMode==null)return;
+  long now=System.currentTimeMillis();if(!force&&now-lastLayoutMs<250)return;
+  String layout=publicLayout();layoutDirty=false;lastLayoutMs=now;
+  if(!layout.equals(lastLayout)){lastLayout=layout;Network.send(Network.packet(17,menu.pos,"",layout,0,new byte[0]));}
+ }
+ private void selectPresentation(App app){if(app!=App.VIDEO)return;if(menu.computer()!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,28+app.ordinal());}
+ private void command(int id){var c=menu.computer();if(c==null||!(id==23||id==2?c.canSettings(minecraft.player):id>=20&&id<=22?c.managesAccess(minecraft.player):c.allowed(minecraft.player))){notice=tr("permission").getString();return;}if(id==0){DesktopLocalCapture.clear();closeAll();if(c.powered)BrowserSessionCache.discard(c.id);}if(id==27&&VideoSessions.autoVideo(c.id)){VideoSessions.browserMode(c.id);launch(App.BROWSER);var w=windows.stream().filter(a->a.app==App.BROWSER).findFirst().orElse(null);if(minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,28);if(w!=null)DesktopLocalCapture.source(c,w.browser);return;}if(id==27){var b=windows.stream().filter(w->w.app==App.BROWSER).findFirst().orElse(null);if(b==null){launch(App.BROWSER);b=windows.stream().filter(w->w.app==App.BROWSER).findFirst().orElse(null);}if(minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,28);if(b!=null&&b.browser!=null)DesktopLocalCapture.source(c,b.browser);}if(id==27&&c.presenting&&!DesktopRelayClient.isPublishing(c.id)){DesktopLocalCapture.toggleBroadcast(c);layoutDirty=true;lastLayout="~";return;}if(minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,id);if(id==27){if(c.presenting){DesktopLocalCapture.clear();pendingCast=false;}else pendingCast=true;layoutDirty=true;lastLayout="~";}}
+ @Override protected void renderBg(GuiGraphics g,float partial,int x,int y){}
+ @Override protected void init(){super.init();home=new EditBox(font,0,0,180,18,tr("home"));home.setMaxLength(256);var c=menu.computer();if(c!=null)home.setValue(c.home);
+  ensureDesktopProfile(c);if(overlay!=null)overlay.init(minecraft,width,height);
+  String oldName=fileName==null?"":fileName.getValue(), oldUrl=fileUrl==null?"":fileUrl.getValue();
+  fileName=new EditBox(font,0,0,160,16,Component.translatable("files.custommusic.name"));fileName.setMaxLength(80);fileName.setValue(oldName);
+  fileUrl=new EditBox(font,0,0,160,16,Component.translatable("files.custommusic.url"));fileUrl.setMaxLength(2048);fileUrl.setValue(oldUrl);
+  for(var w:windows){clamp(w);if(w.browser!=null)w.browser.init(minecraft,w.w-8,w.h-26);}}
+ private void clamp(DesktopWindow w){w.w=Math.clamp(w.w,Math.min(240,width-16),width-16);w.h=Math.clamp(w.h,Math.min(150,height-60),height-60);w.x=Math.clamp(w.x,4,Math.max(4,width-w.w-4));w.y=Math.clamp(w.y,32,Math.max(32,height-w.h-26));}
+ public void launch(App app){if(app==App.WEB_DISPLAY){command(1);if(menu.computer()!=null)showOverlay(new WebDevicesScreen(this,menu.pos,()->overlay=null));return;}var c=menu.computer();if(c==null||!c.powered)return;DesktopWindow existing=windows.stream().filter(w->w.app==app).findFirst().orElse(null);if(existing!=null){layoutDirty=true;existing.minimized=false;windows.remove(existing);windows.add(existing);selectPresentation(app);return;}int offset=windows.size()*9;DesktopWindow w=new DesktopWindow(app,70+offset,18+offset,Math.min(width-80,370),Math.min(height-48,238));if(app==App.BROWSER||app==App.MUSIC||app==App.VIDEO||app==App.FILES){w.w=width-16;w.h=height-60;w.x=8;w.y=32;}clamp(w);windows.add(w);layoutDirty=true;if(app==App.BROWSER){String initial;try{initial=BrowserScreenBridge.normalize(c.home);}catch(IllegalArgumentException e){initial=BrowserScreenBridge.HOME;}w.browser=BrowserSessionCache.take(c.id);if(w.browser!=null){w.browser.rebindClose(()->close(w));w.browser.init(minecraft,w.w-8,w.h-26);w.browser.setBrowserVisible(true);}else {createBrowser(w,initial);BrowserSessionCache.restore(c.id,w.browser);}}if(app==App.MUSIC){try{w.browser=VideoSessions.openMusic(c,()->close(w),w.w-8,w.h-26).browser;}catch(IllegalStateException ex){notice=Component.translatable("cinema.custommusic.decoder_limit").getString();windows.remove(w);}}if(app==App.VIDEO){try{w.browser=VideoSessions.open(c,()->close(w),w.w-8,w.h-26).browser;}catch(IllegalStateException ex){notice=Component.translatable("cinema.custommusic.decoder_limit").getString();minecraft.player.displayClientMessage(Component.literal(notice),true);windows.remove(w);}}if(app==App.FILES){openDrive();if(publishedView)fetchPublished();}if(app==App.SETTINGS)home.setValue(c.home);if(app==App.DEVICES||app==App.SYSTEM)command(1);selectPresentation(app);}
+ public void launchBrowser(String url){launch(App.BROWSER);DesktopWindow w=windows.stream().filter(a->a.app==App.BROWSER).findFirst().orElse(null);if(w!=null){if(w.browser!=null)w.browser.openTab(url);else createBrowser(w,url);}}
+ private void createBrowser(DesktopWindow w,String url){w.browser=new BrowserScreen(this,url,()->close(w));w.browser.init(minecraft,w.w-8,w.h-26);}
+ public BrowserScreen embeddedBrowser(){return windows.stream().filter(w->w.app==App.BROWSER&&w.browser!=null).map(w->w.browser).findFirst().orElse(null);}
+ /** The drive is deliberately local and private. Server presentations receive only the FILES app ID. */
+ private void openDrive(){
+  if(drive!=null){refreshFiles();return;}
+  try{
+   var c=menu.computer();if(c==null||minecraft.player==null)return;
+   var connected=minecraft.getCurrentServer();String server=connected==null?"singleplayer":connected.ip;
+   var directory=minecraft.gameDirectory.toPath().resolve("config/custommusic/virtual-files")
+      .resolve(VirtualDrive.scope(server,minecraft.player.getUUID().toString(),c.id.toString()));
+   drive=new VirtualDrive(directory);refreshFiles();
+  }catch(Exception ex){fileStatus=ex.getMessage()==null?"Drive unavailable":ex.getMessage();}
+ }
+ private int filePageSize(){
+  return windows.stream().filter(w->w.app==App.FILES).findFirst()
+   .map(w->Math.max(1,Math.min(6,(w.h-205)/18))).orElse(6);
+ }
+ private void refreshFiles(){
+  if(drive==null)return;
+  try{fileRows=drive.list(fileFolder);if(fileRows.stream().noneMatch(e->e.name().equals(fileSelection)))fileSelection="";filePage=Math.clamp(filePage,0,Math.max(0,(fileRows.size()-1)/filePageSize()));}
+  catch(Exception ex){fileRows=List.of();fileStatus="I/O: "+ex.getMessage();}
+ }
+ private void fileTask(java.util.concurrent.Callable<?> action){
+  if(drive==null||fileBusy)return;
+  fileBusy=true;fileStatus=Component.translatable("files.custommusic.working").getString();
+  java.util.concurrent.CompletableFuture.supplyAsync(()->{
+   try{action.call();return "";}catch(Exception ex){return ex.getMessage()==null?"I/O failed":ex.getMessage();}
+  },net.minecraft.Util.nonCriticalIoPool()).whenComplete((message,ex)->minecraft.execute(()->{
+   fileBusy=false;fileStatus=ex==null?(message.isEmpty()?Component.translatable("files.custommusic.done").getString():message):"I/O failed";
+   refreshFiles();
+  }));
+ }
+ /** Explicit publication only: personal drive contents never become shared by browsing folders. */
+ private void publishSelected(){publishSelected(false);}
+ private void publishSelected(boolean play){
+  if(fileBusy||drive==null||fileSelection.isBlank()||menu.computer()==null)return;
+  try{
+   String name=fileSelection;
+   if(ru.custommusic.media.PublishedMediaStore.extension(name).isEmpty()){fileStatus=Component.translatable("files.custommusic.publish_format").getString();return;}
+   var file=drive.file(fileFolder,name);long bytes=java.nio.file.Files.size(file);
+   if(bytes<=0||bytes>(name.toLowerCase(java.util.Locale.ROOT).endsWith(".mp3")?ru.custommusic.media.PublishedMediaStore.MAX_MP3_FILE:ru.custommusic.media.PublishedMediaStore.MAX_FILE)){fileStatus=Component.translatable("files.custommusic.publish_format").getString();return;}
+   var targets=displayTargets();
+   boolean audio=name.toLowerCase(java.util.Locale.ROOT).endsWith(".mp3");
+   if(play&&!(audio?menu.computer().selectedSource!=null:!targets.isEmpty())){fileStatus=Component.translatable(audio?"files.custommusic.no_audio_source":"files.custommusic.no_display").getString();return;}
+   uploadPlay=play;uploadTarget=play?(audio?menu.computer().selectedSource:targets.get(Math.floorMod(targetIndex,targets.size()))):null;
+   uploadNonce=System.nanoTime();uploadRequestedAt=System.currentTimeMillis();uploadFile=file;
+   fileBusy=true;fileStatus=Component.translatable("files.custommusic.publishing").getString();
+   MediaPublicationNetwork.send(new MediaPublicationNetwork.Request(menu.computer().id,menu.pos,name,bytes,uploadNonce));
+  }catch(Exception e){fileStatus=e.getMessage()==null?"Publication failed":e.getMessage();}
+ }
+ public static void publicationLease(MediaPublicationNetwork.Lease lease){
+  if(net.minecraft.client.Minecraft.getInstance().screen instanceof ComputerScreen s)s.acceptPublication(lease);
+ }
+ private void acceptPublication(MediaPublicationNetwork.Lease lease){
+  var c=menu.computer();if(!fileBusy||uploadFile==null||c==null||!c.id.equals(lease.computer())||lease.nonce()!=uploadNonce)return;
+  java.nio.file.Path file=uploadFile;uploadFile=null;
+  boolean autoPlay=uploadPlay;var target=uploadTarget;
+  uploadPlay=false;uploadTarget=null;
+  if(!lease.error().isEmpty()){fileBusy=false;fileStatus=Component.translatable("files.custommusic.publish_error").getString()+" ("+lease.error()+")";return;}
+  java.util.concurrent.CompletableFuture.supplyAsync(()->{
+   try{return ru.custommusic.client.PublishedMediaUpload.send(file,lease.uploadUrl());}
+   catch(Exception ex){return "ERROR: "+(ex.getMessage()==null?"Upload failed":ex.getMessage());}
+  },net.minecraft.Util.nonCriticalIoPool()).whenComplete((result,exception)->minecraft.execute(()->{
+   fileBusy=false;
+   if(exception!=null||result.startsWith("ERROR:"))fileStatus=Component.translatable("files.custommusic.publish_error").getString()+" "+(exception==null?result.substring(6):exception.getMessage());
+   else {fileStatus=Component.translatable("files.custommusic.published").getString();minecraft.keyboardHandler.setClipboard(result);
+     // New publication becomes available in the private management list.
+     publishedOffset=0;
+     if(autoPlay&&target!=null&&minecraft.screen==this){
+      var asset=ru.custommusic.media.MediaCatalog.asset(result);var computer=menu.computer();
+      if(asset!=null&&computer!=null){publishedNonce=System.nanoTime();
+       PublishedLibraryNetwork.send(new PublishedLibraryNetwork.Request(computer.id,menu.pos,
+        (file.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".mp3")?PublishedLibraryNetwork.PLAY_AUDIO:PublishedLibraryNetwork.PLAY),0,asset,target,publishedNonce));}
+     }
+     if(publishedView)fetchPublished();
+    }
+  }));
+ }
+ private void fetchPublished(){
+  var computer=menu.computer();if(computer==null)return;
+  publishedNonce=System.nanoTime();
+  PublishedLibraryNetwork.send(new PublishedLibraryNetwork.Request(computer.id,menu.pos,
+   PublishedLibraryNetwork.LIST,publishedOffset,new java.util.UUID(0,0),menu.pos,publishedNonce));
+ }
+ public static void publishedResult(PublishedLibraryNetwork.Result result){
+  if(net.minecraft.client.Minecraft.getInstance().screen instanceof ComputerScreen s)s.acceptPublished(result);
+ }
+ private void acceptPublished(PublishedLibraryNetwork.Result result){
+  var computer=menu.computer();if(computer==null||!result.computer().equals(computer.id)||result.nonce()!=publishedNonce)return;
+  if(!result.error().isEmpty()){
+   String key="files.custommusic.manage_reason."+result.error();
+   var fallback=Component.translatable("files.custommusic.manage_error").getString()+" ("+result.error()+")";
+   fileStatus=net.minecraft.client.resources.language.I18n.exists(key)?Component.translatable(key).getString():fallback;
+   return;
+  }
+  if(result.action()==PublishedLibraryNetwork.LIST||result.action()==PublishedLibraryNetwork.DELETE){
+   publishedItems=result.entries();publishedTotal=result.total();publishedOffset=result.offset();
+   if(publishedItems.stream().noneMatch(i->i.id().equals(selectedPublished)))selectedPublished=null;
+   if(result.action()==PublishedLibraryNetwork.DELETE)fileStatus=Component.translatable("files.custommusic.unpublished").getString();
+  }else if(result.action()==PublishedLibraryNetwork.PLAY||result.action()==PublishedLibraryNetwork.PLAY_AUDIO)fileStatus=Component.translatable("files.custommusic.play_started").getString();
+ }
+ private java.util.List<net.minecraft.core.BlockPos> displayTargets(){
+  var c=menu.computer();if(c==null||minecraft.level==null)return java.util.List.of();
+  // The media cable network is distinct from the AUDIO cable network used by c.devices.
+  // Reuse the loaded-only client display index, never scan whole chunks on every UI frame.
+  return MediaClientIndex.displays().stream()
+   .filter(d->!d.isRemoved()&&c.id.equals(d.computerId)&&c.getBlockPos().equals(d.computer)
+      &&"connected".equals(d.route)&&d.enabled)
+   .map(DisplayEntity::getBlockPos).sorted(java.util.Comparator.comparingLong(net.minecraft.core.BlockPos::asLong)).toList();
+ }
+ private void managePublished(int action){
+  var c=menu.computer();if(c==null||selectedPublished==null)return;
+  var targets=displayTargets();
+  if(action==PublishedLibraryNetwork.PLAY&&targets.isEmpty()){
+   fileStatus=Component.translatable("files.custommusic.no_display").getString();return;
+  }
+  if(action==PublishedLibraryNetwork.DELETE&&!selectedPublished.equals(confirmUnpublish)){
+   confirmUnpublish=selectedPublished;fileStatus=Component.translatable("files.custommusic.confirm_unpublish").getString();return;
+  }
+  confirmUnpublish=null;publishedNonce=System.nanoTime();
+  var target=action==PublishedLibraryNetwork.PLAY?targets.get(Math.floorMod(targetIndex,targets.size())):action==PublishedLibraryNetwork.PLAY_AUDIO?c.selectedSource:menu.pos;
+  if(target==null){fileStatus=Component.translatable("files.custommusic.no_audio_source").getString();return;}
+  PublishedLibraryNetwork.send(new PublishedLibraryNetwork.Request(c.id,menu.pos,action,publishedOffset,selectedPublished,target,publishedNonce));
+ }
+ private void renderPublished(GuiGraphics g,DesktopWindow w){
+  int x=w.x+10,y=w.y+27,usable=w.w-20;
+  button(g,w,x,y,Math.min(120,usable/2),Component.translatable("files.custommusic.back_files").getString(),()->publishedView=false);
+  g.drawString(font,Component.translatable("files.custommusic.my_publications",publishedTotal),x,y+23,DesktopUi.ACCENT,false);
+  int rows=Math.max(1,Math.min(6,(w.h-166)/18));int listY=y+38;
+  for(int i=0;i<rows&&i<publishedItems.size();i++){
+   var item=publishedItems.get(i);int line=listY+i*18;
+   boolean selected=item.id().equals(selectedPublished);
+   g.fill(x,line,x+usable,line+17,selected?0xffc9dfe9:(i%2==0?0xffe6ecf3:0xfff4f6f9));
+   g.drawString(font,font.plainSubstrByWidth((item.audio()?"♪ ":"▣ ")+item.title(),usable-12),x+4,line+4,DesktopUi.INK,false);
+   hits.add(new Hit(w,x,line,usable,17,()->{selectedPublished=item.id();confirmUnpublish=null;}));
+  }
+  int controls=listY+rows*18+2;
+  button(g,w,x,controls,37,"<",()->{publishedOffset=Math.max(0,publishedOffset-6);fetchPublished();});
+  g.drawString(font,(publishedTotal==0?0:publishedOffset+1)+"-"+Math.min(publishedTotal,publishedOffset+publishedItems.size())+" / "+publishedTotal,x+43,controls+5,DesktopUi.MUTED,false);
+  button(g,w,x+usable-39,controls,39,">",()->{if(publishedOffset+6<publishedTotal){publishedOffset+=6;fetchPublished();}});
+  var targets=displayTargets();if(!targets.isEmpty())targetIndex=Math.floorMod(targetIndex,targets.size());
+  boolean audio=publishedItems.stream().anyMatch(i->i.id().equals(selectedPublished)&&i.audio());
+  int selectY=controls+23;
+  button(g,w,x,selectY,31,"<",()->{if(audio)command(15);else targetIndex=Math.max(0,targetIndex-1);});
+  var musicPos=menu.computer()==null?null:menu.computer().selectedSource;
+  String target=audio?(musicPos==null?Component.translatable("files.custommusic.no_audio_source").getString():
+    Component.translatable("files.custommusic.audio_source",musicPos.getX(),musicPos.getY(),musicPos.getZ()).getString()):
+    (targets.isEmpty()?Component.translatable("files.custommusic.no_display").getString():
+    Component.translatable("files.custommusic.target",targets.get(targetIndex).getX(),targets.get(targetIndex).getY(),targets.get(targetIndex).getZ()).getString());
+  g.drawString(font,font.plainSubstrByWidth(target,usable-74),x+35,selectY+5,0xff347866,false);
+  button(g,w,x+usable-33,selectY,33,">",()->{if(audio)command(15);else if(!targets.isEmpty())targetIndex=(targetIndex+1)%targets.size();});
+  int half=(usable-4)/2;
+  button(g,w,x,selectY+23,half,Component.translatable(audio?"files.custommusic.play_audio":"files.custommusic.play_on_display").getString(),()->managePublished(audio?PublishedLibraryNetwork.PLAY_AUDIO:PublishedLibraryNetwork.PLAY));
+  button(g,w,x+half+4,selectY+23,half,Component.translatable("files.custommusic.unpublish").getString(),()->managePublished(PublishedLibraryNetwork.DELETE));
+  if(!fileStatus.isBlank())g.drawString(font,font.plainSubstrByWidth(fileStatus,usable),x,selectY+46,DesktopUi.ACCENT,false);
+ }
+ private void importFile(){if(fileBusy||drive==null)return;fileBusy=true;fileStatus=Component.translatable("files.custommusic.choosing").getString();String folder=fileFolder;MediaFilePicker.choose(path->{fileBusy=false;if(path!=null)fileTask(()->drive.importLocal(folder,path));else fileStatus="";});}
+
+ private record PathCopy(java.nio.file.Path source,String folder){}
+ private void openSelectedFile(){
+  if(drive==null||fileSelection.isEmpty())return;
+  try{
+   var path=drive.file(fileFolder,fileSelection);
+   if(fileSelection.toLowerCase(java.util.Locale.ROOT).endsWith(".mp3")){
+    launch(App.MUSIC);VideoSessions.playMusicFile(menu.computer(),path);fileStatus=Component.translatable("files.custommusic.audio_started").getString();
+   }else if(fileSelection.toLowerCase(java.util.Locale.ROOT).endsWith(".txt")){
+    if(java.nio.file.Files.size(path)>8192){fileStatus="Text preview limited to 8 KiB";return;}
+    String text=java.nio.file.Files.readString(path);fileStatus=text.replace('\n',' ').replace('\r',' ').substring(0,Math.min(100,text.length()));
+   }else{minecraft.keyboardHandler.setClipboard(path.toString());fileStatus=Component.translatable("files.custommusic.path_copied").getString();}
+  }catch(Exception ex){fileStatus=ex.getMessage();}
+ }
+ private void renderFiles(GuiGraphics g,DesktopWindow w,int mx,int my){
+  if(publishedView){renderPublished(g,w);return;}
+  int x=w.x+10,y=w.y+27,usable=w.w-20;
+  button(g,w,x,y-2,Math.min(130,usable-130),Component.translatable("storage.custommusic.title").getString(),this::openServerStorage);
+  button(g,w,x+Math.max(0,usable-124),y-2,124,Component.translatable("files.custommusic.my_publications_button").getString(),()->{publishedView=true;publishedOffset=0;fetchPublished();});
+  String folder=fileFolder.isEmpty()?"/":("/"+fileFolder);
+  g.drawString(font,font.plainSubstrByWidth(folder,usable-44),x,y+13,DesktopUi.INK,false);
+  button(g,w,x+usable-42,y+11,42,"..",()->{
+   if(fileFolder.contains("/"))fileFolder=fileFolder.substring(0,fileFolder.lastIndexOf('/'));
+   else fileFolder="";fileSelection="";filePage=0;refreshFiles();
+  });
+  fileName.setX(x);fileName.setY(y+35);fileName.setWidth(usable);fileName.render(g,mx,my,0);
+  int half=(usable-4)/2;
+  button(g,w,x,y+54,half,Component.translatable("files.custommusic.mkdir").getString(),()->{
+   String folderAtStart=fileFolder,name=fileName.getValue();fileTask(()->{drive.mkdir(folderAtStart,name);return null;});
+  });
+  button(g,w,x+half+4,y+54,half,Component.translatable("files.custommusic.rename").getString(),()->{
+   String folderAtStart=fileFolder,oldName=fileSelection,newName=fileName.getValue();
+   if(!oldName.isEmpty())fileTask(()->{drive.rename(folderAtStart,oldName,newName);return null;});
+  });
+  fileUrl.setX(x);fileUrl.setY(y+78);fileUrl.setWidth(usable);fileUrl.render(g,mx,my,0);
+  button(g,w,x,y+97,half,Component.translatable("files.custommusic.import").getString(),this::importFile);
+  button(g,w,x+half+4,y+97,half,Component.translatable("files.custommusic.download").getString(),()->{
+   String folderAtStart=fileFolder,url=fileUrl.getValue();fileTask(()->drive.download(folderAtStart,url));
+  });
+  int listY=y+123,rows=filePageSize();
+  for(int i=0;i<rows;i++){
+   int index=filePage*rows+i;if(index>=fileRows.size())break;
+   var item=fileRows.get(index);int line=listY+i*18;
+   boolean selected=item.name().equals(fileSelection);
+   g.fill(x,line,x+usable,line+17,selected?0xffc9dfe9:(i%2==0?0xffe6ecf3:0xfff4f6f9));
+   g.drawString(font,font.plainSubstrByWidth((item.directory()?"[+] ":"[ ] ")+item.name(),usable-60),x+4,line+4,DesktopUi.INK,false);
+   if(!item.directory())g.drawString(font,Math.max(1,item.bytes()/1024)+"K",x+usable-42,line+4,DesktopUi.MUTED,false);
+   hits.add(new Hit(w,x,line,usable,17,()->{
+    if(item.directory()){
+     confirmDelete="";fileFolder=fileFolder.isEmpty()?item.name():fileFolder+"/"+item.name();fileSelection="";filePage=0;refreshFiles();
+    }else{confirmDelete="";fileSelection=item.name();fileName.setValue(item.name());}
+   }));
+  }
+  int controls=listY+rows*18+2;
+  button(g,w,x,controls,35,"<",()->filePage=Math.max(0,filePage-1));
+  g.drawString(font,(filePage+1)+"/"+Math.max(1,(fileRows.size()+rows-1)/rows),x+42,controls+5,DesktopUi.MUTED,false);
+  button(g,w,x+75,controls,38,">",()->filePage=Math.min(Math.max(0,(fileRows.size()-1)/rows),filePage+1));
+  button(g,w,x+116,controls,Math.max(35,(usable-124)/2),Component.translatable("files.custommusic.open").getString(),this::openSelectedFile);
+  button(g,w,x+120+Math.max(35,(usable-124)/2),controls,Math.max(35,(usable-124)/2),Component.translatable("files.custommusic.delete").getString(),()->{
+   String folderAtStart=fileFolder,name=fileSelection;
+   if(name.isEmpty())return;
+   if(!name.equals(confirmDelete)){confirmDelete=name;fileStatus=Component.translatable("files.custommusic.confirm_delete").getString();return;}
+   confirmDelete="";fileTask(()->{drive.delete(folderAtStart,name);return null;});
+  });
+  button(g,w,x,controls+23,half,Component.translatable("files.custommusic.publish").getString(),this::publishSelected);
+  button(g,w,x+half+4,controls+23,half,Component.translatable("files.custommusic.publish_play").getString(),()->publishSelected(true));
+  if(!fileStatus.isBlank())g.drawString(font,font.plainSubstrByWidth(fileStatus,usable),x,controls+44,DesktopUi.ACCENT,false);
+ }
+ private void saveHome(){var c=menu.computer();if(c==null||!c.canSettings(minecraft.player)){notice=tr("permission").getString();return;}try{String url=BrowserScreenBridge.normalize(home.getValue());if(url.length()>256)throw new IllegalArgumentException(ru.custommusic.Texts.tr("legacy.custommusic.m080"));Network.send(Network.packet(8,menu.pos,"",url,0,new byte[0]));notice=tr("saved").getString();}catch(IllegalArgumentException e){notice=e.getMessage();}} private void close(DesktopWindow w){if(w.browser!=null){if(DesktopLocalCapture.owns(w.browser)&&w.app!=App.BROWSER)command(27);if(w.app==App.VIDEO||w.app==App.MUSIC)VideoSessions.detach(w.browser);else if(w.app==App.BROWSER){w.browser.rebindClose(null);BrowserSessionCache.keep(menu.computer().id,w.browser);}else w.browser.removed();w.browser=null;}windows.remove(w);layoutDirty=true;}
+ private void closeAll(){for(var w:List.copyOf(windows))close(w);}
+ private void detachWindows(){
+  var c=menu.computer();
+  for(var w:List.copyOf(windows)){
+   if(w.browser!=null){
+    if(w.app==App.BROWSER&&c!=null&&c.powered&&c.canView(minecraft.player)){
+     if(!DesktopLocalCapture.owns(w.browser))w.browser.suspend();w.browser.rebindClose(null);BrowserSessionCache.keep(c.id,w.browser);
+    }else if(w.app==App.VIDEO||w.app==App.MUSIC)VideoSessions.detach(w.browser);
+    else w.browser.removed();
+    w.browser=null;
+   }
+   windows.remove(w);
+  }
+ }
+ @Override protected void containerTick(){super.containerTick();if(uploadFile!=null&&System.currentTimeMillis()-uploadRequestedAt>15_000){uploadFile=null;uploadPlay=false;uploadTarget=null;fileBusy=false;fileStatus=Component.translatable("files.custommusic.publish_timeout").getString();}var c=menu.computer();if(c==null){closeAll();return;}if(overlay!=null)overlay.tick();if(!c.storageSource.isEmpty())for(var w:List.copyOf(windows))if((w.app==App.VIDEO||w.app==App.MUSIC)&&w.browser!=null&&!VideoSessions.managed(w.browser)){if(w.browser!=null)VideoSessions.detach(w.browser);w.browser=null;windows.remove(w);layoutDirty=true;}ensureDesktopProfile(c);if(!c.powered&&wasPowered)closeAll();wasPowered=c.powered;if(pendingCast&&c.presenting){pendingCast=false;DesktopLocalCapture.toggleBroadcast(c);}var active=top();if(active!=null&&active.app==App.BROWSER&&!VideoSessions.autoVideo(c.id))DesktopLocalCapture.source(c,active.browser);sendLayout();for(var w:List.copyOf(windows))if(w.browser!=null&&w.app!=App.VIDEO&&w.app!=App.MUSIC){w.browser.setBrowserVisible(!w.minimized&&top()==w);w.browser.tick();}}
+ private void button(GuiGraphics g,DesktopWindow w,int x,int y,int width,String label,Runnable action){DesktopUi.box(g,x,y,width,18,0xff3a5267);g.drawString(font,font.plainSubstrByWidth(label,width-8),x+4,y+5,0xfff2f6fa,false);hits.add(new Hit(w,x,y,width,18,action));}
+ @Override public void render(GuiGraphics g,int mx,int my,float partial){
+  if(overlay!=null){overlay.render(g,mx,my,partial);return;}hits.clear();var c=menu.computer();int theme=c==null?0:c.theme;int color=theme==0?0xff263f51:theme==1?0xff293449:0xff48413c;g.fill(0,0,width,height,color);for(int y=height/2;y<height-24;y+=4){int shift=(y-height/2)/2;g.fill(width/2-shift,y,width,y+4,theme==2?0xff514940:0xff2c4a59);}g.fill(0,0,width,29,0xff1b2938);g.drawString(font,font.plainSubstrByWidth(title.getString(),Math.max(30,width-224)),8,8,0xffe9eff6,false);
+  if(c!=null&&c.powered){button(g,null,Math.max(5,width-214),3,126,Component.translatable(DesktopRelayClient.isPublishing(c.id)&&!VideoSessions.autoVideo(c.id)?"cast.custommusic.stop":"cast.custommusic.start").getString(),()->command(27));button(g,null,width-84,3,80,Component.translatable("cast.custommusic.expand").getString(),this::expandBrowser);if(DesktopRelayClient.isPublishing(c.id))g.drawString(font,Component.literal(font.plainSubstrByWidth(DesktopRelayClient.details().getString(),width-12)),6,24,0xffe9c88c,false);drawShortcuts(g,mx,my);int layer=0;for(var w:List.copyOf(windows))if(!w.minimized){g.flush();g.pose().pushPose();g.pose().translate(0,0,layer+=400);renderWindow(g,w,mx,my,partial);g.flush();g.pose().popPose();}
+  }else{g.drawCenteredString(font,tr("off"),width/2,height/2-10,0xffe9eff6);}
+  g.fill(0,height-25,width,height,0xff1b2938);button(g,null,5,height-22,65,tr(c!=null&&c.powered?"shutdown":"power").getString(),()->command(0));int bw=Math.min(34,Math.max(22,(width-138)/App.values().length));int n=0;if(c!=null&&c.powered)for(App app:App.values()){int x=75+(n++)*bw;var shortcut=shortcutFor(app);boolean hover=mx>=x&&mx<x+bw-2&&my>=height-24;if(hover)DesktopUi.box(g,x,height-23,bw-3,21,0xff3c566c);g.renderItem(shortcut.stack(),x+(bw-16)/2,height-21);if(windows.stream().anyMatch(a->a.app==app))g.fill(x+5,height-3,x+bw-7,height-1,0xff7fced6);hits.add(new Hit(null,x,height-24,bw-2,23,()->launch(app)));if(hover)g.renderTooltip(font,Component.literal(shortcut.label()),mx,my);}button(g,null,width-57,height-22,25,"?",this::openGuide);button(g,null,width-29,height-22,25,"≡",this::customize);
+
+ }
+
+ /** The menu may arrive before its block entity/update tag. Bind when the real device is available. */
+ private void ensureDesktopProfile(ComputerEntity c){if(c==null||minecraft==null||minecraft.player==null||minecraft.level==null)return;if(desktop!=null&&c.id.equals(desktopComputer))return;String server=minecraft.getCurrentServer()==null?"singleplayer:"+minecraft.level.dimension().location():minecraft.getCurrentServer().ip;String key=UUID.nameUUIDFromBytes((server+":"+minecraft.player.getUUID()+":"+c.id).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();desktop=new DesktopProfile(minecraft.gameDirectory.toPath().resolve("config/custommusic/desktops/"+key+".json"));desktopComputer=c.id;desktopPage=0;}
+ private DesktopProfile.Shortcut shortcutFor(App app){return desktop==null?new DesktopProfile.Shortcut(app.name(),"",DesktopProfile.icon(app.name()),""):desktop.rows().stream().filter(r->r.app().equals(app.name())).findFirst().orElse(new DesktopProfile.Shortcut(app.name(),"",DesktopProfile.icon(app.name()),""));}
+ private void showOverlay(net.minecraft.client.gui.screens.Screen screen){overlay=screen;var w=top();if(w!=null&&w.browser!=null)w.browser.relinquishInputFocus();overlay.init(minecraft,width,height);}
+ public void openWebWall(net.minecraft.core.BlockPos target){showOverlay(new WebControlScreen(target,()->overlay=null));}
+ public void openServerStorage(){showOverlay(new StoragePanel(menu.pos,true,()->overlay=null));}
+ public void storageReply(ServerStorageNetwork.Reply r){if(overlay instanceof StoragePanel panel)panel.receive(r);}
+ private void customize(){ensureDesktopProfile(menu.computer());if(desktop!=null)showOverlay(new DesktopShortcutScreen(desktop,()->overlay=null));}
+ private void openGuide(){var guide=new GuideScreen(()->overlay=null);showOverlay(guide);guide.openComputer();}
+ private void runShortcut(DesktopProfile.Shortcut row){if(row.app().equals("WEB"))launchBrowser(row.url());else if(row.app().equals("GUIDE"))openGuide();else try{launch(App.valueOf(row.app()));}catch(IllegalArgumentException ignored){}}
+ private void drawShortcuts(GuiGraphics g,int mx,int my){if(desktop==null)return;int cols=Math.max(1,width/78),rows=Math.max(1,(height-75)/64),per=cols*rows;var list=desktop.rows();desktopPage=Math.clamp(desktopPage,0,Math.max(0,(list.size()-1)/per));for(int n=0;n<per&&desktopPage*per+n<list.size();n++){var row=list.get(desktopPage*per+n);int x=8+(n/rows)*78,y=39+(n%rows)*64;boolean hover=mx>=x&&mx<x+70&&my>=y&&my<y+59;if(hover)DesktopUi.box(g,x,y,70,59,0x403da7ba);DesktopUi.box(g,x+17,y+2,36,34,0xffedf1f5);g.renderItem(row.stack(),x+27,y+11);String label=font.plainSubstrByWidth(row.label(),68);g.drawString(font,label,x+(70-font.width(label))/2,y+42,0xffeff5fa,true);hits.add(new Hit(null,x,y,70,59,()->runShortcut(row)));}if(list.size()>per){button(g,null,width-66,height-47,28,"←",()->desktopPage=Math.max(0,desktopPage-1));button(g,null,width-34,height-47,28,"→",()->desktopPage++);}}
+ public void returnBrowser(App app,BrowserScreen browser){var c=menu.computer();if(c!=null)BrowserSessionCache.take(c.id);var w=new DesktopWindow(app,8,30,width-16,height-58);clamp(w);windows.add(w);w.browser=browser;browser.rebindClose(()->close(w));browser.init(minecraft,w.w-8,w.h-26);browser.setBrowserVisible(true);selectPresentation(app);}
+
+ private void expandBrowser(){var w=top();if(w==null||w.browser==null){launch(App.BROWSER);w=top();}if(w==null||w.browser==null)return;var browser=w.browser;var app=w.app;var c=menu.computer();browser.rebindClose(null);minecraft.setScreen(new ExpandedBrowserScreen(this,app,browser));}
  private void renderWindow(GuiGraphics g,DesktopWindow w,int mx,int my,float partial){
-  StudioUi.frame(g,w.x,w.y,w.w,w.h);g.drawString(font,tr("app."+w.app.name().toLowerCase()),w.x+9,w.y+7,StudioUi.INK,false);g.drawString(font,"_",w.x+w.w-31,w.y+5,StudioUi.COPPER,false);g.drawString(font,"×",w.x+w.w-15,w.y+5,StudioUi.RED,false);g.fill(w.x+w.w-7,w.y+w.h-7,w.x+w.w-3,w.y+w.h-3,StudioUi.COPPER);
+  DesktopUi.panel(g,w.x,w.y,w.w,w.h,DesktopUi.SURFACE);g.fill(w.x+2,w.y+2,w.x+w.w-2,w.y+22,0xffdce4ed);g.drawString(font,Component.literal(shortcutFor(w.app).label()),w.x+9,w.y+7,DesktopUi.INK,false);g.drawString(font,"_",w.x+w.w-31,w.y+5,DesktopUi.ACCENT,false);g.drawString(font,"×",w.x+w.w-15,w.y+5,StudioUi.RED,false);g.fill(w.x+w.w-7,w.y+w.h-7,w.x+w.w-3,w.y+w.h-3,DesktopUi.ACCENT);
   int x=w.x+10,y=w.y+28,usable=w.w-20;
   g.enableScissor(w.x+4,w.y+22,w.x+w.w-4,w.y+w.h-4);
-  if(w.app==App.BROWSER&&w.browser!=null){g.pose().pushPose();g.pose().translate(w.x+4,w.y+22,0);w.browser.render(g,mx-w.x-4,my-w.y-22,partial);g.pose().popPose();}
-  else if(w.app==App.MUSIC){var c=menu.computer();String title=c==null?"":c.music.getString("Title");g.drawString(font,font.plainSubstrByWidth(title.isEmpty()?tr(c!=null&&c.music.contains("Volume")?"empty_disc":"no_source").getString():title,usable),x,y,StudioUi.GREEN,false);boolean playing=c!=null&&c.music.getBoolean("Playing");g.drawString(font,tr(playing?"playing":"paused"),x,y+18,StudioUi.MUTED,false);int small=(usable-8)/3;button(g,w,x,y+40,small,"|<",()->command(11));button(g,w,x+small+4,y+40,small,tr("pause").getString(),()->command(10));button(g,w,x+2*(small+4),y+40,small,">|",()->command(12));button(g,w,x,y+63,(usable-4)/2,tr("rewind").getString(),()->command(16));button(g,w,x+(usable+4)/2,y+63,(usable-4)/2,tr("forward").getString(),()->command(17));button(g,w,x,y+86,small,"−",()->command(13));g.drawString(font,tr("volume",c==null?0:c.music.getInt("Volume")),x+small+6,y+91,StudioUi.INK,false);button(g,w,x+2*(small+4),y+86,small,"+",()->command(14));button(g,w,x,y+109,small,"−",()->command(18));g.drawString(font,tr("bass",c==null?0:c.music.getInt("Bass")),x+small+6,y+114,StudioUi.INK,false);button(g,w,x+2*(small+4),y+109,small,"+",()->command(19));button(g,w,x,y+132,usable,tr("next_source").getString(),()->command(15));}
-  else if(w.app==App.DEVICES){var c=menu.computer();int count=c==null?0:c.devices.size(),rows=Math.max(1,(w.h-80)/18);devicePage=Math.clamp(devicePage,0,Math.max(0,(count-1)/rows));g.drawString(font,tr("devices",count),x,y,StudioUi.GREEN,false);for(int i=0;i<rows&&devicePage*rows+i<count;i++){var row=c.devices.getCompound(devicePage*rows+i);var pos=net.minecraft.core.BlockPos.of(row.getLong("Pos"));String label=Component.translatable(row.getString("Name")).getString()+"  "+pos.getX()+", "+pos.getY()+", "+pos.getZ();g.drawString(font,font.plainSubstrByWidth(label,usable),x,y+19+i*18,StudioUi.INK,false);}button(g,w,x,w.y+w.h-25,40,"<",()->devicePage=Math.max(0,devicePage-1));button(g,w,x+44,w.y+w.h-25,usable-88,tr("refresh").getString(),()->command(1));button(g,w,x+usable-40,w.y+w.h-25,40,">",()->devicePage++);}
-  else if(w.app==App.SETTINGS){g.drawString(font,tr("home"),x,y,StudioUi.INK,false);home.setX(x);home.setY(y+17);home.setWidth(usable);home.render(g,mx,my,partial);button(g,w,x,y+42,usable,tr("save").getString(),this::saveHome);button(g,w,x,y+68,usable,tr("theme").getString(),()->command(2));if(!notice.isEmpty())g.drawString(font,font.plainSubstrByWidth(notice,usable),x,y+91,StudioUi.GREEN,false);g.drawWordWrap(font,tr("local_browser"),x,y+107,usable,StudioUi.MUTED);}
-  else if(w.app==App.VIDEO){g.drawWordWrap(font,tr("future_video"),x,y,usable,StudioUi.MUTED);g.drawWordWrap(font,tr("video_interface"),x,y+55,usable,StudioUi.GREEN);}
+  if(w.browser!=null){g.pose().pushPose();g.pose().translate(w.x+4,w.y+22,0);w.browser.render(g,mx-w.x-4,my-w.y-22,partial);g.pose().popPose();}
+  else if(w.app==App.SYSTEM){var c=menu.computer();String title=c==null?"":c.music.getString("Title");g.drawString(font,font.plainSubstrByWidth(title.isEmpty()?tr(c!=null&&c.music.contains("Volume")?"empty_disc":"no_source").getString():title,usable),x,y,0xff347866,false);boolean playing=c!=null&&c.music.getBoolean("Playing");g.drawString(font,tr(playing?"playing":"paused"),x,y+18,DesktopUi.MUTED,false);int small=(usable-8)/3;button(g,w,x,y+40,small,"|<",()->command(11));button(g,w,x+small+4,y+40,small,Component.translatable("shared.custommusic.play").getString(),()->command(24));button(g,w,x+2*(small+4),y+40,small,">|",()->command(12));button(g,w,x,y+63,(usable-4)/2,tr("rewind").getString(),()->command(16));button(g,w,x+(usable+4)/2,y+63,(usable-4)/2,tr("forward").getString(),()->command(17));button(g,w,x,y+86,small,"−",()->command(13));g.drawString(font,tr("volume",c==null?0:c.music.getInt("Volume")),x+small+6,y+91,DesktopUi.INK,false);button(g,w,x+2*(small+4),y+86,small,"+",()->command(14));button(g,w,x,y+109,small,"−",()->command(18));g.drawString(font,tr("bass",c==null?0:c.music.getInt("Bass")),x+small+6,y+114,DesktopUi.INK,false);button(g,w,x+2*(small+4),y+109,small,"+",()->command(19));button(g,w,x,y+132,small,Component.translatable("shared.custommusic.pause").getString(),()->command(25));button(g,w,x+small+4,y+132,small,Component.translatable("shared.custommusic.stop").getString(),()->command(26));button(g,w,x+2*(small+4),y+132,small,tr(c==null||!c.music.contains("Volume")?"refresh":"next_source").getString(),()->command(c==null||!c.music.contains("Volume")?1:15));}
+  else if(w.app==App.DEVICES){var c=menu.computer();int count=c==null?0:c.devices.size(),rows=Math.max(1,(w.h-80)/18);devicePage=Math.clamp(devicePage,0,Math.max(0,(count-1)/rows));g.drawString(font,tr("devices",count),x,y,0xff347866,false);for(int i=0;i<rows&&devicePage*rows+i<count;i++){var row=c.devices.getCompound(devicePage*rows+i);var pos=net.minecraft.core.BlockPos.of(row.getLong("Pos"));String label=Component.translatable(row.getString("Name")).getString()+"  "+pos.getX()+", "+pos.getY()+", "+pos.getZ();g.drawString(font,font.plainSubstrByWidth(label,usable),x,y+19+i*18,DesktopUi.INK,false);}button(g,w,x,w.y+w.h-25,40,"<",()->devicePage=Math.max(0,devicePage-1));button(g,w,x+44,w.y+w.h-25,usable-88,tr("refresh").getString(),()->command(1));button(g,w,x+usable-40,w.y+w.h-25,40,">",()->devicePage++);}
+  else if(w.app==App.SETTINGS){g.drawString(font,tr("home"),x,y,DesktopUi.INK,false);home.setX(x);home.setY(y+17);home.setWidth(usable);home.render(g,mx,my,partial);button(g,w,x,y+42,usable,tr("save").getString(),this::saveHome);button(g,w,x,y+68,usable,tr("theme").getString(),()->command(2));if(!notice.isEmpty())g.drawString(font,font.plainSubstrByWidth(notice,usable),x,y+91,0xff347866,false);}
+  else if(w.app==App.FILES){renderFiles(g,w,mx,my);}
+  else if(w.app==App.VIDEO){g.drawWordWrap(font,tr("future_video"),x,y,usable,DesktopUi.MUTED);g.drawWordWrap(font,tr("video_interface"),x,y+55,usable,0xff347866);}
   g.disableScissor();
  }
  private DesktopWindow under(double x,double y){for(int i=windows.size()-1;i>=0;i--)if(windows.get(i).contains(x,y))return windows.get(i);return null;}
- @Override public boolean mouseClicked(double x,double y,int b){
+ @Override public boolean mouseClicked(double x,double y,int b){if(overlay!=null)return overlay.mouseClicked(x,y,b);if(b==1&&under(x,y)==null){customize();return true;}
   if(y>=height-23){for(int i=hits.size()-1;i>=0;i--){var h=hits.get(i);if(h.window==null&&h.contains(x,y)){h.action.run();return true;}}return true;}
-  DesktopWindow w=under(x,y);if(w!=null){windows.remove(w);windows.add(w);if(y<w.y+22){if(x>=w.x+w.w-21){close(w);return true;}if(x>=w.x+w.w-40){w.minimized=true;return true;}dragging=w;grabX=x-w.x;grabY=y-w.y;return true;}if(x>w.x+w.w-12&&y>w.y+w.h-12){resizing=w;return true;}if(w.browser!=null)return w.browser.mouseClicked(x-w.x-4,y-w.y-22,b);if(w.app==App.SETTINGS&&home.mouseClicked(x,y,b))return true;for(int i=hits.size()-1;i>=0;i--){var h=hits.get(i);if(h.window==w&&h.contains(x,y)){h.action.run();return true;}}return true;}
+  DesktopWindow w=under(x,y);if(w!=null){windows.remove(w);windows.add(w);layoutDirty=true;selectPresentation(w.app);if(y<w.y+22){if(x>=w.x+w.w-21){close(w);return true;}if(x>=w.x+w.w-40){w.minimized=true;layoutDirty=true;return true;}dragging=w;grabX=x-w.x;grabY=y-w.y;return true;}if(x>w.x+w.w-12&&y>w.y+w.h-12){resizing=w;return true;}if(w.browser!=null)return w.browser.mouseClicked(x-w.x-4,y-w.y-22,b);if(w.app==App.FILES&&!publishedView){
+    boolean nameClicked=fileName.mouseClicked(x,y,b),urlClicked=fileUrl.mouseClicked(x,y,b);
+    if(nameClicked)fileUrl.setFocused(false);
+    if(urlClicked)fileName.setFocused(false);
+    if(nameClicked||urlClicked)return true;
+    fileName.setFocused(false);fileUrl.setFocused(false);
+   }
+   if(w.app==App.SETTINGS&&home.mouseClicked(x,y,b))return true;for(int i=hits.size()-1;i>=0;i--){var h=hits.get(i);if(h.window==w&&h.contains(x,y)){h.action.run();return true;}}return true;}
   for(int i=hits.size()-1;i>=0;i--){var h=hits.get(i);if(h.window==null&&h.contains(x,y)){h.action.run();return true;}}return true;
  }
- @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){if(dragging!=null){dragging.x=(int)(x-grabX);dragging.y=(int)(y-grabY);clamp(dragging);return true;}if(resizing!=null){resizing.w=(int)(x-resizing.x);resizing.h=(int)(y-resizing.y);clamp(resizing);return true;}var w=under(x,y);return w!=null&&w.browser!=null&&w.browser.mouseDragged(x-w.x-4,y-w.y-22,b,dx,dy);}
- @Override public boolean mouseReleased(double x,double y,int b){dragging=null;if(resizing!=null&&resizing.browser!=null)resizing.browser.init(minecraft,resizing.w-8,resizing.h-26);resizing=null;var w=under(x,y);if(w!=null&&w.browser!=null)return w.browser.mouseReleased(x-w.x-4,y-w.y-22,b);return true;}
- @Override public void mouseMoved(double x,double y){var w=under(x,y);if(w!=null&&w.browser!=null)w.browser.mouseMoved(x-w.x-4,y-w.y-22);}
- @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){var w=under(x,y);return w!=null&&w.browser!=null&&w.browser.mouseScrolled(x-w.x-4,y-w.y-22,horizontal,vertical);}
+ @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){if(overlay!=null)return overlay.mouseDragged(x,y,b,dx,dy);if(dragging!=null){layoutDirty=true;dragging.x=(int)(x-grabX);dragging.y=(int)(y-grabY);clamp(dragging);return true;}if(resizing!=null){layoutDirty=true;resizing.w=(int)(x-resizing.x);resizing.h=(int)(y-resizing.y);clamp(resizing);return true;}var w=under(x,y);return w!=null&&w.browser!=null&&w.browser.mouseDragged(x-w.x-4,y-w.y-22,b,dx,dy);}
+ @Override public boolean mouseReleased(double x,double y,int b){if(overlay!=null)return overlay.mouseReleased(x,y,b);dragging=null;sendLayout(true);if(resizing!=null&&resizing.browser!=null)resizing.browser.init(minecraft,resizing.w-8,resizing.h-26);resizing=null;var w=under(x,y);if(w!=null&&w.browser!=null)return w.browser.mouseReleased(x-w.x-4,y-w.y-22,b);return true;}
+ @Override public void mouseMoved(double x,double y){if(overlay!=null){overlay.mouseMoved(x,y);return;}var w=under(x,y);if(w!=null&&w.browser!=null)w.browser.mouseMoved(x-w.x-4,y-w.y-22);}
+ @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){if(overlay!=null)return overlay.mouseScrolled(x,y,horizontal,vertical);var w=under(x,y);return w!=null&&w.browser!=null&&w.browser.mouseScrolled(x-w.x-4,y-w.y-22,horizontal,vertical);}
  private DesktopWindow top(){for(int i=windows.size()-1;i>=0;i--)if(!windows.get(i).minimized)return windows.get(i);return null;}
- @Override public boolean keyPressed(int key,int scan,int mods){var w=top();if(w!=null&&w.browser!=null)return w.browser.keyPressed(key,scan,mods);if(w!=null&&w.app==App.SETTINGS&&home.isFocused()&&key!=256)return home.keyPressed(key,scan,mods)||home.canConsumeInput();if(key==256&&w!=null){close(w);return true;}return super.keyPressed(key,scan,mods);}
- @Override public boolean keyReleased(int key,int scan,int mods){var w=top();return w!=null&&w.browser!=null&&w.browser.keyReleased(key,scan,mods);}
- @Override public boolean charTyped(char c,int mods){var w=top();if(w!=null&&w.browser!=null)return w.browser.charTyped(c,mods);return w!=null&&w.app==App.SETTINGS&&home.charTyped(c,mods);}
+ @Override public boolean keyPressed(int key,int scan,int mods){if(overlay!=null)return overlay.keyPressed(key,scan,mods);var w=top();if(w!=null&&w.browser!=null)return w.browser.keyPressed(key,scan,mods);if(w!=null&&w.app==App.FILES&&!publishedView&&key!=256){if(fileName.isFocused())return fileName.keyPressed(key,scan,mods)||fileName.canConsumeInput();if(fileUrl.isFocused())return fileUrl.keyPressed(key,scan,mods)||fileUrl.canConsumeInput();}
+  if(w!=null&&w.app==App.SETTINGS&&home.isFocused()&&key!=256)return home.keyPressed(key,scan,mods)||home.canConsumeInput();if(key==256&&w!=null){close(w);return true;}return super.keyPressed(key,scan,mods);}
+ @Override public boolean keyReleased(int key,int scan,int mods){if(overlay!=null)return overlay.keyReleased(key,scan,mods);var w=top();return w!=null&&w.browser!=null&&w.browser.keyReleased(key,scan,mods);}
+ @Override public boolean charTyped(char c,int mods){if(overlay!=null)return overlay.charTyped(c,mods);var w=top();if(w!=null&&w.browser!=null)return w.browser.charTyped(c,mods);return w!=null&&((w.app==App.FILES&&!publishedView&&(fileName.isFocused()?fileName.charTyped(c,mods):fileUrl.isFocused()&&fileUrl.charTyped(c,mods)))||(w.app==App.SETTINGS&&home.charTyped(c,mods)));}
  @Override public boolean isPauseScreen(){return false;}
- @Override public void removed(){closeAll();super.removed();}
+ @Override public void removed(){MouseCaptureGuard.arm();sendLayout(true);DesktopLocalCapture.screenClosed();detachWindows();super.removed();}
 }

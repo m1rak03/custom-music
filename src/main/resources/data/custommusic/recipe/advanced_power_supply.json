@@ -1,0 +1,40 @@
+{
+  "type": "custommusic:engineering",
+  "category": "computers",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:copper_block"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone_block"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:blaze_rod"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:amethyst_shard"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "custommusic:advanced_power_supply",
+    "count": 1
+  }
+}

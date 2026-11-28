@@ -70,8 +70,8 @@
     }
   ],
   "textures": {
-    "particle": "custommusic:block/copper_side",
-    "cable": "custommusic:block/copper_side"
+    "particle": "custommusic:block/audio_cable",
+    "cable": "custommusic:block/audio_cable"
   },
   "parent": "minecraft:block/block"
 }

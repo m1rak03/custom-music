@@ -63,12 +63,20 @@ public final class AudioNetworks {
         }
         if(refreshWireless(level,s,!affected.isEmpty())){s.graph.invalidate();affected.addAll(s.graph.allNodes());}
         Set<BlockPos> speakers=new HashSet<>();
-        for(BlockPos pos:affected)if(s.graph.kind(pos)==CableGraph.Kind.SPEAKER)speakers.add(pos);
+        for(BlockPos pos:affected)if(routedDevice(level,s,pos))speakers.add(pos);
         for(BlockPos source:s.sourceChanges)speakers.addAll(s.subscribers.getOrDefault(source,Set.of()));s.sourceChanges.clear();
         for(BlockPos pos:speakers)if(level.hasChunkAt(pos)&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker)route(level,s,speaker);
+        // Server-authoritative headsets: transmitter binds to a source from its cable component.
+        // No MP3 bytes, local file names or headset profiles are sent with this block update.
+        for(var node:s.graph.allNodes())if(level.hasChunkAt(node)&&level.getBlockEntity(node) instanceof WirelessEntity tx&&tx.transmitter()){
+            BlockPos source=null;
+            if(!tx.headphones.isEmpty()){var network=s.graph.component(node);if(!network.overflow())source=network.nodes().stream().filter(n->s.graph.kind(n)==CableGraph.Kind.SOURCE&&level.hasChunkAt(n)&&level.getBlockEntity(n) instanceof MusicEntity).sorted(Comparator.comparingLong(BlockPos::asLong)).findFirst().orElse(null);}
+            tx.setHeadphonesSource(source);
+        }
         // Drop subscriptions for devices no longer indexed (including unloaded chunks).
-        for(var set:s.subscribers.values())set.removeIf(p->s.graph.kind(p)!=CableGraph.Kind.SPEAKER);s.subscribers.values().removeIf(Set::isEmpty);s.unloaded.clear();
+        for(var set:s.subscribers.values())set.removeIf(p->!routedDevice(level,s,p));s.subscribers.values().removeIf(Set::isEmpty);s.unloaded.clear();
     }
+    private static boolean routedDevice(ServerLevel l,State s,BlockPos p){return s.graph.kind(p)==CableGraph.Kind.SPEAKER||s.graph.kind(p)==CableGraph.Kind.RELAY&&l.hasChunkAt(p)&&l.getBlockEntity(p) instanceof SpeakerEntity e&&e.equipment()==AudioEquipment.DJ;}
     private static void route(ServerLevel level,State s,SpeakerEntity speaker){
         var component=s.graph.component(speaker.getBlockPos());List<BlockPos> sources=component.nodes().stream().filter(p->s.graph.kind(p)==CableGraph.Kind.SOURCE).sorted(Comparator.comparingLong(BlockPos::asLong)).toList();
         BlockPos selected=null;String status=component.overflow()?"too_large":!speaker.autoConnect?"unlinked":sources.isEmpty()?"no_source":"connected";
@@ -87,9 +95,20 @@ public final class AudioNetworks {
         if(!force&&s.dirty.isEmpty()&&s.chunkChanges.isEmpty()&&level.getGameTime()%20!=0)return false;
         List<WirelessEntity> devices=s.graph.allNodes().stream().filter(p->s.graph.kind(p)==CableGraph.Kind.RELAY&&!s.unloaded.contains(ChunkPos.asLong(p.getX()>>4,p.getZ()>>4))&&level.hasChunkAt(p)).map(level::getBlockEntity).filter(WirelessEntity.class::isInstance).map(WirelessEntity.class::cast).toList();
         Map<BlockPos,Set<BlockPos>> edges=new HashMap<>();
-        for(var rx:devices)if(!rx.transmitter()&&rx.bound!=null&&rx.owner!=null)for(var tx:devices)if(tx.transmitter()&&rx.bound.equals(tx.network)&&rx.owner.equals(tx.owner)){
+        for(var rx:devices)if(!rx.transmitter()&&rx.bound!=null)for(var tx:devices)if(tx.transmitter()&&rx.bound.equals(tx.network)){
             double distance=ru.custommusic.compat.MovingAudio.worldPosition(level,rx.getBlockPos()).distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(level,tx.getBlockPos()));
             if(distance<=tx.range*tx.range){edges.computeIfAbsent(rx.getBlockPos(),k->new HashSet<>()).add(tx.getBlockPos());edges.computeIfAbsent(tx.getBlockPos(),k->new HashSet<>()).add(rx.getBlockPos());}
         }
         if(edges.equals(s.wireless))return false;s.wireless.clear();s.wireless.putAll(edges);return true;
-    }    public static void group(SpeakerEntity control,java.util.function.Consumer<SpeakerEntity> action){if(!(control.getLevel() instanceof ServerLevel level))return;flush(level);State s=state(level);var component=s.graph.component(control.getBlockPos());if(component.overflow())return;for(var pos:component.nodes())if(level.hasChunkAt(pos)&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker&&speaker!=control&&speaker.equipment().emits()){action.accept(speaker);speaker.sync();}} public static void transport(SpeakerEntity control,int action){if(!(control.getLevel() instanceof ServerLevel level))return;flush(level);State s=state(level);var c=s.graph.component(control.getBlockPos());if(c.overflow())return;var music=c.nodes().stream().filter(p->s.graph.kind(p)==CableGraph.Kind.SOURCE&&level.hasChunkAt(p)).map(level::getBlockEntity).filter(MusicEntity.class::isInstance).map(MusicEntity.class::cast).toList();boolean play=music.stream().noneMatch(m->m.playing);for(var m:music)if(action!=0||m.playing!=play)m.action(action,0);} public static java.util.List<BlockPos> connectedDevices(ServerLevel level,BlockPos pos){flush(level);State s=state(level);var c=s.graph.component(pos);if(c.overflow())return java.util.List.of();return c.nodes().stream().filter(p->s.graph.kind(p)!=CableGraph.Kind.CABLE&&level.hasChunkAt(p)).sorted(java.util.Comparator.comparingLong(BlockPos::asLong)).toList();}}
+    }    public static void group(SpeakerEntity control,java.util.function.Consumer<SpeakerEntity> action){if(!(control.getLevel() instanceof ServerLevel level))return;flush(level);State s=state(level);var component=s.graph.component(control.getBlockPos());if(component.overflow())return;for(var pos:component.nodes())if(level.hasChunkAt(pos)&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker&&speaker!=control&&speaker.equipment().emits()){action.accept(speaker);speaker.sync();}} public static void transport(SpeakerEntity control,int action){if(!(control.getLevel() instanceof ServerLevel level))return;flush(level);State s=state(level);var c=s.graph.component(control.getBlockPos());if(c.overflow())return;var music=c.nodes().stream().filter(p->s.graph.kind(p)==CableGraph.Kind.SOURCE&&level.hasChunkAt(p)).map(level::getBlockEntity).filter(MusicEntity.class::isInstance).map(MusicEntity.class::cast).toList();boolean play=music.stream().noneMatch(m->m.playing);for(var m:music)if(action!=0||m.playing!=play)m.action(action,0);} public static void stopPublished(ServerLevel level,UUID asset){
+        State s=STATES.get(level);if(s==null)return;
+        for(var pos:s.graph.allNodes())if(level.hasChunkAt(pos)&&level.getBlockEntity(pos) instanceof MusicEntity music
+          &&asset.toString().equals(DiscData.id(music.getItem(music.selected)))){
+            music.playing=false;music.offsetMs=0;
+            for(int slot=0;slot<music.getContainerSize();slot++)if(asset.toString().equals(DiscData.id(music.getItem(slot)))){
+                DiscData.clear(music.getItem(slot));
+            }
+            music.changed();
+        }
+    }
+    public static java.util.List<BlockPos> connectedDevices(ServerLevel level,BlockPos pos){flush(level);State s=state(level);var c=s.graph.component(pos);if(c.overflow())return java.util.List.of();return c.nodes().stream().filter(p->s.graph.kind(p)!=CableGraph.Kind.CABLE&&level.hasChunkAt(p)).sorted(java.util.Comparator.comparingLong(BlockPos::asLong)).toList();}}

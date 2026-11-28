@@ -1,0 +1,40 @@
+{
+  "type": "custommusic:engineering",
+  "category": "audio",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:chassis"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:coil"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:comparator"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:quartz"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "custommusic:dj_controller",
+    "count": 1
+  }
+}

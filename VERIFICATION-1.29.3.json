@@ -1,0 +1,67 @@
+{
+  "version": "1.29.3",
+  "artifact": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\outputs\\custommusic-1.21.1-1.29.3.jar",
+  "bytes": 127789433,
+  "sha256": "eba81e0b6146e35e5a43deb41b1bafa022667f9ff93a107ea617da70cdb07586",
+  "build": "PASS",
+  "unitTests": [
+    {
+      "name": "ru.custommusic.client.BrowserDnsTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "ru.custommusic.client.BrowserNetworkTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "ru.custommusic.client.BrowserProfileTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "ru.custommusic.client.ProxyEndpointTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0"
+    }
+  ],
+  "packagedClient": {
+    "result": "PASS",
+    "stage": 53,
+    "checks": [
+      "Two independent 4x2 guest Chromium walls render, isolated from global cookies; screen input changes only A",
+      "Separate physical keyboard auto-pairs by surface UUID and types into the same page",
+      "Computer app controls the same page through Media Cable without creating another browser",
+      "Unified web wall surface stays live and renders after closing control GUI",
+      "Real target=_blank link opens visibly in the same guest browser/context",
+      "Actual HTTPS Google page loaded in native Chromium through the configured gateway",
+      "Native Chromium failed HTTPS tunnel retains its load error after load-end",
+      "Wall form selects a manual HTTP proxy, survives resize and sends the real HTTPS probe through that proxy",
+      "Successful navigation clears prior error; second wall retains independent page",
+      "Native Chromium renders actual Google HTTPS through the selected test HTTP CONNECT proxy",
+      "DNS tab selects and saves custom server, keeps draft on resize and resolves a domain through the actual UDP fixture",
+      "Native Chromium loads an otherwise-unresolvable .invalid website through selected custom DNS; second wall stays independent"
+    ],
+    "limits": "One integrated client and actual local game channel; two real remote players/Porthole remain manual."
+  },
+  "localeKeys": 844,
+  "nestedLibraries": [
+    "META-INF/jarjar/dnsjava-3.7.1.jar",
+    "META-INF/jarjar/jlayer-1.0.1.jar",
+    "META-INF/jarjar/mcef-neoforge-2.1.6-1.21.1.jar"
+  ],
+  "notVerified": [
+    "Specific public DNS through the player ISP",
+    "DoH/DoT (not implemented)",
+    "Actual zapret strategy",
+    "YouTube media playback",
+    "Two remote players/Porthole",
+    "Dedicated server regression this patch"
+  ],
+  "note": "DNS test used a disposable UDP/TCP DNS server and a .invalid website reachable only through that resolver. Runtime test classes are excluded from the release JAR. Test-only shutdown safeguard skips upstream global Windows taskkill. No changes to user Prism instance or global DNS/proxy settings."
+}

@@ -1,0 +1,1 @@
+Upstream HTTP proxy requests: 51; browser gateway requests: 51. Local upstream does not change geographical region.

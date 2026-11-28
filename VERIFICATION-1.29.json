@@ -1,0 +1,32 @@
+{
+  "version": "1.29.0",
+  "artifact": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\outputs\\custommusic-1.21.1-1.29.0.jar",
+  "bytes": 127173487,
+  "sha256": "05826c734f3ec2a9ac21bef1083a9fc193164f45f7de68757d432b0e97b8f348",
+  "build": "PASS",
+  "browserNetworkTests": {
+    "name": "ru.custommusic.client.BrowserNetworkTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-05T20:30:28.891Z",
+    "hostname": "MIRAK",
+    "time": "0.468"
+  },
+  "packagedClient": {
+    "result": "PASS",
+    "stage": 46,
+    "checks": [
+      "Two independent 4x2 guest Chromium walls render, isolated from global cookies; screen input changes only A",
+      "Separate physical keyboard auto-pairs by surface UUID and types into the same page",
+      "Computer app controls the same page through Media Cable without creating another browser",
+      "Unified web wall surface stays live and renders after closing control GUI",
+      "Real target=_blank link opens visibly in the same guest browser/context",
+      "Actual HTTPS Google page loaded in native Chromium through the configured gateway"
+    ],
+    "limits": "One integrated client and actual local game channel; two real remote players/Porthole remain manual."
+  },
+  "nativeGoogleScreenshot": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\work\\web129-20261105-232624\\onejar-captures\\18-google-live.png",
+  "notes": "One client with integrated server; two remote players/Porthole not verified. Test-only shutdown safeguard does not validate normal native browser shutdown."
+}

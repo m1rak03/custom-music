@@ -1,0 +1,18 @@
+{
+ "BrowserSignin": 0,
+ "SyncDisabled": true,
+ "PasswordManagerEnabled": false,
+ "AutofillAddressEnabled": false,
+ "AutofillCreditCardEnabled": false,
+ "AllowFileSelectionDialogs": false,
+ "DownloadRestrictions": 3,
+ "PrintingEnabled": false,
+ "DeveloperToolsAvailability": 2,
+ "ExtensionInstallBlocklist": ["*"],
+ "URLBlocklist": ["file://*", "devtools://*", "chrome://settings/*", "chrome://extensions/*"],
+ "DefaultNotificationsSetting": 2,
+ "DefaultGeolocationSetting": 2,
+ "AudioCaptureAllowed": false,
+ "VideoCaptureAllowed": false,
+ "WebRtcIPHandling": "disable_non_proxied_udp"
+}

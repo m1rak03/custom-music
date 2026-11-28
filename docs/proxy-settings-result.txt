@@ -1,0 +1,1 @@
+PASS: mode cycle, masked password GUI, apply, no credentials on disk, real HTTPS probe through selected proxy: YouTube: HTTP 200. Это проверка соединения, а не медиаплеера.

@@ -1,0 +1,84 @@
+<!doctype html><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';media-src https: http: blob:;connect-src https: http:;base-uri 'none';form-action 'none'">
+<style>*{box-sizing:border-box}body{margin:0;background:#05070b;color:#e4eaf4;font:16px system-ui}video{position:absolute;inset:0;display:block;width:100vw;height:100vh;object-fit:contain;object-position:center center}#status{z-index:2;position:absolute;bottom:16px;left:16px;background:#101318c0;padding:8px;pointer-events:none}</style>
+<div id="audioCard" style="display:none;position:absolute;z-index:1;inset:0;background:#172b3a;align-items:center;justify-content:center;font-size:32px;color:#d7a57a">♪</div><video id="v" preload="auto" playsinline></video><div id="status"></div>
+<!--__HLS_LIBRARY__-->
+<script>
+'use strict';
+let video=document.querySelector('#v');const status=document.querySelector('#status'),ru='__LANG__'==='ru';
+const text={lost:ru?'Нет связи с сервером. Повторное подключение…':'Server unavailable. Reconnecting…',buffer:ru?'Загрузка видео…':'Buffering…',error:ru?'Видео недоступно или кодек не поддерживается':'Media unavailable or codec unsupported',stopped:ru?'Остановлено':'Stopped',backup:ru?'Переключение на резервный поток…':'Trying backup stream…',unavailable:ru?'Эфир недоступен. Попробуйте позже или откройте сайт канала.':'Live stream unavailable. Try later or open broadcaster website.'};
+let lastTrack=-1;let ctx,mainGain,proc,cors=false,corsFailed=false,hls=null,loadedUrl='',serverUrl='';let candidate=0,alternates=[],hlsErrors=0;let state=null,received=0,generation='',reloadAt=0,failures=0,pending=0,lastSeek=-1,readyAt=0;
+function query(request){if(!window.customMusicVideoQuery||pending>=4)return;pending++;let done=()=>pending=Math.max(0,pending-1);try{window.customMusicVideoQuery({request,onSuccess:done,onFailure:done})}catch(e){done()}}
+window.__applyShared=s=>{
+ if(!s||typeof s.url!=='string')return;
+ if(s.session!==generation)corsFailed=false;const desired=!!s.external&&!corsFailed;const changed=s.session!==generation||serverUrl!==s.url||cors!==desired;
+ if(state&&state.muted!==s.muted)query('reset');state=s;received=performance.now();
+ if(changed){replaceVideo();serverUrl=s.url;cors=desired;if(cors)video.crossOrigin='anonymous';generation=s.session;failures=0;hlsErrors=0;candidate=0;
+  alternates=Array.isArray(s.fallbacks)?s.fallbacks.filter(u=>typeof u==='string'&&u.startsWith('https://')&&isHls(u)).slice(0,2):[];
+  reloadAt=0;lastSeek=-1;readyAt=performance.now();loadStream(s.url);}
+ sync();
+};
+function isHls(url){try{return new URL(url).pathname.toLowerCase().endsWith('.m3u8')}catch(e){return false}}
+function releaseStream(){if(hls){try{hls.destroy()}catch(e){}hls=null;}loadedUrl='';}
+function loadStream(url){
+ loadedUrl=url;
+ if(isHls(url)&&typeof Hls!=='undefined'&&Hls.isSupported()){
+  hls=new Hls({enableWorker:false,maxBufferLength:18,maxMaxBufferLength:36,backBufferLength:12});
+  hls.attachMedia(video);hls.loadSource(url);
+  hls.on(Hls.Events.ERROR,(_,data)=>{
+   if(!data.fatal)return;
+   hlsErrors++;
+   status.textContent=text.error+' (HLS: '+String(data.details).slice(0,80)+')';
+   // A fatal error must not create an unbounded retry loop or new Chromium surfaces.
+   // Try at most two recovery attempts, then one published alternate for this channel.
+   if(hlsErrors<=2){
+    if(data.type===Hls.ErrorTypes.MEDIA_ERROR)hls.recoverMediaError();
+    else if(data.type===Hls.ErrorTypes.NETWORK_ERROR)hls.startLoad();
+    else failover();
+   }else failover();
+  });
+ }else{video.src=url;video.load();}
+}
+function failover(){
+ if(candidate<alternates.length){
+  const alternate=alternates[candidate++];releaseStream();hlsErrors=0;readyAt=performance.now();
+  status.textContent=text.backup;loadStream(alternate);
+ }else{
+  releaseStream();video.pause();
+  // An exhausted source is not retried every tick. A new server session can retry it.
+  reloadAt=Infinity;status.textContent=text.unavailable;
+ }
+}
+function target(){let t=state.position/1000+(state.mode===1?Math.max(0,performance.now()-received)/1000:0);if(Number.isFinite(video.duration))t=Math.min(t,video.duration);if(hls&&video.seekable.length){const a=video.seekable.start(0),b=video.seekable.end(video.seekable.length-1);t=Math.max(a,b-3);}return Math.max(0,t);}
+
+function sync(){
+ if(!state)return;
+ const stale=state.stale||performance.now()-received>6000;
+ video.loop=false;video.muted=!!state.muted;video.volume=state.external?(cors&&!corsFailed?1:0):Math.max(0,Math.min(1,state.volume));if(mainGain)mainGain.gain.value=state.external?0:1;
+ if(stale){video.pause();status.textContent=text.lost;return;}
+ if(reloadAt===Infinity){status.textContent=text.unavailable;return;}
+ if(video.error&&cors&&!corsFailed){corsFailed=true;query('reset');window.__applyShared(state);return;}
+ if(video.error){status.textContent=text.error+' ('+video.error.code+')';if(performance.now()>reloadAt){failures++;reloadAt=performance.now()+Math.min(30000,3000*2**Math.min(4,failures));if(hls){if(hlsErrors<3)hls.startLoad();else failover();}else video.load();readyAt=performance.now();}return;}
+ if(video.readyState<1){status.textContent=text.buffer;return;}
+ if(state.external&&cors&&!corsFailed)routeAudio();
+ const tracks=video.audioTracks;if(tracks&&tracks.length>1){const selected=Math.max(0,Math.min(tracks.length-1,state.track||0));if(lastTrack!==selected){Array.from(tracks).forEach((t,i)=>t.enabled=i===selected);lastTrack=selected;query('reset');}}
+ const t=target(),drift=t-video.currentTime,force=lastSeek!==state.seekRevision&&!hls;
+ if((force||Math.abs(drift)>(hls?8:.75))&&!video.seeking&&!(video.ended&&state.mode===1&&Number.isFinite(video.duration)&&t>=video.duration-.1)){try{video.currentTime=t;lastSeek=state.seekRevision;}catch(e){}}
+ video.playbackRate=!hls&&state.mode===1&&Math.abs(drift)>.12&&Math.abs(drift)<=.75?(drift>0?1.03:.97):1;
+ if(state.mode===1){if(video.paused&&!video.ended)video.play().catch(e=>{status.textContent=text.error+' ('+e.name+')';});status.textContent=video.readyState<3?text.buffer:'';}
+ else{video.pause();status.textContent=state.mode===0?text.stopped:'';}
+ // A stalled HTTP connection is retried locally; the server timeline remains authoritative.
+ if(state.mode===1&&video.readyState<3&&performance.now()-readyAt>15000&&performance.now()>reloadAt){reloadAt=performance.now()+5000;readyAt=performance.now();if(hls){hlsErrors++;if(hlsErrors<=2)hls.startLoad();else failover();}else video.load();lastSeek=-1;}
+}
+function listenVideo(){video.addEventListener('loadedmetadata',()=>{lastSeek=-1;sync();});video.addEventListener('playing',()=>{readyAt=performance.now();failures=0;});video.addEventListener('error',()=>{reloadAt=Math.max(reloadAt,performance.now()+3000);});video.addEventListener('pause',()=>query('reset'));video.addEventListener('seeking',()=>query('reset'));}
+function replaceVideo(){releaseStream();serverUrl='';video.pause();query('reset');if(ctx)ctx.close().catch(()=>{});ctx=mainGain=proc=undefined;lastTrack=-1;let next=document.createElement('video');next.id='v';next.preload='auto';next.playsInline=true;video.replaceWith(next);video=next;listenVideo();}
+function routeAudio(){try{if(!ctx){ctx=new AudioContext();const source=ctx.createMediaElementSource(video);mainGain=ctx.createGain();mainGain.gain.value=0;source.connect(mainGain);mainGain.connect(ctx.destination);proc=ctx.createScriptProcessor(2048,2,1);source.connect(proc);const zero=ctx.createGain();zero.gain.value=0;proc.connect(zero);zero.connect(ctx.destination);proc.onaudioprocess=e=>{if(!state?.external||state.muted||video.paused||video.seeking||state.stale)return;const input=e.inputBuffer,buf=new Uint8Array(input.length*4),view=new DataView(buf.buffer);for(let i=0;i<input.length;i++)for(let c=0;c<2;c++){const sample=input.getChannelData(Math.min(c,input.numberOfChannels-1))[i];view.setInt16(i*4+c*2,Math.round(Math.max(-1,Math.min(1,sample))*32767),true);}let raw='';for(let b of buf)raw+=String.fromCharCode(b);query('pcm2:'+ctx.sampleRate+':'+Math.round(video.currentTime*1000)+':'+btoa(raw));};}ctx.resume().catch(()=>{});}catch(e){corsFailed=true;query('reset');}}
+listenVideo();
+window.addEventListener('beforeunload',()=>{releaseStream();if(ctx)ctx.close().catch(()=>{});});
+setInterval(()=>{
+ sync();
+ document.querySelector('#audioCard').style.display=video.readyState>=1&&!video.videoWidth?'flex':'none';if(video.readyState>=1&&!video.videoWidth)query('frame:'+JSON.stringify({x:0,y:0,w:1,h:1,ratio:16/9}));
+ if(video.videoWidth&&video.videoHeight){const r=video.getBoundingClientRect(),ratio=video.videoWidth/video.videoHeight,w=Math.min(r.width,r.height*ratio),h=w/ratio;query('frame:'+JSON.stringify({x:(r.x+(r.width-w)/2)/innerWidth,y:(r.y+(r.height-h)/2)/innerHeight,w:w/innerWidth,h:h/innerHeight,ratio}));}
+ query('shared:'+JSON.stringify({generation:generation,time:video.currentTime||0,duration:Number.isFinite(video.duration)?video.duration:0,paused:video.paused,ready:video.readyState,error:reloadAt===Infinity?5:(video.error?.code||0),rate:video.playbackRate,audioFallback:corsFailed,tracks:video.audioTracks?Array.from(video.audioTracks).slice(0,32).map((t,i)=>t.label||t.language||String(i+1)):[]}));
+},250);
+</script>

@@ -13,7 +13,7 @@ public final class CableGraph<N> {
     private int cableLimit,deviceLimit;
     private long traversals;
     public CableGraph(Function<N,Collection<N>> neighbours,int cables,int devices){this.neighbours=neighbours;limits(cables,devices);}
-    public void limits(int cables,int devices){if(cables<1||devices<1)throw new IllegalArgumentException();cableLimit=cables;deviceLimit=devices;cache.clear();oversized.clear();}
+    public void limits(int cables,int devices){if(cables<1||devices<1)throw new IllegalArgumentException();if(cableLimit==cables&&deviceLimit==devices)return;cableLimit=cables;deviceLimit=devices;cache.clear();oversized.clear();}
     public Set<N> allNodes(){return Set.copyOf(nodes.keySet());}
     public void invalidate(){cache.clear();oversized.clear();}
     public Kind kind(N node){return nodes.get(node);}

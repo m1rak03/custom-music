@@ -4,7 +4,7 @@
       "item": "minecraft:iron_ingot"
     },
     "S": {
-      "item": "minecraft:spruce_planks"
+      "tag": "minecraft:planks"
     },
     "C": {
       "item": "minecraft:crafting_table"

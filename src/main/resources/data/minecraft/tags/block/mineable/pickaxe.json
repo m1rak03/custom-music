@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "custommusic:audio_cable"
+    "custommusic:audio_cable",
+    "custommusic:server_storage",
+    "custommusic:web_display_panel",
+    "custommusic:web_keyboard"
   ]
 }

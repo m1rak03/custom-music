@@ -1,0 +1,49 @@
+{
+  "version": "1.26.0",
+  "sha256": "96d25bbcfc69ca9530fec8da5dca6a1bc51079c1e0b5c92a051c5cf2cfa997b8",
+  "artifact": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\outputs\\custommusic-1.21.1-1.26.0.jar",
+  "bytes": 127034721,
+  "build": "PASS final Gradle build -x test --offline",
+  "client": {
+    "result": "PASS",
+    "stage": 23,
+    "checks": [
+      "All registered block/item models have actual face textures",
+      "Raw mux installed on the actual client game channel",
+      "Raw mux installed on actual server game channel",
+      "Clean local Windows x64 bundled Chromium extracted and initialized",
+      "Bundled Chromium decoded local MP3 into existing shared PCM speaker path",
+      "Switching browser tabs preserves original live Chromium surface rather than reloading",
+      "Stereo PCM probe crossed the actual client/server game channel into the viewer buffer",
+      "GPU browser capture -> raw client game channel -> server router -> same local game channel -> decoded viewer texture",
+      "Actual engineering GUI server craft and repeated-click resource protection",
+      "FM radio, shared-video and shortcut controls fit logical/scaled GUI bounds",
+      "One unified 6x4 projection surface renders the received media texture after GUI closure",
+      "Power off closes media while the game transport remains active",
+      "Explicit local MP4 upload crossed game packets to server disk; private loopback Range bridge returned exact authorized bytes",
+      "Stored MP4 decodes on projector using server synchronized timeline without browser sharing",
+      "Local MP4 automatically selects cropped video output; opening Browser keeps movie publication alive"
+    ],
+    "codecs": {
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) MCEF/2 Safari/537.36",
+      "mp3": "probably",
+      "h264": "probably",
+      "aac": "probably",
+      "webm": "probably"
+    },
+    "limits": "One integrated client and actual local game channel; two real remote players/Porthole remain manual."
+  },
+  "client_report": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\work\\onejar126-verified-20261105-135815\\onejar-captures\\result.json",
+  "dedicated_tests": 54,
+  "dedicated_result": "PASS",
+  "dedicated_log": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\work\\onejar126-dedicated-20261105-134128\\gradle-run.log",
+  "changes_after_smoke": "Server-side guard added to RemoteBrowserNetwork.LevelEvent.Unload: prevents client unload racing server watch maps; final Gradle build passed.",
+  "shutdown_limit": "Functional client phases passed; shutdown was interrupted after upstream MCEF blocked in tasklist (CefWindowsShutdownMixin) inside this restricted Windows environment. Not a clean-exit verification.",
+  "manual": [
+    "Two actual remote clients via Porthole",
+    "Multi-hour high bitrate films and multiple simultaneous viewers",
+    "Normal Prism client shutdown outside sandbox"
+  ],
+  "personal_worlds_modified": false,
+  "github_modified": false
+}

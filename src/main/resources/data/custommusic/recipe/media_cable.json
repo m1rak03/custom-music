@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "cables",
+  "materials": [
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:lapis_lazuli"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:dried_kelp"
+      }
+    }
+  ],
+  "result": {
+    "count": 8,
+    "id": "custommusic:media_cable"
+  }
+}

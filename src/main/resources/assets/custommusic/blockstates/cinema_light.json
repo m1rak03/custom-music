@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "power=0": {
+      "model": "custommusic:block/cinema_light_off"
+    },
+    "power=1": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=2": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=3": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=4": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=5": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=6": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=7": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=8": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=9": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=10": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=11": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=12": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=13": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=14": {
+      "model": "custommusic:block/cinema_light"
+    },
+    "power=15": {
+      "model": "custommusic:block/cinema_light"
+    }
+  }
+}

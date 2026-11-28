@@ -1,0 +1,1 @@
+PASS: release JAR; server catalog ACL and opaque asset ID; HTTP Range transport with per-viewer capability; real client decoded synthetic MP4 duration=7200s; pause and seek to 3600/7190 seconds; resume near end; cleared stream cleanup. This was a short seek/decode test, not a two-hour soak or two-real-client multiplayer test.

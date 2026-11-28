@@ -18,7 +18,9 @@ case 9->speaker.midDb=Math.max(-12,speaker.midDb-2);case 10->speaker.midDb=Math.
 case 11->speaker.trebleDb=Math.max(-12,speaker.trebleDb-2);case 12->speaker.trebleDb=Math.min(12,speaker.trebleDb+2);
 case 13->speaker.cutoff=Math.max(60,speaker.cutoff-10);case 14->speaker.cutoff=Math.min(200,speaker.cutoff+10);
 case 15->{if(speaker.equipment().emits())return false;ru.custommusic.network.AudioNetworks.group(speaker,s->{s.volumePercent=speaker.volumePercent;s.enabled=speaker.enabled;s.bassDb=speaker.bassDb;s.midDb=speaker.midDb;s.trebleDb=speaker.trebleDb;s.cutoff=speaker.cutoff;});}
-case 16,17,18->{if(speaker.equipment()!=AudioEquipment.CONTROLLER)return false;ru.custommusic.network.AudioNetworks.transport(speaker,button-16);}
+case 16,17,18->{if(!speaker.equipment().transport())return false;if(speaker.equipment()==AudioEquipment.DJ){var source=speaker.sourceEntity();if(source!=null)source.action(button-16,0);}else ru.custommusic.network.AudioNetworks.transport(speaker,button-16);}
+case 19->{if(!speaker.equipment().emits())return false;speaker.mediaRole=AudioChannelRole.values()[(speaker.mediaRole.ordinal()+1)%3];}
+case 20->{if(!speaker.equipment().emits())return false;ru.custommusic.network.MediaNetworks.cycleVideo(speaker,player);}
 default->{return false;}}
         speaker.sync();return true;
     }

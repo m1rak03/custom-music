@@ -1,0 +1,34 @@
+{
+  "type": "custommusic:engineering",
+  "category": "computers",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:graphics_processor"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:memory_module"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:netherite_scrap"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:ender_pearl"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "custommusic:control_chipset",
+    "count": 1
+  }
+}

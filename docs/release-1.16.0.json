@@ -1,0 +1,16 @@
+{
+  "version": "1.16.0",
+  "sha256": "f3758026e927ec35c6a19123ac02c0523f734dfcf249f2b0cde485af91b144a5",
+  "unit": {
+    "tests": 99,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "serverGameTestsPassed": 46,
+  "realMinecraftClients": 1,
+  "syntheticViewers": 2,
+  "realConcurrentUrlVideos": 2,
+  "remoteTwoClientTest": "manual required",
+  "multiHourTest": "manual required"
+}

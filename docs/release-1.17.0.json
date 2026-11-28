@@ -1,0 +1,13 @@
+{
+  "unit": {
+    "tests": 105,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "serverGameTestsPassed": 46,
+  "mediaLibraryClient": "7200s duration decoded; pause, seek 3600/7190, resume, cleanup",
+  "longSoak": "not performed",
+  "publicHttpsDeployment": "not configured",
+  "sha256": "5060aae9d1251f14401a52abb851de2ffeed3d288040aa37ac749e679fb9e412"
+}

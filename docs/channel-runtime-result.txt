@@ -1,0 +1,1 @@
+PASS: configured HTTPS MP4 channel decoded in independent RF TV session; HLS.js included; GUI close retains session. No Russian broadcast or HLS provider was supplied/tested.

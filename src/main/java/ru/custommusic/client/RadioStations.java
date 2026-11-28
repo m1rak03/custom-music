@@ -23,21 +23,37 @@ public final class RadioStations {
     public static int index(int frequency, int count) {
         return count <= 1 ? 0 : Math.clamp((int)Math.round((frequency-MIN_FREQUENCY) * (count-1)/(double)(MAX_FREQUENCY-MIN_FREQUENCY)),0,count-1);
     }
-    static URI uri(String server,String query,boolean russian) {
+    static URI uri(String server,String query,boolean russian) {return uri(server,query,russian?"RU":"");}
+ static URI uri(String server,String query,String countryCode) {return uri(server,query,countryCode,0);}
+ static URI uri(String server,String query,String countryCode,int page) {return uri(server,query,countryCode,"",page);}
+ static URI uri(String server,String query,String countryCode,String genre,int page) {
+        if(page<0||page>20)throw new IllegalArgumentException("Station page is out of range");
         String filter=query==null?"":query.trim();
         String parameter=filter.startsWith("#")?"tag":"name";
         if(filter.startsWith("#"))filter=filter.substring(1);
-        return URI.create(server+"/json/stations/search?codec=MP3&hidebroken=true&limit=24&order=clickcount&reverse=true"
-            +(russian?"&countrycode=RU":"")+"&"+parameter+"="+URLEncoder.encode(filter,StandardCharsets.UTF_8));
+        // An explicit #tag supersedes the preset instead of sending conflicting tag keys.
+        String tag=genre==null?"":genre.trim().toLowerCase(Locale.ROOT);
+        if(parameter.equals("tag")){tag=filter.trim();filter="";}
+        // Radio Browser tags may contain '&' (R&B / rock & roll), punctuation and
+        // non-Latin letters. URLEncoder safely escapes these for the query string.
+        if(!tag.isEmpty()&&!tag.matches("[\\p{L}\\p{N} &+_'-]{1,32}"))throw new IllegalArgumentException("Invalid genre");
+        return URI.create(server+"/json/stations/search?codec=MP3&hidebroken=true&limit=96&offset="+(96*page)+"&order=clickcount&reverse=true"
+            +(countryCode!=null&&countryCode.matches("[A-Z]{2}")?"&countrycode="+countryCode:"")
+            +(tag.isEmpty()?"":"&tag="+URLEncoder.encode(tag,StandardCharsets.UTF_8))
+            +(filter.isEmpty()?"":("&"+parameter+"="+URLEncoder.encode(filter,StandardCharsets.UTF_8))));
     }
-    public static CompletableFuture<List<Station>> search(String query,boolean russian) {
+    public static CompletableFuture<List<Station>> search(String query,boolean russian) {return search(query,russian?"RU":"");}
+ public static CompletableFuture<List<Station>> search(String query,String countryCode) {return search(query,countryCode,0);}
+ public static CompletableFuture<List<Station>> search(String query,String countryCode,int page) {return search(query,countryCode,"",page);}
+ public static CompletableFuture<List<Station>> search(String query,String countryCode,String genre,int page) {
+        if(page<0||page>20)throw new IllegalArgumentException("Station page is out of range");
         CompletableFuture<List<Station>> result=new CompletableFuture<>();
         Future<?> worker=IO.submit(()->{
             Exception last=null;
             for(String server:SERVERS) {
                 if(result.isCancelled())return;
                 try {
-                    HttpResponse<InputStream> response=HTTP.send(HttpRequest.newBuilder(uri(server,query,russian)).timeout(Duration.ofSeconds(12)).header("User-Agent","CustomMusic/1.3.0 (Minecraft internet radio)").GET().build(),HttpResponse.BodyHandlers.ofInputStream());
+                    HttpResponse<InputStream> response=HTTP.send(HttpRequest.newBuilder(uri(server,query,countryCode,genre,page)).timeout(Duration.ofSeconds(12)).header("User-Agent","CustomMusic/1.3.0 (Minecraft internet radio)").GET().build(),HttpResponse.BodyHandlers.ofInputStream());
                     try(InputStream input=response.body()) {
                         if(response.statusCode()!=200)throw new IOException(ru.custommusic.Texts.tr("legacy.custommusic.m174")+response.statusCode());
                         byte[] bytes=input.readNBytes(2*1024*1024+1);
@@ -65,7 +81,7 @@ public final class RadioStations {
             if(!urls.add(url))continue;
             String name=text(station,"name").trim();if(name.isEmpty())continue;
             result.add(new Station(text(station,"stationuuid"),limit(name,64),url,text(station,"homepage"),limit(text(station,"tags"),120),text(station,"country")));
-            if(result.size()==24)break;
+            if(result.size()==96)break;
         }
         return List.copyOf(result);
     }

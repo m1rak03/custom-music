@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "custommusic:block/computer_tower",
+    "down": "custommusic:block/copper_side",
+    "up": "custommusic:block/small_speaker_top",
+    "north": "custommusic:block/computer_tower",
+    "south": "custommusic:block/computer_back",
+    "east": "custommusic:block/copper_side",
+    "west": "custommusic:block/copper_side"
+  }
+}

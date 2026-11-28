@@ -1,0 +1,11 @@
+[
+  {
+    "id": "3126443e-d64b-4ad0-bcc1-4d5f221b10c8",
+    "title": "Permitted film",
+    "file": "movie.mp4",
+    "public": false,
+    "viewers": [
+      "00000000-0000-0000-0000-000000000000"
+    ]
+  }
+]

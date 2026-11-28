@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "face=ceiling,facing=west": {
+      "model": "custommusic:block/cinema_projector_ceiling",
+      "y": 270
+    },
+    "face=wall,facing=north": {
+      "model": "custommusic:block/cinema_projector_wall"
+    },
+    "face=ceiling,facing=south": {
+      "model": "custommusic:block/cinema_projector_ceiling",
+      "y": 180
+    },
+    "face=ceiling,facing=east": {
+      "model": "custommusic:block/cinema_projector_ceiling",
+      "y": 90
+    },
+    "face=floor,facing=west": {
+      "model": "custommusic:block/cinema_projector_floor",
+      "y": 270
+    },
+    "face=floor,facing=south": {
+      "model": "custommusic:block/cinema_projector_floor",
+      "y": 180
+    },
+    "face=ceiling,facing=north": {
+      "model": "custommusic:block/cinema_projector_ceiling"
+    },
+    "face=floor,facing=north": {
+      "model": "custommusic:block/cinema_projector_floor"
+    },
+    "face=wall,facing=west": {
+      "model": "custommusic:block/cinema_projector_wall",
+      "y": 270
+    },
+    "face=floor,facing=east": {
+      "model": "custommusic:block/cinema_projector_floor",
+      "y": 90
+    },
+    "face=wall,facing=south": {
+      "model": "custommusic:block/cinema_projector_wall",
+      "y": 180
+    },
+    "face=wall,facing=east": {
+      "model": "custommusic:block/cinema_projector_wall",
+      "y": 90
+    }
+  }
+}

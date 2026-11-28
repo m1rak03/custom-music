@@ -1,0 +1,3 @@
+package ru.custommusic.client;
+import java.nio.charset.StandardCharsets;
+final class LocalMusicPage {static String url(){try(var in=LocalMusicPage.class.getResourceAsStream("/assets/custommusic/audio/player.html")){if(in==null)throw new IllegalStateException("Missing music player");var html=new String(in.readAllBytes(),StandardCharsets.UTF_8).replace("__LANG__",net.minecraft.client.Minecraft.getInstance().options.languageCode.startsWith("ru")?"ru":"en");return "data:text/html;charset=utf-8,"+java.net.URLEncoder.encode(html,StandardCharsets.UTF_8).replace("+","%20");}catch(java.io.IOException e){throw new IllegalStateException(e);}}}

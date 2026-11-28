@@ -1,0 +1,1 @@
+PASS: desktop local MP4 -> same CEF texture on TV in world; one decoder; PCM packets=234; external OpenAL speaker; closing GUI keeps movie; TV off stops texture sampling; brightness/aspect; no per-frame NBT changes; cable break/repair; computer off releases session and audio.

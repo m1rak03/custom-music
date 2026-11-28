@@ -1,0 +1,54 @@
+{
+  "version": "1.25.0",
+  "minecraft": "1.21.1",
+  "neoforge_build": "21.1.262",
+  "java": 21,
+  "client_browser_platform": "Windows x64",
+  "artifact": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\outputs\\custommusic-1.21.1-1.25.0.jar",
+  "sha256": "a1145453295a771e788fb4ed1a871b8478ca6e045d4d5fe45596e3aa54dab3cb",
+  "bytes": 126987527,
+  "build": "Gradle build -x test --offline PASS; targeted transport tests, packaged client smoke and dedicated GameTests run separately",
+  "client_smoke": {
+    "result": "PASS",
+    "stage": 15,
+    "checks": [
+      "All registered block/item models have actual face textures",
+      "Raw mux installed on the actual client game channel",
+      "Raw mux installed on actual server game channel",
+      "Clean local Windows x64 bundled Chromium extracted and initialized",
+      "Bundled Chromium decoded local MP3 into existing shared PCM speaker path",
+      "Stereo PCM probe crossed the actual client/server game channel into the viewer buffer",
+      "GPU browser capture -> raw client game channel -> server router -> same local game channel -> decoded viewer texture",
+      "Actual engineering GUI server craft and repeated-click resource protection",
+      "FM radio, shared-video and shortcut controls fit logical/scaled GUI bounds",
+      "One unified 6x4 projection surface renders the received media texture after GUI closure",
+      "Power off closes media while the game transport remains active"
+    ],
+    "codecs": {
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) MCEF/2 Safari/537.36",
+      "mp3": "probably",
+      "h264": "probably",
+      "aac": "probably",
+      "webm": "probably"
+    },
+    "limits": "One integrated client and actual local game channel; two real remote players/Porthole remain manual."
+  },
+  "dedicated": {
+    "Result": "PASS",
+    "GameTests": 52,
+    "ProhibitedClientClassLoads": 0,
+    "BrowserNativeCacheCreated": false,
+    "DedicatedRun": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\work\\onejar125-dedicated-20261105-105405",
+    "Scope": "Packed JAR dedicated GameTest server; fake players for server authority and independent sessions; remote Porthole still manual"
+  },
+  "netty_transport_tests": 6,
+  "netty_result": "PASS with paranoid leak detection",
+  "visual_assets": 51,
+  "manual_pending": [
+    "Two real remote clients through Porthole/LAN",
+    "Long load test, multiple simultaneous remote streams",
+    "Website-specific HTML5/YouTube playback and DRM availability"
+  ],
+  "github_changed": false,
+  "prism_or_personal_worlds_changed_this_turn": false
+}

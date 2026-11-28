@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "custommusic:block/server_storage"
+    }
+  }
+}

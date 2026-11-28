@@ -19,6 +19,7 @@ class Mp3AudioStreamTest {
         }
         return file;
     }
+    @Test void personalStereoPreservesTwoChannelsAndBoundedBuffers() throws Exception {try(var stream=new Mp3AudioStream(silence(),0,()->0,()->false,true)){assertEquals(2,stream.getFormat().getChannels());int bytes=0;ByteBuffer pcm;while((pcm=stream.read(88200))!=null){assertTrue(pcm.remaining()<=8192);bytes+=pcm.remaining();}assertEquals(100*1152*4,bytes);}}
     @Test void producesBoundedMonoPcmUntilEnd() throws Exception {
         try (Mp3AudioStream stream = new Mp3AudioStream(silence(), 0, () -> 0, () -> false)) {
             assertEquals(1, stream.getFormat().getChannels());

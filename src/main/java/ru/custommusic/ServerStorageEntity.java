@@ -1,0 +1,10 @@
+package ru.custommusic;
+import net.minecraft.core.*;import net.minecraft.nbt.*;import net.minecraft.network.chat.*;import net.minecraft.world.*;import net.minecraft.world.entity.player.*;import net.minecraft.world.inventory.*;import net.minecraft.world.level.block.entity.*;import net.minecraft.world.level.block.state.*;import java.util.*;
+public final class ServerStorageEntity extends BlockEntity implements MenuProvider {
+ public UUID id=UUID.randomUUID(),owner;public ServerStorageEntity(BlockPos p,BlockState s){super(CustomMusic.STORAGE_ENTITY.get(),p,s);}
+ protected void saveAdditional(CompoundTag t,HolderLookup.Provider p){super.saveAdditional(t,p);t.putUUID("Device",id);if(owner!=null)t.putUUID("Owner",owner);}protected void loadAdditional(CompoundTag t,HolderLookup.Provider p){super.loadAdditional(t,p);if(t.hasUUID("Device"))id=t.getUUID("Device");owner=t.hasUUID("Owner")?t.getUUID("Owner"):null;}
+ public void onLoad(){super.onLoad();ru.custommusic.network.MediaNetworks.changed(level,worldPosition);}
+ public void setRemoved(){ru.custommusic.network.MediaNetworks.changed(level,worldPosition);super.setRemoved();}
+ public Component getDisplayName(){return Component.translatable("block.custommusic.server_storage");}public AbstractContainerMenu createMenu(int n,Inventory i,Player p){return new ServerStorageMenu(n,i,worldPosition);}
+ public Set<UUID> group(){var seen=new HashSet<BlockPos>();var ids=new HashSet<UUID>();var q=new ArrayDeque<BlockPos>();q.add(worldPosition);while(!q.isEmpty()&&seen.size()<256){var p=q.remove();if(!seen.add(p)||!level.hasChunkAt(p)||!(level.getBlockEntity(p) instanceof ServerStorageEntity e))continue;ids.add(e.id);for(var d:Direction.values())if(level.hasChunkAt(p.relative(d))&&level.getBlockEntity(p.relative(d)) instanceof ServerStorageEntity)q.add(p.relative(d));}return ids;}
+}

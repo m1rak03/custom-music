@@ -1,0 +1,16 @@
+{
+  "release": "custommusic-1.21.1-1.15.0.jar",
+  "sha256": "0312a7f3d1bf4d856bf6e74dc6b2124128e88f34287f95301b651981752ab167",
+  "bytes": 1053964,
+  "java": 21,
+  "minecraft": "1.21.1",
+  "neoforge": "21.1.262",
+  "unitPassed": 90,
+  "unitSkipped": 1,
+  "gameTestsPassed": 45,
+  "packedLocalVideo": "passed",
+  "concurrentSessions": "passed",
+  "configuredHttpsMp4Channel": "passed",
+  "realHlsProvider": "not tested",
+  "remoteTwoClients": "not tested"
+}

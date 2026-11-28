@@ -1,0 +1,34 @@
+{
+  "type": "custommusic:engineering",
+  "category": "computers",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:chassis"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:quartz"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "custommusic:server_storage",
+    "count": 1
+  }
+}

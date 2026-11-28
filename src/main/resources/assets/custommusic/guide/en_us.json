@@ -1,0 +1,162 @@
+[
+  {
+    "title": "Welcome",
+    "text": "This handbook covers CustomMusic Multimedia on Minecraft 1.21.1, NeoForge and Java 21. Right-click the book. Use the chapter list, full-text search, arrows and mouse wheel.\n\nTechnical equipment is crafted at the Engineering Table. The handbook itself is a normal shapeless recipe: one book and one redstone dust. Creative inventory has a dedicated mod tab. Install matching mod versions on server and clients."
+  },
+  {
+    "title": "Getting started",
+    "text": "Place an Engineering Table, then craft a disc writer, blank disc and player. Record an MP3 and insert the disc. Add a Small Speaker and Audio Cable for external audio. For video, craft a computer, Media Cable and TV or projector with screen panels.\n\nMCEF, the MP3 library and the Windows x64 Chromium runtime are included in one JAR. On first startup, native files are automatically extracted from that JAR into mods/mcef-libraries/windows_amd64; no extra download is required. Other client operating systems are not supported by this bundled browser. Dedicated servers may use another OS and do not initialize the browser."
+  },
+  {
+    "title": "Engineering Table",
+    "text": "Right-click the table. Choose Audio, Computers, Video, Cables, Radio or Tools; search and select a recipe. The preview lists quantities and highlights missing parts. Put components in the table and craft.\n\nThe server validates the current recipe and consumes exact quantities. Repeated clicks cannot craft without materials. Technical equipment uses Engineering Table recipes; datapacks determine the current costs."
+  },
+  {
+    "title": "Components and recipes",
+    "text": "Coils, circuits, membranes, antennas, chassis and receivers are equipment ingredients. Consult the table preview because datapacks and installed mods can change costs.\n\nCustom recipes use custommusic:engineering, category, materials with ingredient/count and result with id/count. Minecraft 1.21.1 uses data/<namespace>/recipe. Six categories and up to six requirements, each 1–64. Run /reload and reopen the table."
+  },
+  {
+    "title": "Recording MP3 discs",
+    "text": "Insert a blank custom disc in the writer, choose an MP3 or supported direct URL and wait for upload completion. Keep the disc inserted while recording. Name the track to distinguish recordings.\n\nMP3 playback is separate from video. Large files are transferred in bounded chunks and stored on disk, not in a single huge game payload. Keep the world and mod media storage together when backing up or migrating."
+  },
+  {
+    "title": "20-disc player",
+    "text": "The player holds up to 20 discs and plays them sequentially. Use play/pause, previous/next, slot selection, seeking, volume and bass. Multiple players can run concurrently.\n\nUse separate cable graphs for independent audio groups. If silent, check the recording, pause state, device volume, Minecraft sound settings, range and speaker source."
+  },
+  {
+    "title": "Internet music search",
+    "text": "The Internet tab accepts titles and links. A direct MP3 differs from a service webpage. Spotify/Yandex links open the official player; they are not automatically converted into downloadable discs.\n\nAccounts, subscriptions, region and codecs may be required. The mod does not bypass DRM. Catalog availability affects search. Record files or supported direct audio sources you can access."
+  },
+  {
+    "title": "Radio and FM tuner",
+    "text": "Craft the radio from special components at the Engineering Table. Tune using the FM-style scale and station selection. This is Internet radio: the scale is a UI, not physical RF reception.\n\nPlayback depends on the stream URL and network. Try another station if one fails. An HTML service page is not an audio-stream URL. Radio can coexist with MP3 and video."
+  },
+  {
+    "title": "Speakers and range",
+    "text": "Default ranges: Small 16, Home 32, Wall 48, Outdoor 96, Concert 192 and Line Array up to 256 blocks. Configure range in the device. Sound fades with distance.\n\nRight-click for power, volume and settings. Stereo MP3 is downmixed for positional playback. Speakers share source decoding and have separate outputs. Settings persist with the world."
+  },
+  {
+    "title": "Subwoofer and DSP",
+    "text": "The subwoofer uses real low-frequency filtering rather than a simple volume boost. Adjust bass and available EQ. Amplifier and controller affect a connected group.\n\nExcessive bass can harm clarity. Output limiting/normalization helps with multiple speakers, while OS and Minecraft volumes still matter. Validate one source and speaker before expanding the network."
+  },
+  {
+    "title": "Audio Cable",
+    "text": "Audio Cable connects on all six sides, supports branches and multiple speakers. Build player → cable → speakers.\n\nThe graph is invalidated by connection changes, not by video frames. Breaks disconnect affected outputs; repairs restore them. Cycles are bounded. Defaults are 256 cable segments and 64 devices per graph, configurable on the server. Unloaded chunks are not force-loaded."
+  },
+  {
+    "title": "Wireless audio",
+    "text": "Connect the transmitter to an Audio Cable source, open pairing for 60 seconds, then choose its name in the receiver list. Manual UUID controls remain in Advanced. Wear headphones before using their Bluetooth menu. Default range 64 blocks, up to 128. Both devices must be loaded in the same dimension. Pairing uses UUID, not matching names."
+  },
+  {
+    "title": "Multimedia Computer",
+    "text": "Power on the computer. Music and Video open personal local files. Audio System retains the previous external player/radio controller: connect a source with Audio Cable. Devices lists equipment.\n\nIn Music choose Add MP3, select tracks, then use the queue, Play/Pause/Stop, seek, repeat, volume and bass filter. Connect PC speakers with Media Cable. Without speakers the computer uses personal stereo output. MCEF must be working.\n\nUse ? for this guide and ≡ (or right-click empty desktop) to edit up to 24 shortcuts: built-in apps or websites, names, item icons, order, removal and reset. Built-in app icons can also be changed. Example icon ID: minecraft:emerald. Settings are local to your player/server/computer; shortcuts do not install executable programs.\n\nExpand opens the existing browser/player at full GUI size; Esc returns. Share screen sends captured video and audio over the existing Minecraft connection. Singleplayer, LAN, servers and Porthole use the same JAR without another video port. Viewers need View permission and a connected display."
+  },
+  {
+    "title": "PC sharing: black screen",
+    "text": "Install the same 1.25.0 JAR on the server and every client, replacing the previous version. Connect a powered computer and TV/projector with Media Cable, then select that computer as the display source. Check projector aim, clear throw and a complete screen rectangle. Grant viewers VIEW.\n\nOpen Browser, Music or Video, start content and click Share screen. This transmits actual captured frames and audio of the selected application; it does not automatically turn a private file into a public URL. Connected/waiting means the media channel opened but no frame was captured yet: check the player and MCEF startup. Active sharing is reported only after a frame is sent. The sender leaving the game stops the broadcast.\n\nVersion 1.25.0 uses the existing Minecraft connection for media. LAN, servers and Porthole need no second video port, port 25566, external sharing service or legacy config/custommusic-desktop.properties. On failure check matching mod versions, power, access, selected source and client/server latest.log, then reconnect. Direct shared URLs and the optional server HTTP library retain their own network requirements. Browser proxy settings and website TLS checks are preserved."
+  },
+  {
+    "title": "Browser",
+    "text": "The embedded engine is MCEF/Chromium. Use address bar, tabs, back/forward, refresh, bookmarks, history, zoom, mouse, keyboard and scrolling. Inactive pages may be discarded to save memory.\n\nThis does not replace the OS browser with Chrome. HTML5 playback depends on Chromium codecs and site policy. Opening a service page does not prove media playback. Keep TLS and browser security enabled.\n\nTo share the page on connected displays, click Share screen on the computer. This sends pixels from the selected application rather than merely synchronizing a URL. Viewers do not receive browser cookies or passwords, but can see anything displayed on the page; avoid personal data. Protected media may be unsupported by the engine or capture; DRM is not bypassed."
+  },
+  {
+    "title": "Browser networking",
+    "text": "Open browser network settings: Direct, System Proxy, HTTP/HTTPS or SOCKS5. Enter host, port, timeout and supported credentials, then test the connection.\n\nThis does not change Minecraft networking or MP3/radio. Failed proxy routing does not silently fall back to Direct. Passwords are session-only; never embed them in URLs. Proxies do not bypass DRM, subscription or account-region rules. For direct-URL Shared Video, every viewer needs access to the media URL. With Share screen, the sender opens the page and viewers receive captured pixels over the game connection."
+  },
+  {
+    "title": "Personal video",
+    "text": "Computer → Video → add a local file → Play. Controls include pause, stop, seeking, volume, queue, SRT/VTT, aspect fit and cinema mode. Closing the desktop can keep it playing on that client’s connected screens.\n\nMP4 is the tested baseline; other containers depend on codecs. Track selection depends on Chromium audioTracks. Files are read incrementally. Choose the file again after leaving the world. A local file is not automatically available to other players. To show it voluntarily to other players, start the file and click Share screen on the desktop. The sender must remain in the game."
+  },
+  {
+    "title": "TVs and monitors",
+    "text": "Connect Small/Medium/Large TV or Large Monitor to a powered computer with Media Cable. Select the computer in the screen GUI when several sources exist. One computer may serve multiple displays.\n\nPower, brightness and aspect persist. Turning off one screen does not turn off another. Rendering uses a video texture, not block updates. Personal computer video and per-screen shared URL sessions are separate modes; clear shared mode to return to local video."
+  },
+  {
+    "title": "Old TVs and channels",
+    "text": "Two old TV variants use the supplied atlas. The channel variant accepts Name|https://stream, one per line: up to 32 lines, 8192 UTF-8 bytes and 64-character names. Use Watch TV to select a personal channel.\n\nShared viewing is a separate Shared Video mode. Bundled HLS.js handles compatible streams, subject to codecs, CORS and provider availability. No Russian broadcasts are bundled. Channel lists are world metadata; do not put passwords or secret tokens in them."
+  },
+  {
+    "title": "Projector and screen",
+    "text": "Craft projector and panels at the Engineering Table. Floor, wall and ceiling mounting are supported; aim the horizontal lens at the screen and connect to a computer using Media Cable.\n\nBuild a filled rectangle with consistent orientation, white side facing the projector. Maximum 32×32 blocks / 1024 panels; throw 3–32 clear blocks. Configure aspect, 25–200% scale, offsets and brightness. One controller draws a unified surface; unavailable signal shows a splash."
+  },
+  {
+    "title": "Shared viewing: setup",
+    "text": "Connect a TV/projector to a powered computer. Open Shared Video, paste a common direct HTTP(S) media URL (such as MP4), apply with Settings permission and press Play with Control permission. Grant viewers View on both screen and computer.\n\nNearby clients subscribe automatically and fetch the URL themselves. The server sends state and time, not frames. A YouTube webpage is not a direct MP4 URL. Every viewer must be able to access the same content."
+  },
+  {
+    "title": "Sync and controls",
+    "text": "Play, Pause, Stop and seek-to-seconds commands go to the server. Enter 3600 for one hour. Quieter/louder affects only your client. The server stores timeline position and anchor; new viewers join at the current moment.\n\nClients correct small drift with playback rate and large drift with seeking. Precision depends on network, decoder and keyframes; this is not frame-locked audiovisual synchronization. Sources without seek support limit correction."
+  },
+  {
+    "title": "Independent systems",
+    "text": "Each TV/projector owns an independent shared session. Projector A can play one URL while TV B plays another. A’s controls do not change B; viewers of one device receive its authoritative timeline.\n\nEven screens attached to the same computer have separate shared sessions. Identical URLs do not merge timelines. Personal computer video can still share one texture across its displays. A client watches up to eight shared devices to bound native browser resource usage."
+  },
+  {
+    "title": "Ownership and permissions",
+    "text": "Devices have persistent UUIDs and owners. Owner/operator access is default; View, Control and Settings may be shared independently with all players. Guests cannot grant rights to themselves.\n\nView covers menus/image; Control covers power and transport; Settings covers URL/source/aspect/brightness. Menu access also requires View. The server checks menu, distance, UUID, permission and session revision. A stale menu cannot control a replacement device."
+  },
+  {
+    "title": "Connection loss and chunks",
+    "text": "Without fresh server state, shared playback pauses and retries. Recovery seeks to the current server timeline. HTTP/codec failures are distinct and may trigger a local stream reload.\n\nA viewer leaving does not stop others. Logging out releases local browsers. Devices in unloaded chunks are unavailable; chunks are not force-loaded. URL, mode and position persist and resume from the saved point without counting server downtime. Personal files must be selected again."
+  },
+  {
+    "title": "Troubleshooting video",
+    "text": "Check computer/display power, Media Cable, selected computer UUID and View rights on both devices. For projectors check orientation, clear throw, 3–32 block distance and a complete screen rectangle.\n\nTest the direct URL from each viewer’s browser. Webpages, expired tokens, DRM, login requirements and unsupported codecs may fail. Check seeking and networking. After a stale revision, wait and retry. Clearing shared mode restores local behavior, never broadcasts a private file."
+  },
+  {
+    "title": "Two-viewer checklist",
+    "text": "Build two independent displays and start distinct URLs. Have two players watch A and then B; content should agree within each group. Pause/seek A while B keeps playing.\n\nJoin late, revoke Control while retaining View, interrupt one client’s network, reconnect, leave one viewer, unload one system’s chunk and reload the world. A single-client smoke test does not replace testing two actual viewers."
+  },
+  {
+    "title": "Saves and compatibility",
+    "text": "Back up the world together with mod media storage. Device configuration, owners, permissions, UUIDs and bindings persist in world NBT. Shared URLs are not secret storage; do not embed private passwords. Browser profiles are client-local.\n\nCreate/moving-structure compatibility needs validation with your exact pack. Audio compatibility does not prove moving video screens work. Wireless video and automatic broadcasting of private files are not implemented. Source documentation includes extended test scenarios."
+  },
+  {
+    "title": "Server media library",
+    "text": "Open Shared Video → Media Library on a TV/projector. The list contains files allowed by your ACL. Selecting a film requires device Settings; transport controls are shared with the screen’s viewers.\n\nAn administrator explicitly adds permitted files to world/custommusic-media/videos and lists UUIDs and ACLs in catalog.json. Players never submit server paths. Publishing is disabled by default; remote clients require a reachable HTTPS origin. Bounded HTTP Range transport reads files incrementally without decoding on the game server.\n\nPrivate player files are never uploaded automatically. Media ACL and device/computer View rights all apply. Operators reload metadata with /custommusicmedia reload. See MEDIA-LIBRARY.md for deployment instructions."
+  },
+  {
+    "title": "Cinema: sound and lighting",
+    "text": "Craft Cinema Controller and Cinema Light at the engineering table. Connect the computer, display, controller and speakers with Media Cable. Select the display in the controller. Starting a show dims real redstone lighting; Stop or the end restores it. Pause keeps lights dim.\n\nChoose video input, volume and MIX/LEFT/RIGHT on speakers. Channels carry real stereo. 5.1/7.1 are not implemented. Track selection requires engine support. External URLs need CORS for speaker routing; otherwise ordinary browser sound is used."
+  },
+  {
+    "title": "Resource limits",
+    "text": "Client custommusic-media-client.toml bounds video decoders, audio streams, outputs, browsers and surface size. The server limits sessions and viewers; HTTP library transfers have separate connection and bandwidth limits.\n\nStop releases the decoder. Pause retains the frame. Device unload and logout release client resources. Stop unused sources when a limit is reached. Check load and synchronization on your actual modpack."
+  },
+  {
+    "title": "Shared guest browser",
+    "text": "For normal shared browser viewing, open a page on the computer and click Share screen. Connected TVs/projectors receive actual frames over the Minecraft connection. Different computers share independently. The owner controls their open application. Cookies, passwords and the browser profile are not exported to viewers, but everything on the shared page is visible; avoid personal data.\n\nThe optional Shared browser integration is retained: an administrator may voluntarily provision an isolated guest browser worker with separate CONTROL grants and a distinct worker per computer. It is not required for ordinary one-JAR screen sharing. Without an external worker, use the ordinary browser and Share screen.\n\nPersonal proxy settings remain unchanged. HTML5 playback depends on codecs, account, region and website policy. DRM is not bypassed. See SHARED-BROWSER.md for the optional external mode."
+  },
+  {
+    "title": "Show queue",
+    "text": "Open Queue in a television or projector shared-video screen. Add up to 32 direct URLs or permitted library films, remove entries, clear the list or advance. Each screen saves its own queue.\n\nSETTINGS is required to edit the list; CONTROL is required to advance. A known movie end starts the next item without restoring lights between films. The final end restores lighting. Local files are never published automatically."
+  },
+  {
+    "title": "DJ and radio favorites",
+    "text": "Craft a DJ Controller at the engineering table and connect it to the existing audio network. The source button selects a player or radio. Play/Pause and track changes affect only the selected device. Apply group copies EQ and volume to speakers. The controller emits no sound.\n\nIn the radio UI, ☆ stores a station and ★ shows personal favorites. Up to 64 stations are stored locally and can be listed without a directory search; actual broadcasts need internet. Wire and wireless speaker routing works as usual."
+  },
+  {
+    "title": "Personal headphones",
+    "text": "Craft headphones at the engineering table and right-click. Open a local MP3, adjust volume and bass, and use Play/Pause/Stop or seek. Personal files are never uploaded or published to other players. Stereo is preserved.\n\nKeep headphones in your inventory. Pause and Stop release the decoder, and logout clears the selected file. Seeking a long MP3 runs in the background and may take time. The audio budget is shared with the other mod sources."
+  },
+  {
+    "title": "Storage: files, music and projector",
+    "text": "Storage and the computer Files app now show the same server catalogue. Open Files → Server storage. Connect the storage block by Media Cable or place it within 16 horizontal / 4 vertical blocks of the computer. Adjacent storage expands the group; rack interiors do not consume the media device budget.\n\nUpload only stores a file. Selecting a row does not start playback. Use Play, Pause, Resume, Stop, Previous/Next or ±10 second seeking. Selecting a new file replaces the previous stream and clears inherited repeat. Stop releases playback and audio.\n\nThe file chooser uses the native LWJGL dialog without Swing. Choose/drop a file at the storage block, then explicitly confirm Upload. The computer panel provides browsing and playback controls; upload uses the block.\n\nMovies need a powered computer, Media Cable and a configured TV/projector/screen. Starting a stored MP4 outputs the actual movie to connected displays without browser sharing. Use H.264/AAC MP4. File throughput depends on game connection latency. Install the same updated JAR on the server and every client."
+  },
+  {
+    "title": "Modular Web Display and keyboard",
+    "text": "The Modular Web Display is a standalone browser wall; it does not require a projector. Place equally facing panels as a filled rectangle from 1×1 to 32×32. Google is the initial homepage; the Google button returns home. The last URL persists.\n\nRight-click a panel to control the same live page using mouse, scrolling, keyboard/text, address/search, Back, Forward and Reload. Escape returns to the world. A separate Web Keyboard automatically pairs with the nearest surface within 32 blocks; sneak-right-click re-pairs it. Pairing uses surface UUIDs.\n\nConnect a powered Multimedia Computer to any panel with Media Cable. Open the Web Displays desktop app and select the display. It controls the same browser rather than opening another site copy. One operator holds the input lease at a time.\n\nAll ten new recipes use the engineering table. The eight components are Graphics Processor, Memory Module, Display Matrix, Touch Sensor, Optical Fiber, Reinforced Frame, Advanced Power Supply and Input Controller. Each component is used by another recipe. Each panel requires 8 matrices, 4 touch sensors, 4 input controllers, 2 advanced power supplies, 4 reinforced frames and one nether star: the most expensive default equipment recipe. Recipes support datapacks.\n\nOne nearby Windows x64 client hosts each guest browser and shares actual pixels/audio over the existing game connection; the dedicated server never initializes Chromium. Different walls have independent contexts. Personal browser cookies/profile are not copied; anything typed on the public page is visible to viewers. A new host restores the last URL, not prior forms, JavaScript state or logins. Without viewers or loaded chunks, client browser resources are released.\n\nLimits: 32×32 panels per wall, 4096 loaded panels per dimension, 8 active rooms, 4 watched and 2 hosted rooms per client, plus configured browser ceilings. Remote image transport is up to about 10 fps at 768×432. A huge wall is not a 4K framebuffer. HTML5 audio remains subject to Chromium/source restrictions. Existing Chromium 116, browser proxy, TLS, codecs and DRM constraints remain. Install the same one-JAR release on all clients and server; Windows x64 browser binaries are included."
+  },
+  {
+    "title": "Display proxy and zapret",
+    "text": "Open web display controls and click Browser network. On the computer, use the browser menu.\n\nChoose HTTP, HTTPS or SOCKS5 and enter the host, port and optional login/password. Paste proxy address accepts host:port or URLs such as socks5://host:port. The clipboard is read only when clicked. Review imported values and click Apply. Import replaces the form, including credentials.\n\nTest HTTPS checks the selected site through your chosen route. Compare it with Google. Reload the page after changing settings. An HTTP response confirms connectivity, not video playback.\n\nPasswords stay in memory for this session. Reopening with empty credential fields retains the login only for the same proxy. Clear login followed by Apply removes it.\n\nSettings are local and affect all browser sessions on this client. For a shared display, configure the client hosting the page. Viewers do not receive proxy credentials. A disabled network button means another player is hosting this page.\n\nIf you separately run zapret winws, select Direct: winws is a system packet filter, not an HTTP proxy. For an existing tpws SOCKS listener, select SOCKS5 and enter its actual host and port. The example 127.0.0.1:1080 only applies when tpws already listens there.\n\nSystem uses an existing static Windows proxy; PAC/WPAD are unsupported. The mod does not provide a proxy service, install zapret/drivers or disable TLS validation. A specific zapret strategy depends on the external program and connection. Official documentation: github.com/bol-van/zapret/blob/master/docs/windows.md"
+  },
+  {
+    "title": "Browser DNS",
+    "text": "Open Browser network from the display controls or the computer browser menu, then choose the DNS tab.\n\nSelect Custom DNS and enter up to four numeric server addresses separated by commas. Optional ports use IPv4:port or [IPv6]:port. The default port is 53. A DNS endpoint must be an IP address, not a hostname or DoH URL.\n\nEnter a domain and click Test DNS to see A/AAAA results. Apply saves settings locally. Reload the page afterwards. Select System DNS and Apply to restore the system resolver.\n\nThis is ordinary DNS over UDP with TCP fallback for truncated replies, not DNS-over-HTTPS. Queries reach the selected DNS directly. Failure never silently falls back to system DNS; multiple custom servers provide failover.\n\nIn Direct mode, custom DNS resolves website addresses. With HTTP/HTTPS/SOCKS5, it resolves only the proxy endpoint; website domains are resolved by the proxy. The explicit DNS test sends its entered domain directly to the chosen DNS server.\n\nLiteral IPs and localhost need no DNS query. The in-memory cache has size and TTL limits; changing DNS creates a new cache. Windows, Minecraft, MP3 and radio DNS are unchanged.\n\nChanging DNS does not guarantee access under IP blocking or connection filtering. For a shared display, configure the client hosting its browser."
+  },
+  {
+    "title": "Shared display audio and quality",
+    "text": "Web display audio plays only through connected speakers. Connect the panel to a speaker using Media Cable. With multiple sources, choose the video/media source in the speaker menu. Power and volume apply independently to each speaker.\n\nOne client hosts the page and sends pixels and stereo PCM to viewers. Viewers do not decode the website again. Positional speaker outputs share one PCM history on each client. No enabled connected speakers means no sound, including on the hosting client.\n\nHTML5 audio is also captured inside page frames. Protected sources and unusual existing Web Audio graphs may not permit capture; DRM and source restrictions are preserved.\n\nThe quality profile button is next to Browser network in web display controls. Profiles are 720p/30, 1080p/30, 720p/60 and 480p/20. Only the page-hosting client can change them. FPS is a target; actual cadence depends on browser paint rate, hardware and network capacity.\n\nconfig/custommusic-screen-stream.toml sets width, height, framesPerSecond, jpegQualityPercent and bandwidthMiBPerSecond. Defaults: 1280×720, 30 FPS, JPEG 82%, 8 MiB/s per game connection. Computer screen capture uses these settings too.\n\nA modular wall is one surface regardless of panel count. Independent displays have separate streams and share connection bandwidth. Old frames are dropped under load without lowering resolution based on screen count. Audio has priority. Static pages do not resend at full frame rate.\n\nUpdate the server and all clients together: this release changes network compatibility. Existing worlds and saved links are retained."
+  }
+]

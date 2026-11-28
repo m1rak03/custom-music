@@ -1,0 +1,3 @@
+package ru.custommusic;
+import net.minecraft.core.*;import net.minecraft.world.entity.player.*;import net.minecraft.world.inventory.*;import net.minecraft.world.item.*;
+public final class ServerStorageMenu extends AbstractContainerMenu {public final BlockPos pos;private final Player owner;public ServerStorageMenu(int n,Inventory i,BlockPos p){super(CustomMusic.STORAGE_MENU.get(),n);owner=i.player;pos=p.immutable();}public boolean stillValid(Player p){return p==owner&&p.isAlive()&&p.level().hasChunkAt(pos)&&p.level().getBlockEntity(pos) instanceof ServerStorageEntity&&p.distanceToSqr(pos.getCenter())<=64;}public ItemStack quickMoveStack(Player p,int slot){return ItemStack.EMPTY;}}

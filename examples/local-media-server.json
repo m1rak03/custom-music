@@ -1,0 +1,11 @@
+{
+ "enabled": true,
+ "bind": "127.0.0.1",
+ "port": 8123,
+ "publicBaseUrl": "http://127.0.0.1:8123",
+ "reverseProxy": false,
+ "keyStore": "",
+ "maxStreams": 8,
+ "maxPerViewer": 4,
+ "bytesPerSecond": 8388608
+}

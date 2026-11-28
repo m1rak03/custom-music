@@ -1,0 +1,52 @@
+{
+  "version": "1.29.2",
+  "artifact": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\outputs\\custommusic-1.21.1-1.29.2.jar",
+  "bytes": 127191303,
+  "sha256": "d943a066d722839de2f683e49d3ef4b1b49eb3c51cf76e089d53fff3fe95ccca",
+  "build": "PASS",
+  "unitTests": [
+    {
+      "name": "ru.custommusic.client.BrowserNetworkTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "ru.custommusic.client.BrowserProfileTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "ru.custommusic.client.ProxyEndpointTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0"
+    }
+  ],
+  "packagedClient": {
+    "result": "PASS",
+    "stage": 51,
+    "checks": [
+      "Two independent 4x2 guest Chromium walls render, isolated from global cookies; screen input changes only A",
+      "Separate physical keyboard auto-pairs by surface UUID and types into the same page",
+      "Computer app controls the same page through Media Cable without creating another browser",
+      "Unified web wall surface stays live and renders after closing control GUI",
+      "Real target=_blank link opens visibly in the same guest browser/context",
+      "Actual HTTPS Google page loaded in native Chromium through the configured gateway",
+      "Native Chromium failed HTTPS tunnel retains its load error after load-end",
+      "Wall form selects a manual HTTP proxy, survives resize and sends the real HTTPS probe through that proxy",
+      "Successful navigation clears prior error; second wall retains independent page",
+      "Native Chromium renders actual Google HTTPS through the selected test HTTP CONNECT proxy"
+    ],
+    "limits": "One integrated client and actual local game channel; two real remote players/Porthole remain manual."
+  },
+  "localeKeys": 833,
+  "notVerified": [
+    "Actual installed zapret/winws strategy",
+    "External proxy overcoming ISP restrictions",
+    "YouTube media playback",
+    "Two remote players/Porthole"
+  ],
+  "note": "HTTP proxy was a disposable loopback forwarding fixture, not a public proxy or a demonstrated circumvention service. Dedicated-server regressions not rerun this patch. Test-only native shutdown safeguard skips the upstream global Windows taskkill command."
+}

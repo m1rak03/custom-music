@@ -1,0 +1,1 @@
+PASS: computer + one projector + 6x4 connected screen + local MP4; 12 mounting models; one unified video surface; external speaker PCM=256; GUI close keeps movie; no frame NBT changes; aspect/zoom/offset; throw restriction; no-signal splash; cable break/repair; shutdown cleanup.

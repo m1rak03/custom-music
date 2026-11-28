@@ -1,0 +1,55 @@
+{
+  "version": "1.27.0",
+  "artifact": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\outputs\\custommusic-1.21.1-1.27.0.jar",
+  "bytes": 127049410,
+  "sha256": "23722c5d6add3209060e7d7a28d2fcd5776940fe3083722f360ad8dc036347f9",
+  "build": "Gradle Wrapper build -x test --offline PASS",
+  "client_functional_test": {
+    "result": "PASS",
+    "stage": 23,
+    "checks": [
+      "All registered block/item models have actual face textures",
+      "Raw mux installed on the actual client game channel",
+      "Raw mux installed on actual server game channel",
+      "Clean local Windows x64 bundled Chromium extracted and initialized",
+      "Bundled Chromium decoded local MP3 into existing shared PCM speaker path",
+      "Switching browser tabs preserves original live Chromium surface rather than reloading",
+      "Stereo PCM probe crossed the actual client/server game channel into the viewer buffer",
+      "GPU browser capture -> raw client game channel -> server router -> same local game channel -> decoded viewer texture",
+      "Actual engineering GUI server craft and repeated-click resource protection",
+      "FM radio, shared-video and shortcut controls fit logical/scaled GUI bounds",
+      "One unified 6x4 projection surface renders the received media texture after GUI closure",
+      "Power off closes media while the game transport remains active",
+      "Upload and browsing do not start playback; Range bytes match",
+      "Server MP3 starts only explicitly, pauses and drains speaker outputs",
+      "Selecting stored MP4 replaces the old MP3 decoder/session",
+      "Stored MP4 renders on actual projector after storage GUI closes",
+      "Computer Files lists the same uploaded MP3 and MP4",
+      "Computer Stop releases playback; old music does not restart",
+      "Local MP4 automatically selects cropped video output; opening Browser keeps movie publication alive"
+    ],
+    "codecs": {
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) MCEF/2 Safari/537.36",
+      "mp3": "probably",
+      "h264": "probably",
+      "aac": "probably",
+      "webm": "probably"
+    },
+    "limits": "One integrated client and actual local game channel; two real remote players/Porthole remain manual."
+  },
+  "client_captures": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\work\\onejar127-checked-client-20261105-165041\\onejar-captures",
+  "dedicated_tests": 56,
+  "dedicated_result": "PASS",
+  "dedicated_log": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\work\\onejar127-checked-dedicated-20261105-165041\\gradle-run.log",
+  "prohibited_dedicated_class_loads": 0,
+  "native_file_picker": "Replaced Swing with LWJGL TinyFileDialogs; compiled and bundled. Native dialog interaction requires manual confirmation in Prism.",
+  "shutdown": "Functional PASS achieved. Upstream MCEF tasklist shutdown hangs in the restricted Windows environment; client runner interrupted after saving test world. Clean exit not asserted.",
+  "manual_remaining": [
+    "Two remote clients through actual Porthole",
+    "Multi-hour high bitrate streaming under latency",
+    "Native file dialog interaction in the user launcher",
+    "MCEF normal shutdown outside sandbox"
+  ],
+  "personal_worlds_modified": false,
+  "github_modified": false
+}

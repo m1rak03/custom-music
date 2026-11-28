@@ -1,0 +1,6 @@
+PASS: desktop local MP4 -> same CEF texture on TV in world; one decoder; PCM packets=234; external OpenAL speaker; closing GUI keeps movie; TV off stops texture sampling; brightness/aspect; no per-frame NBT changes; cable break/repair; computer off releases session and audio.
+Packed client: distinct simultaneous contexts; shutting down the second preserves the first.
+Server: 45/45 GameTests passed, including stale-menu UUID, channel-settings packet authorization, and full 32x32 acceptance / width 33 rejection.
+JUnit: 90 passed, 1 optional network probe skipped.
+No two-client remote-server run, Russian broadcast, HLS provider or multi-hour playback was tested.
+Release SHA-256: 0312a7f3d1bf4d856bf6e74dc6b2124128e88f34287f95301b651981752ab167

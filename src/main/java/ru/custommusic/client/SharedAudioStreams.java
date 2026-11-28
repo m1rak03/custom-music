@@ -13,11 +13,11 @@ public final class SharedAudioStreams<K> {
     private final Map<K,Session> sessions=new HashMap<>();
     public AudioStream acquire(K key,int bass,Factory factory)throws IOException{
         Session session;
-        synchronized(sessions){session=sessions.computeIfAbsent(key,k->new Session(factory,bass));session.references++;session.bass=bass;}
+        synchronized(sessions){if(!sessions.containsKey(key)&&sessions.size()>=ru.custommusic.MediaLimitsConfig.value(ru.custommusic.MediaLimitsConfig.AUDIO))throw new IOException("Audio decoder limit reached");session=sessions.computeIfAbsent(key,k->new Session(factory,bass));session.references++;session.bass=bass;}
         try{return session.reader(()->release(key,session));}catch(IOException|RuntimeException ex){release(key,session);throw ex;}
     }
     public void bass(K key,int value){synchronized(sessions){Session s=sessions.get(key);if(s!=null)s.bass=value;}}
-    public String error(K key){synchronized(sessions){Session s=sessions.get(key);if(s==null)return "";if(s.failure!=null)return Objects.toString(s.failure.getMessage(),"Audio stream failed");return s.decoder instanceof LiveRadioStream live?live.error:"";}}
+    public String error(K key){synchronized(sessions){Session s=sessions.get(key);if(s==null)return "";if(s.failure!=null)return Objects.toString(s.failure.getMessage(),"Audio stream failed");return AudioDecoderBudget.unwrap(s.decoder) instanceof LiveRadioStream live?live.error:"";}}
     public int size(){synchronized(sessions){return sessions.size();}}
     public void clear(){List<Session> old;synchronized(sessions){old=new ArrayList<>(sessions.values());sessions.clear();}old.forEach(Session::close);}
     private void release(K key,Session s){boolean close;synchronized(sessions){close=--s.references==0;if(close)sessions.remove(key,s);}if(close)s.close();}
@@ -37,7 +37,7 @@ public final class SharedAudioStreams<K> {
         synchronized AudioStream reader(Runnable release)throws IOException{
             if(closed)throw new IOException("Audio session closed");
             if(failure!=null)throw failure;
-            if(decoder==null){try{decoder=factory.open(()->bass,()->closed);format=decoder.getFormat();if(format.getChannels()!=1||format.getSampleSizeInBits()!=16||format.isBigEndian())throw new IOException("Expected mono PCM16 LE");}catch(IOException ex){failure=ex;close();throw ex;}}
+            if(decoder==null){try{decoder=AudioDecoderBudget.open(()->factory.open(()->bass,()->closed));format=decoder.getFormat();if(format.getChannels()!=1||format.getSampleSizeInBits()!=16||format.isBigEndian())throw new IOException("Expected mono PCM16 LE");}catch(IOException ex){failure=ex;close();throw ex;}}
             long cursor=clock==0?base:Math.clamp(((System.nanoTime()-clock)*(long)format.getFrameRate()/1_000_000_000L)*2,base,end);
             return new AudioStream(){
                 private long offset=cursor;

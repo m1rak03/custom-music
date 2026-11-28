@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-version = '1.9.0'
+version = '1.30.0'
 group = 'ru.custommusic'
 base { archivesName = 'custommusic-1.21.1' }
 layout.buildDirectory = file(findProperty('custommusicBuildDir') ?: 'build')
@@ -16,19 +16,46 @@ neoForge {
     runs {
         client {
             client()
+            if (project.hasProperty('browserSmoke')) systemProperty 'custommusic.browserSmoke', 'true'
+            if (project.hasProperty('webOnlySmoke')) systemProperty 'custommusic.webOnlySmoke', 'true'
+                if (project.hasProperty('avSmoke')) systemProperty 'custommusic.avSmoke','true'
+                if (project.hasProperty('projectorAcceptance')) systemProperty 'custommusic.projectorAcceptance','true'
+                if (project.hasProperty('avViewerRequired')) systemProperty 'custommusic.avViewerRequired','true'
+            if (project.hasProperty('oneJarSmoke')) {
+                systemProperty 'custommusic.oneJarSmoke', 'true'
+                systemProperty 'custommusic.oneJarRunRoot', file(findProperty('custommusicRunDir') ?: 'run').absolutePath
+                programArguments.addAll '--quickPlaySingleplayer', 'OneJarSmoke'
+            }
+            if (project.hasProperty('proxySmoke')) systemProperty 'custommusic.proxySmoke', 'true'
+            if (project.hasProperty('networkSettingsSmoke')) systemProperty 'custommusic.networkSettingsSmoke', 'true'
+            if (project.hasProperty('videoSmoke')) systemProperty 'custommusic.videoSmoke', 'true'
+            if (project.hasProperty('tvSmoke')) systemProperty 'custommusic.tvSmoke', 'true'
+            if (project.hasProperty('multiSmoke')) systemProperty 'custommusic.multiSmoke', 'true'
+            if (project.hasProperty('channelSmoke')) systemProperty 'custommusic.channelSmoke', 'true'
+            if (project.hasProperty('sharedSmoke')) systemProperty 'custommusic.sharedSmoke', 'true'
+            if (project.hasProperty('librarySmoke')) systemProperty 'custommusic.librarySmoke', 'true'
+            if (project.hasProperty('extrasSmoke')) systemProperty 'custommusic.extrasSmoke', 'true'
+            if (project.hasProperty('remoteSmoke')) systemProperty 'custommusic.remoteSmoke', 'true'
+            if (project.hasProperty('cinemaSmoke')) systemProperty 'custommusic.cinemaSmoke', 'true'
+            if (project.hasProperty('projectorSmoke')) systemProperty 'custommusic.projectorSmoke', 'true'
             if (project.hasProperty('musicSmoke')) systemProperty 'custommusic.smokeTest', 'true'
             if (project.hasProperty('computerSmoke')) systemProperty 'custommusic.computerSmoke', 'true'
                 if (project.hasProperty('speakerSmoke')) systemProperty 'custommusic.speakerSmoke', 'true'
             if (project.hasProperty('engineeringSmoke')) systemProperty 'custommusic.engineeringSmoke', 'true'
-            if (project.hasProperty('uiSmoke')) {
-                systemProperty 'custommusic.uiSmoke', 'true'
+            if (project.hasProperty('uiSmoke') && !project.hasProperty('oneJarSmoke')) {
+                if (!project.hasProperty('oneJarSmoke') && !project.hasProperty('avListener')) systemProperty 'custommusic.uiSmoke', 'true'
                 if (project.hasProperty('computerSmoke')) systemProperty 'custommusic.computerSmoke', 'true'
                 if (project.hasProperty('speakerSmoke')) systemProperty 'custommusic.speakerSmoke', 'true'
-                programArguments.addAll '--quickPlaySingleplayer', 'UiTest'
+                if(project.hasProperty('avListener')) {
+                    systemProperty 'custommusic.avListener','true'
+                    systemProperty 'custommusic.avOwnerRoot',file(project.property('avOwnerRoot')).absolutePath
+                    programArguments.addAll '--username','AudioListener','--quickPlayMultiplayer','127.0.0.1:'+project.property('avPort')
+                } else programArguments.addAll '--quickPlaySingleplayer', (project.hasProperty('oneJarSmoke') ? 'OneJarSmoke' : 'UiTest')
             }
         }
         server { server(); programArgument '--nogui' }
         gameTestServer {
+            if (project.hasProperty('classAudit')) jvmArgument '-Xlog:class+load=info:file=class-audit.log'
             type = 'gameTestServer'
             systemProperty 'neoforge.enabledGameTestNamespaces', 'custommusic'
         }
@@ -37,8 +64,11 @@ neoForge {
     mods { custommusic { sourceSet(sourceSets.main) } }
 }
 dependencies {
+    compileOnly 'com.cinemamod:mcef-neoforge:2.1.6-1.21.1'
     implementation 'javazoom:jlayer:1.0.1'
     jarJar 'javazoom:jlayer:[1.0.1,1.1)'
+    implementation('dnsjava:dnsjava:3.7.1') { transitive = false }
+    jarJar('dnsjava:dnsjava:[3.7.1,3.8)') { transitive = false }
     // Keep the original MCEF mod and its manifest intact inside our one installable JAR.
     jarJar 'com.cinemamod:mcef-neoforge:[2.1.6-1.21.1,2.1.7)'
     if (!project.hasProperty('packedSmoke')) additionalRuntimeClasspath 'javazoom:jlayer:1.0.1'
@@ -98,13 +128,39 @@ if (project.hasProperty('packedSmoke')) {
         runs {
             clientPacked {
                 client()
+                if (project.hasProperty('extrasSmoke')) systemProperty 'custommusic.extrasSmoke', 'true'
+            if (project.hasProperty('remoteSmoke')) systemProperty 'custommusic.remoteSmoke', 'true'
+                if (project.hasProperty('cinemaSmoke')) systemProperty 'custommusic.cinemaSmoke', 'true'
+                if (project.hasProperty('librarySmoke')) systemProperty 'custommusic.librarySmoke', 'true'
+                if (project.hasProperty('sharedSmoke')) systemProperty 'custommusic.sharedSmoke', 'true'
+                if (project.hasProperty('browserSmoke')) systemProperty 'custommusic.browserSmoke', 'true'
+            if (project.hasProperty('proxySmoke')) systemProperty 'custommusic.proxySmoke', 'true'
+            if (project.hasProperty('networkSettingsSmoke')) systemProperty 'custommusic.networkSettingsSmoke', 'true'
+            if (project.hasProperty('videoSmoke')) systemProperty 'custommusic.videoSmoke', 'true'
+            if (project.hasProperty('tvSmoke')) systemProperty 'custommusic.tvSmoke', 'true'
+            if (project.hasProperty('multiSmoke')) systemProperty 'custommusic.multiSmoke', 'true'
+            if (project.hasProperty('channelSmoke')) systemProperty 'custommusic.channelSmoke', 'true'
+            if (project.hasProperty('projectorSmoke')) systemProperty 'custommusic.projectorSmoke', 'true'
                 loadedMods = [mods.custommusic_smoke]
-                systemProperty 'custommusic.uiSmoke', 'true'
+                if (project.hasProperty('webOnlySmoke')) systemProperty 'custommusic.webOnlySmoke', 'true'
+                if (project.hasProperty('avSmoke')) systemProperty 'custommusic.avSmoke','true'
+                if (project.hasProperty('projectorAcceptance')) systemProperty 'custommusic.projectorAcceptance','true'
+                if (project.hasProperty('avViewerRequired')) systemProperty 'custommusic.avViewerRequired','true'
+            if (project.hasProperty('oneJarSmoke')) {
+                    systemProperty 'custommusic.oneJarSmoke', 'true'
+                    systemProperty 'custommusic.oneJarRunRoot', file(findProperty('custommusicRunDir') ?: 'run').absolutePath
+                }
+                if (!project.hasProperty('oneJarSmoke') && !project.hasProperty('avListener')) systemProperty 'custommusic.uiSmoke', 'true'
                 if (project.hasProperty('computerSmoke')) systemProperty 'custommusic.computerSmoke', 'true'
                 if (project.hasProperty('speakerSmoke')) systemProperty 'custommusic.speakerSmoke', 'true'
-                programArguments.addAll '--quickPlaySingleplayer', 'UiTest'
+                if(project.hasProperty('avListener')) {
+                    systemProperty 'custommusic.avListener','true'
+                    systemProperty 'custommusic.avOwnerRoot',file(project.property('avOwnerRoot')).absolutePath
+                    programArguments.addAll '--username','AudioListener','--quickPlayMultiplayer','127.0.0.1:'+project.property('avPort')
+                } else programArguments.addAll '--quickPlaySingleplayer', (project.hasProperty('oneJarSmoke') ? 'OneJarSmoke' : 'UiTest')
             }
             serverPacked {
+                if (project.hasProperty('classAudit')) jvmArgument '-Xlog:class+load=info:file=class-audit.log'
                 type = 'gameTestServer'
                 loadedMods = [mods.custommusic_smoke]
                 systemProperty 'neoforge.enabledGameTestNamespaces', 'custommusic_smoke'
@@ -115,3 +171,23 @@ if (project.hasProperty('packedSmoke')) {
 
 
 
+
+// Full offline Windows x64 browser. Inputs are an unmodified MCEF runtime bundle;
+// no build-time or launch-time binary download is required for this platform.
+// The native payload is data only: dedicated servers never initialize/extract it.
+tasks.named('processResources') {
+    from('libs/offline-browser') {
+        include 'windows_amd64.zip', 'windows_amd64.manifest'
+        into 'custommusic-offline'
+    }
+}
+tasks.register('verifyOfflineBrowserBundle') {
+    inputs.files('libs/offline-browser/windows_amd64.zip', 'libs/offline-browser/windows_amd64.manifest')
+    doLast {
+        def archive=file('libs/offline-browser/windows_amd64.zip')
+        def manifest=file('libs/offline-browser/windows_amd64.manifest')
+        if (!archive.isFile() || archive.length()<1000000 || !manifest.isFile())
+            throw new GradleException('Full offline browser bundle missing from libs/offline-browser.')
+    }
+}
+tasks.named('processResources') { dependsOn 'verifyOfflineBrowserBundle' }

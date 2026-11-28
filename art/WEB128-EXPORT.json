@@ -1,0 +1,79 @@
+{
+  "tool": "built-in image_gen",
+  "source": "exec-f5a4ba41-f858-4004-9800-787deee052e7.png",
+  "prompt": "4x3 coordinated Minecraft graphite/copper/turquoise panel, keyboard and eight component atlas; flat orthographic surfaces, no text. Production cells exported nearest-neighbor at32px.",
+  "boxes": {
+    "block/web_panel_front": [
+      17,
+      94,
+      298,
+      384
+    ],
+    "block/web_panel_back": [
+      333,
+      94,
+      609,
+      383
+    ],
+    "block/web_keyboard_top": [
+      639,
+      136,
+      928,
+      341
+    ],
+    "block/web_keyboard_bottom": [
+      958,
+      131,
+      1239,
+      360
+    ],
+    "item/graphics_processor": [
+      18,
+      478,
+      293,
+      753
+    ],
+    "item/memory_module": [
+      331,
+      550,
+      610,
+      699
+    ],
+    "item/display_matrix": [
+      647,
+      478,
+      922,
+      754
+    ],
+    "item/touch_sensor": [
+      963,
+      479,
+      1239,
+      755
+    ],
+    "item/optical_fiber": [
+      20,
+      860,
+      294,
+      1163
+    ],
+    "item/reinforced_frame": [
+      332,
+      868,
+      611,
+      1147
+    ],
+    "item/advanced_power_supply": [
+      646,
+      859,
+      926,
+      1157
+    ],
+    "item/control_chipset": [
+      967,
+      876,
+      1223,
+      1145
+    ]
+  }
+}

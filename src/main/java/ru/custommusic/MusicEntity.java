@@ -24,7 +24,8 @@ public class MusicEntity extends BlockEntity implements Container, MenuProvider 
     public String radioUrl = "", radioName = "";
     public int radioFrequency = 875;
     public MusicEntity(BlockPos pos, BlockState state) { super(CustomMusic.ENTITY.get(), pos, state); }
-    @Override public void onLoad(){super.onLoad();if(level!=null&&!level.isClientSide)ru.custommusic.network.AudioNetworks.changed(level,worldPosition);}
+    @Override public void onLoad(){super.onLoad();MediaDeviceHooks.loaded.accept(this);if(level!=null&&!level.isClientSide)ru.custommusic.network.AudioNetworks.changed(level,worldPosition);}
+    @Override public void setRemoved(){MediaDeviceHooks.removed.accept(this);super.setRemoved();}
     public boolean writer() { return getBlockState().is(CustomMusic.WRITER.get()); }
     public boolean radio() { return getBlockState().is(CustomMusic.RADIO.get()); }
     public boolean liveRadio() { return radio() && !radioUrl.isEmpty(); }
@@ -48,6 +49,9 @@ public class MusicEntity extends BlockEntity implements Container, MenuProvider 
         }
         switch (action) {
             case 0 -> { offsetMs = position(); playing = !playing && (liveRadio() || !DiscData.id(items.get(selected)).isEmpty()); }
+            case 7 -> { playing = false; offsetMs = 0; } // Stop
+            case 8 -> { if(playing||(!liveRadio()&&DiscData.id(items.get(selected)).isEmpty()))return;playing=true; } // Play
+            case 9 -> { if(!playing)return;offsetMs=position();playing=false; } // Pause
             case 1 -> select(next(selected, -1));
             case 2 -> select(next(selected, 1));
             case 3 -> { if (value >= 0 && value < getContainerSize() && !DiscData.id(items.get(value)).isEmpty()) select(value); }
@@ -70,6 +74,21 @@ public class MusicEntity extends BlockEntity implements Container, MenuProvider 
     private void select(int index) { radioUrl="";radioName="";selected = index; offsetMs = 0; playing = !DiscData.id(items.get(index)).isEmpty(); }
     public static void tick(Level level, BlockPos pos, BlockState state, MusicEntity e) {
         if (!e.playing || e.liveRadio()) return;
+        ItemStack selectedDisc=e.items.get(e.selected);
+        if(DiscData.published(selectedDisc)&&level instanceof net.minecraft.server.level.ServerLevel serverLevel){
+            var service=ru.custommusic.media.ServerMediaLibrary.service(serverLevel.getServer());
+            String trackId=DiscData.id(selectedDisc);
+            boolean available=false;
+            if(service!=null)try{available=service.audioItem(java.util.UUID.fromString(trackId))!=null;}
+                catch(IllegalArgumentException ignored){}
+            if(!available){
+                e.playing=false;e.offsetMs=0;
+                // If the media server is temporarily disabled, preserve the physical disc
+                // so that re-enabling the service does not delete players' item metadata.
+                if(service!=null)DiscData.clear(selectedDisc);
+                e.changed();return;
+            }
+        }
         long duration = DiscData.duration(e.items.get(e.selected));
         if (duration <= 0 || e.position() >= duration) e.action(2, 0);
     }

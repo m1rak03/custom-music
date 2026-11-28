@@ -27,8 +27,24 @@ public final class ComputerUiSmoke {
    if(stage==4){Object w=windows().getLast();int x=number(w,"x"),y=number(w,"y");((net.minecraft.client.gui.components.EditBox)field(desktop,"home")).setValue("https://example.org/");desktop.mouseClicked(x+20,y+28+42+8,0);desktop.mouseClicked(x+20,y+28+68+8,0);stage=5;ticks=0;return;}
    if(stage==5){check(desktop.getMenu().computer().home.equals("https://example.org/")&&desktop.getMenu().computer().theme==1,"Settings did not reach server");capture(mc,"04-settings");desktop.launchBrowser(page());stage=6;ticks=0;return;}
    if(stage==6){browser=desktop.embeddedBrowser();if(browser==null||!browser.hasBrowser()||browser.browserTextureId()<=0||browser.isBrowserLoading())return;capture(mc,"05-browser-window");browser.onClose();check(mc.screen==desktop&&desktop.embeddedBrowser()==null,"Embedded browser closed the desktop");desktop.launchBrowser(page());stage=7;ticks=0;return;}
-   if(stage==7){browser=desktop.embeddedBrowser();if(browser==null||!browser.hasBrowser())return;desktop.mouseClicked(20,desktop.height-12,0);stage=8;ticks=0;return;}
-   if(stage==8){check(!desktop.getMenu().computer().powered&&desktop.embeddedBrowser()==null&&windows().isEmpty(),"Power off did not close applications/browser");capture(mc,"06-powered-off");Files.writeString(folder.resolve("result.txt"),"PASS: computer model, localized desktop, music and device windows, dragging, minimizing, settings round trip, existing Chromium surface in window, close and shutdown lifecycle, creative tab.");LOG.info("COMPUTER_UI_SMOKE PASS locale={}",mc.options.languageCode);stage=9;mc.stop();}
+   if(stage==7){
+    browser=desktop.embeddedBrowser();if(browser==null||!browser.hasBrowser())return;
+    var id=mc.player.getUUID();
+    mc.getSingleplayerServer().execute(()->{
+     var player=mc.getSingleplayerServer().getPlayerList().getPlayer(id);
+     player.closeContainer();
+     if(player.serverLevel().getBlockEntity(base) instanceof ComputerEntity c)player.openMenu(c,base);
+    });
+    stage=8;ticks=0;return;
+   }
+   if(stage==8){
+    desktop.launch(ComputerScreen.App.BROWSER);
+    check(desktop.embeddedBrowser()==browser,"Closing and reopening GUI destroyed browser instance");
+    check(browser.hasBrowser()&&browser.tabCount()==1,"Browser surface or tab lost after reopening GUI");
+    capture(mc,"06-browser-restored");
+    desktop.mouseClicked(20,desktop.height-12,0);stage=9;ticks=0;return;
+   }
+   if(stage==9){check(!desktop.getMenu().computer().powered&&desktop.embeddedBrowser()==null&&windows().isEmpty(),"Power off did not close applications/browser");capture(mc,"07-powered-off");Files.writeString(folder.resolve("result.txt"),"PASS: desktop UI, music/devices, Chromium surface, explicit close, preserve browser object and tabs across container GUI close/reopen, shutdown release. Two live network clients remain manual.");LOG.info("COMPUTER_UI_SMOKE PASS locale={}",mc.options.languageCode);stage=10;mc.stop();}
   }catch(Exception e){LOG.error("COMPUTER_UI_SMOKE FAIL",e);try{Files.writeString(mc.gameDirectory.toPath().resolve("computer-failure.txt"),e.toString());}catch(Exception ignored){}stage=9;mc.stop();}
  }
 }

@@ -26,7 +26,7 @@ public final class ClientMusic {
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "CustomMusic files"); t.setDaemon(true); return t;
     });
-    private record SourceKey(String dimension, BlockPos pos) {}
+    private record SourceKey(String dimension, BlockPos pos,boolean personal) {}
     private static final PlaybackSessions<SourceKey, MusicSound> PLAYBACK = new PlaybackSessions<>(MusicSound::dispose);
     private static final Map<SourceKey, Long> RETRY_AFTER = new HashMap<>();
     private static final ExecutorService DOWNLOAD_IO = Executors.newSingleThreadExecutor(r -> {
@@ -51,8 +51,87 @@ public final class ClientMusic {
     private static int ticks;
     private static final List<MusicEntity> nearby = new ArrayList<>();
     private static final List<SpeakerEntity> speakers = new ArrayList<>();
-    private record Output(MusicEntity source,SpeakerEntity speaker) {}
+    // A small handoff preference prevents rapid audio restarts when two transmitters overlap.
+    // This is client-local and never changes the server's pairing or permissions.
+    // Server packets describe the actual route, including sources outside the CLIENT's chunks.
+    private record HeadsetSnapshot(BlockPos source, String track, String radioUrl, long position,
+            int revision, WirelessSignalCodec.Route route, String dimension, long receivedAt) {
+        String identity(){return source.asLong()+":"+track+":"+radioUrl+":"+revision;}
+    }
+    private static HeadsetSnapshot headsetSnapshot;
+    private static WirelessHeadsetSound headsetVoice;
+    private static String headsetVoiceKey="";
+    private static long headsetRetryAfter;
+    private static final long HEADSET_TIMEOUT_MS=3500;
+    private static final long HEADSET_RETRY_MS=5000;
 
+    private static void clearHeadsetVoice() {
+        if (headsetVoice!=null) { headsetVoice.dispose(); headsetVoice=null; }
+        headsetVoiceKey="";
+    }
+    private static void headsetSignal(Network.Packet packet) {
+        if (packet.kind()==18) { headsetSnapshot=null; clearHeadsetVoice(); return; }
+        try {
+            var mc=Minecraft.getInstance();
+            if(mc.level==null || mc.player==null)return;
+            var route=WirelessSignalCodec.decode(packet.bytes());
+            UUID worn=HeadphonesItem.identifier(mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
+            if(worn==null || !worn.equals(route.headsetId())) { headsetSnapshot=null; clearHeadsetVoice(); return; }
+            if(packet.offset()<0 || packet.duration()<0 || packet.duration()>Integer.MAX_VALUE ||
+                    packet.id().isEmpty() && packet.text().isEmpty() ||
+                    !packet.text().isEmpty() && !LiveRadioStream.basicUrl(packet.text()))return;
+            String dimension=mc.level.dimension().location().toString();
+            String oldIdentity=headsetSnapshot==null?"":headsetSnapshot.identity();
+            headsetSnapshot=new HeadsetSnapshot(packet.pos(),packet.id(),packet.text(),packet.offset(),
+                    (int)packet.duration(),route,dimension,System.currentTimeMillis());
+            if(!oldIdentity.equals(headsetSnapshot.identity()))headsetRetryAfter=0;
+        } catch(IllegalArgumentException ignored) { headsetSnapshot=null; clearHeadsetVoice(); }
+    }
+    private static void updateHeadset(long now, String dimension) {
+        var mc=Minecraft.getInstance();
+        var state=headsetSnapshot;
+        UUID worn=mc.player==null?null:HeadphonesItem.identifier(mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
+        if (state==null || !state.dimension().equals(dimension) || now-state.receivedAt()>HEADSET_TIMEOUT_MS
+                || !HeadphonesClient.carried() || !state.route().headsetId().equals(worn)
+                || HeadphonesClient.playing() || HeadphonesClient.loading) {
+            clearHeadsetVoice();
+            if (state!=null && (now-state.receivedAt()>HEADSET_TIMEOUT_MS || !state.dimension().equals(dimension)
+                    || !HeadphonesClient.carried() || !state.route().headsetId().equals(worn))) headsetSnapshot=null;
+            return;
+        }
+        // The client only needs track metadata; missing remote chunks never gate playback.
+        Path file=state.radioUrl().isEmpty()?CACHE.resolve(state.track()+".mp3"):null;
+        if(file!=null && !Files.exists(file)) {
+            clearHeadsetVoice();
+            Download d=DOWNLOADS.get(state.track());
+            if(d==null){d=new Download(state.track(),state.source());DOWNLOADS.put(state.track(),d);requestDownload(d);}
+            else {d.pos=state.source();if(!d.writing && now-d.lastRequest>15000)requestDownload(d);}
+            return;
+        }
+        if (mc.options.getSoundSourceVolume(SoundSource.MASTER)<=0 ||
+                mc.options.getSoundSourceVolume(SoundSource.RECORDS)<=0) {clearHeadsetVoice();return;}
+        String identity=state.identity();
+        if (headsetVoice!=null && !identity.equals(headsetVoiceKey))clearHeadsetVoice();
+        if(headsetVoice==null && now>=headsetRetryAfter &&
+                PLAYBACK.size()+HeadphonesClient.outputCount()+VideoAudio.outputCount()<
+                        MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS)) {
+            headsetVoice=new WirelessHeadsetSound(file,state.radioUrl(),state.position(),
+                    state.route().volume(),state.route().bass());
+            headsetVoiceKey=identity;
+            mc.getSoundManager().play(headsetVoice);
+        }
+        if(headsetVoice!=null) {
+            headsetVoice.update(state.route().volume(),state.route().bass());
+            if(!headsetVoice.error.isEmpty()){
+                status=headsetVoice.error;clearHeadsetVoice();headsetRetryAfter=now+HEADSET_RETRY_MS;
+            }else if(ticks%40==0 && !mc.getSoundManager().isActive(headsetVoice)){
+                clearHeadsetVoice();headsetRetryAfter=now+1000;
+            }
+        }
+    }
+    private record Output(MusicEntity source,SpeakerEntity speaker,boolean personal) {}
+
+    public static int outputCount(){return PLAYBACK.size();}
     public static void chooseFile(BlockPos pos) {
         if (busy) return;
         busy = true; status = ru.custommusic.Texts.tr("legacy.custommusic.m037");
@@ -130,6 +209,7 @@ public final class ClientMusic {
         });
     }
     public static void receive(Network.Packet p) {
+        if (p.kind()==17 || p.kind()==18) { headsetSignal(p); return; }
         int token = session;
         if (p.kind() == 10) IO.execute(() -> {
             try {
@@ -197,17 +277,8 @@ public final class ClientMusic {
         var listener=ru.custommusic.compat.MovingAudio.worldPosition(mc.level,mc.player.position());
         if (++ticks % 10 == 0) {
             nearby.clear(); speakers.clear();
-            int cx = mc.player.chunkPosition().x, cz = mc.player.chunkPosition().z;
-            for (int x = cx-16; x <= cx+16; x++) for (int z = cz-16; z <= cz+16; z++) {
-                if (!mc.level.hasChunk(x, z)) continue;
-                for (var be : mc.level.getChunk(x, z).getBlockEntities().values()) {
-                    if(be instanceof SpeakerEntity speaker&&speaker.equipment().emits())speakers.add(speaker);
-                    if (be instanceof MusicEntity e && !e.writer() && e.playing) {
-                        double distance = listener.distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(mc.level,e.getBlockPos()));
-                        if (distance < 32 * 32) nearby.add(e);
-                    }
-                }
-            }
+            for(var speaker:MediaClientIndex.speakers())if(!speaker.isRemoved()&&speaker.equipment().emits())speakers.add(speaker);
+            for(var source:MediaClientIndex.music())if(!source.isRemoved()&&!source.writer()&&source.playing&&listener.distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(mc.level,source.getBlockPos()))<32*32)nearby.add(source);
             for(var speaker:ru.custommusic.compat.MovingAudio.loadedSpeakers(mc.level))if(speaker.equipment().emits()&&!speakers.contains(speaker))speakers.add(speaker);
             for(var entity:ru.custommusic.compat.MovingAudio.loadedMusic(mc.level))
                 if(!entity.writer() && entity.playing && !nearby.contains(entity)
@@ -218,16 +289,26 @@ public final class ClientMusic {
         String dimension = mc.level.dimension().location().toString();
         long now = System.currentTimeMillis();
         List<Output> outputs=new ArrayList<>();
-        for(MusicEntity entity:nearby)if(entity.volumePercent>0)outputs.add(new Output(entity,null));
-        for(SpeakerEntity speaker:speakers)if(!speaker.isRemoved()&&speaker.enabled&&speaker.volumePercent>0){MusicEntity source=speaker.sourceEntity();if(source!=null&&source.playing)outputs.add(new Output(source,speaker));}
-        MusicSound.mixNormalizer=1/Math.max(1,outputs.stream().mapToDouble(o->{var pos=o.speaker()==null?o.source().getBlockPos():o.speaker().getBlockPos();double radius=o.speaker()==null?32:o.speaker().soundRange;double distance=listener.distanceTo(ru.custommusic.compat.MovingAudio.worldPosition(mc.level,pos));double gain=(o.speaker()==null?o.source().volumePercent:o.speaker().volumePercent)/100.0;return gain*Math.clamp(1-distance/Math.max(1,radius),0,1);}).sum());
+        for(MusicEntity entity:nearby)if(entity.volumePercent>0)outputs.add(new Output(entity,null,false));
+        for(SpeakerEntity speaker:speakers)if(!speaker.isRemoved()&&speaker.enabled&&speaker.volumePercent>0){MusicEntity source=speaker.sourceEntity();if(source!=null&&source.playing&&!(speaker.mediaPreferred&&speaker.mediaComputerId!=null&&VideoSessions.session(speaker.mediaComputerId)!=null))outputs.add(new Output(source,speaker,false));}
+        // Server-authoritative headset playback is handled by updateHeadset below.
+        // It does not need a MusicEntity or WirelessEntity loaded on the client.
+        // Reserve the headset's channel before allocating positional world outputs.
+        // Otherwise a busy cinema/speaker installation could starve a valid wireless route.
+        var headsetRoute=headsetSnapshot;
+        boolean reserveHeadset=headsetRoute!=null && headsetRoute.dimension().equals(dimension)
+                && now-headsetRoute.receivedAt()<=HEADSET_TIMEOUT_MS && HeadphonesClient.carried()
+                && !HeadphonesClient.playing() && !HeadphonesClient.loading
+                && (headsetRoute.radioUrl().length()>0 || Files.exists(CACHE.resolve(headsetRoute.track()+".mp3")));
+        outputs.sort(java.util.Comparator.comparingDouble(o->o.personal()?-1:listener.distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(mc.level,o.speaker()==null?o.source().getBlockPos():o.speaker().getBlockPos()))));int budget=Math.max(0,MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS)-VideoAudio.outputCount()-DesktopAudio.count()-HeadphonesClient.outputCount()-(reserveHeadset?1:0));if(outputs.size()>budget)outputs.subList(budget,outputs.size()).clear();
+        MusicSound.mixNormalizer=1;
         PLAYBACK.forEach(MusicSound::updateMix);
         mc.getSoundManager().updateSourceVolume(SoundSource.RECORDS,mc.options.getSoundSourceVolume(SoundSource.RECORDS));
         for (Output output : outputs) {
-            MusicEntity entity=output.source();SpeakerEntity speaker=output.speaker();
+            MusicEntity entity=output.source();SpeakerEntity speaker=output.speaker();boolean personal=output.personal();
             BlockPos outputPos=speaker==null?entity.getBlockPos():speaker.getBlockPos();int range=speaker==null?32:speaker.soundRange;
             if (entity.isRemoved() || entity.getLevel() != mc.level || !entity.playing
-                    || listener.distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(mc.level,outputPos)) >= range * range) continue;
+                    || (!personal&&listener.distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(mc.level,outputPos)) >= range * range)) continue;
             String id = entity.liveRadio()?"radio:"+entity.radioUrl:DiscData.id(entity.getItem(entity.selected));
             if (id.isEmpty()) continue;
             Path file = entity.liveRadio()?null:CACHE.resolve(id + ".mp3");
@@ -243,11 +324,11 @@ public final class ClientMusic {
             }
             if (mc.options.getSoundSourceVolume(SoundSource.MASTER) <= 0
                     || mc.options.getSoundSourceVolume(SoundSource.RECORDS) <= 0) continue;
-            SourceKey key = new SourceKey(dimension, outputPos);
+            SourceKey key = new SourceKey(dimension, outputPos,personal);
             if (now < RETRY_AFTER.getOrDefault(key, 0L)) continue;
             audible.add(key);
             MusicSound voice = PLAYBACK.ensure(key, id+"@"+entity.getBlockPos().asLong(), entity.revision, () -> {
-                MusicSound sound = new MusicSound(entity, file, speaker);
+                MusicSound sound = new MusicSound(entity, file, speaker, personal);
                 mc.getSoundManager().play(sound); return sound;
             });
             voice.updateMix();
@@ -259,12 +340,13 @@ public final class ClientMusic {
             }
         }
         PLAYBACK.retain(audible);
+        updateHeadset(now, dimension);
         DOWNLOADS.values().removeIf(d -> !d.dimension.equals(dimension)
             || (!d.writing && now - d.lastRequest > 30000));
         RETRY_AFTER.entrySet().removeIf(e -> now - e.getValue() > 30000);
     }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
-        session++; PLAYBACK.clear(); RETRY_AFTER.clear(); nearby.clear(); speakers.clear(); MusicSound.clearStreams(); DOWNLOADS.clear(); busy = false; status = "";
+        session++; headsetSnapshot=null; clearHeadsetVoice(); headsetRetryAfter=0; PLAYBACK.clear(); RETRY_AFTER.clear(); nearby.clear(); speakers.clear(); MusicSound.clearStreams(); DOWNLOADS.clear(); busy = false; status = "";
         IO.execute(ClientMusic::closeUpload);
     }
 }

@@ -1,0 +1,42 @@
+{
+  "version": "1.29.1",
+  "artifact": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\outputs\\custommusic-1.21.1-1.29.1.jar",
+  "sha256": "d2aafea4084862983c5071f51d2b033d1b50230cd711425349774baea1a0ed8e",
+  "build": "PASS",
+  "tests": [
+    {
+      "name": "ru.custommusic.client.BrowserNetworkTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "ru.custommusic.client.BrowserProfileTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0"
+    }
+  ],
+  "client": {
+    "result": "PASS",
+    "stage": 50,
+    "checks": [
+      "Two independent 4x2 guest Chromium walls render, isolated from global cookies; screen input changes only A",
+      "Separate physical keyboard auto-pairs by surface UUID and types into the same page",
+      "Computer app controls the same page through Media Cable without creating another browser",
+      "Unified web wall surface stays live and renders after closing control GUI",
+      "Real target=_blank link opens visibly in the same guest browser/context",
+      "Actual HTTPS Google page loaded in native Chromium through the configured gateway",
+      "Native Chromium failed HTTPS tunnel retains its load error after load-end",
+      "Wall host opens local-only Network settings and probes a chosen HTTPS URL successfully",
+      "Successful navigation clears prior error; second wall retains independent page"
+    ],
+    "limits": "One integrated client and actual local game channel; two real remote players/Porthole remain manual."
+  },
+  "reachability": [
+    "https://www.google.com/ HTTP 200 446ms",
+    "https://www.youtube.com/ error:timeout 5074ms"
+  ],
+  "notResolved": "No VPN/proxy available; access to YouTube through current Direct route remains unavailable. Other reported sites lack exact domains. Media playback on YouTube not verified.",
+  "notes": "One integrated client; two remote viewers/Porthole not retested. Native shutdown excluded by guarded test-only safeguard. Initial client run stalled when test sent Reload and Navigate inside existing 250 ms server navigation limit; removed automatic reload on closing settings, rerun passed."
+}

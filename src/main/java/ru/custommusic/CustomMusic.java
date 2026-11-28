@@ -26,10 +26,42 @@ public final class CustomMusic {
         () -> new MusicBlock(true, BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD)));
     public static final DeferredBlock<MusicBlock> PLAYER = BLOCKS.register("player",
         () -> new MusicBlock(false, BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD)));
+    public static final DeferredBlock<WebDisplayBlock> WEB_DISPLAY=BLOCKS.register("web_display_panel",()->new WebDisplayBlock(BlockBehaviour.Properties.of().strength(4).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredItem<BlockItem> WEB_DISPLAY_ITEM=ITEMS.registerSimpleBlockItem(WEB_DISPLAY);
+    public static final DeferredBlock<WebKeyboardBlock> WEB_KEYBOARD=BLOCKS.register("web_keyboard",()->new WebKeyboardBlock(BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredItem<BlockItem> WEB_KEYBOARD_ITEM=ITEMS.registerSimpleBlockItem(WEB_KEYBOARD);
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<WebDisplayEntity>> WEB_DISPLAY_ENTITY=ENTITIES.register("web_display",()->BlockEntityType.Builder.of(WebDisplayEntity::new,WEB_DISPLAY.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<WebKeyboardEntity>> WEB_KEYBOARD_ENTITY=ENTITIES.register("web_keyboard",()->BlockEntityType.Builder.of(WebKeyboardEntity::new,WEB_KEYBOARD.get()).build(null));
+    public static final DeferredHolder<MenuType<?>,MenuType<WebMenu>> WEB_MENU=MENUS.register("web_control",()->IMenuTypeExtension.create((id,inv,data)->new WebMenu(id,inv,data.readBlockPos(),data.readBlockPos())));
+    public static final java.util.Map<String,DeferredItem<Item>> WEB_COMPONENTS=new java.util.LinkedHashMap<>();
+    static{for(String component:java.util.List.of("graphics_processor","memory_module","display_matrix","touch_sensor","optical_fiber","reinforced_frame","advanced_power_supply","control_chipset"))WEB_COMPONENTS.put(component,ITEMS.registerSimpleItem(component));}
+    public static final DeferredBlock<ServerStorageBlock> STORAGE=BLOCKS.register("server_storage",()->new ServerStorageBlock(BlockBehaviour.Properties.of().strength(4).sound(SoundType.METAL)));
+    public static final DeferredItem<BlockItem> STORAGE_ITEM=ITEMS.registerSimpleBlockItem(STORAGE);
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ServerStorageEntity>> STORAGE_ENTITY=ENTITIES.register("server_storage",()->BlockEntityType.Builder.of(ServerStorageEntity::new,STORAGE.get()).build(null));
+    public static final DeferredHolder<MenuType<?>,MenuType<ServerStorageMenu>> STORAGE_MENU=MENUS.register("server_storage",()->IMenuTypeExtension.create((id,inv,data)->new ServerStorageMenu(id,inv,data.readBlockPos())));
     public static final DeferredBlock<ComputerBlock> COMPUTER=BLOCKS.register("multimedia_computer",()->new ComputerBlock(BlockBehaviour.Properties.of().strength(3).sound(SoundType.WOOD).noOcclusion()));
     public static final DeferredItem<BlockItem> COMPUTER_ITEM=ITEMS.registerSimpleBlockItem(COMPUTER);
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ComputerEntity>> COMPUTER_ENTITY=ENTITIES.register("computer",()->BlockEntityType.Builder.of(ComputerEntity::new,COMPUTER.get()).build(null));
     public static final DeferredHolder<MenuType<?>,MenuType<ComputerMenu>> COMPUTER_MENU=MENUS.register("computer",()->IMenuTypeExtension.create((id,inv,data)->new ComputerMenu(id,inv,data.readBlockPos())));
+    public static final DeferredBlock<CinemaControllerBlock> CINEMA=BLOCKS.register("cinema_controller",()->new CinemaControllerBlock(BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL)));
+    public static final DeferredItem<BlockItem> CINEMA_ITEM=ITEMS.registerSimpleBlockItem(CINEMA);
+    public static final DeferredBlock<CinemaLightBlock> CINEMA_LIGHT=BLOCKS.register("cinema_light",()->new CinemaLightBlock(BlockBehaviour.Properties.of().strength(2).sound(SoundType.GLASS).noOcclusion().lightLevel(s->s.getValue(CinemaLightBlock.LEVEL))));
+    public static final DeferredItem<BlockItem> CINEMA_LIGHT_ITEM=ITEMS.registerSimpleBlockItem(CINEMA_LIGHT);
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<CinemaControllerEntity>> CINEMA_ENTITY=ENTITIES.register("cinema_controller",()->BlockEntityType.Builder.of(CinemaControllerEntity::new,CINEMA.get()).build(null));
+    public static final DeferredHolder<MenuType<?>,MenuType<CinemaControllerMenu>> CINEMA_MENU=MENUS.register("cinema_controller",()->IMenuTypeExtension.create((id,inv,data)->new CinemaControllerMenu(id,inv,data.readBlockPos())));
+    public static final DeferredBlock<ProjectorBlock> PROJECTOR=BLOCKS.register("cinema_projector",()->new ProjectorBlock(BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredItem<BlockItem> PROJECTOR_ITEM=ITEMS.registerSimpleBlockItem(PROJECTOR);
+    public static final DeferredBlock<ProjectionScreenBlock> PROJECTION_SCREEN=BLOCKS.register("projection_screen",()->new ProjectionScreenBlock(BlockBehaviour.Properties.of().strength(1.5f).sound(SoundType.WOOL).noOcclusion()));
+    public static final DeferredItem<BlockItem> PROJECTION_SCREEN_ITEM=ITEMS.registerSimpleBlockItem(PROJECTION_SCREEN);
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ProjectorEntity>> PROJECTOR_ENTITY=ENTITIES.register("projector",()->BlockEntityType.Builder.of(ProjectorEntity::new,PROJECTOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ProjectionScreenEntity>> PROJECTION_SCREEN_ENTITY=ENTITIES.register("projection_screen",()->BlockEntityType.Builder.of(ProjectionScreenEntity::new,PROJECTION_SCREEN.get()).build(null));
+    public static final DeferredHolder<MenuType<?>,MenuType<ProjectorMenu>> PROJECTOR_MENU=MENUS.register("projector",()->IMenuTypeExtension.create((id,inv,data)->new ProjectorMenu(id,inv,data.readBlockPos())));
+    public static final java.util.Map<DisplayType,DeferredBlock<DisplayBlock>> DISPLAYS=new java.util.EnumMap<>(DisplayType.class);
+    static {for(var type:DisplayType.values()){var block=BLOCKS.register(type.id,()->new DisplayBlock(type,BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL).noOcclusion()));DISPLAYS.put(type,block);ITEMS.registerSimpleBlockItem(block);}}
+    public static final DeferredBlock<MediaCableBlock> MEDIA_CABLE=BLOCKS.register("media_cable",()->new MediaCableBlock(BlockBehaviour.Properties.of().strength(.8f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredItem<BlockItem> MEDIA_CABLE_ITEM=ITEMS.registerSimpleBlockItem(MEDIA_CABLE);
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<DisplayEntity>> DISPLAY_ENTITY=ENTITIES.register("display",()->BlockEntityType.Builder.of(DisplayEntity::new,DISPLAYS.values().stream().map(b->(Block)b.get()).toArray(Block[]::new)).build(null));
+    public static final DeferredHolder<MenuType<?>,MenuType<DisplayMenu>> DISPLAY_MENU=MENUS.register("display",()->IMenuTypeExtension.create((id,inv,data)->new DisplayMenu(id,inv,data.readBlockPos())));
     public static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,ID);
     public static final DeferredHolder<CreativeModeTab,CreativeModeTab> TAB=TABS.register("multimedia",()->CreativeModeTab.builder(CreativeModeTab.Row.TOP,0).title(net.minecraft.network.chat.Component.translatable("itemGroup.custommusic")).icon(()->new ItemStack(COMPUTER_ITEM.get())).withTabsBefore(CreativeModeTabs.FUNCTIONAL_BLOCKS).displayItems((params,out)->{for(var item:ITEMS.getEntries())out.accept(item.get());}).build());    public static final DeferredBlock<WirelessBlock> TRANSMITTER=BLOCKS.register("wireless_transmitter",()->new WirelessBlock(BlockBehaviour.Properties.of().strength(3)));
     public static final DeferredBlock<WirelessBlock> RECEIVER_BLOCK=BLOCKS.register("wireless_receiver",()->new WirelessBlock(BlockBehaviour.Properties.of().strength(3)));
@@ -43,6 +75,8 @@ public final class CustomMusic {
     static {for(var type:AudioEquipment.values())if(type!=AudioEquipment.SMALL){var block=BLOCKS.register(type.id,()->new SpeakerBlock(BlockBehaviour.Properties.of().strength(3).sound(SoundType.WOOD).noOcclusion()));EQUIPMENT.put(type,block);ITEMS.registerSimpleBlockItem(block);}}
     public static net.minecraft.world.level.block.Block[] audioBlocks(){var list=new java.util.ArrayList<net.minecraft.world.level.block.Block>();list.add(SMALL_SPEAKER.get());for(var b:EQUIPMENT.values())list.add(b.get());return list.toArray(net.minecraft.world.level.block.Block[]::new);}    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<SpeakerEntity>> SPEAKER_ENTITY=ENTITIES.register("speaker",()->BlockEntityType.Builder.of(SpeakerEntity::new,audioBlocks()).build(null));
     public static final DeferredHolder<MenuType<?>,MenuType<SpeakerMenu>> SPEAKER_MENU=MENUS.register("speaker",()->IMenuTypeExtension.create((id,inv,data)->new SpeakerMenu(id,inv,data.readBlockPos())));
+    public static final DeferredItem<HeadphonesItem> HEADPHONES=ITEMS.register("headphones",HeadphonesItem::new);
+    public static final DeferredItem<GuideBookItem> GUIDE_BOOK=ITEMS.register("guide_book",GuideBookItem::new);
     public static final DeferredItem<Item> DISC = ITEMS.registerSimpleItem("disc", new Item.Properties().stacksTo(1));
     public static final DeferredBlock<MusicBlock> RADIO = BLOCKS.register("radio", () -> new MusicBlock(false, BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL)));
     public static final DeferredBlock<EngineeringBlock> ENGINEERING = BLOCKS.register("engineering_table", () -> new EngineeringBlock(BlockBehaviour.Properties.of().strength(3)));
@@ -64,9 +98,17 @@ public final class CustomMusic {
             new MusicMenu(id, inv, (MusicEntity) inv.player.level().getBlockEntity(data.readBlockPos()))));
 
     public CustomMusic(IEventBus bus,net.neoforged.fml.ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,MediaLimitsConfig.SPEC,"custommusic-media-client.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON,MediaTransportConfig.SPEC,"custommusic-screen-stream.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,ru.custommusic.network.AudioNetworkConfig.SPEC,"custommusic-audio-network.toml");
         bus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event)->{if(event.getConfig().getSpec()==ru.custommusic.network.AudioNetworkConfig.SPEC)ru.custommusic.network.AudioNetworks.reloadLimits();});
         TABS.register(bus); RECIPE_TYPES.register(bus); RECIPE_SERIALIZERS.register(bus); BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus);
-        bus.addListener(Network::register);
+        bus.addListener(WebWallNetwork::register);bus.addListener(Network::register);bus.addListener(ServerStorageNetwork::register);
+        bus.addListener(SharedVideoNetwork::register);
+        bus.addListener(RemoteBrowserNetwork::register);
+        bus.addListener(DesktopRelayNetwork::register);
+        bus.addListener(WirelessDiscoveryNetwork::register);
+        bus.addListener(MediaPublicationNetwork::register);
+        bus.addListener(PublishedLibraryNetwork::register);
     }
 }

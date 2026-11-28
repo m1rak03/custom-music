@@ -90,7 +90,16 @@ public final class LiveRadioStream implements AudioStream {
                 return new LiveRadioStream(statusKey,connection,input,bass,cancelled);
             }
             throw new IOException(ru.custommusic.Texts.tr("legacy.custommusic.m109"));
-        }catch(Exception ex){if(connection!=null)connection.disconnect();failed(statusKey,ru.custommusic.Texts.tr("legacy.custommusic.m110")+ex.getClass().getSimpleName());if(ex instanceof IOException io)throw io;throw new IOException(ru.custommusic.Texts.tr("legacy.custommusic.m111"),ex);}
+        }catch(Exception ex){if(connection!=null)connection.disconnect();failed(statusKey,friendlyError(ex));if(ex instanceof IOException io)throw io;throw new IOException(ru.custommusic.Texts.tr("legacy.custommusic.m111"),ex);}
+    }
+    static String friendlyError(Exception e){
+        if(e instanceof java.net.SocketTimeoutException || e instanceof java.net.http.HttpTimeoutException)
+            return net.minecraft.network.chat.Component.translatable("radio.custommusic.error_timeout").getString();
+        if(e instanceof java.net.UnknownHostException || e instanceof java.net.NoRouteToHostException)
+            return net.minecraft.network.chat.Component.translatable("radio.custommusic.error_dns").getString();
+        if(e instanceof java.io.InterruptedIOException)return net.minecraft.network.chat.Component.translatable("radio.custommusic.error_interrupted").getString();
+        if(e instanceof java.io.IOException)return net.minecraft.network.chat.Component.translatable("radio.custommusic.error_connection").getString();
+        return net.minecraft.network.chat.Component.translatable("radio.custommusic.error_decode").getString();
     }
     private void pump() {
         try {
@@ -99,7 +108,7 @@ public final class LiveRadioStream implements AudioStream {
                 while(!closed&&!cancelled.getAsBoolean()&&!pcm.offer(buffer,200,TimeUnit.MILLISECONDS)){}
             }
         }catch(InterruptedException ex){Thread.currentThread().interrupt();}
-        catch(Exception ex){if(!closed)error=ru.custommusic.Texts.tr("legacy.custommusic.m112")+ex.getClass().getSimpleName();}
+        catch(Exception ex){if(!closed)error=friendlyError(ex);}
         finally {eof=true;if(released.compareAndSet(false,true))ended(statusKey,error);connection.disconnect();try{decoder.close();}catch(IOException ignored){}}
     }
     @Override public AudioFormat getFormat(){return decoder.getFormat();}

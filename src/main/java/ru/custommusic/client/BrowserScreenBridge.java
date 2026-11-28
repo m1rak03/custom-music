@@ -6,7 +6,7 @@ import java.net.URI;
 
 /** Keeps Chromium optional and entirely on the client. */
 public final class BrowserScreenBridge {
-    public static final String HOME = "https://www.radio-browser.info/";
+    public static final String HOME = "https://www.google.com/";
     private BrowserScreenBridge() {}
     public static void open(Screen parent, String url) {
         String initial;
@@ -25,5 +25,13 @@ public final class BrowserScreenBridge {
             || !("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme())))
             throw new IllegalArgumentException(ru.custommusic.Texts.tr("legacy.custommusic.m036"));
         return uri.toString();
+    }
+    /** Searches plain words; explicit URI schemes still pass through the HTTP/HTTPS safety check. */
+    public static String omnibox(String input) {
+        String value=input==null?"":input.trim();
+        if(!value.isEmpty()&&!value.matches("(?i)^[a-z][a-z0-9+.-]*:.*")
+            &&(value.contains(" ")||(!value.contains(".")&&!value.startsWith("localhost"))))
+            return "https://www.google.com/search?q="+java.net.URLEncoder.encode(value,java.nio.charset.StandardCharsets.UTF_8);
+        return normalize(value);
     }
 }

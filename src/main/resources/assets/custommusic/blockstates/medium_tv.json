@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "y": 180,
+      "model": "custommusic:block/medium_tv"
+    },
+    "facing=north": {
+      "model": "custommusic:block/medium_tv"
+    },
+    "facing=west": {
+      "y": 270,
+      "model": "custommusic:block/medium_tv"
+    },
+    "facing=east": {
+      "y": 90,
+      "model": "custommusic:block/medium_tv"
+    }
+  }
+}

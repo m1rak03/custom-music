@@ -1,0 +1,40 @@
+{
+  "type": "custommusic:engineering",
+  "category": "video",
+  "materials": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "custommusic:chassis"
+      }
+    },
+    {
+      "count": 3,
+      "ingredient": {
+        "item": "custommusic:circuit"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:glass_pane"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:redstone"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:quartz"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "custommusic:small_tv"
+  }
+}

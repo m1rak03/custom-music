@@ -18,25 +18,26 @@ public final class Mp3AudioStream implements AudioStream {
     private final IntSupplier bass;
     private final BooleanSupplier cancelled;
     private final AudioFormat format;
-    private final BassFilter filter;
+    private final BassFilter filter;private final BassFilter rightFilter;
     private short[] pending = new short[0];
     private int cursor;
     private boolean eof, closed;
 
     public Mp3AudioStream(Path path, long seekMs, IntSupplier bass, BooleanSupplier cancelled) throws IOException {
-        this(Mp3.open(path),seekMs,bass,cancelled);
+        this(Mp3.open(path),seekMs,bass,cancelled,false);
     }
     public Mp3AudioStream(InputStream input, IntSupplier bass, BooleanSupplier cancelled) throws IOException {
-        this(Mp3.withoutId3(input),0,bass,cancelled);
+        this(Mp3.withoutId3(input),0,bass,cancelled,false);
     }
-    private Mp3AudioStream(InputStream input,long seekMs,IntSupplier bass,BooleanSupplier cancelled) throws IOException {
+    public Mp3AudioStream(Path path,long seekMs,IntSupplier bass,BooleanSupplier cancelled,boolean stereo)throws IOException{this(Mp3.open(path),seekMs,bass,cancelled,stereo);}
+    private Mp3AudioStream(InputStream input,long seekMs,IntSupplier bass,BooleanSupplier cancelled,boolean stereo) throws IOException {
         this.bass = bass; this.cancelled = cancelled;
         this.input = input; stream = new Bitstream(input);
         try {
             Header header = stream.readFrame();
             if (header == null) throw new IOException(ru.custommusic.Texts.tr("legacy.custommusic.m113"));
-            format = new AudioFormat(header.frequency(), 16, 1, true, false);
-            filter = new BassFilter(header.frequency());
+            format = new AudioFormat(header.frequency(), 16, stereo&&header.mode()!=Header.SINGLE_CHANNEL?2:1, true, false);
+            filter = new BassFilter(header.frequency());rightFilter = new BassFilter(header.frequency());
             double elapsed = 0;
             do {
                 if (cancelled.getAsBoolean()) throw new IOException(ru.custommusic.Texts.tr("legacy.custommusic.m114"));
@@ -57,11 +58,11 @@ public final class Mp3AudioStream implements AudioStream {
     }
     private void convert(SampleBuffer samples) {
         int channels = samples.getChannelCount(), count = samples.getBufferLength() / channels;
-        pending = new short[count]; cursor = 0;
+        int outputs=format.getChannels();pending = new short[count*outputs]; cursor = 0;
         short[] source = samples.getBuffer();
-        filter.setGain(bass.getAsInt());
+        int gain=bass.getAsInt();filter.setGain(gain);rightFilter.setGain(gain);
         for (int i = 0; i < count; i++) {
-            pending[i] = BassFilter.pcm(filter.process(mono(source,i*channels,channels)));
+            if(outputs==1)pending[i] = BassFilter.pcm(filter.process(mono(source,i*channels,channels)));else{pending[2*i]=BassFilter.pcm(filter.process(source[i*channels]));pending[2*i+1]=BassFilter.pcm(rightFilter.process(source[i*channels+Math.min(1,channels-1)]));}
         }
     }
     @Override public AudioFormat getFormat() { return format; }
@@ -69,7 +70,7 @@ public final class Mp3AudioStream implements AudioStream {
         if (closed || cancelled.getAsBoolean()) return null;
         // Minecraft normally requests one second. Never allocate an entire track.
         // Four Minecraft buffers stay below ~0.4 s at 44.1 kHz, so EQ reacts promptly.
-        int size = Math.min(Math.max(requested & ~1, 2), 8192);
+        int frameBytes=format.getFrameSize();int size = Math.min(Math.max(requested/frameBytes*frameBytes, frameBytes), 8192);
         ByteBuffer result = ByteBuffer.allocateDirect(size).order(ByteOrder.LITTLE_ENDIAN);
         try {
             while (result.remaining() >= 2 && !cancelled.getAsBoolean()) {

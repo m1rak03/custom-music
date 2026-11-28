@@ -1,0 +1,73 @@
+{
+  "version": "1.28.0",
+  "minecraft": "1.21.1",
+  "neoforge_build": "21.1.262",
+  "java": 21,
+  "artifact": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\outputs\\custommusic-1.21.1-1.28.0.jar",
+  "bytes": 127169645,
+  "sha256": "439673b0ff4efdfc410ae98ffafc4b03fad59bbec77f231e21d678ebca111e22",
+  "gradle_build": "PASS (build -x test --offline); packaged runtime tests performed separately",
+  "server_game_tests": 59,
+  "server_result": "PASS clean exit0",
+  "prohibited_server_client_classes": 0,
+  "client": {
+    "result": "PASS",
+    "stage": 42,
+    "checks": [
+      "All registered block/item models have actual face textures",
+      "Raw mux installed on the actual client game channel",
+      "Raw mux installed on actual server game channel",
+      "Clean local Windows x64 bundled Chromium extracted and initialized",
+      "Bundled Chromium decoded local MP3 into existing shared PCM speaker path",
+      "Switching browser tabs preserves original live Chromium surface rather than reloading",
+      "Stereo PCM probe crossed the actual client/server game channel into the viewer buffer",
+      "GPU browser capture -> raw client game channel -> server router -> same local game channel -> decoded viewer texture",
+      "Actual engineering GUI server craft and repeated-click resource protection",
+      "FM radio, shared-video and shortcut controls fit logical/scaled GUI bounds",
+      "One unified 6x4 projection surface renders the received media texture after GUI closure",
+      "Power off closes media while the game transport remains active",
+      "Upload and browsing do not start playback; Range bytes match",
+      "Server MP3 starts only explicitly, pauses and drains speaker outputs",
+      "Selecting stored MP4 replaces the old MP3 decoder/session",
+      "Stored MP4 renders on actual projector after storage GUI closes",
+      "Computer Files lists the same uploaded MP3 and MP4",
+      "Computer Stop releases playback; old music does not restart",
+      "Local MP4 automatically selects cropped video output; opening Browser keeps movie publication alive",
+      "Two independent 4x2 guest Chromium walls render, isolated from global cookies; screen input changes only A",
+      "Separate physical keyboard auto-pairs by surface UUID and types into the same page",
+      "Computer app controls the same page through Media Cable without creating another browser",
+      "Unified web wall surface stays live and renders after closing control GUI"
+    ],
+    "codecs": {
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) MCEF/2 Safari/537.36",
+      "mp3": "probably",
+      "h264": "probably",
+      "aac": "probably",
+      "webm": "probably"
+    },
+    "limits": "One integrated client and actual local game channel; two real remote players/Porthole remain manual."
+  },
+  "client_exit": 0,
+  "client_report": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\work\\onejar128-final-client-20261105-201918\\onejar-captures\\result.json",
+  "client_captures": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\work\\onejar128-final-client-20261105-201918\\onejar-captures",
+  "server_log": "C:\\Users\\yen_9\\Documents\\Codex\\2026-10-20\\create-a-minecraft-mod-for-version\\work\\onejar128-final-dedicated-20261105-201918\\gradle-run.log",
+  "new_components": 8,
+  "new_engineering_recipes": 10,
+  "new_textures": 12,
+  "guest_isolation": "Two independent non-global CefRequestContext instances verified in real native Chromium",
+  "network": "Captured frames from both guest browsers crossed actual game channel into distinct server rooms; remote two-player fanout still manual",
+  "manual": [
+    "Two actual remote clients/Porthole",
+    "Live Google page and website-specific media playback; tests used a trusted local HTML fixture",
+    "Full-size32x32 rendering and long browser/video load test",
+    "Real host handoff between two different clients and account/login behavior"
+  ],
+  "compatibility_notes": [
+    "Windows x64 client browser payload bundled",
+    "Dedicated server never loads browser engine",
+    "Last URL survives; JavaScript/forms/login are not migrated on host handoff",
+    "Unloaded/absent-viewer sessions release client resources"
+  ],
+  "github_changed": false,
+  "personal_worlds_modified": false
+}

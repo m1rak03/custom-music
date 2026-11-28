@@ -1,0 +1,105 @@
+{
+  "version": "1.30.0",
+  "artifact": "dist/custommusic-1.21.1-1.30.0.jar",
+  "bytes": 127807964,
+  "sha256": "23324b8d6e93a24fe90d3ea58ed924d2a6738840ff45ebfc7a4f725f3d4dbc7c",
+  "build": "PASS",
+  "unitTests": [
+    {
+      "name": "ru.custommusic.client.BrowserDnsTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "ru.custommusic.client.BrowserNetworkTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "ru.custommusic.client.BrowserProfileTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "ru.custommusic.client.ProxyEndpointTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "ru.custommusic.DesktopFrameCodecTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "ru.custommusic.RawMediaTransportTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0"
+    }
+  ],
+  "unitCount": 37,
+  "dedicatedGameTests": {
+    "result": "PASS",
+    "count": 60,
+    "classLoadAudit": {
+      "ru\\.custommusic\\.client\\.": 0,
+      "org\\.cef\\.": 0,
+      "net\\.minecraft\\.client\\.": 0,
+      "com\\.cinemamod\\.mcef\\.(?:MCEF|CefUtil|MCEFBrowser|MCEFRenderer) ": 0
+    },
+    "nativeExtraction": false,
+    "log": "Local test log not included"
+  },
+  "runtime": {
+    "lanHost": {
+      "result": "PASS",
+      "stage": 70,
+      "checks": [
+        "Two independent 4x2 guest Chromium walls render, isolated from global cookies; screen input changes only A",
+        "Separate physical keyboard auto-pairs by surface UUID and types into the same page",
+        "Computer app controls the same page through Media Cable without creating another browser",
+        "Cross-origin iframe HTML audio yields non-silent stereo PCM through real Chromium and the server; native output is routed to a zero-gain graph; 3 wired speakers play on host",
+        "Second actual Minecraft client over LAN TCP received HD frames and non-silent PCM, and played all 3 connected speakers without hosting a browser",
+        "Per-speaker volume and power remove only their corresponding output",
+        "Without enabled speakers there are no world audio voices; native browser remains routed to silence while shared PCM is retained"
+      ],
+      "limits": "Two real local clients and LAN TCP tested; remote Internet/Porthole remains manual."
+    },
+    "lanViewer": {
+      "result": "PASS",
+      "fps": 23.237031003894067,
+      "frames": 94,
+      "pcmPackets": 177,
+      "pcmPeak": 10000,
+      "voices": 3,
+      "width": 1280,
+      "height": 720,
+      "browserHosted": false
+    },
+    "projector": {
+      "result": "PASS",
+      "stage": 71,
+      "checks": [
+        "All registered block/item models have actual face textures",
+        "Raw mux installed on the actual client game channel",
+        "Actual local fixture MP4 renders on projector; opening Browser preserves movie output and GPU crop preview"
+      ],
+      "limits": "One integrated client and actual local game channel; two real remote players/Porthole remain manual."
+    }
+  },
+  "limits": [
+    "LAN test used two real local Minecraft processes and an isolated offline-mode fixture server. Remote Porthole/Internet not tested.",
+    "Measured viewer FPS 23.237031003894067; configured FPS 30 is a ceiling/target, not a guarantee.",
+    "Projector tested with actual local fixture MP4; remote projector with the full user modpack/shaders remains manual.",
+    "1080p JPEG codec tested; preset hot switching and 60 FPS source-dependent cadence not covered by the two-client test.",
+    "DRM, unexportable CORS media and pages owning incompatible audio graphs are not bypassed.",
+    "Test-only shutdown safeguard disables the upstream global Windows taskkill in disposable clients; ordinary engine shutdown is not certified."
+  ],
+  "networkCompatibility": "Update server and all clients: web wall protocol 2, desktop relay protocol 5.",
+  "scope": "User worlds and personal Minecraft configuration were not included."
+}

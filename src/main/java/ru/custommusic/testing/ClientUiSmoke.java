@@ -21,7 +21,7 @@ public class ClientUiSmoke {
     private static Path folder;
     private static final org.slf4j.Logger LOG=com.mojang.logging.LogUtils.getLogger();
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
-        if(!Boolean.getBoolean("custommusic.uiSmoke") || Boolean.getBoolean("custommusic.engineeringSmoke") || Boolean.getBoolean("custommusic.speakerSmoke") || Boolean.getBoolean("custommusic.computerSmoke")) return;
+        if(Boolean.getBoolean("custommusic.extrasSmoke") || Boolean.getBoolean("custommusic.remoteSmoke") || Boolean.getBoolean("custommusic.cinemaSmoke") || Boolean.getBoolean("custommusic.librarySmoke") || Boolean.getBoolean("custommusic.sharedSmoke") || Boolean.getBoolean("custommusic.channelSmoke") || Boolean.getBoolean("custommusic.projectorSmoke") || Boolean.getBoolean("custommusic.tvSmoke") || Boolean.getBoolean("custommusic.videoSmoke") || !Boolean.getBoolean("custommusic.uiSmoke") || Boolean.getBoolean("custommusic.browserSmoke") || Boolean.getBoolean("custommusic.engineeringSmoke") || Boolean.getBoolean("custommusic.speakerSmoke") || Boolean.getBoolean("custommusic.computerSmoke")) return;
         Minecraft mc=Minecraft.getInstance();
         if(mc.getOverlay()!=null || mc.player==null || mc.level==null || mc.getSingleplayerServer()==null) return;
         try {

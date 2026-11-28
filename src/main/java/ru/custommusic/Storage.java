@@ -32,14 +32,38 @@ public final class Storage {
         reply(p, Network.packet(13, net.minecraft.core.BlockPos.ZERO, "", message.substring(0, Math.min(256, message.length())), 0, new byte[0]));
     }
     private static MusicEntity accessible(ServerPlayer player, Network.Packet p, boolean menu) {
-        if (!player.level().hasChunkAt(p.pos()) || ru.custommusic.compat.MovingAudio.worldPosition(player.level(),player.position()).distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(player.level(),p.pos())) > (menu ? 64 : 1024)) return null;
+        if (!player.level().hasChunkAt(p.pos()))return null;
+        double distance=ru.custommusic.compat.MovingAudio.worldPosition(player.level(),player.position()).distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(player.level(),p.pos()));
+        if(distance>(menu?64:1024)&&!( !menu && wirelessHeadphonesAuthorized(player,p.pos())))return null;
         if (!(player.level().getBlockEntity(p.pos()) instanceof MusicEntity e)) return null;
         if (menu && (!(player.containerMenu instanceof MusicMenu m) || m.entity != e || !e.stillValid(player))) return null;
         return e;
     }
+    /** Grant only already-playing public disc downloads routed to the equipped headset. */
+    private static boolean wirelessHeadphonesAuthorized(ServerPlayer player,net.minecraft.core.BlockPos source){
+        var item=player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+        if(!item.is(CustomMusic.HEADPHONES.get()))return false;
+        var headset=HeadphonesItem.identifier(item);
+        if(headset==null || !(player.level() instanceof net.minecraft.server.level.ServerLevel l))return false;
+        for(var tx:ru.custommusic.network.AudioNetworks.transmitters(l)){
+            if(tx.headphones.contains(headset)&&source.equals(tx.headphonesSource)&&
+                l.hasChunkAt(source)&&l.getBlockEntity(source) instanceof MusicEntity music&&music.playing&&!music.writer()&&
+                ru.custommusic.compat.MovingAudio.worldPosition(l,player.position()).distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(l,tx.getBlockPos()))<=tx.range*tx.range)return true;
+        }
+        return false;
+    }
     public static void handle(ServerPlayer player, Network.Packet p) {
         try {
-            if(p.kind()==8){if(player.containerMenu instanceof ComputerMenu menu&&menu.pos.equals(p.pos())&&menu.canControl(player)&&menu.computer().powered)menu.computer().setHome(p.text());return;}
+            if(p.kind()==17){
+             if(p.bytes().length==0&&player.containerMenu instanceof ComputerMenu menu
+                 &&menu.pos.equals(p.pos())&&menu.stillValid(player)&&menu.computer().powered
+                 &&menu.computer().allowed(player)&&p.text().length()<=192)
+                 menu.computer().setDesktopLayout(p.text());
+             return;
+            }
+            if(p.kind()==16){if(player.containerMenu instanceof DisplayMenu menu&&menu.pos.equals(p.pos())&&menu.stillValid(player)&&menu.display().canSettings(player)&&DisplayType.of(menu.display().getBlockState())==DisplayType.CHANNELS)menu.display().selectOfficialChannel(p.text(),(int)p.offset());return;}
+            if(p.kind()==9){if(player.containerMenu instanceof DisplayMenu menu&&menu.pos.equals(p.pos())&&menu.stillValid(player)&&menu.display().canSettings(player)&&DisplayType.of(menu.display().getBlockState())==DisplayType.CHANNELS&&p.bytes().length<=8192)menu.display().setChannels(new String(p.bytes(),java.nio.charset.StandardCharsets.UTF_8));return;}
+            if(p.kind()==8){if(player.containerMenu instanceof ComputerMenu menu&&menu.pos.equals(p.pos())&&menu.canSettings(player)&&menu.computer().powered)menu.computer().setHome(p.text());return;}
             if(p.kind()==7){if(player.containerMenu instanceof WirelessMenu menu&&menu.pos.equals(p.pos()))menu.configure(player,p.text(),(int)p.offset());return;}
             UUID user = player.getUUID();
             if (p.kind() == 0) {
@@ -100,6 +124,12 @@ public final class Storage {
                 if (!present) return;
                 // The requested identifier must come from the current disc, which validates UUID syntax.
                 Path file = root(player).resolve(p.id() + ".mp3");
+                if(!Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS)){
+                    var service=ru.custommusic.media.ServerMediaLibrary.service(player.server);
+                    try { var asset=UUID.fromString(p.id());file=service==null?null:service.audioFile(asset); }
+                    catch(IllegalArgumentException ignored){file=null;}
+                }
+                if(file==null||!Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS)||Files.isSymbolicLink(file))return;
                 try (RandomAccessFile in = new RandomAccessFile(file.toFile(), "r")) {
                     if (p.offset() > in.length()) return;
                     in.seek(p.offset()); byte[] data = new byte[(int)Math.min(Network.CHUNK, in.length() - p.offset())];
@@ -126,6 +156,7 @@ public final class Storage {
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { cancel(event.getEntity().getUUID()); }
     @SubscribeEvent public static void playerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        HeadphonesItem.ensureId(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
         Upload upload = UPLOADS.get(player.getUUID());
         if (upload != null && (!(player.containerMenu instanceof MusicMenu m)
                 || m.entity != upload.entity || !upload.entity.stillValid(player)

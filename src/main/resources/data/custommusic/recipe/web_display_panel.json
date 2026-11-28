@@ -1,0 +1,46 @@
+{
+  "type": "custommusic:engineering",
+  "category": "video",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:display_matrix"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:touch_sensor"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:control_chipset"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:advanced_power_supply"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:reinforced_frame"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:nether_star"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:web_display_panel",
+    "count": 1
+  }
+}

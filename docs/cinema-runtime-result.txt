@@ -1,0 +1,1 @@
+PASS: real release client; server-library stereo MP4; one decoder feeds two actual OpenAL outputs; distinct channel zero crossings L=37 R=57; scene start dims real redstone light 15->3; pause clears PCM; seek/resume; natural end restores 15 and releases native/video/audio resources. Subjective A/V latency, multiple real clients and 5.1/7.1 are not verified.

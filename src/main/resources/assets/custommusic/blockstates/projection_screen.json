@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "custommusic:block/projection_screen",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "custommusic:block/projection_screen",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "custommusic:block/projection_screen",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "custommusic:block/projection_screen"
+    }
+  }
+}

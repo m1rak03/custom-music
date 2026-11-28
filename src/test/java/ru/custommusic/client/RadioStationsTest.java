@@ -26,6 +26,13 @@ class RadioStationsTest {
         String query=RadioStations.uri("https://catalog.example","#rock & roll",true).toString();
         assertTrue(query.contains("tag=rock+%26+roll"));assertTrue(query.contains("countrycode=RU"));assertTrue(query.contains("codec=MP3"));
         assertFalse(RadioStations.uri("https://catalog.example","BBC",false).toString().contains("countrycode"));
+        assertTrue(RadioStations.uri("https://catalog.example","rock","DE").toString().contains("countrycode=DE"));
+        assertTrue(RadioStations.uri("https://catalog.example","music","JP").toString().contains("countrycode=JP"));
+        assertFalse(RadioStations.uri("https://catalog.example","music","").toString().contains("countrycode"));
+        assertTrue(RadioStations.uri("https://catalog.example", "", "US", "r&b", 0)
+            .toString().contains("tag=r%26b"));
+        assertTrue(RadioStations.uri("https://catalog.example", "#электроника", "RU")
+            .toString().contains("tag=%D1%8D"));
     }
     @Test void basicStreamUrlRejectsCredentialsAndUnsupportedSchemes() {
         assertTrue(LiveRadioStream.basicUrl("https://radio.example/live"));
@@ -36,5 +43,30 @@ class RadioStationsTest {
             assertFalse(LiveRadioStream.publicAddress(InetAddress.getByName(ip)),ip);
         assertTrue(LiveRadioStream.publicAddress(InetAddress.getByName("1.1.1.1")));
         assertTrue(LiveRadioStream.publicAddress(InetAddress.getByName("2606:4700:4700::1111")));
+    }
+    @Test void stationPagesHaveBoundedOffsetsAndIndependentCountrySelection(){
+        var first=RadioStations.uri("https://catalog.example","jazz","RU",0).toString();
+        var second=RadioStations.uri("https://catalog.example","jazz","RU",1).toString();
+        var last=RadioStations.uri("https://catalog.example","jazz","DE",20).toString();
+        assertTrue(first.contains("offset=0"));
+        assertTrue(second.contains("offset=96"));
+        assertTrue(last.contains("offset=1920"));
+        assertTrue(last.contains("countrycode=DE"));
+        assertThrows(IllegalArgumentException.class,()->RadioStations.search("x","RU",-1));
+        assertThrows(IllegalArgumentException.class,()->RadioStations.search("x","RU",21));
+    }
+    @Test void countryAndGenreCanBeCombinedWithoutChangingStationLimit(){
+        String url=RadioStations.uri("https://catalog.example","Muse","ES","rock",2).toString();
+        assertTrue(url.contains("countrycode=ES"));
+        assertTrue(url.contains("tag=rock"));
+        assertTrue(url.contains("name=Muse"));
+        assertTrue(url.contains("offset=192"));
+    }
+    @Test void explicitTagOverridesGenreAndInvalidInputsAreRejected(){
+        String url=RadioStations.uri("https://catalog.example","#jazz","US","rock",0).toString();
+        assertTrue(url.contains("tag=jazz"));
+        assertFalse(url.contains("tag=rock"));
+        assertThrows(IllegalArgumentException.class,()->RadioStations.uri("https://catalog.example","","US","?;bad",0));
+        assertThrows(IllegalArgumentException.class,()->RadioStations.uri("https://catalog.example","","US","rock",21));
     }
 }

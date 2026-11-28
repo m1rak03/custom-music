@@ -1,7 +1,7 @@
 {
   "textures": {
     "particle": "custommusic:block/copper_side",
-    "front": "custommusic:block/player_front",
+    "front": "custommusic:block/wireless_receiver_front",
     "side": "custommusic:block/copper_side",
     "top": "custommusic:block/radio_side"
   },

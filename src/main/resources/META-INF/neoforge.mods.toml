@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="MIT"
 [[mods]]
 modId="custommusic"
-version="1.9.0"
+version="1.30.0"
 displayName="CustomMusic Multimedia"
 description='''RU: Мультимедийный компьютер, MP3-пластинки, радио, акустика и сети.
 EN: Multimedia computer, MP3 discs, radio, speakers and networks.'''

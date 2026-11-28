@@ -1,0 +1,2 @@
+PASS MP4 decoded: {"time":2.417233,"frames":78,"width":960,"status":"test.mp4"}
+PASS pause, seek and volume: {"time":2,"paused":true,"volume":0.3}

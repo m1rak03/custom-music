@@ -1,54 +1,40 @@
-# CustomMusic Multimedia 1.9.0 · Своя музыка
+# CustomMusic Multimedia 1.30.0
 
 Minecraft **1.21.1** · NeoForge **21.1.262** · Java **21**
 
-[Русский](#русский) · [English](#english)
+Мультимедийный мод: MP3-пластинки, интернет-радио, Chromium-браузер, колонки и сети аудио, инженерный стол, компьютер, общие веб-дисплеи и проектор. Интерфейс игры и руководство доступны на русском и английском.
 
-![Компьютер / Computer](docs/images/computer-ru.png)
+## Установка
 
-## Русский
+1. Установите Minecraft 1.21.1, NeoForge 21.1.262 и Java 21.
+2. Скачайте [CustomMusic 1.30.0 JAR](dist/custommusic-1.21.1-1.30.0.jar) и поместите один и тот же файл в `mods` сервера и всех клиентов. Удалите старые версии мода.
+3. При первом запуске Windows x64 Chromium извлекается из JAR автоматически. Дополнительные библиотеки скачивать не требуется.
 
-Мультимедийный мод: записываемые MP3-пластинки, проигрыватель на 20 дисков, интернет-радио, встроенный Chromium, колонки с настоящим EQ/сабвуфером, кабельные и защищённые беспроводные сети, инженерный стол и мультимедийный компьютер.
+Сборка: `gradlew.bat build` (Windows) или `./gradlew build` (Linux/macOS). Linux/macOS сервер может работать без браузера; встроенный Chromium включён только для Windows x64 клиентов.
 
-**1.9.0:** компьютер с оконным рабочим столом, браузером, музыкальным приложением, устройствами и настройками; отдельная верхняя вкладка творческого инвентаря; полная русская и английская локализация игровых интерфейсов и сообщений.
+## Обновление 1.30.0
 
-### Установка
+- Общий браузерный дисплей теперь передаёт звук подключённым колонкам всем зрителям; локальный звук дисплея заглушён, аудио не дублируется по колонкам.
+- Добавлены поток кадров до 1080p, несколько профилей FPS/качества, ограничение пропускной способности и приоритет аудио.
+- Исправлены захват поверхности браузера и вывод видео на проектор.
+- Медиа-сессии работают через игровое соединение; версии протоколов требуют обновить сервер и клиентов одновременно.
 
-1. Установите Minecraft 1.21.1, NeoForge 21.1.262 либо совместимую новую версию ветки 21.1 и Java 21.
-2. [Скачайте JAR](dist/custommusic-1.21.1-1.9.0.jar), поместите в `mods` на сервере и клиентах. Старый JAR замените новым.
-3. JLayer и MCEF уже внутри мода. Нативные библиотеки Chromium могут скачиваться при первом запуске.
+Подробности: [обновление 1.30](UPDATE-1.30.md), [проверки](VERIFICATION-1.30.md), [английское руководство](GUIDE.en.md).
 
-[Компьютер](COMPUTER.md) · [Аудиооборудование](EQUIPMENT.md) · [Кабели](CABLES.md) · [Беспроводная связь](WIRELESS.md) · [Интернет-музыка](INTERNET.md) · [Радио](RADIO.md) · [Браузер](BROWSER.md) · [Инженерный стол и дата-паки](ENGINEERING.md)
+Некоторые сайты запрещают экспорт медиа или требуют DRM/кодек/авторизацию; ограничения источников не обходятся. Удалённое соединение Porthole и сторонние сайты остаются предметом ручной проверки.
 
-Видеораздел компьютера подготовлен для будущего плеера; телевизоры, проекторы и воспроизведение видео этой версией не добавлены. Браузер работает внутри игры и не заменяет системный. Названия пользовательских записей и содержимое сайтов не переводятся автоматически.
+## Сборка и разработка
 
-### Сборка
+Проект использует NeoForge ModDevGradle, Java 21 и Gradle Wrapper. Нативный Chromium архив и итоговый JAR хранятся через Git LFS. Зависимости MCEF, JLayer и DNSJava включены в проект согласно их лицензиям; уведомления третьих сторон находятся в `src/main/resources/META-INF/licenses` и `third-party`.
 
-Windows: `gradlew.bat build`. Linux/macOS: `./gradlew build`. Нужна Java 21. Результат — `build/libs`. Игровые тесты: `gradlew.bat runGameTestServer`. Не запускайте автоматические клиентские сценарии в своём игровом мире: используйте отдельную копию `UiTest`.
+Состояние и контрольная сумма сборки: [VERIFICATION-1.30.json](VERIFICATION-1.30.json). История изменений: [UPDATE-1.30.md](UPDATE-1.30.md).
 
 ## English
 
-A multimedia mod with recordable MP3 discs, a 20-disc player, internet radio, embedded Chromium, speakers with actual EQ/subwoofer filtering, cable networks, ownership-checked wireless links, an Engineering Table and a Multimedia Computer.
+CustomMusic is a Minecraft multimedia mod with recordable MP3 discs, Internet radio, embedded Chromium, speakers and audio networks, an Engineering Table, a computer, shared web displays and a projector. Game UI and the guide are available in Russian and English.
 
-**1.9.0:** a windowed desktop reusing the existing browser/music systems, connected-device listing, settings, a dedicated top-row creative tab and complete Russian/English localization of game interfaces and messages.
+Install the same [1.30.0 JAR](dist/custommusic-1.21.1-1.30.0.jar) on the Minecraft 1.21.1 / NeoForge 21.1.262 server and every client. Java 21 is required. Windows x64 Chromium natives extract from the JAR on first launch; no separate download is needed. Build with `gradlew.bat build` or `./gradlew build`.
 
-[Download JAR](dist/custommusic-1.21.1-1.9.0.jar) · [Complete English guide](GUIDE.en.md)
+Version 1.30.0 routes shared browser audio to connected speakers, improves browser/display streaming quality and fixes projector output. Update the server and all clients together because media protocol versions changed. DRM and source restrictions are not bypassed. Remote Porthole connectivity and third-party websites still require manual testing.
 
-Install the JAR in `mods` on the server and every client, replacing older versions. JLayer and MCEF are bundled; Chromium native libraries may download on first launch. Build with `gradlew.bat build` or `./gradlew build`, using Java 21. Output: `build/libs`.
-
-The computer's video workspace is reserved for a future player; this release does not add TVs/projectors/video playback. The in-game browser does not replace OS browser defaults. Website content and user-created track/network names are not automatically translated.
-
-![Встроенный браузер / Embedded browser](docs/images/browser-en.png)
-
-## Development
-
-- Shared source decoding and bounded PCM fan-out: `client/SharedAudioStreams`.
-- Real per-output DSP: `client/OutputEqualizer`, `client/EqualizedStream`.
-- Event-driven loaded-device graph: `network/AudioNetworks`, `network/CableGraph`.
-- Computer state/control contract: `ComputerEntity`, `ComputerMenu`, `MultimediaEndpoint`.
-- Desktop composition: `client/ComputerScreen`; existing `client/BrowserScreen` provides Chromium.
-- All equipment recipes use `custommusic:engineering` and support datapacks.
-- Translations: `assets/custommusic/lang/ru_ru.json` and `en_us.json`; see [localization notes](LOCALIZATION.md).
-- Runtime caches, worlds, credentials and test output directories are not source artifacts.
-
-MIT project license; bundled third-party notices and sources are in `third-party/`. Texture-generation prompts and original atlases are in `art/`.
+See [English guide](GUIDE.en.md), [version notes](UPDATE-1.30.md), and [verification report](VERIFICATION-1.30.md).

@@ -1,0 +1,79 @@
+# Two independently isolated cells. Fill .env locally; never commit it.
+# Install firewall.sh on the Linux Docker host BEFORE mounting the attestation.
+x-cell: &cell
+ build: .
+ read_only: true
+ restart: unless-stopped
+ cap_drop: [ALL]
+ cap_add: [CHOWN, SETUID, SETGID, FOWNER, KILL]
+ security_opt: [no-new-privileges:true]
+ # Chromium requires unprivileged user namespaces supported by the host seccomp policy.
+ # Supply a narrowly scoped audited Chromium seccomp profile when your Docker default rejects them.
+ # Never use privileged, seccomp=unconfined, or --no-sandbox.
+ shm_size: 256m
+ mem_limit: 2g
+ cpus: 2
+ pids_limit: 256
+ tmpfs: [/tmp:rw,nosuid,nodev,size=768m,mode=1777]
+ volumes: ["./isolation.ready:/run/custommusic-isolated:ro"]
+services:
+ cell-a:
+  <<: *cell
+  environment:
+   CUSTOMMUSIC_COMPUTER_UUID: ${COMPUTER_A_UUID:?set computer UUID}
+   CUSTOMMUSIC_BROWSER_API_SECRET: ${API_A_SECRET:?set API secret}
+   SELKIES_MASTER_TOKEN: ${MASTER_A_SECRET:?set separate master secret}
+   CUSTOMMUSIC_EGRESS_PROXY: http://172.30.11.20:8888
+  ports: ["127.0.0.1:8181:8081", "127.0.0.1:8191:8091"]
+  networks: {cell-a: {ipv4_address: 172.30.11.10}}
+ cell-b:
+  <<: *cell
+  environment:
+   CUSTOMMUSIC_COMPUTER_UUID: ${COMPUTER_B_UUID:?set different computer UUID}
+   CUSTOMMUSIC_BROWSER_API_SECRET: ${API_B_SECRET:?set different API secret}
+   SELKIES_MASTER_TOKEN: ${MASTER_B_SECRET:?set different master secret}
+   CUSTOMMUSIC_EGRESS_PROXY: http://172.30.12.20:8888
+  ports: ["127.0.0.1:8281:8081", "127.0.0.1:8291:8091"]
+  networks: {cell-b: {ipv4_address: 172.30.12.10}}
+ egress-a:
+  image: python:3.13-slim
+  command: [python, /opt/proxy.py]
+  user: "65534:65534"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  mem_limit: 128m
+  cpus: 0.5
+  pids_limit: 64
+  volumes: ["./egress_proxy.py:/opt/proxy.py:ro"]
+  environment:
+   CUSTOMMUSIC_PROXY_BIND: 0.0.0.0
+   CUSTOMMUSIC_ALLOWED_DOMAINS: ${ALLOWED_DOMAINS:-}
+  networks: {cell-a: {ipv4_address: 172.30.11.20}, internet: {}}
+ egress-b:
+  image: python:3.13-slim
+  command: [python, /opt/proxy.py]
+  user: "65534:65534"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  mem_limit: 128m
+  cpus: 0.5
+  pids_limit: 64
+  volumes: ["./egress_proxy.py:/opt/proxy.py:ro"]
+  environment:
+   CUSTOMMUSIC_PROXY_BIND: 0.0.0.0
+   CUSTOMMUSIC_ALLOWED_DOMAINS: ${ALLOWED_DOMAINS:-}
+  networks: {cell-b: {ipv4_address: 172.30.12.20}, internet: {}}
+networks:
+ cell-a:
+  internal: true
+  enable_ipv6: false
+  driver_opts: {com.docker.network.bridge.name: br-cmusic-a}
+  ipam: {config: [{subnet: 172.30.11.0/24}]}
+ cell-b:
+  internal: true
+  enable_ipv6: false
+  driver_opts: {com.docker.network.bridge.name: br-cmusic-b}
+  ipam: {config: [{subnet: 172.30.12.0/24}]}
+ internet: {}

@@ -1,0 +1,24 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const src=fs.readFileSync(require('path').join(__dirname,'../src/main/resources/assets/custommusic/video/shared.html'),'utf8').split('<script>')[1].split('</script>')[0];
+let made=[],current=0,now=1000;
+const videoFactory=()=>({paused:true,readyState:0,volume:1,seeking:false,currentTime:0,duration:NaN,seekable:{length:0},style:{},replaceWith(){},pause(){this.paused=true},load(){},play(){this.paused=false;return Promise.resolve()},addEventListener(){},getBoundingClientRect(){return{x:0,y:0,width:640,height:360}}});
+const div={textContent:''};let original=videoFactory();
+const document={querySelector(selector){return selector==='#v'?original:div},createElement(){return videoFactory()}};
+class HlsMock{constructor(){made.push(this);this.listener=null;this.destroyed=false}attachMedia(){} loadSource(s){this.source=s}on(k,cb){this.listener=cb}destroy(){this.destroyed=true}recoverMediaError(){}startLoad(){}stopLoad(){}}
+HlsMock.isSupported=()=>true;HlsMock.Events={ERROR:'error'};HlsMock.ErrorTypes={MEDIA_ERROR:'media',NETWORK_ERROR:'network'};
+const context={document,window:{addEventListener(){}},performance:{now:()=>now},Hls:HlsMock,URL,Math,Uint8Array,DataView,Number,Promise,console,innerWidth:640,innerHeight:360,setInterval(fn){return 1}};
+vm.createContext(context);vm.runInContext(src,context);
+const state={session:'a',url:'https://example.org/primary.m3u8',fallbacks:['https://media-tyo.hls.nhkworld.jp/hls/w/live/master.m3u8','https://media-osa.hls.nhkworld.jp/hls/w/live/master.m3u8'],mode:1,position:0,external:false,volume:1,muted:false,stale:false,track:0,seekRevision:1};
+context.window.__applyShared(state);
+assert.equal(made.length,1);assert.equal(made[0].source,state.url);
+context.window.__applyShared(state);assert.equal(made.length,1,'repeated updates must not restart HLS stream');
+for(let j=0;j<3;j++)made[made.length-1].listener('error',{fatal:true,details:'manifestLoadError',type:'network'});
+assert.equal(made.length,2,'first fallback on third fatal error');assert.equal(made[1].source,state.fallbacks[0]);
+context.window.__applyShared(state);assert.equal(made.length,2,'fallback must survive repeated server snapshot');
+for(let j=0;j<3;j++)made[made.length-1].listener('error',{fatal:true,details:'manifestLoadError',type:'network'});
+assert.equal(made.length,3);assert.equal(made[2].source,state.fallbacks[1]);
+for(let j=0;j<3;j++)made[made.length-1].listener('error',{fatal:true,details:'manifestLoadError',type:'network'});
+assert.equal(made.length,3,'exhaustion must not allocate a new decoder');
+context.window.__applyShared(state);assert.equal(made.length,3,'exhaustion must not restart the player on 5Hz updates');
+const b={...state,session:'b'};context.window.__applyShared(b);assert.equal(made.length,4,'new server session must be able to retry');
+console.log('HLS fallback state-machine smoke passed:',made.map(i=>i.source).join(' -> '));

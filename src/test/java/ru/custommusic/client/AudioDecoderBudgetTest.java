@@ -1,0 +1,6 @@
+package ru.custommusic.client;
+import org.junit.jupiter.api.Test;import static org.junit.jupiter.api.Assertions.*;import net.minecraft.client.sounds.AudioStream;import java.util.*;import java.io.*;
+class AudioDecoderBudgetTest {
+ private AudioStream empty(){return new AudioStream(){public javax.sound.sampled.AudioFormat getFormat(){return new javax.sound.sampled.AudioFormat(44100,16,1,true,false);}public java.nio.ByteBuffer read(int size){return null;}public void close(){}};}
+ @Test void budgetIsGlobalAndReleasedAfterErrorsAndRepeatedClose()throws Exception{assertEquals(0,AudioDecoderBudget.active());var handles=new ArrayList<AudioStream>();try{int limit=ru.custommusic.MediaLimitsConfig.value(ru.custommusic.MediaLimitsConfig.AUDIO);for(int i=0;i<limit;i++)handles.add(AudioDecoderBudget.open(this::empty));assertThrows(IOException.class,()->AudioDecoderBudget.open(this::empty));handles.getFirst().close();handles.getFirst().close();assertEquals(limit-1,AudioDecoderBudget.active());assertThrows(IOException.class,()->AudioDecoderBudget.open(()->{throw new IOException("test");}));assertEquals(limit-1,AudioDecoderBudget.active());}finally{for(var h:handles)h.close();}assertEquals(0,AudioDecoderBudget.active());}
+}
