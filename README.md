@@ -1,6 +1,6 @@
 # CustomMusic Multimedia
 
-**Последний релиз — [1.30.1](https://github.com/m1rak03/custom-music/releases/tag/v1.30.1).** Ветка `main` содержит изменения для 1.30.2-dev.
+**Последний релиз — [1.30.2](https://github.com/m1rak03/custom-music/releases/tag/v1.30.2).**
 
 Minecraft **1.21.1** · NeoForge **21.1.262** · Java **21**
 
@@ -11,10 +11,14 @@ Minecraft **1.21.1** · NeoForge **21.1.262** · Java **21**
 ## Установка
 
 1. Установите Minecraft 1.21.1, NeoForge 21.1.262 и Java 21.
-2. Скачайте [CustomMusic 1.30.1 JAR](https://github.com/m1rak03/custom-music/releases/download/v1.30.1/custommusic-1.21.1-1.30.1.jar) и поместите один и тот же файл в `mods` сервера и всех клиентов. Удалите старые версии мода.
+2. Скачайте [CustomMusic 1.30.2 JAR](https://github.com/m1rak03/custom-music/releases/download/v1.30.2/custommusic-1.21.1-1.30.2.jar) и поместите один и тот же файл в `mods` сервера и всех клиентов. Удалите старые версии мода.
 3. При первом запуске Windows x64 Chromium извлекается из JAR автоматически. Дополнительные библиотеки скачивать не требуется.
 
 Сборка: `gradlew.bat build` (Windows) или `./gradlew build -PpythonExe=python3` (Linux/macOS). Linux/macOS сервер может работать без браузера; встроенный Chromium включён только для Windows x64 клиентов.
+
+## Обновление 1.30.2
+
+Обновлены запуск трансляции при выходе через Esc, подключение зрителей к проектору и расчёт громкости колонок для каждого игрока. Добавлена защита каталога серверного хранилища. [Все изменения и результаты тестов](docs/history/UPDATE-1.30.2.md) · [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.30.2/custommusic-1.21.1-1.30.2.jar.sha256).
 
 ## Обновление 1.30.1
 
@@ -47,7 +51,9 @@ Minecraft **1.21.1** · NeoForge **21.1.262** · Java **21**
 
 CustomMusic is a Minecraft multimedia mod with recordable MP3 discs, Internet radio, embedded Chromium, speakers and audio networks, an Engineering Table, a computer, shared web displays and a projector. Game UI and the guide are available in Russian and English.
 
-Install the same [1.30.1 JAR](https://github.com/m1rak03/custom-music/releases/download/v1.30.1/custommusic-1.21.1-1.30.1.jar) on the Minecraft 1.21.1 / NeoForge 21.1.262 server and every client. Java 21 is required. Windows x64 Chromium natives extract from the JAR on first launch; no separate download is needed. Building requires Python 3 with lzma. Build with `gradlew.bat build` or `./gradlew build`.
+Install the same [1.30.2 JAR](https://github.com/m1rak03/custom-music/releases/download/v1.30.2/custommusic-1.21.1-1.30.2.jar) on the Minecraft 1.21.1 / NeoForge 21.1.262 server and every client. Java 21 is required. Windows x64 Chromium natives extract from the JAR on first launch; no separate download is needed. Building requires Python 3 with lzma. Build with `gradlew.bat build` or `./gradlew build`.
+
+Version 1.30.2 improves projector streaming, speaker volume for individual listeners and storage catalog recovery.
 
 Version 1.30.1 reduces the JAR size by 25.7% and improves mouse capture, Esc handling, headphones, server storage and proxy support.
 

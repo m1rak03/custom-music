@@ -63,6 +63,7 @@
 - [Исправления 1.27.0](history/UPDATE-1.27.md)
 - [Составной веб-дисплей — 1.28](history/UPDATE-1.28.md)
 - [CustomMusic 1.29.0 — открытие сайтов](history/UPDATE-1.29.md)
+- [CustomMusic 1.30.2](history/UPDATE-1.30.2.md)
 - [UPDATE-1.30.1.md](history/UPDATE-1.30.1.md)
 - [CustomMusic 1.30.0 — общий звук, качество и проектор](history/UPDATE-1.30.md)
 - [Этапы расширения после 1.16.0](history/WORK-STAGES.md)
