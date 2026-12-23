@@ -75,6 +75,17 @@ public final class BrowserScreen extends Screen {
             if (api == null) api = new Api();
             if (!api.initialized()) { notice = ru.custommusic.Texts.tr("legacy.custommusic.m026"); return; }
             browser = api.create(tab().url(), pixelWidth(), pixelHeight(),guest);if(guest)guestContext=ru.custommusic.browser.GuestBrowserContext.CREATED.get();ru.custommusic.browser.GuestBrowserContext.CREATED.remove();if(guest&&guestContext==null){releaseSurface();throw new IllegalStateException("Guest browser isolation unavailable");}
+            // MCEF's default listener changes GLFW_CURSOR even on background OSR surfaces.
+            // Keep the game window and mouse capture exclusively under Minecraft control.
+            Class<?> cursor = Class.forName("com.cinemamod.mcef.listeners.MCEFCursorChangeListener");
+            Object passive = Proxy.newProxyInstance(cursor.getClassLoader(), new Class<?>[]{cursor},
+                (p,m,a) -> switch(m.getName()) {
+                    case "hashCode" -> System.identityHashCode(p);
+                    case "equals" -> p == a[0];
+                    case "toString" -> "CustomMusic offscreen cursor";
+                    default -> null;
+                });
+            api.invoke(browser,"setCursorChangeListener",new Class<?>[]{cursor},passive);
             OWNERS.put(browser,new java.lang.ref.WeakReference<>(this));VideoSessions.surfaceCreated(browser,this);MouseCaptureGuard.arm();
             applyZoom();
             notice = ru.custommusic.Texts.tr("legacy.custommusic.m027");
@@ -375,7 +386,7 @@ public final class BrowserScreen extends Screen {
     public void openPopup(String url){try{String target=BrowserScreenBridge.normalize(url);if(presentation)wallNavigation(ru.custommusic.WebWallNetwork.NAVIGATE,target);else openTab(target);}catch(IllegalArgumentException ignored){}}
     public BrowserScreen guest(){guest=true;return this;}
     public void wallNavigation(int action,String value){if(action==ru.custommusic.WebWallNetwork.NAVIGATE||action==ru.custommusic.WebWallNetwork.HOME){loadNavigation(value);}else if(action==ru.custommusic.WebWallNetwork.BACK)call("goBack",new Class<?>[0]);else if(action==ru.custommusic.WebWallNetwork.FORWARD)call("goForward",new Class<?>[0]);else if(action==ru.custommusic.WebWallNetwork.RELOAD)call("reload",new Class<?>[0]);}
-    public void wallInput(int kind,double x,double y,int key,int scan,int mods,String text){int px=Math.clamp((int)(x*pixelWidth()),0,pixelWidth()-1),py=Math.clamp((int)(y*pixelHeight()),0,pixelHeight()-1);call("setFocus",new Class<?>[]{boolean.class},true);switch(kind){case 0->call("sendMouseMove",new Class<?>[]{int.class,int.class},px,py);case 1->call("sendMousePress",new Class<?>[]{int.class,int.class,int.class},px,py,key);case 2->call("sendMouseRelease",new Class<?>[]{int.class,int.class,int.class},px,py,key);case 3->call("sendMouseWheel",new Class<?>[]{int.class,int.class,double.class,int.class},px,py,(double)scan-32768,mods);case 4->call("sendKeyPress",new Class<?>[]{int.class,long.class,int.class},key,(long)scan,mods);case 5->call("sendKeyRelease",new Class<?>[]{int.class,long.class,int.class},key,(long)scan,mods);case 6->{for(char c:text.toCharArray())call("sendKeyTyped",new Class<?>[]{char.class,int.class},c,mods);}default->{}}}
+    public void wallInput(int kind,double x,double y,int key,int scan,int mods,String text){int px=Math.clamp((int)(x*pixelWidth()),0,pixelWidth()-1),py=Math.clamp((int)(y*pixelHeight()),0,pixelHeight()-1);if(kind!=0&&!browserFocused)focusBrowser(true);switch(kind){case 0->call("sendMouseMove",new Class<?>[]{int.class,int.class},px,py);case 1->call("sendMousePress",new Class<?>[]{int.class,int.class,int.class},px,py,key);case 2->call("sendMouseRelease",new Class<?>[]{int.class,int.class,int.class},px,py,key);case 3->call("sendMouseWheel",new Class<?>[]{int.class,int.class,double.class,int.class},px,py,(double)scan-32768,mods);case 4->call("sendKeyPress",new Class<?>[]{int.class,long.class,int.class},key,(long)scan,mods);case 5->call("sendKeyRelease",new Class<?>[]{int.class,long.class,int.class},key,(long)scan,mods);case 6->{for(char c:text.toCharArray())call("sendKeyTyped",new Class<?>[]{char.class,int.class},c,mods);}default->{}}}
     public void captureSharedAudio(){String script="window.__cmWallSpatial=true;"+CastAudioCapture.SCRIPT;Object ids=call("getFrameIdentifiers",new Class<?>[0]);if(ids instanceof Iterable<?> frames)for(Object id:frames)try{Object frame=api.invoke(browser,"getFrame",new Class<?>[]{long.class},((Number)id).longValue());if(frame!=null)Class.forName("org.cef.browser.CefFrame").getMethod("executeJavaScript",String.class,String.class,int.class).invoke(frame,script,"",0);}catch(ReflectiveOperationException ignored){}}
     public void castScript(String script){call("executeJavaScript",new Class<?>[]{String.class,String.class,int.class},script,"",0);}
     
@@ -405,7 +416,7 @@ public final class BrowserScreen extends Screen {
             Object client=mcef.getMethod("getClient").invoke(null);VideoSessions.installRouter(client);CastAudioCapture.install(client);BrowserPopupRouter.install(client);if(OBSERVED.add(client))for(String kind:List.of("Display","Load")){
                 Class<?> type=Class.forName("org.cef.handler.Cef"+kind+"Handler");Object proxy=Proxy.newProxyInstance(type.getClassLoader(),new Class<?>[]{type},(p,m,a)->{
                     if(m.getDeclaringClass()==Object.class)return switch(m.getName()){case "hashCode"->System.identityHashCode(p);case "equals"->p==a[0];default->"CustomMusic browser observer";};
-                    if(a!=null&&a.length>0)event(a[0],m.getName(),a);return m.getReturnType()==boolean.class?false:null;
+                    if(a!=null&&a.length>0)switch(m.getName()){case "onLoadStart","onLoadEnd","onLoadError","onAddressChange","onTitleChange" -> event(a[0],m.getName(),a);}return m.getReturnType()==boolean.class?false:null;
                 });client.getClass().getMethod("add"+kind+"Handler",type).invoke(client,proxy);
             }
             ru.custommusic.browser.GuestBrowserContext.CREATING.set(guest);try{return mcef.getMethod("createBrowser",String.class,boolean.class,int.class,int.class).invoke(null,url,false,width,height);}finally{ru.custommusic.browser.GuestBrowserContext.CREATING.remove();}

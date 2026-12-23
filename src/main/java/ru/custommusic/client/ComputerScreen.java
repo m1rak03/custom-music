@@ -369,7 +369,12 @@ public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> 
  @Override public void mouseMoved(double x,double y){if(overlay!=null){overlay.mouseMoved(x,y);return;}var w=under(x,y);if(w!=null&&w.browser!=null)w.browser.mouseMoved(x-w.x-4,y-w.y-22);}
  @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){if(overlay!=null)return overlay.mouseScrolled(x,y,horizontal,vertical);var w=under(x,y);return w!=null&&w.browser!=null&&w.browser.mouseScrolled(x-w.x-4,y-w.y-22,horizontal,vertical);}
  private DesktopWindow top(){for(int i=windows.size()-1;i>=0;i--)if(!windows.get(i).minimized)return windows.get(i);return null;}
- @Override public boolean keyPressed(int key,int scan,int mods){if(overlay!=null)return overlay.keyPressed(key,scan,mods);var w=top();if(w!=null&&w.browser!=null)return w.browser.keyPressed(key,scan,mods);if(w!=null&&w.app==App.FILES&&!publishedView&&key!=256){if(fileName.isFocused())return fileName.keyPressed(key,scan,mods)||fileName.canConsumeInput();if(fileUrl.isFocused())return fileUrl.keyPressed(key,scan,mods)||fileUrl.canConsumeInput();}
+ @Override public boolean keyPressed(int key,int scan,int mods){if(overlay!=null)return overlay.keyPressed(key,scan,mods);var w=top();
+  if(key==256&&w!=null&&(w.app==App.VIDEO||w.app==App.MUSIC)){
+   if(w.browser!=null)w.browser.relinquishInputFocus();
+   dragging=null;resizing=null;onClose();return true;
+  }
+  if(w!=null&&w.browser!=null)return w.browser.keyPressed(key,scan,mods);if(w!=null&&w.app==App.FILES&&!publishedView&&key!=256){if(fileName.isFocused())return fileName.keyPressed(key,scan,mods)||fileName.canConsumeInput();if(fileUrl.isFocused())return fileUrl.keyPressed(key,scan,mods)||fileUrl.canConsumeInput();}
   if(w!=null&&w.app==App.SETTINGS&&home.isFocused()&&key!=256)return home.keyPressed(key,scan,mods)||home.canConsumeInput();if(key==256&&w!=null){close(w);return true;}return super.keyPressed(key,scan,mods);}
  @Override public boolean keyReleased(int key,int scan,int mods){if(overlay!=null)return overlay.keyReleased(key,scan,mods);var w=top();return w!=null&&w.browser!=null&&w.browser.keyReleased(key,scan,mods);}
  @Override public boolean charTyped(char c,int mods){if(overlay!=null)return overlay.charTyped(c,mods);var w=top();if(w!=null&&w.browser!=null)return w.browser.charTyped(c,mods);return w!=null&&((w.app==App.FILES&&!publishedView&&(fileName.isFocused()?fileName.charTyped(c,mods):fileUrl.isFocused()&&fileUrl.charTyped(c,mods)))||(w.app==App.SETTINGS&&home.charTyped(c,mods)));}

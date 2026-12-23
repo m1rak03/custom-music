@@ -27,7 +27,7 @@ public final class OfflineBrowserNatives {
         String arch=System.getProperty("os.arch","").toLowerCase(Locale.ROOT);
         if(!os.startsWith("windows")||!(arch.equals("amd64")||arch.equals("x86_64")))
             throw new IOException("This offline JAR includes Chromium for Windows x64 clients only. No external download was attempted. Dedicated servers do not need Chromium.");
-        install(libraryRoot,()->resource("windows_amd64.manifest"),()->resource("windows_amd64.zip"));
+        install(libraryRoot,()->resource("windows_amd64.manifest"),()->new org.tukaani.xz.XZInputStream(resource("windows_amd64.zip.xz"), 16384));
     }
 
     private static InputStream resource(String name) throws IOException {

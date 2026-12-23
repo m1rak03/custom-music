@@ -17,6 +17,7 @@ public final class ClientSetup {
         event.register(CustomMusic.SPEAKER_MENU.get(), SpeakerScreen::new);
         event.register(CustomMusic.WIRELESS_MENU.get(),WirelessScreen::new);
         event.register(CustomMusic.COMPUTER_MENU.get(),ComputerScreen::new);event.register(CustomMusic.STORAGE_MENU.get(),ServerStorageScreen::new);ServerStorageNetwork.client=StorageClient::receive;
+        BrowserNetwork.storageRoute=StorageClient::isLocalMedia;
         event.register(CustomMusic.CINEMA_MENU.get(),CinemaControllerScreen::new);
         MediaDeviceHooks.loaded=MediaClientIndex::loaded;MediaDeviceHooks.removed=MediaClientIndex::removed;
         Network.client = ClientMusic::receive;

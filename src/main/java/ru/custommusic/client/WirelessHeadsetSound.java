@@ -57,7 +57,7 @@ final class WirelessHeadsetSound extends AbstractTickableSoundInstance {
                         ? new Mp3AudioStream(file, startPosition, () -> 0, () -> cancelled, true)
                         : LiveRadioStream.open(streamUrl, () -> 0, () -> cancelled));
                 AudioStream equalized = new EqualizedStream(decoded,
-                        () -> new EqualizedStream.Settings(serverBass, 0, 0, false, 120));
+                        () -> new EqualizedStream.Settings(Math.clamp(serverBass+HeadphonesClient.bass,-12,12), 0, 0, false, 120));
                 stream = equalized;
                 if (cancelled) equalized.close();
                 return equalized;

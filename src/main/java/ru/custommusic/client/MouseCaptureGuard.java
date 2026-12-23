@@ -42,7 +42,7 @@ public final class MouseCaptureGuard {
         long window = mc.getWindow().getWindow();
         boolean focused = GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE
             && GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_ICONIFIED) == GLFW.GLFW_FALSE;
-        boolean inGame = mc.screen == null && mc.getOverlay() == null;
+        boolean inGame = mc.isWindowActive() && mc.screen == null && mc.getOverlay() == null;
         // MouseHandler can say 'grabbed' even when native GLFW_CURSOR mode has
         // accidentally been restored to NORMAL by a native focus transition.
         boolean minecraftGrabbed = mc.mouseHandler.isMouseGrabbed();
@@ -54,10 +54,13 @@ public final class MouseCaptureGuard {
                 + "Recovery={} (attempt {}/3)",
             minecraftGrabbed, glfwMode, mc.screen, focused, action, POLICY.recoveries());
         if (action == CursorCapturePolicy.Recovery.RESYNC) {
-            // A plain grabMouse() is a no-op if MouseHandler thinks it already grabbed.
-            mc.mouseHandler.releaseMouse();
+            // Restore native capture without two cursor warps.
+            GLFW.glfwSetInputMode(window, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_DISABLED);
+            mc.mouseHandler.setIgnoreFirstMove();
+            return;
         }
         mc.mouseHandler.grabMouse();
+        mc.mouseHandler.setIgnoreFirstMove();
     }
 
     @SubscribeEvent

@@ -19,6 +19,7 @@ public final class BrowserNetwork {
  public static final Settings DEFAULT=new Settings(Mode.DIRECT,"",8080,10000,60000);
  private static final ExecutorService IO=Executors.newCachedThreadPool(r->{Thread t=new Thread(r,"CustomMusic browser network");t.setDaemon(true);return t;});
  private static BrowserNetwork instance;
+ static volatile java.util.function.Predicate<URI> storageRoute=uri->false;
  private final Path file;
  private final ServerSocket listener;
  private final Set<Socket> sockets=ConcurrentHashMap.newKeySet();
@@ -58,16 +59,46 @@ public final class BrowserNetwork {
   args.add("--proxy-server=http://127.0.0.1:"+port);args.add("--proxy-bypass-list=<-loopback>");args.add("--disable-quic");args.add("--force-webrtc-ip-handling-policy=disable_non_proxied_udp");args.add("--dns-prefetch-disable");args.add("--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1");return args.toArray(String[]::new);
  }
  private record Route(Settings settings,String user,String pass,long epoch,BrowserDns resolver){}
- private synchronized Route route()throws IOException{if(!configured)throw new IOException("config");Settings s=settings;if(s.mode()==Mode.SYSTEM)s=system(s);return new Route(s,username,password,epoch,resolver);}
+ private Route route(boolean tunnel,URI uri)throws IOException{
+  Route snapshot;
+  synchronized(this){
+   if(!configured)throw new IOException("config");
+   if(!tunnel && "127.0.0.1".equals(uri.getHost()) && storageRoute.test(uri))
+    return new Route(DEFAULT,"","",epoch,resolver);
+   snapshot=new Route(settings,username,password,epoch,resolver);
+  }
+  if(snapshot.settings().mode()!=Mode.SYSTEM)return snapshot;
+  return new Route(system(snapshot.settings(),tunnel),"","",snapshot.epoch(),snapshot.resolver());
+ }
  /** Static system proxy only: PAC/WPAD and DIRECT fallbacks are deliberately rejected. */
- private static Settings system(Settings base)throws IOException{
+ private static String cachedEndpoint;
+ private static long checkedAt;
+ private static synchronized String windowsProxy()throws IOException{
+  if(cachedEndpoint!=null&&System.nanoTime()-checkedAt<5_000_000_000L)return cachedEndpoint;
   if(!System.getProperty("os.name","").toLowerCase(Locale.ROOT).contains("win"))throw new IOException("system_unsupported");
   Process p=new ProcessBuilder("reg.exe","query","HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings").redirectErrorStream(true).start();
   try{if(!p.waitFor(3,TimeUnit.SECONDS)){p.destroyForcibly();throw new IOException("system_timeout");}}catch(InterruptedException e){Thread.currentThread().interrupt();throw new IOException("cancelled");}
   String text=new String(p.getInputStream().readNBytes(32768),java.nio.charset.Charset.forName("CP866"));
   if(text.contains("AutoConfigURL")||!text.matches("(?s).*ProxyEnable\\s+REG_DWORD\\s+0x1\\b.*"))throw new IOException("system_no_static");
-  var m=java.util.regex.Pattern.compile("(?m)^\\s*ProxyServer\\s+REG_SZ\\s+(.+)$").matcher(text);if(!m.find())throw new IOException("system_no_static");String endpoint=m.group(1).trim();
-  if(endpoint.contains(";")||endpoint.contains("="))throw new IOException("system_mapping");
+  var m=java.util.regex.Pattern.compile("(?m)^\\s*ProxyServer\\s+REG_SZ\\s+(.+)$").matcher(text);if(!m.find())throw new IOException("system_no_static");cachedEndpoint=m.group(1).trim();
+  checkedAt=System.nanoTime();
+  return cachedEndpoint;
+ }
+ private static Settings system(Settings base,boolean tunnel)throws IOException{
+  String endpoint=windowsProxy();
+  if(endpoint.contains(";")||endpoint.contains("=")){
+   String selected=null,socks=null;
+   for(String part:endpoint.split(";")){
+    String[] pair=part.trim().split("=",2);
+    if(pair.length!=2||pair[1].isBlank())continue;
+    String key=pair[0].trim();
+    if(key.equalsIgnoreCase(tunnel?"https":"http"))selected=pair[1].trim();
+    if(key.equalsIgnoreCase("socks"))socks=pair[1].trim();
+   }
+   if(selected!=null)endpoint=selected;
+   else if(socks!=null)endpoint=socks.contains("://")?socks:"socks5://"+socks;
+   else throw new IOException("system_mapping");
+  }
   try{URI u=URI.create(endpoint.contains("://")?endpoint:"http://"+endpoint);Mode mode=switch(u.getScheme().toLowerCase(Locale.ROOT)){case "http"->Mode.HTTP;case "https"->Mode.HTTPS;case "socks","socks5"->Mode.SOCKS5;default->throw new IllegalArgumentException();};if(u.getUserInfo()!=null||u.getHost()==null)throw new IllegalArgumentException();return new Settings(mode,u.getHost(),u.getPort()<0?(mode==Mode.HTTPS?443:mode==Mode.SOCKS5?1080:80):u.getPort(),base.connectMs(),base.idleMs(),base.dns());}catch(IllegalArgumentException e){throw new IOException("system_invalid");}
  }
  private Socket connect(Route r,String host,int port,boolean tunnel)throws IOException{
@@ -104,7 +135,7 @@ public final class BrowserNetwork {
   ByteArrayOutputStream bytes=new ByteArrayOutputStream();int state=0;while(bytes.size()<32768){int b=read(in);bytes.write(b);state=switch(state){case 0->b==13?1:0;case 1->b==10?2:0;case 2->b==13?3:0;default->b==10?4:0;};if(state==4)return bytes.toString(StandardCharsets.ISO_8859_1);}throw new IOException("headers");
  }
  private void serve(Socket client){Socket upstream=null;boolean established=false;try{
-  client.setSoTimeout(settings.idleMs());String head=headers(client.getInputStream());requests.incrementAndGet();String[] lines=head.split("\r\n"),first=lines[0].split(" ",3);if(first.length!=3)throw new IOException("request");boolean tunnel=first[0].equals("CONNECT");URI uri=URI.create(tunnel?"https://"+first[1]:first[1]);if(uri.getHost()==null||uri.getUserInfo()!=null||(!tunnel&&!"http".equalsIgnoreCase(uri.getScheme())))throw new IOException("request");String host=uri.getHost();int port=uri.getPort()<0?(tunnel?443:80):uri.getPort();if(port<1||port>65535)throw new IOException("request");Route route=route();upstream=connect(route,host,port,tunnel);
+  client.setSoTimeout(settings.idleMs());String head=headers(client.getInputStream());requests.incrementAndGet();String[] lines=head.split("\r\n"),first=lines[0].split(" ",3);if(first.length!=3)throw new IOException("request");boolean tunnel=first[0].equals("CONNECT");URI uri=URI.create(tunnel?"https://"+first[1]:first[1]);if(uri.getHost()==null||uri.getUserInfo()!=null||(!tunnel&&!"http".equalsIgnoreCase(uri.getScheme())))throw new IOException("request");String host=uri.getHost();int port=uri.getPort()<0?(tunnel?443:80):uri.getPort();if(port<1||port>65535)throw new IOException("request");Route route=route(tunnel,uri);upstream=connect(route,host,port,tunnel);
   if(tunnel)client.getOutputStream().write("HTTP/1.1 200 Connection Established\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
   else{boolean proxy=route.settings().mode()==Mode.HTTP||route.settings().mode()==Mode.HTTPS;String target=proxy?uri.toASCIIString():(uri.getRawPath()==null||uri.getRawPath().isEmpty()?"/":uri.getRawPath())+(uri.getRawQuery()==null?"":"?"+uri.getRawQuery());StringBuilder request=new StringBuilder(first[0]+" "+target+" HTTP/1.1\r\n");for(int i=1;i<lines.length;i++){String key=lines[i].split(":",2)[0];if(!key.equalsIgnoreCase("Proxy-Authorization")&&!key.equalsIgnoreCase("Proxy-Connection")&&!key.equalsIgnoreCase("Connection"))request.append(lines[i]).append("\r\n");}if(proxy)request.append(auth(route));request.append("Connection: close\r\n\r\n");upstream.getOutputStream().write(request.toString().getBytes(StandardCharsets.ISO_8859_1));}
   established=true;Socket remote=upstream;IO.execute(()->copy(client,remote));copy(remote,client);

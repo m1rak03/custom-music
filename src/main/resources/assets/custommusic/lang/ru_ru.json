@@ -337,7 +337,7 @@
   "browser.net.cause.system_invalid": "Некорректный системный прокси",
   "browser.net.cause.system_no_static": "Нет статического системного прокси; PAC/WPAD не поддерживаются",
   "browser.net.cause.timeout": "Истёк таймаут",
-  "browser.net.cause.system_mapping": "Нужен единый системный прокси без карты протоколов",
+  "browser.net.cause.system_mapping": "Для этого протокола не задан системный прокси",
   "browser.net.cause.system_unsupported": "Системный прокси этой ОС не поддерживается",
   "browser.net.cause.config": "Ошибка файла настроек; примените настройки заново",
   "browser.net.cause.auth": "Прокси отклонил авторизацию",

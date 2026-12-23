@@ -337,7 +337,7 @@
   "browser.net.cause.system_invalid": "Invalid system proxy",
   "browser.net.cause.system_no_static": "No static system proxy; PAC/WPAD unsupported",
   "browser.net.cause.timeout": "หมดเวลาเชื่อมต่อ",
-  "browser.net.cause.system_mapping": "A single system proxy is required",
+  "browser.net.cause.system_mapping": "No system proxy for this protocol",
   "browser.net.cause.system_unsupported": "System proxy unsupported on this OS",
   "browser.net.cause.config": "Invalid settings file; apply settings again",
   "browser.net.cause.auth": "การยืนยันตัวตนพร็อกซีล้มเหลว",
