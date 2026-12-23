@@ -4,17 +4,19 @@ Minecraft **1.21.1** · NeoForge **21.1.262** · Java **21**
 
 Мультимедийный мод: MP3-пластинки, интернет-радио, Chromium-браузер, колонки и сети аудио, инженерный стол, компьютер, общие веб-дисплеи и проектор. Интерфейс игры и руководство доступны на русском и английском.
 
+[Документация](docs/README.md) · [Руководство на английском](docs/guides/GUIDE.en.md) · [Все версии](https://github.com/m1rak03/custom-music/releases)
+
 ## Установка
 
 1. Установите Minecraft 1.21.1, NeoForge 21.1.262 и Java 21.
 2. Скачайте [CustomMusic 1.30.1 JAR](https://github.com/m1rak03/custom-music/releases/download/v1.30.1/custommusic-1.21.1-1.30.1.jar) и поместите один и тот же файл в `mods` сервера и всех клиентов. Удалите старые версии мода.
 3. При первом запуске Windows x64 Chromium извлекается из JAR автоматически. Дополнительные библиотеки скачивать не требуется.
 
-Сборка: `gradlew.bat build` (Windows) или `./gradlew build` (Linux/macOS). Linux/macOS сервер может работать без браузера; встроенный Chromium включён только для Windows x64 клиентов.
+Сборка: `gradlew.bat build` (Windows) или `./gradlew build -PpythonExe=python3` (Linux/macOS). Linux/macOS сервер может работать без браузера; встроенный Chromium включён только для Windows x64 клиентов.
 
 ## Обновление 1.30.1
 
-Размер JAR уменьшен на 25,7 %. Обновлены захват мыши на дисплеях, выход по Esc, работа наушников и серверного хранилища. [Описание изменений и проверок](UPDATE-1.30.1.md) · [SHA-256](dist/custommusic-1.21.1-1.30.1.jar.sha256).
+Размер JAR уменьшен на 25,7 %. Обновлены захват мыши на дисплеях, выход по Esc, работа наушников и серверного хранилища. [Описание изменений и проверок](docs/history/UPDATE-1.30.1.md) · [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.30.1/custommusic-1.21.1-1.30.1.jar.sha256).
 
 ## Обновление 1.30.0
 
@@ -23,15 +25,15 @@ Minecraft **1.21.1** · NeoForge **21.1.262** · Java **21**
 - Исправлены захват поверхности браузера и вывод видео на проектор.
 - Медиа-сессии работают через игровое соединение; версии протоколов требуют обновить сервер и клиентов одновременно.
 
-Подробности: [обновление 1.30](UPDATE-1.30.md), [проверки](VERIFICATION-1.30.json), [английское руководство](GUIDE.en.md).
+Подробности: [обновление 1.30](docs/history/UPDATE-1.30.md), [проверки](docs/reports/VERIFICATION-1.30.json), [английское руководство](docs/guides/GUIDE.en.md).
 
 Некоторые сайты запрещают экспорт медиа или требуют DRM/кодек/авторизацию; ограничения источников не обходятся. Удалённое соединение Porthole и сторонние сайты остаются предметом ручной проверки.
 
 ## Сборка и разработка
 
-Проект использует NeoForge ModDevGradle, Java 21 и Gradle Wrapper. Нативный Chromium архив и итоговый JAR хранятся через Git LFS. Для сборки нужен Python 3 с модулем lzma. Зависимости XZ for Java, MCEF, JLayer и DNSJava включены в проект согласно их лицензиям; уведомления третьих сторон находятся в `src/main/resources/META-INF/licenses` и `third-party`.
+Проект использует NeoForge ModDevGradle, Java 21 и Gradle Wrapper. Перед сборкой установите Git LFS и выполните `git lfs pull` для загрузки архива Chromium. Готовые JAR доступны в [GitHub Releases](https://github.com/m1rak03/custom-music/releases). Для сборки нужен Python 3 с модулем lzma. Зависимости XZ for Java, MCEF, JLayer и DNSJava включены в проект согласно их лицензиям; уведомления третьих сторон находятся в `src/main/resources/META-INF/licenses` и `third-party`.
 
-Архив проверки версии 1.30.0 — [VERIFICATION-1.30.json](VERIFICATION-1.30.json). История изменений: [UPDATE-1.30.md](UPDATE-1.30.md).
+Архив проверки версии 1.30.0 — [VERIFICATION-1.30.json](docs/reports/VERIFICATION-1.30.json). История изменений: [UPDATE-1.30.md](docs/history/UPDATE-1.30.md).
 
 ## English
 
@@ -43,4 +45,4 @@ Version 1.30.1 reduces the JAR size by 25.7% and improves mouse capture, Esc han
 
 Version 1.30.0 routes shared browser audio to connected speakers, improves browser/display streaming quality and fixes projector output. Update the server and all clients together because media protocol versions changed. DRM and source restrictions are not bypassed. Remote Porthole connectivity and third-party websites still require manual testing.
 
-See [English guide](GUIDE.en.md), [version notes](UPDATE-1.30.md), and [verification report](VERIFICATION-1.30.json).
+See [English guide](docs/guides/GUIDE.en.md), [version notes](docs/history/UPDATE-1.30.md), and [verification report](docs/reports/VERIFICATION-1.30.json).

@@ -1,4 +1,4 @@
-> **1.25.0 setup:** [one JAR, screen sharing, LAN and Porthole](ONE-JAR-1.25.0.md). Older version-specific validation notes below are historical results, not a validation claim for this build.
+> **1.25.0 setup:** [one JAR, screen sharing, LAN and Porthole](../history/ONE-JAR-1.25.0.md). Older version-specific validation notes below are historical results, not a validation claim for this build.
 
 [Серверная медиатека / Server media library](MEDIA-LIBRARY.md) — 1.17.0.
 

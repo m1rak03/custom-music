@@ -6,3 +6,13 @@ run/
 *.log
 *.part
 custommusic-cache/
+/dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.DS_Store
+Thumbs.db
+hs_err_pid*.log
+*.hprof
+.env
