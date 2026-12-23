@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-version = '1.30.2-dev'
+version = '1.30.2-dev.2'
 group = 'ru.custommusic'
 base { archivesName = 'custommusic-1.21.1' }
 layout.buildDirectory = file(findProperty('custommusicBuildDir') ?: 'build')

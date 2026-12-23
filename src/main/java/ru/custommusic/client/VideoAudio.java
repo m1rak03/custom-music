@@ -21,8 +21,13 @@ public final class VideoAudio {
   if(voices==null)voices=VOICES.computeIfAbsent(session.id,k->new HashMap<>());
   Set<BlockPos> retained=new HashSet<>();
   
-  for(var s:speakers)if(s.getBlockPos().distToCenterSqr(mc.player.position())<s.soundRange*(double)s.soundRange){var p=s.getBlockPos();retained.add(p);Voice voice=voices.get(p);if(voice==null||!mc.getSoundManager().isActive(voice)){if(voice!=null)voice.dispose();if(VOICES.values().stream().mapToInt(Map::size).sum()+DesktopAudio.count()+ClientMusic.outputCount()+HeadphonesClient.outputCount()>=MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS))continue;voice=new Voice(session,s);voices.put(p,voice);mc.getSoundManager().play(voice);}voice.mixScale=1f/Math.max(1,speakers.size());}
-  for(var p:List.copyOf(voices.keySet()))if(!retained.contains(p))voices.remove(p).dispose();return session.television||session.shared||!speakers.isEmpty();
+  for(var s:speakers)if(s.getBlockPos().distToCenterSqr(mc.player.position())<s.soundRange*(double)s.soundRange){var p=s.getBlockPos();retained.add(p);Voice voice=voices.get(p);if(voice==null||!mc.getSoundManager().isActive(voice)){if(voice!=null)voice.dispose();if(VOICES.values().stream().mapToInt(Map::size).sum()+DesktopAudio.count()+ClientMusic.outputCount()+HeadphonesClient.outputCount()>=MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS))continue;voice=new Voice(session,s);voices.put(p,voice);mc.getSoundManager().play(voice);}}
+  for(var p:List.copyOf(voices.keySet()))if(!retained.contains(p))voices.remove(p).dispose();
+  double total=0;
+  for(var v:voices.values())total+=v.gain();
+  float scale=SpeakerMix.scale(total);
+  for(var v:voices.values())v.mixScale=scale;
+  return session.television||session.shared||!speakers.isEmpty();
  }
  public static int outputCount(){return VOICES.values().stream().mapToInt(Map::size).sum();}
  public static int voices(UUID id){return VOICES.getOrDefault(id,Map.of()).size();}
@@ -34,7 +39,11 @@ public final class VideoAudio {
   public WeighedSoundEvents resolve(SoundManager manager){sound=new Sound(ID,ConstantFloat.of(1),ConstantFloat.of(1),1,Sound.Type.FILE,true,false,256);var result=new WeighedSoundEvents(ID,null);result.addSound(sound);return result;}
   public boolean canStartSilent(){return true;}
   public CompletableFuture<AudioStream> getStream(SoundBufferLibrary library,Sound sound,boolean looping){AudioStream stream=session.pcm.reader(()->speaker.mediaRole);return CompletableFuture.completedFuture(new EqualizedStream(stream,()->new EqualizedStream.Settings(speaker.bassDb,speaker.midDb,speaker.trebleDb,speaker.equipment()==AudioEquipment.SUB,speaker.cutoff)));}
-  public void tick(){if(closed||speaker.isRemoved()||!speaker.enabled||!session.outputId().equals(speaker.mediaComputerId)){stop();return;}var mc=Minecraft.getInstance();var p=ru.custommusic.compat.MovingAudio.worldPosition(speaker.getLevel(),speaker.getBlockPos());x=p.x;y=p.y;z=p.z;double distance=mc.player==null?0:mc.player.position().distanceTo(p);volume=Math.min(1f,session.viewerVolume*speaker.volumePercent/100f*mixScale*(float)Math.pow(Math.clamp(1-distance/Math.max(1,speaker.soundRange),0,1),.70));}
+  public void tick(){if(closed||speaker.isRemoved()||!speaker.enabled||!session.outputId().equals(speaker.mediaComputerId)){stop();return;}var mc=Minecraft.getInstance();var p=ru.custommusic.compat.MovingAudio.worldPosition(speaker.getLevel(),speaker.getBlockPos());x=p.x;y=p.y;z=p.z;volume=session.viewerVolume*mixScale*gain();}
+  float gain(){
+   var mc=Minecraft.getInstance();
+   return mc.player==null?0:SpeakerMix.gain(Math.sqrt(mc.player.distanceToSqr(x,y,z)),speaker.soundRange,speaker.volumePercent);
+  }
   void dispose(){closed=true;stop();Minecraft.getInstance().getSoundManager().stop(this);}
  }
 }

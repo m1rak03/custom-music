@@ -31,10 +31,16 @@ public final class ProjectionScreenRenderer implements BlockEntityRenderer<Proje
    var preview=new VideoSessions.Frame(0,0,1,1,16d/9);
    var r=ProjectionLayout.fit(e.width,e.height,projector.aspect,projector.scale,projector.offsetX,projector.offsetY,preview);
    if(r.visible()){RenderSystem.setShaderTexture(0,localPreview);StreamTexture.bind(localPreview);quad(pose,r.x0(),r.y0(),r.x1(),r.y1(),r.uAtMin(),r.uAtMax(),r.vTop(),r.vBottom(),(int)(255*projector.brightness/100f),-.036f);}
-  }else if(presentation){
+  }else if(presentation&&projector.presentedApp!=DesktopPresentation.VIDEO){
    DesktopPresentationRenderer.draw(projector,pose,buffers,(1-e.width)/2d,(e.height-1)/2d,e.width,e.height,-.038f);
   }else{
-   splashDraws++;pose.pushPose();pose.translate((1-e.width)/2d,(e.height-1)/2d,-.037);float factor=(float)Math.min(e.width*.8/Math.max(1,mc.font.width(Component.translatable("projector.custommusic.no_signal"))),e.height/24d);pose.scale(-factor,-factor,factor);var message=Component.translatable("projector.custommusic.no_signal");mc.font.drawInBatch(message,-mc.font.width(message)/2f,-4,0xffffffff,false,pose.last().pose(),buffers,Font.DisplayMode.NORMAL,0,15728880);if(buffers instanceof MultiBufferSource.BufferSource b)b.endBatch();pose.popPose();
+   splashDraws++;
+   var message=presentation&&projector.computerId!=null
+       ?(DesktopRelayClient.isPublishing(projector.computerId)?DesktopRelayClient.details():DesktopRelayClient.receiverDetails(projector.computerId))
+       :Component.translatable("projector.custommusic.no_signal");
+   pose.pushPose();pose.translate((1-e.width)/2d,(e.height-1)/2d,-.037);
+   float factor=(float)Math.min(e.width*.8/Math.max(1,mc.font.width(message)),e.height/24d);
+   pose.scale(-factor,-factor,factor);mc.font.drawInBatch(message,-mc.font.width(message)/2f,-4,0xffffffff,false,pose.last().pose(),buffers,Font.DisplayMode.NORMAL,0,15728880);if(buffers instanceof MultiBufferSource.BufferSource b)b.endBatch();pose.popPose();
   }
   StreamTexture.bind(oldBinding);RenderSystem.activeTexture(oldActive);org.lwjgl.opengl.GL13.glActiveTexture(oldActive);RenderSystem.setShaderColor(oldColor[0],oldColor[1],oldColor[2],oldColor[3]);RenderSystem.setShaderTexture(0,oldTexture);if(oldShader!=null)RenderSystem.setShader(()->oldShader);RenderSystem.enableCull();pose.popPose();
  }

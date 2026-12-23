@@ -20,9 +20,9 @@ public final class VideoPcm {
  /** A paused or disconnected sound feed must not retain its old PCM ring forever. */
  public synchronized void reclaimIdle(){if(lastPacket!=0&&System.nanoTime()-lastPacket>5_000_000_000L)reset();}
  public synchronized AudioStream reader(){return reader(()->AudioChannelRole.MIX);}
- public synchronized AudioStream reader(Supplier<AudioChannelRole> role){int formatRate=rate;return new AudioStream(){long cursor=end;boolean closed;
+ public synchronized AudioStream reader(Supplier<AudioChannelRole> role){int formatRate=rate;return new AudioStream(){long cursor=Math.max(0,end-rate/12);boolean closed;
   public AudioFormat getFormat(){return new AudioFormat(formatRate,16,1,true,false);}
-  public ByteBuffer read(int requested){synchronized(VideoPcm.this){if(closed)return null;int count=Math.min(4096,Math.max(2,requested&~1));ByteBuffer out=ByteBuffer.allocateDirect(count).order(ByteOrder.LITTLE_ENDIAN);if(cursor>end||end-cursor>rate/8)cursor=Math.max(0,end-rate/20);if(left!=null)cursor=Math.max(cursor,Math.max(0,end-left.length));int n=left==null?0:(int)Math.min(count/2,end-cursor);var selected=role.get();for(int i=0;i<n;i++){int at=(int)(cursor++%left.length);out.putShort(selected.sample(left[at],right[at]));}while(out.hasRemaining())out.put((byte)0);return out.flip();}}
+  public ByteBuffer read(int requested){synchronized(VideoPcm.this){if(closed)return null;int count=Math.min(4096,Math.max(2,requested&~1));ByteBuffer out=ByteBuffer.allocateDirect(count).order(ByteOrder.LITTLE_ENDIAN);if(cursor>end||end-cursor>rate/8)cursor=Math.max(0,end-rate/12);if(left!=null)cursor=Math.max(cursor,Math.max(0,end-left.length));int n=left==null?0:(int)Math.min(count/2,end-cursor);var selected=role.get();for(int i=0;i<n;i++){int at=(int)(cursor++%left.length);out.putShort(selected.sample(left[at],right[at]));}while(out.hasRemaining())out.put((byte)0);return out.flip();}}
   public void close(){closed=true;}
  };}
 }

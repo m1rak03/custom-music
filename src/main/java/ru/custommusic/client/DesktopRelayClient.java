@@ -26,7 +26,8 @@ public final class DesktopRelayClient {
     private static volatile UUID publishing;
     private static BlockPos publisherPos;
     private static volatile Stream publisher;private static final VideoPcm publisherPcm=new VideoPcm();
-    private static long publishRequest;
+    private static long publishRequest,awaitingPresentationUntil;
+    static boolean starting(){return publishing!=null && clock()<awaitingPresentationUntil;}
     private static volatile String broadcastStatus="off",problem="";
     private static String world;
     private static String endpoint(){return Component.translatable("relay.custommusic.game_connection").getString();}
@@ -38,14 +39,17 @@ public final class DesktopRelayClient {
     private static Channel channel(){var mc=Minecraft.getInstance();return mc.getConnection()==null?null:mc.getConnection().getConnection().channel();}
 
     public static void start(ComputerEntity computer){
-        if(computer==null||!computer.powered||!computer.presenting)return;
+        if(computer==null||!computer.powered)return;
         stop();publishing=computer.id;publisherPos=computer.getBlockPos();world=computer.getLevel().dimension().location().toString();
+        awaitingPresentationUntil=computer.presenting?0:clock()+5000;
+        var prior=viewers.remove(computer.id);
+        if(prior!=null)prior.close();
         problem="";broadcastStatus="connecting";requestPublisher();
     }
     public static void stop(){
         if(publishing!=null&&Minecraft.getInstance().getConnection()!=null)
             DesktopRelayNetwork.send(new DesktopRelayNetwork.Request(publishing,publisherPos,ZERO,BlockPos.ZERO,true,true));
-        if(publishing!=null)DesktopAudio.close(publishing);publisherPcm.reset();publishing=null;publisherPos=null;publishRequest=0;broadcastStatus="off";problem="";
+        if(publishing!=null)DesktopAudio.close(publishing);publisherPcm.reset();publishing=null;publisherPos=null;publishRequest=0;awaitingPresentationUntil=0;broadcastStatus="off";problem="";
         var old=publisher;publisher=null;if(old!=null)old.close();
     }
     private static void requestPublisher(){
@@ -54,7 +58,7 @@ public final class DesktopRelayClient {
     }
     public static void observe(DisplayEntity display){
         var mc=Minecraft.getInstance();
-        if(isPublishing(display.computerId))return;
+        if(isPublishing(display.computerId)||display.hasSharedVideo())return;
         if(mc.level==null||mc.player==null||!display.enabled||!display.canView(mc.player)||display.presentedApp<0
                 ||!"connected".equals(display.route)||display.computerId==null||display.computer==null
                 ||mc.player.distanceToSqr(display.getBlockPos().getCenter())>128*128)return;
@@ -92,8 +96,8 @@ public final class DesktopRelayClient {
         }else{
             var viewer=viewers.get(lease.computer());if(viewer==null)return;
             if(viewer.stream!=null&&!viewer.stream.closed.get()&&viewer.stream.token.equals(lease.token()))return;
-            if(viewer.stream!=null)viewer.stream.close();viewer.pcm.reset();
-            viewer.stream=new Stream(viewer.id,lease.token(),channel,false);viewer.error="connecting";
+            if(viewer.stream!=null)viewer.stream.close();if(viewer.texture!=null){viewer.texture.close();viewer.texture=null;}viewer.pcm.reset();
+            viewer.stream=new Stream(viewer.id,lease.token(),channel,false);viewer.error="connected";viewer.connectedAt=clock();
         }
     }
     public static void submit(NativeImage image){
@@ -114,7 +118,7 @@ public final class DesktopRelayClient {
     }
     public static int textureFor(DisplayEntity display){
         var viewer=display.computerId==null?null:viewers.get(display.computerId);
-        return !display.hasSharedVideo()&&display.enabled&&display.presentedApp>=0&&viewer!=null&&viewer.texture!=null&&clock()-viewer.updated<3000?viewer.texture.getId():0;
+        return !display.hasSharedVideo()&&display.enabled&&display.presentedApp>=0&&viewer!=null&&viewer.stream!=null&&!viewer.stream.closed.get()&&viewer.texture!=null&&clock()-viewer.updated<3000?viewer.texture.getId():0;
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event){
@@ -123,20 +127,35 @@ public final class DesktopRelayClient {
         long now=clock();
         if(publishing!=null){
             if(publisherPos==null||!mc.level.hasChunkAt(publisherPos)||!(mc.level.getBlockEntity(publisherPos) instanceof ComputerEntity computer)
-                    ||!computer.id.equals(publishing)||!computer.powered||!computer.presenting||!computer.allowed(mc.player)||!DesktopLocalCapture.enabledFor(publishing))stop();
-            else if(now-publishRequest>2000)requestPublisher();
+                    ||!computer.id.equals(publishing)||!computer.powered||(!computer.presenting&&!starting())||!computer.allowed(mc.player)||!DesktopLocalCapture.enabledFor(publishing))stop();
+            else {
+                if(computer.presenting)awaitingPresentationUntil=0;
+                if(now-publishRequest>2000)requestPublisher();
+            }
+        }
+        // Do not rely on the screen renderer to keep projector sound alive.
+        if(mc.player.tickCount%10==0){
+            var nearest=new HashMap<UUID,DisplayEntity>();
+            for(var d:MediaClientIndex.displays()){
+                if(!(d instanceof ProjectorEntity p)||p.screen==null||d.isRemoved()||!d.enabled
+                        ||d.computerId==null||d.presentedApp<0||d.hasSharedVideo()
+                        ||!"connected".equals(d.route)||!d.canView(mc.player))continue;
+                nearest.merge(d.computerId,d,(a,b)->mc.player.distanceToSqr(a.getBlockPos().getCenter())
+                    <=mc.player.distanceToSqr(b.getBlockPos().getCenter())?a:b);
+            }
+            nearest.values().forEach(DesktopRelayClient::observe);
         }
         if(publishing!=null&&publisherPos!=null)DesktopAudio.update(publishing,publisherPos,null,null,publisherPcm);
         for(var viewer:List.copyOf(viewers.values())){
             var display=viewer.displayPos!=null&&mc.level.hasChunkAt(viewer.displayPos)&&mc.level.getBlockEntity(viewer.displayPos) instanceof DisplayEntity d?d:null;
-            if(display==null||!display.id.equals(viewer.displayId)||!display.enabled||display.presentedApp<0||!viewer.id.equals(display.computerId)
+            if(display==null||!display.id.equals(viewer.displayId)||!display.enabled||display.hasSharedVideo()||display.presentedApp<0||!viewer.id.equals(display.computerId)
                     ||!"connected".equals(display.route)||!display.canView(mc.player)||mc.player.distanceToSqr(viewer.displayPos.getCenter())>128*128){
                 viewer.close();viewers.remove(viewer.id);continue;
             }
             if(now-viewer.request>2000)requestViewer(viewer);
             var stream=viewer.stream;
             if(stream!=null){
-                if(!stream.channel.isActive()){stream.close();viewer.error="disconnected";}
+                if(!stream.channel.isActive()){stream.close();viewer.error="disconnected";viewer.pcm.reset();}
                 Audio sound;
                 while((sound=stream.received.peek())!=null&&sound.due<=now){
                     stream.received.poll();
@@ -145,7 +164,11 @@ public final class DesktopRelayClient {
 
             }
             DesktopAudio.update(viewer.id,viewer.computerPos,viewer.displayPos,viewer.displayId,viewer.pcm);
-            if(viewer.texture!=null&&now-viewer.updated>3000){viewer.texture.close();viewer.texture=null;}
+            if(viewer.texture!=null&&now-viewer.updated>3000){
+                viewer.texture.close();viewer.texture=null;viewer.error="waiting";
+            }
+            if(stream!=null&&!stream.closed.get()&&viewer.texture==null&&now-viewer.connectedAt>6000)
+                viewer.error="timeout";
         }
     }
     @SubscribeEvent public static void render(RenderFrameEvent.Post event){long now=clock();for(var viewer:viewers.values()){var stream=viewer.stream;if(stream==null)continue;Image image=null,next;while((next=stream.images.peek())!=null&&next.due<=now){stream.images.poll();image=next;}if(image!=null){if(viewer.texture==null)viewer.texture=new StreamTexture();viewer.texture.upload(image.frame);viewer.updated=now;viewer.error="live";}}}
@@ -158,7 +181,7 @@ public final class DesktopRelayClient {
     private record Audio(byte[] data,long time,long due){}
     private static final class Viewer {
         final UUID id;final VideoPcm pcm=new VideoPcm();BlockPos computerPos,displayPos;UUID displayId;
-        long request,updated;String error="connecting";Stream stream;StreamTexture texture;
+        long request,updated,connectedAt;String error="connecting";Stream stream;StreamTexture texture;
         Viewer(UUID id){this.id=id;}
         void close(){if(stream!=null)stream.close();if(texture!=null)texture.close();pcm.reset();DesktopAudio.close(id);}
     }

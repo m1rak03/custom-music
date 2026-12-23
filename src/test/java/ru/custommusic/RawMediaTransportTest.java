@@ -14,6 +14,41 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Real framed byte transport; media must never reach ordinary compression/packet codecs. */
 final class RawMediaTransportTest {
+    @Test void secondViewerJoinsAPlayingProjector() throws Exception {
+        try(var host=link();var first=link();var late=link()){
+            UUID id=UUID.randomUUID(),up=UUID.randomUUID(),one=UUID.randomUUID(),two=UUID.randomUUID();
+            List<RelayPacket> a=new ArrayList<>(), b=new ArrayList<>();
+            RawMediaTransport.bind(host.source,id,up,false,p->{});
+            RawMediaTransport.bind(first.source,id,one,false,p->{});
+            RawMediaTransport.bind(first.receiver,id,one,true,a::add);
+            RawMediaTransport.bind(host.receiver,id,up,true,p->{
+                RawMediaTransport.send(first.source,one,p);
+                RawMediaTransport.send(late.source,two,p);
+            });
+            int[] rgb=new int[DesktopFrameCodec.WIDTH*DesktopFrameCodec.HEIGHT];
+            Arrays.fill(rgb,0x235599);
+            byte[] jpeg=DesktopFrameCodec.encode(rgb,DesktopFrameCodec.WIDTH,DesktopFrameCodec.HEIGHT);
+            RawMediaTransport.send(host.source,up,new RelayPacket(RelayPacket.IMAGE,100,jpeg));
+            await(host,()->{tick(first);tick(late);return a.size()==1;});
+            RawMediaTransport.bind(late.source,id,two,false,p->{});
+            RawMediaTransport.bind(late.receiver,id,two,true,b::add);
+            byte[] pcm=new byte[8196];
+            java.nio.ByteBuffer.wrap(pcm).putInt(48000);
+            Arrays.fill(pcm,4,pcm.length,(byte)32);
+            RawMediaTransport.send(host.source,up,new RelayPacket(RelayPacket.IMAGE,200,jpeg));
+            RawMediaTransport.send(host.source,up,new RelayPacket(RelayPacket.AUDIO,200,pcm));
+            await(host,()->{tick(first);tick(late);return a.size()==3&&b.size()==2;});
+            for(var packets:List.of(a,b)){
+                var image=packets.stream().filter(p->p.kind()==RelayPacket.IMAGE&&p.time()==200).findFirst().orElseThrow();
+                assertArrayEquals(jpeg,image.data());
+                int pixel=DesktopFrameCodec.decode(image.data())[0];
+                assertTrue(Math.abs(((pixel>>>16)&255)-0x23)<5);
+                assertTrue(Math.abs((pixel&255)-0x99)<5);
+                assertArrayEquals(pcm,packets.stream().filter(p->p.kind()==RelayPacket.AUDIO).findFirst().orElseThrow().data());
+            }
+        }
+    }
+
     @Test void twoViewersReceiveBothScreenAudioFeedsAlongsideVideo()throws Exception{
         try(var publisher=link();var first=link();var second=link()){
             var devices=List.of(UUID.randomUUID(),UUID.randomUUID());var heardFirst=new ArrayList<RelayPacket>();var heardSecond=new ArrayList<RelayPacket>();

@@ -40,6 +40,18 @@ public final class DesktopLocalCapture {
         return enabled && id != null && id.equals(computer);
     }
 
+    // Send after the menu commands, while the server can still check the open menu.
+    static void startMovie(ComputerEntity c,BrowserScreen browser) {
+        if(!enabledFor(c.id)){
+            clear();
+            computer=c.id;
+            dimension=c.getLevel().dimension().location().toString();
+            enabled=true;
+        }
+        if(!DesktopRelayClient.isPublishing(c.id))DesktopRelayClient.start(c);
+        source(c,browser);
+    }
+
     public static void toggle(ComputerEntity c) {
         if (c == null || !c.powered || !c.presenting) return;
         if (enabledFor(c.id)) {
@@ -122,8 +134,12 @@ public final class DesktopLocalCapture {
         // release its GPU texture even if no device is rendered anymore.
         if (texture == null && sourceTexture==null && !enabled) return;
         if(enabled&&source!=null&&DesktopRelayClient.isPublishing(computer)){
-            var mc=Minecraft.getInstance();if(mc.level==null||sourcePos==null||!mc.level.hasChunkAt(sourcePos)||!(mc.level.getBlockEntity(sourcePos) instanceof ComputerEntity c)||!c.powered||!c.presenting){clear();return;}
-            source.tick();if(++scriptTick%20==0&&!VideoSessions.providesPcm(source))source.captureSharedAudio();captureSource();return;
+            var mc=Minecraft.getInstance();if(mc.level==null||sourcePos==null||!mc.level.hasChunkAt(sourcePos)||!(mc.level.getBlockEntity(sourcePos) instanceof ComputerEntity c)||!c.id.equals(computer)||!c.powered||(!c.presenting&&!DesktopRelayClient.starting())){clear();return;}
+            if(!VideoSessions.providesPcm(source)){
+                source.tick();
+                if(++scriptTick%20==0)source.captureSharedAudio();
+            }
+            captureSource();return;
         }
         var mc = Minecraft.getInstance();
         if (mc.level == null || dimension == null
@@ -138,7 +154,9 @@ public final class DesktopLocalCapture {
         long now=System.currentTimeMillis();if(source==null||now-lastCapture<interval())return;
         try{var session=VideoSessions.session(computer);VideoSessions.Frame crop=null;if(session!=null&&session.browser==source){if(session.frame==null||!session.frame.valid())return;crop=session.frame;}
          var frame=BrowserSurfaceCapture.capture(source,ru.custommusic.MediaTransportConfig.value(ru.custommusic.MediaTransportConfig.WIDTH),ru.custommusic.MediaTransportConfig.value(ru.custommusic.MediaTransportConfig.HEIGHT),crop);if(frame==null)return;lastCapture=now;
-         if(sourceTexture==null)sourceTexture=new StreamTexture();sourceTexture.upload(frame);DesktopRelayClient.submit(frame);
+         DesktopRelayClient.submit(frame);
+         if(sourceTexture==null)sourceTexture=new StreamTexture();
+         sourceTexture.upload(frame);
         }catch(RuntimeException error){com.mojang.logging.LogUtils.getLogger().debug("Retrying media surface capture",error);}
     }
 
