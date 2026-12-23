@@ -2,6 +2,7 @@ package ru.custommusic;
 
 import org.junit.jupiter.api.Test;
 import ru.custommusic.desktop.DesktopRelayServer;
+import ru.custommusic.desktop.RelayPacket;
 import java.io.*;
 import java.net.*;
 import java.util.*;
@@ -29,21 +30,25 @@ public class DesktopRelayServerTest {
             var origin=connect(relay.port(),relay.grant(host,device,true));
             var viewerA=connect(relay.port(),relay.grant(a,device,false));
             var viewerB=connect(relay.port(),relay.grant(b,device,false))) {
-            // Prevent timing races between TCP handshake and first published frame.
-            Thread.sleep(100);
+            for (var peer : List.of(origin, viewerA, viewerB))
+                assertEquals(1, peer.getInputStream().read(), "relay handshake");
             int[] image=new int[DesktopFrameCodec.WIDTH*DesktopFrameCodec.HEIGHT];
             Arrays.fill(image,0x2468ac);
             byte[] jpeg=DesktopFrameCodec.encode(image,DesktopFrameCodec.WIDTH,DesktopFrameCodec.HEIGHT);
-            var out=new DataOutputStream(origin.getOutputStream());out.writeInt(jpeg.length);out.write(jpeg);out.flush();
-            for(var viewer:List.of(viewerA,viewerB)){
-                var input=new DataInputStream(viewer.getInputStream());
-                int length=input.readInt();assertEquals(jpeg.length,length);
-                byte[] received=new byte[length];input.readFully(received);
-                assertArrayEquals(jpeg,received);
+            var out = new DataOutputStream(origin.getOutputStream());
+            new RelayPacket(RelayPacket.IMAGE, 123L, jpeg).write(out);
+            for (var viewer : List.of(viewerA, viewerB)) {
+                var packet = RelayPacket.read(new DataInputStream(viewer.getInputStream()));
+                assertEquals(RelayPacket.IMAGE, packet.kind());
+                assertEquals(123L, packet.time());
+                assertArrayEquals(jpeg, packet.data());
             }
             permitted.remove(b);relay.sweep();
             assertEquals(-1,viewerB.getInputStream().read());
-            assertNotEquals(-1,viewerA.getInputStream().available());
+            new RelayPacket(RelayPacket.IMAGE, 456L, jpeg).write(out);
+            var next = RelayPacket.read(new DataInputStream(viewerA.getInputStream()));
+            assertEquals(456L, next.time());
+            assertArrayEquals(jpeg, next.data());
         }
     }
     @Test void rejectsTicketsNotIssuedByGameAndChecksDimensions() throws Exception {

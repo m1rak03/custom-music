@@ -1,3 +1,5 @@
+> Historical phase 4 notes. For the current in-game transport see [1.30](../history/UPDATE-1.30.md).
+
 # CustomMusic Desktop Presentation — Phase 4
 
 ## New data path
@@ -13,15 +15,10 @@ DesktopLocalCapture samples 512×288 at up to two frames/sec, **only after the p
 - Joining players automatically observe connected, active displays; only authorized nearby viewers get a token. Server validates actual player/menu, computer state, display linkage, viewer proximity, and revokes socket when a player loses permission. Tokens last at most 12 seconds and are one-use.
 - No audio is transmitted with live desktop pixels; existing music/video playback paths remain separate. If the computer GUI is closed, broadcasting stops even though the lower-bandwidth desktop layout/presentation metadata can remain visible.
 
-## Automated checks that do not require Minecraft
+## Automated checks for the legacy relay
 
-```sh
-mkdir -p /tmp/cm-desktop
-javac -d /tmp/cm-desktop src/main/java/ru/custommusic/DesktopFrameCodec.java src/main/java/ru/custommusic/desktop/DesktopRelayServer.java tools/DesktopRelaySmoke.java
-java -cp /tmp/cm-desktop DesktopRelaySmoke
-javac -d /tmp/cm-desktop tools/JavaSyntaxScan.java
-java -cp /tmp/cm-desktop JavaSyntaxScan
-```
+Run `./gradlew test --tests ru.custommusic.DesktopRelayServerTest` from the repository root.
+This test covers two viewers, ticket validation and revocation without launching Minecraft.
 
 ## Mandatory real Minecraft manual tests
 

@@ -16,3 +16,4 @@ Thumbs.db
 hs_err_pid*.log
 *.hprof
 .env
+/logs/
