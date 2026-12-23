@@ -1,4 +1,6 @@
-# CustomMusic Multimedia 1.30.1
+# CustomMusic Multimedia
+
+**Последний релиз — [1.30.1](https://github.com/m1rak03/custom-music/releases/tag/v1.30.1).** Ветка `main` содержит изменения для 1.30.2-dev.
 
 Minecraft **1.21.1** · NeoForge **21.1.262** · Java **21**
 
@@ -34,6 +36,12 @@ Minecraft **1.21.1** · NeoForge **21.1.262** · Java **21**
 Проект использует NeoForge ModDevGradle, Java 21 и Gradle Wrapper. Перед сборкой установите Git LFS и выполните `git lfs pull` для загрузки архива Chromium. Готовые JAR доступны в [GitHub Releases](https://github.com/m1rak03/custom-music/releases). Для сборки нужен Python 3 с модулем lzma. Зависимости XZ for Java, MCEF, JLayer и DNSJava включены в проект согласно их лицензиям; уведомления третьих сторон находятся в `src/main/resources/META-INF/licenses` и `third-party`.
 
 Архив проверки версии 1.30.0 — [VERIFICATION-1.30.json](docs/reports/VERIFICATION-1.30.json). История изменений: [UPDATE-1.30.md](docs/history/UPDATE-1.30.md).
+
+### Проверки перед сборкой
+
+- Команда `gradlew.bat build` запускает тесты и собирает мод в `build/libs/`.
+- Команда `python tools/check_translations.py` сверяет языковые файлы и форматы параметров.
+- В [документации](docs/README.md) собраны руководства, сценарии ручных проверок и архив результатов.
 
 ## English
 
