@@ -48,6 +48,7 @@
     "text": "Connect the transmitter to an Audio Cable source, open pairing for 60 seconds, then choose its name in the receiver list. Manual UUID controls remain in Advanced. Wear headphones before using their Bluetooth menu. Default range 64 blocks, up to 128. Both devices must be loaded in the same dimension. Pairing uses UUID, not matching names."
   },
   {
+    "id": "computer",
     "title": "Multimedia Computer",
     "text": "Power on the computer. Music and Video open personal local files. Audio System retains the previous external player/radio controller: connect a source with Audio Cable. Devices lists equipment.\n\nIn Music choose Add MP3, select tracks, then use the queue, Play/Pause/Stop, seek, repeat, volume and bass filter. Connect PC speakers with Media Cable. Without speakers the computer uses personal stereo output. MCEF must be working.\n\nUse ? for this guide and ≡ (or right-click empty desktop) to edit up to 24 shortcuts: built-in apps or websites, names, item icons, order, removal and reset. Built-in app icons can also be changed. Example icon ID: minecraft:emerald. Settings are local to your player/server/computer; shortcuts do not install executable programs.\n\nExpand opens the existing browser/player at full GUI size; Esc returns. Share screen sends captured video and audio over the existing Minecraft connection. Singleplayer, LAN, servers and Porthole use the same JAR without another video port. Viewers need View permission and a connected display."
   },
