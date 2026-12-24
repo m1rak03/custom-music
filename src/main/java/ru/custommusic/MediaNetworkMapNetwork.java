@@ -138,7 +138,7 @@ public final class MediaNetworkMapNetwork {
     private static List<BlockPos> neighbours(BlockPos pos){
         var result=new ArrayList<BlockPos>(6);for(var direction:Direction.values())result.add(pos.relative(direction));return result;
     }
-    private static final Comparator<BlockPos> ORDER=Comparator.comparingInt(BlockPos::getX).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ);
+    private static final Comparator<BlockPos> ORDER=Comparator.comparingInt((BlockPos p)->p.getX()).thenComparingInt(p->p.getY()).thenComparingInt(p->p.getZ());
 
     /** Public policy entry point used by native tests without a network connection. Null is a silent rejection.
      * Does not flush topology, refresh devices, load chunks, change routes or access any media contents. */
