@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Periksa daya perangkat ini dan sumber terlihat yang telah dikonfirmasi, jika ada.",
   "diagnostics.custommusic.action.review_source_selection": "Periksa pilihan sumber di menu perangkat biasa.",
   "diagnostics.custommusic.action.check_visible_source": "Periksa sumber yang dituju dan sambungan Media Cable, lalu segarkan.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Verifikasi pemutaran sebenarnya secara terpisah memakai kontrol perangkat biasa."
+  "diagnostics.custommusic.action.verify_playback_separately": "Verifikasi pemutaran sebenarnya secara terpisah memakai kontrol perangkat biasa.",
+  "radio.panel.custommusic.volume": "Volume: %s%%",
+  "radio.panel.custommusic.playing": "Pemutaran diaktifkan",
+  "radio.panel.custommusic.paused": "Pemutaran dijeda",
+  "radio.panel.custommusic.preset_saved": "Prasetel %s disimpan pada radio ini",
+  "radio.panel.custommusic.preset_selected": "Prasetel %s dipilih",
+  "radio.panel.custommusic.antenna_extended": "Antena dipanjangkan (dekoratif)",
+  "radio.panel.custommusic.antenna_retracted": "Antena dipendekkan (dekoratif)",
+  "radio.panel.custommusic.no_station": "Pilih stasiun di menu radio terlebih dahulu.",
+  "radio.panel.custommusic.empty_preset": "Tidak ada stasiun tersimpan. Klik tombol prasetel sambil berjongkok untuk menyimpan stasiun saat ini.",
+  "radio.panel.custommusic.preset_invalid": "Stasiun ini tidak dapat disimpan. Gunakan URL HTTP(S) publik tanpa kredensial, kueri, atau fragmen."
 }

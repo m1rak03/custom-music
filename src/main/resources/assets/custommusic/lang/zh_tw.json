@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "檢查此裝置及其已確認的可見來源（如有）的電源。",
   "diagnostics.custommusic.action.review_source_selection": "在一般裝置選單中檢查來源選擇。",
   "diagnostics.custommusic.action.check_visible_source": "檢查目標來源和 Media Cable 連線，然後重新整理。",
-  "diagnostics.custommusic.action.verify_playback_separately": "使用一般裝置控制功能另行驗證實際播放。"
+  "diagnostics.custommusic.action.verify_playback_separately": "使用一般裝置控制功能另行驗證實際播放。",
+  "radio.panel.custommusic.volume": "音量：%s%%",
+  "radio.panel.custommusic.playing": "已啟用播放",
+  "radio.panel.custommusic.paused": "播放已暫停",
+  "radio.panel.custommusic.preset_saved": "已將電台儲存到此收音機的預設 %s",
+  "radio.panel.custommusic.preset_selected": "已選擇預設 %s",
+  "radio.panel.custommusic.antenna_extended": "天線已伸出（裝飾）",
+  "radio.panel.custommusic.antenna_retracted": "天線已收回（裝飾）",
+  "radio.panel.custommusic.no_station": "請先在收音機選單中選擇電台。",
+  "radio.panel.custommusic.empty_preset": "沒有已儲存的電台。潛行時點擊預設按鈕可儲存目前電台。",
+  "radio.panel.custommusic.preset_invalid": "無法儲存此電台。請使用不含使用者資訊、查詢參數或片段的公開 HTTP(S) URL。"
 }

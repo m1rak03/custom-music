@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Проверьте питание устройства и его подтверждённого видимого источника, если такой есть.",
   "diagnostics.custommusic.action.review_source_selection": "Проверьте выбор источника в обычном меню устройства.",
   "diagnostics.custommusic.action.check_visible_source": "Проверьте нужный источник и связи Media Cable, затем обновите.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Отдельно проверьте реальное воспроизведение обычными средствами управления устройствами."
+  "diagnostics.custommusic.action.verify_playback_separately": "Отдельно проверьте реальное воспроизведение обычными средствами управления устройствами.",
+  "radio.panel.custommusic.volume": "Громкость: %s%%",
+  "radio.panel.custommusic.playing": "Воспроизведение включено",
+  "radio.panel.custommusic.paused": "Воспроизведение приостановлено",
+  "radio.panel.custommusic.preset_saved": "Пресет %s сохранён на этом радио",
+  "radio.panel.custommusic.preset_selected": "Выбран пресет %s",
+  "radio.panel.custommusic.antenna_extended": "Антенна выдвинута (декор)",
+  "radio.panel.custommusic.antenna_retracted": "Антенна убрана (декор)",
+  "radio.panel.custommusic.no_station": "Сначала выберите станцию в меню радио.",
+  "radio.panel.custommusic.empty_preset": "Станция не сохранена. Нажмите кнопку пресета, присев, чтобы сохранить текущую станцию.",
+  "radio.panel.custommusic.preset_invalid": "Станцию нельзя сохранить. Нужен публичный HTTP(S)-адрес без логина/пароля, параметров запроса и фрагмента."
 }

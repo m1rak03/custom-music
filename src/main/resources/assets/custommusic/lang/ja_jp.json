@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "この機器と、確認済みの表示可能なソースがあればその電源を確認してください。",
   "diagnostics.custommusic.action.review_source_selection": "通常の機器メニューでソースの選択を確認してください。",
   "diagnostics.custommusic.action.check_visible_source": "目的のソースと Media Cable の接続を確認して更新してください。",
-  "diagnostics.custommusic.action.verify_playback_separately": "通常の機器操作で実際の再生を別途確認してください。"
+  "diagnostics.custommusic.action.verify_playback_separately": "通常の機器操作で実際の再生を別途確認してください。",
+  "radio.panel.custommusic.volume": "音量: %s%%",
+  "radio.panel.custommusic.playing": "再生を開始する状態にしました",
+  "radio.panel.custommusic.paused": "再生を一時停止しました",
+  "radio.panel.custommusic.preset_saved": "このラジオにプリセット %s を保存しました",
+  "radio.panel.custommusic.preset_selected": "プリセット %s を選択しました",
+  "radio.panel.custommusic.antenna_extended": "アンテナを伸ばしました（装飾）",
+  "radio.panel.custommusic.antenna_retracted": "アンテナを縮めました（装飾）",
+  "radio.panel.custommusic.no_station": "先にラジオメニューで放送局を選んでください。",
+  "radio.panel.custommusic.empty_preset": "保存された放送局がありません。スニークしながらプリセットボタンを押すと現在の放送局を保存します。",
+  "radio.panel.custommusic.preset_invalid": "この放送局は保存できません。ユーザー情報、クエリ、フラグメントのない公開 HTTP(S) URL を使用してください。"
 }

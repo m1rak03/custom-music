@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Kontrollera strömmen på enheten och dess bekräftade synliga källa, om någon finns.",
   "diagnostics.custommusic.action.review_source_selection": "Kontrollera källvalet i enhetens vanliga meny.",
   "diagnostics.custommusic.action.check_visible_source": "Kontrollera den avsedda källan och Media Cable-anslutningarna och uppdatera sedan.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Verifiera faktisk uppspelning separat med enhetens vanliga reglage."
+  "diagnostics.custommusic.action.verify_playback_separately": "Verifiera faktisk uppspelning separat med enhetens vanliga reglage.",
+  "radio.panel.custommusic.volume": "Volym: %s%%",
+  "radio.panel.custommusic.playing": "Uppspelning aktiverad",
+  "radio.panel.custommusic.paused": "Uppspelning pausad",
+  "radio.panel.custommusic.preset_saved": "Förval %s sparat på den här radion",
+  "radio.panel.custommusic.preset_selected": "Förval %s valt",
+  "radio.panel.custommusic.antenna_extended": "Antennen utfälld (dekoration)",
+  "radio.panel.custommusic.antenna_retracted": "Antennen infälld (dekoration)",
+  "radio.panel.custommusic.no_station": "Välj först en station i radiomenyn.",
+  "radio.panel.custommusic.empty_preset": "Ingen sparad station. Smyg och klicka på en förvalsknapp för att spara den aktuella stationen.",
+  "radio.panel.custommusic.preset_invalid": "Den här stationen kan inte sparas. Använd en offentlig HTTP(S)-URL utan inloggningsuppgifter, frågedel eller fragment."
 }

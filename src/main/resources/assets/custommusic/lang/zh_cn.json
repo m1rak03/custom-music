@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "检查此设备及其已确认的可见来源（如有）的电源。",
   "diagnostics.custommusic.action.review_source_selection": "在常规设备菜单中检查来源选择。",
   "diagnostics.custommusic.action.check_visible_source": "检查目标来源和 Media Cable 连接，然后刷新。",
-  "diagnostics.custommusic.action.verify_playback_separately": "使用常规设备控制功能另行验证实际播放。"
+  "diagnostics.custommusic.action.verify_playback_separately": "使用常规设备控制功能另行验证实际播放。",
+  "radio.panel.custommusic.volume": "音量：%s%%",
+  "radio.panel.custommusic.playing": "已启用播放",
+  "radio.panel.custommusic.paused": "播放已暂停",
+  "radio.panel.custommusic.preset_saved": "已将电台保存到此收音机的预设 %s",
+  "radio.panel.custommusic.preset_selected": "已选择预设 %s",
+  "radio.panel.custommusic.antenna_extended": "天线已伸出（装饰）",
+  "radio.panel.custommusic.antenna_retracted": "天线已收回（装饰）",
+  "radio.panel.custommusic.no_station": "请先在收音机菜单中选择电台。",
+  "radio.panel.custommusic.empty_preset": "没有已保存的电台。潜行时点击预设按钮可保存当前电台。",
+  "radio.panel.custommusic.preset_invalid": "无法保存此电台。请使用不含用户信息、查询参数或片段的公开 HTTP(S) URL。"
 }

@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Bu cihazın ve varsa doğrulanmış görünür kaynağının güç durumunu kontrol edin.",
   "diagnostics.custommusic.action.review_source_selection": "Normal cihaz menüsünde kaynak seçimini gözden geçirin.",
   "diagnostics.custommusic.action.check_visible_source": "Hedef kaynağı ve Media Cable bağlantılarını kontrol edip yenileyin.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Normal cihaz kontrollerini kullanarak gerçek oynatmayı ayrıca doğrulayın."
+  "diagnostics.custommusic.action.verify_playback_separately": "Normal cihaz kontrollerini kullanarak gerçek oynatmayı ayrıca doğrulayın.",
+  "radio.panel.custommusic.volume": "Ses düzeyi: %s%%",
+  "radio.panel.custommusic.playing": "Oynatma etkin",
+  "radio.panel.custommusic.paused": "Oynatma duraklatıldı",
+  "radio.panel.custommusic.preset_saved": "Ön ayar %s bu radyoya kaydedildi",
+  "radio.panel.custommusic.preset_selected": "Ön ayar %s seçildi",
+  "radio.panel.custommusic.antenna_extended": "Anten uzatıldı (dekoratif)",
+  "radio.panel.custommusic.antenna_retracted": "Anten kısaltıldı (dekoratif)",
+  "radio.panel.custommusic.no_station": "Önce radyo menüsünden bir istasyon seçin.",
+  "radio.panel.custommusic.empty_preset": "Kayıtlı istasyon yok. Geçerli istasyonu kaydetmek için eğilerek ön ayar düğmesine tıklayın.",
+  "radio.panel.custommusic.preset_invalid": "Bu istasyon kaydedilemiyor. Kimlik bilgisi, sorgu veya parça içermeyen herkese açık bir HTTP(S) URL kullanın."
 }

@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Kiểm tra nguồn điện của thiết bị và nguồn hiển thị đã xác nhận của nó, nếu có.",
   "diagnostics.custommusic.action.review_source_selection": "Kiểm tra lựa chọn nguồn trong menu thiết bị thông thường.",
   "diagnostics.custommusic.action.check_visible_source": "Kiểm tra nguồn mong muốn và kết nối Media Cable, rồi làm mới.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Kiểm tra việc phát thực tế riêng bằng các điều khiển thiết bị thông thường."
+  "diagnostics.custommusic.action.verify_playback_separately": "Kiểm tra việc phát thực tế riêng bằng các điều khiển thiết bị thông thường.",
+  "radio.panel.custommusic.volume": "Âm lượng: %s%%",
+  "radio.panel.custommusic.playing": "Đã bật chế độ phát",
+  "radio.panel.custommusic.paused": "Đã tạm dừng",
+  "radio.panel.custommusic.preset_saved": "Đã lưu kênh nhớ %s trên radio này",
+  "radio.panel.custommusic.preset_selected": "Đã chọn kênh nhớ %s",
+  "radio.panel.custommusic.antenna_extended": "Đã kéo dài ăng-ten (trang trí)",
+  "radio.panel.custommusic.antenna_retracted": "Đã thu gọn ăng-ten (trang trí)",
+  "radio.panel.custommusic.no_station": "Trước tiên hãy chọn đài trong menu radio.",
+  "radio.panel.custommusic.empty_preset": "Chưa có đài đã lưu. Nhấn nút kênh nhớ khi đang cúi để lưu đài hiện tại.",
+  "radio.panel.custommusic.preset_invalid": "Không thể lưu đài này. Dùng URL HTTP(S) công khai không có thông tin đăng nhập, phần truy vấn hay phân mảnh."
 }

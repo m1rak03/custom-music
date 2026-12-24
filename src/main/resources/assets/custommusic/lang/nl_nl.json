@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Controleer de stroomvoorziening van het apparaat en de bevestigde zichtbare bron, indien aanwezig.",
   "diagnostics.custommusic.action.review_source_selection": "Controleer de bronkeuze in het normale apparaatmenu.",
   "diagnostics.custommusic.action.check_visible_source": "Controleer de bedoelde bron en Media Cable-verbindingen en vernieuw dan.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Controleer daadwerkelijke weergave afzonderlijk met de normale apparaatbediening."
+  "diagnostics.custommusic.action.verify_playback_separately": "Controleer daadwerkelijke weergave afzonderlijk met de normale apparaatbediening.",
+  "radio.panel.custommusic.volume": "Volume: %s%%",
+  "radio.panel.custommusic.playing": "Afspelen ingeschakeld",
+  "radio.panel.custommusic.paused": "Afspelen gepauzeerd",
+  "radio.panel.custommusic.preset_saved": "Voorkeuze %s opgeslagen op deze radio",
+  "radio.panel.custommusic.preset_selected": "Voorkeuze %s geselecteerd",
+  "radio.panel.custommusic.antenna_extended": "Antenne uitgeschoven (decoratief)",
+  "radio.panel.custommusic.antenna_retracted": "Antenne ingeschoven (decoratief)",
+  "radio.panel.custommusic.no_station": "Kies eerst een zender in het radiomenu.",
+  "radio.panel.custommusic.empty_preset": "Geen opgeslagen zender. Klik sluipend op een voorkeuzeknop om de huidige zender op te slaan.",
+  "radio.panel.custommusic.preset_invalid": "Deze zender kan niet worden opgeslagen. Gebruik een openbare HTTP(S)-URL zonder inloggegevens, query of fragment."
 }

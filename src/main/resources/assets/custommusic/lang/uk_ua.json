@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Перевірте живлення пристрою та його підтвердженого видимого джерела, якщо воно є.",
   "diagnostics.custommusic.action.review_source_selection": "Перевірте вибір джерела у звичайному меню пристрою.",
   "diagnostics.custommusic.action.check_visible_source": "Перевірте потрібне джерело та зв’язки Media Cable, а тоді оновіть.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Окремо перевірте фактичне відтворення звичайними засобами керування пристроєм."
+  "diagnostics.custommusic.action.verify_playback_separately": "Окремо перевірте фактичне відтворення звичайними засобами керування пристроєм.",
+  "radio.panel.custommusic.volume": "Гучність: %s%%",
+  "radio.panel.custommusic.playing": "Відтворення ввімкнено",
+  "radio.panel.custommusic.paused": "Відтворення призупинено",
+  "radio.panel.custommusic.preset_saved": "Пресет %s збережено на цьому радіо",
+  "radio.panel.custommusic.preset_selected": "Вибрано пресет %s",
+  "radio.panel.custommusic.antenna_extended": "Антену висунуто (декор)",
+  "radio.panel.custommusic.antenna_retracted": "Антену прибрано (декор)",
+  "radio.panel.custommusic.no_station": "Спочатку виберіть станцію в меню радіо.",
+  "radio.panel.custommusic.empty_preset": "Станцію не збережено. Натисніть кнопку пресета крадькома, щоб зберегти поточну станцію.",
+  "radio.panel.custommusic.preset_invalid": "Станцію не можна зберегти. Потрібна публічна HTTP(S)-адреса без логіна/пароля, параметрів запиту та фрагмента."
 }

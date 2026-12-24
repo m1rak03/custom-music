@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Comprueba la alimentación del dispositivo y de su fuente visible confirmada, si existe.",
   "diagnostics.custommusic.action.review_source_selection": "Revisa la selección de fuente en el menú habitual del dispositivo.",
   "diagnostics.custommusic.action.check_visible_source": "Comprueba la fuente deseada y los enlaces Media Cable; luego actualiza.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Comprueba la reproducción real por separado con los controles habituales del dispositivo."
+  "diagnostics.custommusic.action.verify_playback_separately": "Comprueba la reproducción real por separado con los controles habituales del dispositivo.",
+  "radio.panel.custommusic.volume": "Volumen: %s%%",
+  "radio.panel.custommusic.playing": "Reproducción activada",
+  "radio.panel.custommusic.paused": "Reproducción en pausa",
+  "radio.panel.custommusic.preset_saved": "Emisora guardada en la memoria %s de esta radio",
+  "radio.panel.custommusic.preset_selected": "Memoria %s seleccionada",
+  "radio.panel.custommusic.antenna_extended": "Antena extendida (decorativa)",
+  "radio.panel.custommusic.antenna_retracted": "Antena retraída (decorativa)",
+  "radio.panel.custommusic.no_station": "Primero elige una emisora en el menú de la radio.",
+  "radio.panel.custommusic.empty_preset": "No hay emisora guardada. Agáchate y pulsa un botón de memoria para guardar la emisora actual.",
+  "radio.panel.custommusic.preset_invalid": "No se puede guardar esta emisora. Usa una URL HTTP(S) pública sin credenciales, consulta ni fragmento."
 }

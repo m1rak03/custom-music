@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Prüfe die Stromversorgung des Geräts sowie seiner bestätigten sichtbaren Quelle, falls vorhanden.",
   "diagnostics.custommusic.action.review_source_selection": "Prüfe die Quellenauswahl im normalen Gerätemenü.",
   "diagnostics.custommusic.action.check_visible_source": "Prüfe die gewünschte Quelle und Media Cable-Verbindungen und aktualisiere dann.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Prüfe die tatsächliche Wiedergabe separat mit der normalen Gerätesteuerung."
+  "diagnostics.custommusic.action.verify_playback_separately": "Prüfe die tatsächliche Wiedergabe separat mit der normalen Gerätesteuerung.",
+  "radio.panel.custommusic.volume": "Lautstärke: %s%%",
+  "radio.panel.custommusic.playing": "Wiedergabe aktiviert",
+  "radio.panel.custommusic.paused": "Wiedergabe pausiert",
+  "radio.panel.custommusic.preset_saved": "Speicherplatz %s auf diesem Radio gespeichert",
+  "radio.panel.custommusic.preset_selected": "Speicherplatz %s ausgewählt",
+  "radio.panel.custommusic.antenna_extended": "Antenne ausgefahren (Deko)",
+  "radio.panel.custommusic.antenna_retracted": "Antenne eingefahren (Deko)",
+  "radio.panel.custommusic.no_station": "Wähle zuerst im Radiomenü einen Sender.",
+  "radio.panel.custommusic.empty_preset": "Kein gespeicherter Sender. Klicke beim Schleichen auf eine Speichertaste, um den aktuellen Sender zu speichern.",
+  "radio.panel.custommusic.preset_invalid": "Dieser Sender kann nicht gespeichert werden. Nutze eine öffentliche HTTP(S)-URL ohne Zugangsdaten, Abfrage oder Fragment."
 }

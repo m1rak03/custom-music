@@ -8,7 +8,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid = CustomMusic.ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClientSetup {
-    @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event){event.registerBlockEntityRenderer(CustomMusic.WEB_DISPLAY_ENTITY.get(),WebDisplayRenderer::new);event.registerBlockEntityRenderer(CustomMusic.DISPLAY_ENTITY.get(),DisplayRenderer::new);event.registerBlockEntityRenderer(CustomMusic.PROJECTION_SCREEN_ENTITY.get(),ProjectionScreenRenderer::new);}
+    @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event){event.registerBlockEntityRenderer(CustomMusic.WEB_DISPLAY_ENTITY.get(),WebDisplayRenderer::new);event.registerBlockEntityRenderer(CustomMusic.DISPLAY_ENTITY.get(),DisplayRenderer::new);event.registerBlockEntityRenderer(CustomMusic.PROJECTION_SCREEN_ENTITY.get(),ProjectionScreenRenderer::new);event.registerBlockEntityRenderer(CustomMusic.ENTITY.get(),RadioRenderer::new);}
     @SubscribeEvent public static void screens(RegisterMenuScreensEvent event) {
         event.register(CustomMusic.WEB_MENU.get(),WebMenuScreen::new);WebWallNetwork.client=WebWallClient::lease;WebWallNetwork.input=WebWallClient::input;WebDisplayEntity.loaded=WebWallClient::loaded;
         event.register(CustomMusic.DISPLAY_MENU.get(),DisplayScreen::new);event.register(CustomMusic.PROJECTOR_MENU.get(),ProjectorScreen::new);

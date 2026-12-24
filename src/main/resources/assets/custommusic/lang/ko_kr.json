@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "이 장치와 확인된 표시 가능 소스가 있다면 해당 소스의 전원을 확인하세요.",
   "diagnostics.custommusic.action.review_source_selection": "일반 장치 메뉴에서 소스 선택을 확인하세요.",
   "diagnostics.custommusic.action.check_visible_source": "대상 소스와 Media Cable 연결을 확인한 후 새로고침하세요.",
-  "diagnostics.custommusic.action.verify_playback_separately": "일반 장치 조작을 통해 실제 재생 여부를 별도로 확인하세요."
+  "diagnostics.custommusic.action.verify_playback_separately": "일반 장치 조작을 통해 실제 재생 여부를 별도로 확인하세요.",
+  "radio.panel.custommusic.volume": "볼륨: %s%%",
+  "radio.panel.custommusic.playing": "재생 활성화됨",
+  "radio.panel.custommusic.paused": "재생 일시정지됨",
+  "radio.panel.custommusic.preset_saved": "이 라디오에 프리셋 %s 저장됨",
+  "radio.panel.custommusic.preset_selected": "프리셋 %s 선택됨",
+  "radio.panel.custommusic.antenna_extended": "안테나 펼침 (장식용)",
+  "radio.panel.custommusic.antenna_retracted": "안테나 접음 (장식용)",
+  "radio.panel.custommusic.no_station": "먼저 라디오 메뉴에서 방송국을 선택하세요.",
+  "radio.panel.custommusic.empty_preset": "저장된 방송국이 없습니다. 웅크린 상태에서 프리셋 버튼을 눌러 현재 방송국을 저장하세요.",
+  "radio.panel.custommusic.preset_invalid": "이 방송국은 저장할 수 없습니다. 사용자 정보, 쿼리 또는 프래그먼트가 없는 공개 HTTP(S) URL을 사용하세요."
 }

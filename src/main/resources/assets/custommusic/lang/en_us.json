@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Check power on this device and its confirmed visible source, if any.",
   "diagnostics.custommusic.action.review_source_selection": "Review source selection in the usual device menu.",
   "diagnostics.custommusic.action.check_visible_source": "Check the intended source and Media Cable links, then refresh.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Verify actual playback separately using the usual device controls."
+  "diagnostics.custommusic.action.verify_playback_separately": "Verify actual playback separately using the usual device controls.",
+  "radio.panel.custommusic.volume": "Volume: %s%%",
+  "radio.panel.custommusic.playing": "Playback enabled",
+  "radio.panel.custommusic.paused": "Playback paused",
+  "radio.panel.custommusic.preset_saved": "Preset %s saved on this radio",
+  "radio.panel.custommusic.preset_selected": "Preset %s selected",
+  "radio.panel.custommusic.antenna_extended": "Antenna extended (decorative)",
+  "radio.panel.custommusic.antenna_retracted": "Antenna retracted (decorative)",
+  "radio.panel.custommusic.no_station": "Choose a station in the radio menu first.",
+  "radio.panel.custommusic.empty_preset": "No saved station. Sneak-click a preset button to save the current station.",
+  "radio.panel.custommusic.preset_invalid": "This station cannot be saved. Use a public HTTP(S) URL without user info, query or fragment."
 }

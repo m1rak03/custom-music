@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "ตรวจสอบการเปิดเครื่องของอุปกรณ์นี้และแหล่งสื่อที่มองเห็นและยืนยันแล้ว หากมี",
   "diagnostics.custommusic.action.review_source_selection": "ตรวจสอบการเลือกแหล่งสื่อในเมนูปกติของอุปกรณ์",
   "diagnostics.custommusic.action.check_visible_source": "ตรวจสอบแหล่งสื่อที่ต้องการและการเชื่อมต่อ Media Cable แล้วรีเฟรช",
-  "diagnostics.custommusic.action.verify_playback_separately": "ตรวจสอบการเล่นสื่อจริงแยกต่างหากโดยใช้ตัวควบคุมปกติของอุปกรณ์"
+  "diagnostics.custommusic.action.verify_playback_separately": "ตรวจสอบการเล่นสื่อจริงแยกต่างหากโดยใช้ตัวควบคุมปกติของอุปกรณ์",
+  "radio.panel.custommusic.volume": "ระดับเสียง: %s%%",
+  "radio.panel.custommusic.playing": "เปิดใช้งานการเล่น",
+  "radio.panel.custommusic.paused": "หยุดการเล่นชั่วคราว",
+  "radio.panel.custommusic.preset_saved": "บันทึกสถานีในปุ่มล่วงหน้า %s ของวิทยุเครื่องนี้แล้ว",
+  "radio.panel.custommusic.preset_selected": "เลือกสถานีล่วงหน้า %s แล้ว",
+  "radio.panel.custommusic.antenna_extended": "ยืดเสาอากาศ (ตกแต่ง)",
+  "radio.panel.custommusic.antenna_retracted": "หดเสาอากาศ (ตกแต่ง)",
+  "radio.panel.custommusic.no_station": "เลือกสถานีในเมนูวิทยุก่อน",
+  "radio.panel.custommusic.empty_preset": "ไม่มีสถานีที่บันทึกไว้ ให้กดย่องแล้วคลิกปุ่มสถานีล่วงหน้าเพื่อบันทึกสถานีปัจจุบัน",
+  "radio.panel.custommusic.preset_invalid": "บันทึกสถานีนี้ไม่ได้ ใช้ URL HTTP(S) สาธารณะที่ไม่มีข้อมูลเข้าสู่ระบบ ส่วนคำค้น หรือแฟรกเมนต์"
 }

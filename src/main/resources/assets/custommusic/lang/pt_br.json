@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Confira se este dispositivo e sua fonte visível confirmada, se houver, estão ligados.",
   "diagnostics.custommusic.action.review_source_selection": "Confira a seleção da fonte no menu normal do dispositivo.",
   "diagnostics.custommusic.action.check_visible_source": "Verifique a fonte desejada e as conexões Media Cable; depois atualize.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Verifique a reprodução real separadamente com os controles normais do dispositivo."
+  "diagnostics.custommusic.action.verify_playback_separately": "Verifique a reprodução real separadamente com os controles normais do dispositivo.",
+  "radio.panel.custommusic.volume": "Volume: %s%%",
+  "radio.panel.custommusic.playing": "Reprodução ativada",
+  "radio.panel.custommusic.paused": "Reprodução pausada",
+  "radio.panel.custommusic.preset_saved": "Estação salva na memória %s deste rádio",
+  "radio.panel.custommusic.preset_selected": "Memória %s selecionada",
+  "radio.panel.custommusic.antenna_extended": "Antena estendida (decorativa)",
+  "radio.panel.custommusic.antenna_retracted": "Antena retraída (decorativa)",
+  "radio.panel.custommusic.no_station": "Escolha primeiro uma estação no menu do rádio.",
+  "radio.panel.custommusic.empty_preset": "Nenhuma estação salva. Agache e clique em um botão de memória para salvar a estação atual.",
+  "radio.panel.custommusic.preset_invalid": "Não é possível salvar esta estação. Use uma URL HTTP(S) pública sem credenciais, consulta ou fragmento."
 }

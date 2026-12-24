@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Sprawdź zasilanie urządzenia i jego potwierdzonego widocznego źródła, jeśli istnieje.",
   "diagnostics.custommusic.action.review_source_selection": "Sprawdź wybór źródła w zwykłym menu urządzenia.",
   "diagnostics.custommusic.action.check_visible_source": "Sprawdź potrzebne źródło i połączenia Media Cable, a potem odśwież.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Sprawdź rzeczywiste odtwarzanie osobno przy użyciu zwykłych elementów sterowania urządzeniem."
+  "diagnostics.custommusic.action.verify_playback_separately": "Sprawdź rzeczywiste odtwarzanie osobno przy użyciu zwykłych elementów sterowania urządzeniem.",
+  "radio.panel.custommusic.volume": "Głośność: %s%%",
+  "radio.panel.custommusic.playing": "Odtwarzanie włączone",
+  "radio.panel.custommusic.paused": "Odtwarzanie wstrzymane",
+  "radio.panel.custommusic.preset_saved": "Zapisano stację pod przyciskiem %s w tym radiu",
+  "radio.panel.custommusic.preset_selected": "Wybrano zapisaną stację %s",
+  "radio.panel.custommusic.antenna_extended": "Antena wysunięta (dekoracyjna)",
+  "radio.panel.custommusic.antenna_retracted": "Antena wsunięta (dekoracyjna)",
+  "radio.panel.custommusic.no_station": "Najpierw wybierz stację w menu radia.",
+  "radio.panel.custommusic.empty_preset": "Brak zapisanej stacji. Kliknij przycisk zapisu podczas skradania, aby zapisać bieżącą stację.",
+  "radio.panel.custommusic.preset_invalid": "Nie można zapisać tej stacji. Użyj publicznego adresu HTTP(S) bez danych logowania, zapytania i fragmentu."
 }

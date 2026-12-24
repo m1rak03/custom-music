@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "تحقق من تشغيل الجهاز ومصدره المرئي المؤكد إن وُجد.",
   "diagnostics.custommusic.action.review_source_selection": "راجع اختيار المصدر في قائمة الجهاز المعتادة.",
   "diagnostics.custommusic.action.check_visible_source": "افحص المصدر المقصود ووصلات Media Cable ثم حدّث.",
-  "diagnostics.custommusic.action.verify_playback_separately": "تحقق من التشغيل الفعلي بشكل مستقل باستخدام أدوات الجهاز المعتادة."
+  "diagnostics.custommusic.action.verify_playback_separately": "تحقق من التشغيل الفعلي بشكل مستقل باستخدام أدوات الجهاز المعتادة.",
+  "radio.panel.custommusic.volume": "مستوى الصوت: %s%%",
+  "radio.panel.custommusic.playing": "تم تفعيل التشغيل",
+  "radio.panel.custommusic.paused": "تم إيقاف التشغيل مؤقتًا",
+  "radio.panel.custommusic.preset_saved": "تم حفظ المحطة في الاختيار %s على هذا الراديو",
+  "radio.panel.custommusic.preset_selected": "تم اختيار المحطة المحفوظة %s",
+  "radio.panel.custommusic.antenna_extended": "تم تمديد الهوائي (للزينة)",
+  "radio.panel.custommusic.antenna_retracted": "تم طي الهوائي (للزينة)",
+  "radio.panel.custommusic.no_station": "اختر محطة من قائمة الراديو أولًا.",
+  "radio.panel.custommusic.empty_preset": "لا توجد محطة محفوظة. انقر على زر الاختيار أثناء الانحناء لحفظ المحطة الحالية.",
+  "radio.panel.custommusic.preset_invalid": "لا يمكن حفظ هذه المحطة. استخدم عنوان HTTP(S) عامًا بلا بيانات دخول أو استعلام أو جزء مرجعي."
 }

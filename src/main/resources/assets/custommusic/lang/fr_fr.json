@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "Vérifiez l’alimentation de cet appareil et de sa source visible confirmée, le cas échéant.",
   "diagnostics.custommusic.action.review_source_selection": "Vérifiez la sélection de source dans le menu habituel de l’appareil.",
   "diagnostics.custommusic.action.check_visible_source": "Vérifiez la source voulue et les liaisons Media Cable, puis actualisez.",
-  "diagnostics.custommusic.action.verify_playback_separately": "Vérifiez séparément la lecture réelle avec les commandes habituelles de l’appareil."
+  "diagnostics.custommusic.action.verify_playback_separately": "Vérifiez séparément la lecture réelle avec les commandes habituelles de l’appareil.",
+  "radio.panel.custommusic.volume": "Volume : %s%%",
+  "radio.panel.custommusic.playing": "Lecture activée",
+  "radio.panel.custommusic.paused": "Lecture en pause",
+  "radio.panel.custommusic.preset_saved": "Préréglage %s enregistré sur cette radio",
+  "radio.panel.custommusic.preset_selected": "Préréglage %s sélectionné",
+  "radio.panel.custommusic.antenna_extended": "Antenne déployée (décorative)",
+  "radio.panel.custommusic.antenna_retracted": "Antenne rétractée (décorative)",
+  "radio.panel.custommusic.no_station": "Choisissez d’abord une station dans le menu de la radio.",
+  "radio.panel.custommusic.empty_preset": "Aucune station enregistrée. Cliquez sur un bouton de préréglage en vous accroupissant pour enregistrer la station actuelle.",
+  "radio.panel.custommusic.preset_invalid": "Impossible d’enregistrer cette station. Utilisez une URL HTTP(S) publique sans identifiants, requête ni fragment."
 }

@@ -983,5 +983,15 @@
   "diagnostics.custommusic.action.check_device_or_source_power": "इस उपकरण और उसके पुष्ट दृश्यमान स्रोत की बिजली जाँचें, यदि ऐसा स्रोत हो।",
   "diagnostics.custommusic.action.review_source_selection": "उपकरण के सामान्य मेनू में स्रोत का चयन जाँचें।",
   "diagnostics.custommusic.action.check_visible_source": "वांछित स्रोत और Media Cable कनेक्शन जाँचें, फिर ताज़ा करें।",
-  "diagnostics.custommusic.action.verify_playback_separately": "सामान्य उपकरण नियंत्रण से वास्तविक प्लेबैक को अलग से जाँचें।"
+  "diagnostics.custommusic.action.verify_playback_separately": "सामान्य उपकरण नियंत्रण से वास्तविक प्लेबैक को अलग से जाँचें।",
+  "radio.panel.custommusic.volume": "वॉल्यूम: %s%%",
+  "radio.panel.custommusic.playing": "प्लेबैक चालू",
+  "radio.panel.custommusic.paused": "प्लेबैक रुका हुआ है",
+  "radio.panel.custommusic.preset_saved": "इस रेडियो पर प्रीसेट %s सहेजा गया",
+  "radio.panel.custommusic.preset_selected": "प्रीसेट %s चुना गया",
+  "radio.panel.custommusic.antenna_extended": "एंटीना निकाला गया (सजावटी)",
+  "radio.panel.custommusic.antenna_retracted": "एंटीना समेटा गया (सजावटी)",
+  "radio.panel.custommusic.no_station": "पहले रेडियो के मेनू में स्टेशन चुनें।",
+  "radio.panel.custommusic.empty_preset": "कोई स्टेशन सहेजा नहीं गया। वर्तमान स्टेशन सहेजने के लिए झुककर प्रीसेट बटन दबाएँ।",
+  "radio.panel.custommusic.preset_invalid": "यह स्टेशन सहेजा नहीं जा सकता। लॉगिन जानकारी, क्वेरी या फ़्रैगमेंट के बिना सार्वजनिक HTTP(S) URL का उपयोग करें।"
 }
