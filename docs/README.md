@@ -20,6 +20,7 @@
 - [Локальная настройка 1.22.0](guides/LOCAL-SETUP.md)
 - [Локализация / Localization](guides/LOCALIZATION.md)
 - [Серверная медиатека — 1.17.0](guides/MEDIA-LIBRARY.md)
+- [Личные коллекции видеомедиатеки (в разработке)](guides/PERSONAL-COLLECTIONS.md)
 - [Независимые системы и старые телевизоры — 1.15.0](guides/MULTIPLAYER.md)
 - [Bundled offline browser runtime](guides/OFFLINE-BROWSER.md)
 - [Кинотеатр: Cinema Projector и Projection Screen — 1.15.0](guides/PROJECTOR.md)

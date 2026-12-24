@@ -21,9 +21,10 @@ public final class SharedVideoClient {
  }
  private static final Map<UUID,Watch> WATCHES=new HashMap<>();
  private static final ClientSessionScope SCOPE=new ClientSessionScope();
+ private static final MediaResumeTracker RESUME=new MediaResumeTracker();
  private static boolean ready(Minecraft mc){return SCOPE.enter(mc.player==null?null:mc.level,mc.getConnection(),SharedVideoClient::clearLocal);}
  private static void closeShared(UUID id){var s=VideoSessions.session(id);if(s!=null&&s.shared)VideoSessions.close(s);}
- private static void clearLocal(){var ids=List.copyOf(WATCHES.keySet());WATCHES.clear();ids.forEach(SharedVideoClient::closeShared);}
+ private static void clearLocal(){MediaCollectionProfile.flushKnown(RESUME.close());var ids=List.copyOf(WATCHES.keySet());WATCHES.clear();ids.forEach(SharedVideoClient::closeShared);}
  private static boolean observeCurrent(DisplayEntity e){
   var mc=Minecraft.getInstance();if(!ready(mc)||e.getLevel()!=mc.level||e.isRemoved()||!e.enabled||!e.canView(mc.player))return false;
   long now=SharedPlayback.now();var w=WATCHES.get(e.id);
@@ -59,9 +60,14 @@ public final class SharedVideoClient {
   if(!usable(w,now)||previous!=null&&!previous.session().equals(s.session())){VideoSessions.close(media);return;}
   if(s.mode()!=SharedPlayback.PLAYING){media.browser.runLocalVideoScript("document.querySelector('video')?.pause()");media.pcm.reset();VideoAudio.close(media);}
  }
- public static void command(DisplayEntity e,int action,String url,long position){
-  if(!observeCurrent(e))return;var w=WATCHES.get(e.id);if(w==null||w.state==null||!SharedVideoLeasePolicy.fresh(w.received,SharedPlayback.now()))return;
-  var s=w.state;SharedVideoNetwork.send(new SharedVideoNetwork.Request(e.getBlockPos(),e.id,s.session(),s.revision(),action,url,position,SharedPlayback.now()));
+ /** A fresh state with no configured media is still eligible for source selection. */
+ public static boolean canCommand(DisplayEntity e){
+  if(!observeCurrent(e))return false;var w=WATCHES.get(e.id);
+  return w!=null&&w.state!=null&&SharedVideoLeasePolicy.fresh(w.received,SharedPlayback.now());
+ }
+ public static boolean command(DisplayEntity e,int action,String url,long position){
+  if(!canCommand(e))return false;var s=WATCHES.get(e.id).state;
+  SharedVideoNetwork.send(new SharedVideoNetwork.Request(e.getBlockPos(),e.id,s.session(),s.revision(),action,url,position,SharedPlayback.now()));return true;
  }
  public static void update(VideoSessions.Session session){
   var mc=Minecraft.getInstance();if(!ready(mc))return;var w=WATCHES.get(session.id);if(!usable(w,SharedPlayback.now())||!w.pos.equals(session.pos)){VideoSessions.close(session);return;}
@@ -74,6 +80,7 @@ public final class SharedVideoClient {
  }
  @SubscribeEvent public static void tick(ClientTickEvent.Post e){
   var mc=Minecraft.getInstance();if(!ready(mc))return;long now=SharedPlayback.now();
+  MediaResumeTracker.Candidate nearest=null;
   for(var id:List.copyOf(WATCHES.keySet())){
    var w=WATCHES.get(id);if(w==null)continue;
    DisplayEntity d=mc.level.hasChunkAt(w.pos)&&mc.level.getBlockEntity(w.pos) instanceof DisplayEntity v&&v.id.equals(id)?v:null;
@@ -85,7 +92,19 @@ public final class SharedVideoClient {
    w.unavailable=0;
    var current=VideoSessions.session(id);
    if(VideoSessions.count()<MediaLimitsConfig.value(MediaLimitsConfig.VIDEO)&&(current==null||!current.shared))VideoSessions.openShared(d,640,360);
+   if(current!=null&&current.shared&&current.pos.equals(w.pos)){
+    var state=w.state;
+    // Only the logical, authorized library asset; never the resolved/leased transport URL.
+    var asset=ru.custommusic.media.MediaCatalog.asset(state.source());
+    var candidate=MediaResumeTracker.eligible(id,asset,state.session(),state.revision(),
+        state.mode()==SharedPlayback.PLAYING,state.mode()==SharedPlayback.PAUSED,state.loop(),
+        position(id),w.seen,now,mc.player.distanceToSqr(w.pos.getCenter()),current.resumeSample);
+    nearest=MediaResumeTracker.nearer(nearest,candidate);
+   }
   }
+  // Only the nearest recently observed valid decoder contributes, not arbitrary map iteration order.
+  var previous=RESUME.observe(nearest==null?null:MediaCollectionProfile.current(),nearest,now);
+  MediaCollectionProfile.observationEnded(previous);
  }
  private static void leave(UUID id,Watch w){
   if(!WATCHES.remove(id,w))return;closeShared(id);

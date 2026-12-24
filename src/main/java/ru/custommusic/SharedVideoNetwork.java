@@ -2,6 +2,7 @@ package ru.custommusic;
 
 import java.util.*;
 import java.util.function.Consumer;
+import ru.custommusic.media.MediaCatalog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 /** Only bounded control/state payloads cross Minecraft networking; clients fetch the URL themselves. */
 @EventBusSubscriber(modid=CustomMusic.ID)
 public final class SharedVideoNetwork {
- public static final int WATCH=0,SOURCE=1,PLAY=2,PAUSE=3,STOP=4,SEEK=5,CLEAR=6,LEAVE=7,LIBRARY=8,DURATION=9,TRACK=10,ENQUEUE=11,REMOVE_QUEUE=12,CLEAR_QUEUE=13,NEXT=14,QUEUE=15,SET_LOOP=16,SET_MUTED=17,CHANNEL=18;
+ public static final int WATCH=0,SOURCE=1,PLAY=2,PAUSE=3,STOP=4,SEEK=5,CLEAR=6,LEAVE=7,LIBRARY=8,DURATION=9,TRACK=10,ENQUEUE=11,REMOVE_QUEUE=12,CLEAR_QUEUE=13,NEXT=14,QUEUE=15,SET_LOOP=16,SET_MUTED=17,CHANNEL=18,RESUME_LIBRARY=19;
  public static Consumer<State> client=p->{};
  public record Request(BlockPos pos,UUID device,UUID session,long revision,int action,String url,long position,long nonce) implements CustomPacketPayload {
   public static final Type<Request> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath(CustomMusic.ID,"video_control"));
@@ -35,17 +36,27 @@ public final class SharedVideoNetwork {
  private static final Map<ServerLevel,Map<BlockPos,UUID>> CHECKPOINTS=new IdentityHashMap<>();
  private static final Map<UUID,long[]> RATE=new HashMap<>();
  private static final Map<ServerLevel,Map<UUID,Long>> LAST_VIEWER=new IdentityHashMap<>();
- public static void register(RegisterPayloadHandlersEvent e){var r=e.registrar("5");r.playToServer(Request.TYPE,Request.CODEC,(p,c)->c.enqueueWork(()->{if(c.player() instanceof ServerPlayer sp)handle(sp,p);}));r.playToClient(State.TYPE,State.CODEC,(p,c)->c.enqueueWork(()->client.accept(p)));r.playToClient(VideoQueuePayload.TYPE,VideoQueuePayload.CODEC,(p,c)->c.enqueueWork(()->VideoQueuePayload.client.accept(p)));r.playToClient(MediaCatalogPayload.TYPE,MediaCatalogPayload.CODEC,(p,c)->c.enqueueWork(()->MediaCatalogPayload.client.accept(p)));}
+ public static void register(RegisterPayloadHandlersEvent e){var r=e.registrar("6");r.playToServer(Request.TYPE,Request.CODEC,(p,c)->c.enqueueWork(()->{if(c.player() instanceof ServerPlayer sp)handle(sp,p);}));r.playToClient(State.TYPE,State.CODEC,(p,c)->c.enqueueWork(()->client.accept(p)));r.playToClient(VideoQueuePayload.TYPE,VideoQueuePayload.CODEC,(p,c)->c.enqueueWork(()->VideoQueuePayload.client.accept(p)));r.playToClient(MediaCatalogPayload.TYPE,MediaCatalogPayload.CODEC,(p,c)->c.enqueueWork(()->MediaCatalogPayload.client.accept(p)));}
  public static void send(Request p){PacketDistributor.sendToServer(p);}
  public static DisplayEntity device(ServerPlayer p,BlockPos pos,UUID id){var l=p.serverLevel();return l.hasChunkAt(pos)&&l.getBlockEntity(pos) instanceof DisplayEntity d&&id.equals(d.id)?d:null;}
+ private static boolean viewable(ServerPlayer p,DisplayEntity d){
+  return p.isAlive()&&p.level()==d.getLevel()&&d.enabled&&d.canView(p)&&p.distanceToSqr(d.getBlockPos().getCenter())<=128*128;
+ }
+ private static boolean poweredRoute(ServerPlayer p,DisplayEntity d){
+  var l=p.serverLevel();return d.computer!=null&&d.computerId!=null&&d.route.equals("connected")&&l.hasChunkAt(d.computer)&&l.getBlockEntity(d.computer) instanceof ComputerEntity c&&c.id.equals(d.computerId)&&c.powered;
+ }
  public static boolean canWatch(ServerPlayer p,DisplayEntity d){
-  if(!p.isAlive()||p.level()!=d.getLevel()||!d.enabled||!d.canView(p)||p.distanceToSqr(d.getBlockPos().getCenter())>128*128)return false;
+  if(!viewable(p,d))return false;
   if(DisplayType.of(d.getBlockState())==DisplayType.CHANNELS&&TvCountryGuide.isKnownStream(d.sharedVideo.url()))return true;
-  var l=p.serverLevel();return d.computer!=null&&d.computerId!=null&&d.route.equals("connected")&&l.hasChunkAt(d.computer)&&l.getBlockEntity(d.computer) instanceof ComputerEntity c&&c.id.equals(d.computerId)&&c.powered&&(ru.custommusic.media.MediaCatalog.asset(d.sharedVideo.url())==null||ru.custommusic.media.ServerMediaLibrary.allowed(p,ru.custommusic.media.MediaCatalog.asset(d.sharedVideo.url())));
+  var asset=MediaCatalog.asset(d.sharedVideo.url());return poweredRoute(p,d)&&(asset==null||ru.custommusic.media.ServerMediaLibrary.allowed(p,asset));
  }
  private static boolean currentMenu(ServerPlayer p,DisplayEntity d){return p.containerMenu instanceof DisplayMenu m&&m.stillValid(p)&&m.display()==d||p.containerMenu instanceof ProjectorMenu projectorMenu&&projectorMenu.stillValid(p)&&projectorMenu.projector()==d||p.containerMenu instanceof CinemaControllerMenu cinema&&cinema.stillValid(p)&&cinema.controller().target()==d&&cinema.controller().connected();}
  /** Public pure-policy entry point also exercised by server tests without a network connection. */
  public static String apply(ServerPlayer p,DisplayEntity d,Request r,long now){
+  if(r.action==RESUME_LIBRARY){
+   var service=ru.custommusic.media.ServerMediaLibrary.service(p.server);
+   return resumeLibrary(p,d,r,now,service==null?Map.of():service.catalog(),ru.custommusic.network.AudioNetworkConfig.VIDEO_SESSIONS.get());
+  }
   if(!r.device.equals(d.id)||!currentMenu(p,d))return "menu";
   if((r.action==SOURCE||r.action==CLEAR||r.action==ENQUEUE||r.action==REMOVE_QUEUE||r.action==CLEAR_QUEUE)?!d.canSettings(p):!d.allowed(p))return "permission";
   var s=d.sharedVideo;
@@ -71,6 +82,45 @@ public final class SharedVideoNetwork {
   else if(r.action==CLEAR_QUEUE)s.clearQueue();
   else {if(!canWatch(p,d))return "signal";if((r.action==PLAY||r.action==NEXT)&&s.mode()!=SharedPlayback.PLAYING&&d.getLevel() instanceof ServerLevel l&&playing(l)>=ru.custommusic.network.AudioNetworkConfig.VIDEO_SESSIONS.get())return "limit";if(r.action==NEXT&&!s.queue().isEmpty()){var asset=ru.custommusic.media.MediaCatalog.asset(s.queue().getFirst());if(asset!=null&&!ru.custommusic.media.ServerMediaLibrary.allowed(p,asset))return "library";}boolean ok=switch(r.action){case NEXT->s.next(now);case PLAY->s.command(SharedPlayback.PLAYING,s.position(now),now);case PAUSE->s.command(SharedPlayback.PAUSED,s.position(now),now);case STOP->s.command(SharedPlayback.STOPPED,0,now);case SEEK->s.command(s.mode(),r.position,now);case TRACK->r.position>=0&&r.position<32&&s.track((int)r.position);case SET_LOOP->(r.position==0||r.position==1)&&s.setLoop(r.position==1);case SET_MUTED->(r.position==0||r.position==1)&&s.setMuted(r.position==1);default->false;};if(!ok)return "command";}
   if(r.action==SOURCE||r.action==CLEAR||r.action==NEXT){ru.custommusic.media.ServerMediaLibrary.revokeDevice(d);ru.custommusic.network.MediaNetworks.changed(d.getLevel(),d.getBlockPos());}d.sharedActive=s.configured();d.sync();return "";
+ }
+ /** The saved position is advisory; only an explicit, authorized menu command may seek a shared screen.
+  * Trusted in-process policy entry point accepts synthetic catalogue snapshots/session caps for game tests.
+  * Network callers always go through apply(), which supplies the actual service catalogue and configuration.
+  * No source, queue, revision or grant is touched on rejection.
+  */
+ public static String resumeLibrary(ServerPlayer p,DisplayEntity d,Request r,long now,Map<UUID,MediaCatalog.Entry> catalog,int sessionLimit){
+  if(r.action!=RESUME_LIBRARY)return "command";
+  if(!r.device.equals(d.id)||!r.pos.equals(d.getBlockPos())||!currentMenu(p,d))return "menu";
+  if(!d.canSettings(p)||!d.allowed(p))return "permission";
+  var s=d.sharedVideo;
+  if(!s.session().equals(r.session)||s.revision()!=r.revision)return "stale";
+  var asset=MediaCatalog.asset(r.url);var entry=asset==null?null:catalog.get(asset);
+  if(entry==null||!entry.allowed(p.getUUID(),p.hasPermissions(2)))return "library";
+  long duration=entry.durationMs();
+  if(duration<0||duration>SharedPlayback.MAX_POSITION||r.position<0||r.position>SharedPlayback.MAX_POSITION||(duration>0&&r.position>=duration))return "command";
+  // Check the target, not the previous source's ACL or the TV channel route shortcut.
+  if(!viewable(p,d)||!poweredRoute(p,d))return "signal";
+  if(s.mode()!=SharedPlayback.PLAYING&&playing(p.serverLevel())>=sessionLimit)return "limit";
+  // Every condition needed by source(), duration() and command() is now verified.
+  // This runs on the server thread, with no publication or callback between mutations.
+  if(!s.source(r.url,now))return "url";
+  if(duration>0)s.duration(duration);
+  s.command(SharedPlayback.PLAYING,r.position,now);
+  ru.custommusic.media.ServerMediaLibrary.revokeDevice(d);
+  ru.custommusic.network.MediaNetworks.changed(d.getLevel(),d.getBlockPos());
+  d.sharedActive=true;d.sync();return "";
+ }
+
+ /** Trusted in-process policy entry point. A non-current menu receives no catalogue,
+  * even if its requested device still exists. Network callers use the actual service catalogue. */
+ public static MediaCatalogPayload catalogPage(ServerPlayer p,DisplayEntity d,Request r,Map<UUID,MediaCatalog.Entry> catalog){
+  if(r.action!=LIBRARY||!r.device.equals(d.id)||!r.pos.equals(d.getBlockPos())||!currentMenu(p,d))return null;
+  if(catalog==null)return new MediaCatalogPayload(d.id,0,0,List.of(),"library",r.nonce);
+  LibraryBrowseQuery.Page page;
+  try{page=LibraryBrowseQuery.decode(r.url).page(catalog.values(),p.getUUID(),p.hasPermissions(2),r.position);}
+  catch(IllegalArgumentException invalid){return new MediaCatalogPayload(d.id,0,0,List.of(),"command",r.nonce);}
+  var entries=page.entries().stream().map(entry->new MediaCatalogPayload.Entry(entry.id(),entry.title())).toList();
+  return new MediaCatalogPayload(d.id,page.offset(),page.total(),entries,"",r.nonce);
  }
  public static State snapshot(ServerPlayer p,DisplayEntity d,long nonce,String error,long now){var s=d.sharedVideo;boolean view=canWatch(p,d);String resolved=view?ru.custommusic.media.ServerMediaLibrary.resolve(p,d,s.url()):"";if(!view)ru.custommusic.media.ServerMediaLibrary.revoke(p,d.id);if(view&&s.configured()&&resolved.isEmpty()&&error.isEmpty())error="library";if(!view&&s.configured()&&error.isEmpty())error="signal";return new State(p.serverLevel().dimension().location().toString(),d.getBlockPos(),d.id,s.session(),s.revision(),resolved,view&&!resolved.isEmpty()?s.url():"",s.mode(),s.track(),view?s.position(now):0,nonce,view&&s.loop(),view&&s.muted(),error);}
 
@@ -101,10 +151,10 @@ public final class SharedVideoNetwork {
   // LEAVE refers to the admitted watch, even if its device has unloaded or been removed.
   if(r.action==LEAVE){leaveWatch(p,r.pos,r.device);return;}
   long now=SharedPlayback.now();long[] rate=RATE.computeIfAbsent(p.getUUID(),k->new long[]{now,0});if(now-rate[0]>1000){rate[0]=now;rate[1]=0;}if(++rate[1]>20)return;
-  if(r.action<WATCH||r.action>CHANNEL)return;var d=device(p,r.pos,r.device);if(d==null)return;
+  if(r.action<WATCH||r.action>RESUME_LIBRARY)return;var d=device(p,r.pos,r.device);if(d==null)return;
   if(r.action==DURATION){if(currentWatch(p,d,now)&&!TvCountryGuide.isKnownStream(d.sharedVideo.url())&&d.allowed(p)&&d.sharedVideo.session().equals(r.session)&&r.position>0&&r.position<=SharedPlayback.MAX_POSITION){long metadata=ru.custommusic.media.ServerMediaLibrary.duration(p.server,d.sharedVideo.url());d.sharedVideo.duration(metadata>0?metadata:r.position);try{d.sharedVideo.trackCount(Integer.parseInt(r.url));}catch(NumberFormatException ignored){}d.setChanged();}return;}
   if(r.action==QUEUE){if(currentMenu(p,d)&&canWatch(p,d))queueReply(p,d);return;}
-  if(r.action==LIBRARY){if(!currentMenu(p,d))return;var service=ru.custommusic.media.ServerMediaLibrary.service(p.server);if(service==null){PacketDistributor.sendToPlayer(p,new MediaCatalogPayload(d.id,0,0,List.of(),"library"));return;}String search=r.url.length()>128?"":r.url.toLowerCase(Locale.ROOT);var visible=service.catalog().values().stream().filter(entry->entry.allowed(p.getUUID(),p.hasPermissions(2))&&entry.title().toLowerCase(Locale.ROOT).contains(search)).sorted(Comparator.comparing(ru.custommusic.media.MediaCatalog.Entry::title)).toList();int offset=(int)Math.clamp(r.position,0,visible.size());var page=visible.stream().skip(offset).limit(8).map(entry->new MediaCatalogPayload.Entry(entry.id(),entry.title())).toList();PacketDistributor.sendToPlayer(p,new MediaCatalogPayload(d.id,offset,visible.size(),page,""));return;}
+  if(r.action==LIBRARY){if(!currentMenu(p,d))return;var service=ru.custommusic.media.ServerMediaLibrary.service(p.server);var page=catalogPage(p,d,r,service==null?null:service.catalog());if(page!=null)PacketDistributor.sendToPlayer(p,page);return;}
   if(r.action==WATCH){long before=d.sharedVideo.revision();var state=watchState(p,d,r.nonce,now,ru.custommusic.network.AudioNetworkConfig.VIDEO_WATCHES.get(),ru.custommusic.network.AudioNetworkConfig.VIDEO_SESSIONS.get());if(before!=d.sharedVideo.revision())broadcast(p.serverLevel(),d,now);reply(p,state);return;}
   String error=apply(p,d,r,now);if(!error.isEmpty()){reply(p,controlSnapshot(p,d,r.nonce,error,now));return;}
   if(r.action>=ENQUEUE&&r.action<=NEXT)queueReply(p,d);reply(p,controlSnapshot(p,d,r.nonce,"",now));broadcast(p.serverLevel(),d,now);
