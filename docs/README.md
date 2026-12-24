@@ -16,6 +16,7 @@
 - [Мастер диагностики сети / Media network diagnostic wizard (S3)](guides/MEDIA-NETWORK-DIAGNOSTICS.md)
 - [Телевизоры, мониторы и Media Cable — 1.13.0](guides/DISPLAYS.md)
 - [Инженерный стол — 1.4.0](guides/ENGINEERING.md)
+- [Исследования и инженерная прогрессия / Engineering research (P1)](guides/PROGRESSION.md)
 - [Аудиооборудование — 1.8.0](guides/EQUIPMENT.md)
 - [CustomMusic Multimedia — English user guide](guides/GUIDE.en.md)
 - [Интернет-музыка в версии 1.3.0](guides/INTERNET.md)
