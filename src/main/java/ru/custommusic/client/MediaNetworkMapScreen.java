@@ -27,7 +27,8 @@ public final class MediaNetworkMapScreen extends Screen {
     private MediaNetworkMapViewState.NodeKey selectedKey;
     private int selected=-1,page,neighborPage;
     private long received;
-    private boolean queued,closed,contextLost;
+    private boolean queued,closed,contextLost,diagnosing,diagnosticsFailed,explicitSelection;
+    private final MediaDiagnosticsWizardState wizard=new MediaDiagnosticsWizardState();
     private Component status;
     private Filter filter=Filter.ALL;
     private EditBox search;
@@ -38,6 +39,7 @@ public final class MediaNetworkMapScreen extends Screen {
         super(tr("title"));this.desktop=desktop;this.menu=menu;this.computer=computer;this.device=computer.id;
     }
     static Component tr(String key,Object... args){return Component.translatable("topology.custommusic."+key,args);}
+    private static Component diag(String key,Object...args){return Component.translatable("diagnostics.custommusic."+key,args);}
     private MediaNetworkMapViewState.Scope scope(){
         var mc=Minecraft.getInstance();
         return new MediaNetworkMapViewState.Scope(mc.level,mc.getConnection(),mc.player,
@@ -67,17 +69,51 @@ public final class MediaNetworkMapScreen extends Screen {
         if(value.nodes().stream().anyMatch(n->n.status()==null||n.kind()==null)||!MediaNetworkMapViewState.validTopology(keys,links)){
             clearSnapshot();status=tr("error");rebuild();return;
         }
-        snapshot=value;received=SharedPlayback.now();status=null;project();rebuild();
+        snapshot=value;received=SharedPlayback.now();status=null;project();refreshDiagnostics();rebuild();
     }
     private static MediaNetworkMapViewState.NodeKey key(MediaNetworkMapNetwork.Node n){
         return new MediaNetworkMapViewState.NodeKey(n.x(),n.y(),n.z(),n.kind()==null?null:n.kind().name());
     }
     private void clearSnapshot(){
         snapshot=null;points=List.of();matches=List.of();highlighted=Set.of();neighbors=List.of();selected=-1;
+        wizard.clear();diagnosticsFailed=false;
+    }
+    private void refreshDiagnostics(){
+        wizard.clear();diagnosticsFailed=false;
+        if(!usable(snapshot))return;
+        try{wizard.bind(snapshot,MediaDiagnosticsSnapshotAdapter.fromSnapshot(snapshot));}
+        catch(IllegalArgumentException|NullPointerException invalid){wizard.clear();diagnosticsFailed=true;}
+    }
+    private MediaNetworkDiagnostics.Report diagnosticReport(){
+        if(!usable(snapshot)){wizard.clear();diagnosticsFailed=false;return null;}
+        return wizard.report(snapshot);
+    }
+    private void toggleDiagnostics(){
+        if(!current())return;
+        diagnosing=!diagnosing;
+        if(diagnosing&&diagnosticReport()!=null)wizard.prefer(snapshot,explicitSelection?selected:-1);
+        rebuild();
+    }
+    private void changeGoal(MediaNetworkDiagnostics.Goal goal){
+        if(!diagnosing||!current())return;
+        var source=diagnosticReport()==null?null:snapshot;
+        wizard.chooseGoal(goal,source,explicitSelection?selected:-1);rebuild();
+    }
+    private void moveCheck(MediaNetworkMapNetwork.Snapshot source,int delta){
+        if(!diagnosing)return;
+        if(diagnosticReport()==null){rebuild();return;}
+        if(usable(source)&&wizard.move(source,delta))rebuild();
+    }
+    private void inspectFinding(MediaNetworkMapNetwork.Snapshot source,MediaNetworkDiagnostics.Finding finding){
+        if(!diagnosing)return;
+        if(diagnosticReport()==null){rebuild();return;}
+        if(!usable(source)||finding==null||wizard.current(source)!=finding
+                ||finding.nodeIndex()<0||finding.nodeIndex()>=source.nodes().size())return;
+        diagnosing=false;select(source,finding.nodeIndex(),true);
     }
     private void loseContext(){
         if(contextLost)return;
-        contextLost=true;if(state!=null)state.invalidate();queued=false;clearSnapshot();selectedKey=null;
+        contextLost=true;if(state!=null)state.invalidate();queued=false;clearSnapshot();selectedKey=null;explicitSelection=false;
         status=tr("context_lost");query="";if(search!=null)search.setValue("");rebuild();
     }
     private void timeout(){
@@ -131,6 +167,7 @@ public final class MediaNetworkMapScreen extends Screen {
         }
         matches=List.copyOf(rows);highlighted=Set.copyOf(rows);
         int nextSelected=keep>=0?keep:rows.isEmpty()?-1:rows.getFirst();
+        if(keep<0)explicitSelection=false;
         if(nextSelected!=selected)neighborPage=0;
         selected=nextSelected;
         if(selected>=0)selectedKey=key(snapshot.nodes().get(selected));
@@ -149,7 +186,7 @@ public final class MediaNetworkMapScreen extends Screen {
             // Following a visible reported connection reveals that node in the list.
             filter=Filter.ALL;query="";search.setValue("");
         }
-        selectedKey=key(source.nodes().get(index));selected=index;neighborPage=0;
+        selectedKey=key(source.nodes().get(index));selected=index;neighborPage=0;explicitSelection=true;
         updateSelection();
         int at=matches.indexOf(index);if(at>=0)page=at/MediaNetworkMapViewState.PAGE_SIZE;
         rebuild();
@@ -179,8 +216,11 @@ public final class MediaNetworkMapScreen extends Screen {
     private void rebuild(String focus){
         if(layout==null||search==null)return;
         clearWidgets();controls.clear();updateSelection();
+        if(!usable(snapshot)){wizard.clear();diagnosticsFailed=false;}
         boolean live=current(),ready=live&&snapshot!=null;
         int x=layout.x(),w=layout.content(),bw=(w-12)/4;
+        button("diagnosis",diag(diagnosing?"map":"open"),null,x+w-112,4,112,20,live,this::toggleDiagnostics);
+        if(diagnosing){rebuildWizard(live,focus);return;}
         for(var option:Filter.values()){
             String k=switch(option){case ALL->"all";case DEVICES->"filter_devices";case PROBLEMS->"problems";case CABLES->"filter_cables";};
             Component text=tr(k),label=filter==option?Component.literal("● "+text.getString()):text;
@@ -215,6 +255,25 @@ public final class MediaNetworkMapScreen extends Screen {
         var nextFocus=focus==null?null:controls.get(focus);
         if(nextFocus!=null&&nextFocus.active)setFocused(nextFocus);
         else if(focus!=null&&live)setFocused(search);
+    }
+    private void rebuildWizard(boolean live,String focus){
+        int x=layout.x(),w=layout.content(),goalWidth=(w-8)/3;
+        for(var goal:MediaNetworkDiagnostics.Goal.values()){
+            String key="goal."+goal.name().toLowerCase(Locale.ROOT);
+            Component text=diag(key),label=wizard.goal()==goal?Component.literal("● "+text.getString()):text;
+            button("goal:"+goal,label,text,x+goal.ordinal()*(goalWidth+4),32,goalWidth,20,live&&wizard.goal()!=goal,()->changeGoal(goal));
+        }
+        var report=diagnosticReport();var source=report==null?null:snapshot;var finding=wizard.current(source);
+        int nav=MediaDiagnosticsWizardState.Layout.fit(layout).navY();
+        button("check_prev",diag("previous"),null,x,nav,132,20,report!=null&&wizard.step()>0,()->moveCheck(source,-1));
+        button("inspect",diag("inspect"),null,x+(w-168)/2,nav,168,20,finding!=null&&finding.nodeIndex()>=0&&finding.nodeIndex()<source.nodes().size(),()->inspectFinding(source,finding));
+        button("check_next",diag("next"),null,x+w-132,nav,132,20,report!=null&&wizard.step()+1<report.findings().size(),()->moveCheck(source,1));
+        int fy=layout.footerY();
+        button("refresh",tr("refresh"),null,x,fy,90,20,live&&!queued&&!state.waiting(),this::request);
+        button("back",live?diag("map"):Component.translatable("gui.back"),null,x+w-112,fy,112,20,true,this::onClose);
+        var nextFocus=focus==null?null:controls.get(focus);
+        if(nextFocus!=null&&nextFocus.active)setFocused(nextFocus);
+        else if(focus!=null&&live)setFocused(controls.get("diagnosis"));
     }
     @Override public void tick(){
         if(!current()){loseContext();return;}
@@ -267,8 +326,9 @@ public final class MediaNetworkMapScreen extends Screen {
         else if(snapshot!=null&&MediaNetworkMapViewState.expired(received,SharedPlayback.now()))request();
         StudioUi.background(g,width,height);g.pose().pushPose();g.pose().scale(layout.scale(),layout.scale(),1);
         int mx=(int)(mouseX/layout.scale()),my=(int)(mouseY/layout.scale()),x=layout.x(),w=layout.content();
-        g.drawCenteredString(font,title,layout.width()/2,7,StudioUi.INK);
-        text(g,tr("readonly"),x,18,w,StudioUi.MUTED);
+        text(g,diagnosing?diag("title"):title,x,7,w-120,StudioUi.INK);
+        text(g,diagnosing?diag("scope"):tr("readonly"),x,18,w-120,StudioUi.MUTED);
+        if(diagnosing){drawWizard(g,mx,my,partial);g.pose().popPose();return;}
         int top=layout.panelsTop(),bottom=layout.panelsBottom();
         StudioUi.panel(g,x,top,layout.graphWidth(),bottom-top);StudioUi.panel(g,layout.listX(),top,layout.listWidth(),bottom-top);
         text(g,tr("graph"),x+5,top+6,layout.graphWidth()-10,StudioUi.INK);
@@ -297,11 +357,48 @@ public final class MediaNetworkMapScreen extends Screen {
         }
         g.pose().popPose();
     }
+    private void wrap(GuiGraphics g,Component message,int x,int y,int width,int color,int maxLines){
+        var lines=font.split(message,Math.max(1,width));
+        for(int i=0;i<Math.min(lines.size(),maxLines);i++)g.drawString(font,lines.get(i),x,y+i*9,color,false);
+    }
+    private void drawWizard(GuiGraphics g,int mx,int my,float partial){
+        var geometry=MediaDiagnosticsWizardState.Layout.fit(layout);
+        int x=layout.x(),w=layout.content(),top=geometry.cardTop(),bottom=geometry.cardBottom();
+        wrap(g,diag("goal_scope."+wizard.goal().name().toLowerCase(Locale.ROOT)),x,56,w,StudioUi.MUTED,2);
+        StudioUi.panel(g,x,top,w,bottom-top);
+        var report=diagnosticReport();var finding=wizard.current(report==null?null:snapshot);
+        if(finding==null){
+            Component message=status!=null?status:diagnosticsFailed?tr("error"):
+                report!=null?diag("no_findings"):queued||state.waiting()?tr("loading"):diag("pending");
+            wrap(g,message,x+8,top+18,w-16,status!=null||diagnosticsFailed?StudioUi.RED:StudioUi.MUTED,4);
+        }else{
+            int severityColor=switch(finding.severity()){case INFO->StudioUi.MUTED;case WARNING->StudioUi.COPPER;case ERROR->StudioUi.RED;};
+            text(g,diag("step",wizard.step()+1,report.findings().size()),x+8,top+8,w-16,StudioUi.INK);
+            text(g,diag("severity."+finding.severity().name().toLowerCase(Locale.ROOT)),x+8,top+24,w-16,severityColor);
+            Component target=diag("global");
+            if(finding.nodeIndex()>=0&&finding.nodeIndex()<snapshot.nodes().size()){
+                var n=snapshot.nodes().get(finding.nodeIndex());
+                target=Component.literal(kind(n).getString()+" · "+route(n).getString()+" · "+coords(n));
+            }
+            text(g,target,x+8,top+40,w-16,StudioUi.MUTED);
+            text(g,diag("observed"),x+8,top+58,w-16,StudioUi.INK);
+            wrap(g,diag("issue."+finding.issue().name().toLowerCase(Locale.ROOT)),x+8,top+70,w-16,severityColor,4);
+            text(g,diag("recommended"),x+8,top+110,w-16,StudioUi.INK);
+            wrap(g,diag("action."+finding.action().name().toLowerCase(Locale.ROOT)),x+8,top+123,w-16,StudioUi.INK,5);
+            // The current report can be incomplete even while inspecting a
+            // different node's finding. Keep truncation visible on every step.
+            if(report.truncated())wrap(g,tr("partial"),x+8,top+172,w-16,StudioUi.COPPER,1);
+            if(report.omitted()>0)wrap(g,diag("omitted",report.omitted()),x+8,top+181,w-16,StudioUi.COPPER,1);
+        }
+        // Keep the scope caveat visible independently of which check is selected.
+        wrap(g,diag("scope_hint"),x+8,bottom-27,w-16,StudioUi.MUTED,2);
+        for(var widget:renderables)widget.render(g,mx,my,partial);
+    }
     @Override public boolean mouseClicked(double x,double y,int b){
         double mx=x/layout.scale(),my=y/layout.scale();
         if(super.mouseClicked(mx,my,b))return true;
         var source=snapshot;
-        if(b==0&&usable(source)&&mx>=layout.x()&&mx<layout.x()+layout.graphWidth()&&my>=layout.panelsTop()+18&&my<layout.panelsBottom()-12){
+        if(!diagnosing&&b==0&&usable(source)&&mx>=layout.x()&&mx<layout.x()+layout.graphWidth()&&my>=layout.panelsTop()+18&&my<layout.panelsBottom()-12){
             int index=MediaNetworkMapLayout.nearest(points,mx,my,9,highlighted::contains);
             if(index>=0){select(source,index,false);return true;}
         }
@@ -312,19 +409,22 @@ public final class MediaNetworkMapScreen extends Screen {
     @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){return super.mouseDragged(x/layout.scale(),y/layout.scale(),b,dx/layout.scale(),dy/layout.scale());}
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy){
         double mx=x/layout.scale(),my=y/layout.scale();
-        if(usable(snapshot)&&mx>=layout.listX()&&mx<layout.listX()+layout.listWidth()&&my>=layout.panelsTop()&&my<layout.panelsBottom()&&dy!=0){
+        if(!diagnosing&&usable(snapshot)&&mx>=layout.listX()&&mx<layout.listX()+layout.listWidth()&&my>=layout.panelsTop()&&my<layout.panelsBottom()&&dy!=0){
             page=Math.clamp(page-(int)Math.signum(dy),0,MediaNetworkMapViewState.lastPage(matches.size(),MediaNetworkMapViewState.PAGE_SIZE));rebuild();return true;
         }
         return super.mouseScrolled(mx,my,dx,dy);
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
         if(key==GLFW.GLFW_KEY_F5&&current()&&!queued&&!state.waiting()){request();return true;}
-        if(usable(snapshot)&&!search.isFocused()&&(key==GLFW.GLFW_KEY_PAGE_UP||key==GLFW.GLFW_KEY_PAGE_DOWN)){
+        if(diagnosing&&(key==GLFW.GLFW_KEY_PAGE_UP||key==GLFW.GLFW_KEY_PAGE_DOWN)){
+            moveCheck(snapshot,key==GLFW.GLFW_KEY_PAGE_UP?-1:1);return true;
+        }
+        if(!diagnosing&&usable(snapshot)&&!search.isFocused()&&(key==GLFW.GLFW_KEY_PAGE_UP||key==GLFW.GLFW_KEY_PAGE_DOWN)){
             page=Math.clamp(page+(key==GLFW.GLFW_KEY_PAGE_UP?-1:1),0,MediaNetworkMapViewState.lastPage(matches.size(),MediaNetworkMapViewState.PAGE_SIZE));rebuild();return true;
         }
         return super.keyPressed(key,scan,mods);
     }
-    @Override public void onClose(){desktop.closeNetworkMap(this);}
-    @Override public void removed(){closed=true;queued=false;if(state!=null)state.invalidate();clearSnapshot();selectedKey=null;super.removed();}
+    @Override public void onClose(){if(diagnosing&&current()){diagnosing=false;rebuild();return;}desktop.closeNetworkMap(this);}
+    @Override public void removed(){closed=true;queued=false;if(state!=null)state.invalidate();clearSnapshot();selectedKey=null;explicitSelection=false;super.removed();}
     @Override public boolean isPauseScreen(){return false;}
 }

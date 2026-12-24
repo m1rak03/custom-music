@@ -13,6 +13,7 @@
 - [Кинотеатр и лимиты 1.18](guides/CINEMA.md)
 - [Мультимедийный компьютер — 1.9.0](guides/COMPUTER.md)
 - [Карта проводной мультимедийной сети / Wired media network map (S1)](guides/MEDIA-NETWORK-MAP.md)
+- [Мастер диагностики сети / Media network diagnostic wizard (S3)](guides/MEDIA-NETWORK-DIAGNOSTICS.md)
 - [Телевизоры, мониторы и Media Cable — 1.13.0](guides/DISPLAYS.md)
 - [Инженерный стол — 1.4.0](guides/ENGINEERING.md)
 - [Аудиооборудование — 1.8.0](guides/EQUIPMENT.md)
