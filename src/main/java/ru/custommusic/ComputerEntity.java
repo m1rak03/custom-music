@@ -15,6 +15,10 @@ public final class ComputerEntity extends BlockEntity implements MenuProvider,Mu
  public final DeviceAccess access=new DeviceAccess();
  public UUID id=UUID.randomUUID(),owner;
  public boolean powered,sharedBrowser=true;
+ // Ephemeral power epoch: every real transition or data reload invalidates outstanding group controls,
+ // including dialogs opened by a different player on this same computer.
+ private Object groupPowerEpoch=new Object();
+ Object groupPowerEpoch(){return groupPowerEpoch;}
  /** Explicit public presentation mode. Personal Chromium tabs are never published. */
  public String storageSource="";public boolean presenting;public int presentationApp=DesktopPresentation.BROWSER;public String desktopLayout="";
  private long nextDesktopLayoutTick;
@@ -37,7 +41,7 @@ public final class ComputerEntity extends BlockEntity implements MenuProvider,Mu
       &&id.equals(display.computerId)&&"connected".equals(display.route))display.applyPresentation(this);
  }
  public void command(int command){if(level==null||level.isClientSide)return;
-  if(command==0){powered=!powered;if(!powered){presenting=false;desktopLayout="";}sync();publishPresentation();return;}
+  if(command==0){powered=!powered;groupPowerEpoch=new Object();if(!powered){presenting=false;desktopLayout="";}sync();publishPresentation();return;}
   if(!powered)return;
   if(command==27||command==28+DesktopPresentation.VIDEO){for(var d:ru.custommusic.ServerStorageNetwork.outputs(this)){if(ServerStorageNetwork.asset(d.sharedVideo.url())!=null){d.sharedVideo.clear(SharedPlayback.now());d.sharedActive=false;d.sync();SharedVideoNetwork.refreshViewers(d);}}storageSource="";sync();}
   if(command==27){presenting=!presenting;if(!presenting)desktopLayout="";sync();publishPresentation();return;}
@@ -57,7 +61,7 @@ public final class ComputerEntity extends BlockEntity implements MenuProvider,Mu
  public boolean setHome(String value){try{var uri=java.net.URI.create(value.strip());if(value.length()>256||uri.getHost()==null||uri.getUserInfo()!=null||!(uri.getScheme().equalsIgnoreCase("http")||uri.getScheme().equalsIgnoreCase("https")))return false;home=uri.toString();sync();return true;}catch(Exception e){return false;}}
  public void sync(){setChanged();if(level!=null&&!level.isClientSide)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
  @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider lookup){super.saveAdditional(t,lookup);access.save(t);t.putUUID("Device",id);if(owner!=null)t.putUUID("Owner",owner);t.putString("StorageSource",storageSource);t.putBoolean("Powered",powered);t.putBoolean("SharedBrowser",sharedBrowser);t.putBoolean("Presenting",presenting);t.putInt("PresentationApp",presentationApp);t.putString("DesktopLayout",desktopLayout);t.putInt("Theme",theme);t.putString("Home",home);if(selectedSource!=null)t.putLong("SelectedSource",selectedSource.asLong());}
- @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider lookup){super.loadAdditional(t,lookup);access.load(t);id=t.hasUUID("Device")?t.getUUID("Device"):UUID.randomUUID();owner=t.hasUUID("Owner")?t.getUUID("Owner"):null;storageSource=t.getString("StorageSource");powered=t.getBoolean("Powered");sharedBrowser=true;presenting=powered&&t.getBoolean("Presenting");presentationApp=DesktopPresentation.valid(t.getInt("PresentationApp"))?t.getInt("PresentationApp"):DesktopPresentation.BROWSER;String canonical=DesktopLayout.validated(t.getString("DesktopLayout"));desktopLayout=presenting&&canonical!=null?canonical:"";theme=Math.clamp(t.getInt("Theme"),0,2);home=t.contains("Home")?t.getString("Home"):"https://www.google.com/";selectedSource=t.contains("SelectedSource")?BlockPos.of(t.getLong("SelectedSource")):null;devices=t.getList("Devices",10);music=t.getCompound("Music");}
+ @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider lookup){super.loadAdditional(t,lookup);access.load(t);id=t.hasUUID("Device")?t.getUUID("Device"):UUID.randomUUID();owner=t.hasUUID("Owner")?t.getUUID("Owner"):null;storageSource=t.getString("StorageSource");powered=t.getBoolean("Powered");groupPowerEpoch=new Object();sharedBrowser=true;presenting=powered&&t.getBoolean("Presenting");presentationApp=DesktopPresentation.valid(t.getInt("PresentationApp"))?t.getInt("PresentationApp"):DesktopPresentation.BROWSER;String canonical=DesktopLayout.validated(t.getString("DesktopLayout"));desktopLayout=presenting&&canonical!=null?canonical:"";theme=Math.clamp(t.getInt("Theme"),0,2);home=t.contains("Home")?t.getString("Home"):"https://www.google.com/";selectedSource=t.contains("SelectedSource")?BlockPos.of(t.getLong("SelectedSource")):null;devices=t.getList("Devices",10);music=t.getCompound("Music");}
  @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup){var t=saveWithoutMetadata(lookup);t.put("Devices",devices.copy());t.put("Music",music.copy());return t;}
  @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}
  public Component getDisplayName(){return Component.translatable("block.custommusic.multimedia_computer");}

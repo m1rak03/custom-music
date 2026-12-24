@@ -107,6 +107,7 @@ public final class CustomMusic {
         bus.addListener(WebWallNetwork::register);bus.addListener(Network::register);bus.addListener(ServerStorageNetwork::register);
         bus.addListener(SharedVideoNetwork::register);
         bus.addListener(MediaNetworkMapNetwork::register);
+        bus.addListener(NamedOutputGroupNetwork::register);
         bus.addListener(ProgressionNetwork::register);
         bus.addListener(RemoteBrowserNetwork::register);
         bus.addListener(DesktopRelayNetwork::register);

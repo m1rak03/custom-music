@@ -386,6 +386,11 @@ public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> 
  boolean isNetworkMapActive(MediaNetworkMapScreen map){return overlay==map;}
  void networkMapReply(MediaNetworkMapNetwork.Snapshot data){if(overlay instanceof MediaNetworkMapScreen map)map.accept(data);}
  void closeNetworkMap(MediaNetworkMapScreen map){if(overlay==map){map.removed();overlay=null;}}
+ void openOutputGroups(MediaNetworkMapScreen map){var c=menu.computer();if(overlay==map&&c!=null&&c.powered&&minecraft.player!=null&&menu.stillValid(minecraft.player)&&c.canView(minecraft.player)&&c.allowed(minecraft.player)){map.removed();showOverlay(new NamedOutputGroupScreen(this,menu,c));}}
+ boolean isOutputGroupsActive(NamedOutputGroupScreen groups){return overlay==groups;}
+ void outputGroupReply(NamedOutputGroupNetwork.Snapshot data){if(overlay instanceof NamedOutputGroupScreen groups)groups.accept(data);}
+ void closeOutputGroups(NamedOutputGroupScreen groups){if(overlay==groups){groups.removed();overlay=null;openNetworkMap();}}
+
  public void storageReply(ServerStorageNetwork.Reply r){if(overlay instanceof StoragePanel panel)panel.receive(r);}
  private void customize(){ensureDesktopProfile(menu.computer());if(desktop!=null)showOverlay(new DesktopShortcutScreen(desktop,()->overlay=null));}
  private void openGuide(){var guide=new GuideScreen(()->overlay=null);showOverlay(guide);guide.openComputer();}
@@ -434,5 +439,5 @@ public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> 
  @Override public boolean keyReleased(int key,int scan,int mods){if(overlay!=null)return overlay.keyReleased(key,scan,mods);var w=top();return w!=null&&w.browser!=null&&w.browser.keyReleased(key,scan,mods);}
  @Override public boolean charTyped(char c,int mods){if(overlay!=null)return overlay.charTyped(c,mods);var w=top();if(w!=null&&w.browser!=null)return w.browser.charTyped(c,mods);return w!=null&&((w.app==App.FILES&&!publishedView&&(fileName.isFocused()?fileName.charTyped(c,mods):fileUrl.isFocused()&&fileUrl.charTyped(c,mods)))||(w.app==App.SETTINGS&&home.charTyped(c,mods)));}
  @Override public boolean isPauseScreen(){return false;}
- @Override public void removed(){if(overlay instanceof MediaNetworkMapScreen map)closeNetworkMap(map);if(uploadFile!=null)cancelPublication();else publicationUiAttached=false;MouseCaptureGuard.arm();sendLayout(true);DesktopLocalCapture.screenClosed();detachWindows();super.removed();}
+ @Override public void removed(){if(overlay instanceof MediaNetworkMapScreen map)closeNetworkMap(map);else if(overlay instanceof NamedOutputGroupScreen groups){groups.removed();overlay=null;}if(uploadFile!=null)cancelPublication();else publicationUiAttached=false;MouseCaptureGuard.arm();sendLayout(true);DesktopLocalCapture.screenClosed();detachWindows();super.removed();}
 }

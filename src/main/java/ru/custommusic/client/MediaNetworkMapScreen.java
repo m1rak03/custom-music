@@ -221,6 +221,7 @@ public final class MediaNetworkMapScreen extends Screen {
         int x=layout.x(),w=layout.content(),bw=(w-12)/4;
         button("diagnosis",diag(diagnosing?"map":"open"),null,x+w-112,4,112,20,live,this::toggleDiagnostics);
         if(diagnosing){rebuildWizard(live,focus);return;}
+        button("groups",NamedOutputGroupScreen.tr("open"),NamedOutputGroupScreen.tr("scope"),x+w-228,4,112,20,live&&computer.powered&&computer.allowed(Minecraft.getInstance().player),()->{if(current()&&computer.powered)desktop.openOutputGroups(this);});
         for(var option:Filter.values()){
             String k=switch(option){case ALL->"all";case DEVICES->"filter_devices";case PROBLEMS->"problems";case CABLES->"filter_cables";};
             Component text=tr(k),label=filter==option?Component.literal("● "+text.getString()):text;
@@ -277,6 +278,7 @@ public final class MediaNetworkMapScreen extends Screen {
     }
     @Override public void tick(){
         if(!current()){loseContext();return;}
+        var groups=controls.get("groups");if(groups!=null)groups.active=computer.powered&&computer.allowed(Minecraft.getInstance().player);
         long now=SharedPlayback.now();
         if(queued){sendQueued();return;}
         if(state.timedOut(now)){timeout();return;}
@@ -324,10 +326,11 @@ public final class MediaNetworkMapScreen extends Screen {
         if(!current())loseContext();
         else if(state.timedOut(SharedPlayback.now()))timeout();
         else if(snapshot!=null&&MediaNetworkMapViewState.expired(received,SharedPlayback.now()))request();
+        var groups=controls.get("groups");if(groups!=null)groups.active=current()&&computer.powered&&computer.allowed(Minecraft.getInstance().player);
         StudioUi.background(g,width,height);g.pose().pushPose();g.pose().scale(layout.scale(),layout.scale(),1);
         int mx=(int)(mouseX/layout.scale()),my=(int)(mouseY/layout.scale()),x=layout.x(),w=layout.content();
-        text(g,diagnosing?diag("title"):title,x,7,w-120,StudioUi.INK);
-        text(g,diagnosing?diag("scope"):tr("readonly"),x,18,w-120,StudioUi.MUTED);
+        text(g,diagnosing?diag("title"):title,x,7,w-(diagnosing?120:236),StudioUi.INK);
+        text(g,diagnosing?diag("scope"):tr("readonly"),x,18,w-(diagnosing?120:236),StudioUi.MUTED);
         if(diagnosing){drawWizard(g,mx,my,partial);g.pose().popPose();return;}
         int top=layout.panelsTop(),bottom=layout.panelsBottom();
         StudioUi.panel(g,x,top,layout.graphWidth(),bottom-top);StudioUi.panel(g,layout.listX(),top,layout.listWidth(),bottom-top);
