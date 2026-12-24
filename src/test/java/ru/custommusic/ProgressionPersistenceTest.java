@@ -27,7 +27,7 @@ class ProgressionPersistenceTest {
         assertNull(loaded.mode());assertFalse(loaded.isDirty());assertEquals(unknown,loaded.save(new CompoundTag(),RegistryAccess.EMPTY));
     }
     @Test void ledgerRoundTripRetainsBoundedHistoricalEarnedIdsAndExtensionFields(){
-        var ledger=new Ledger(SCHEMA,Set.of(new Fact(FactKind.ITEM_CRAFTED,"custommusic:coil"),new Fact(FactKind.ITEM_DISCOVERED,"example:old_item")),Set.of("example:old_stage"),Set.of("example:old_result"));
+        var ledger=new Ledger(TechnologyProgression.SCHEMA,Set.of(new Fact(FactKind.ITEM_CRAFTED,"custommusic:coil"),new Fact(FactKind.ITEM_DISCOVERED,"example:old_item")),Set.of("example:old_stage"),Set.of("example:old_result"));
         var existing=new CompoundTag();existing.putString("future_field","retained");
         var saved=ProgressionService.encodeLedger(ledger,existing);
         assertFalse(existing.contains("schema"));assertEquals("retained",saved.getString("future_field"));
@@ -40,7 +40,7 @@ class ProgressionPersistenceTest {
         var preserved=unknown.copy();assertNull(ProgressionService.decodeLedger(unknown));assertEquals(preserved,unknown);
         var malformed=raw.copy();malformed.putString("facts","wrong type");assertNull(ProgressionService.decodeLedger(malformed));
         malformed=raw.copy();malformed.remove("completed");assertNull(ProgressionService.decodeLedger(malformed));
-        var excessive=new ListTag();for(int i=0;i<=MAX_UNLOCKED;i++)excessive.add(StringTag.valueOf("example:r"+i));
+        var excessive=new ListTag();for(int i=0;i<=TechnologyProgression.MAX_UNLOCKED;i++)excessive.add(StringTag.valueOf("example:r"+i));
         malformed=raw.copy();malformed.put("unlocked",excessive);assertNull(ProgressionService.decodeLedger(malformed));
         var duplicate=new ListTag();duplicate.add(StringTag.valueOf("example:one"));duplicate.add(StringTag.valueOf("example:one"));
         malformed=raw.copy();malformed.put("completed",duplicate);assertNull(ProgressionService.decodeLedger(malformed));
