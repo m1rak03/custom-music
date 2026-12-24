@@ -1,40 +1,40 @@
 {
   "materials": [
     {
-      "count": 4,
       "ingredient": {
         "item": "custommusic:coil"
-      }
+      },
+      "count": 2
     },
     {
-      "count": 2,
       "ingredient": {
         "item": "custommusic:circuit"
-      }
+      },
+      "count": 2
     },
     {
-      "count": 2,
       "ingredient": {
         "item": "custommusic:membrane"
-      }
+      },
+      "count": 1
     },
     {
-      "count": 1,
       "ingredient": {
         "item": "custommusic:antenna"
-      }
+      },
+      "count": 1
     },
     {
-      "count": 1,
       "ingredient": {
         "item": "custommusic:chassis"
-      }
+      },
+      "count": 1
     },
     {
-      "count": 2,
       "ingredient": {
         "item": "custommusic:receiver"
-      }
+      },
+      "count": 1
     }
   ],
   "result": {

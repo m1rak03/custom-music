@@ -18,17 +18,17 @@
       "ingredient": {
         "item": "custommusic:optical_fiber"
       },
-      "count": 8
+      "count": 2
     },
     {
       "ingredient": {
         "item": "custommusic:circuit"
       },
-      "count": 4
+      "count": 2
     },
     {
       "ingredient": {
-        "item": "minecraft:gold_ingot"
+        "item": "minecraft:stone_button"
       },
       "count": 4
     }

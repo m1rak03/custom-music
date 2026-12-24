@@ -96,10 +96,14 @@ class TechnologyProgressionTest {
 
     @Test void fullAdvancedAudioMaterialKnowledgeStillNeedsPreviousDeviceResearch() throws IOException {
         var graph = bundled();
-        // Coil, circuit, membrane, chassis are the known custom material types
-        // of the current amplifier recipe. None is the earlier speaker/headset.
-        Ledger ledger = graph.observeAll(Ledger.empty(),Actor.SURVIVAL,
-                List.of(table(),discovered("coil"),discovered("circuit"),discovered("membrane"),discovered("chassis")));
+        // P2 amplifier kit: chassis, coils, circuits and advanced power supply; no diaphragm.
+        Ledger kit = graph.observeAll(Ledger.empty(),Actor.SURVIVAL,
+                List.of(table(),discovered("chassis"),discovered("coil"),discovered("circuit"),discovered("advanced_power_supply")));
+        assertEquals(GateStatus.LOCKED, gate(graph,"audio_amplifier",kit).status());
+        assertEquals(GateStatus.LOCKED, gate(graph,"small_speaker",kit).status());
+        assertFalse(view(graph,kit,"acoustics").completed());
+        // A separate membrane discovery makes the speaker buildable, not already discovered.
+        Ledger ledger = graph.observe(kit,Actor.SURVIVAL,discovered("membrane"));
         GateDecision locked = gate(graph,"audio_amplifier",ledger);
         assertEquals(GateStatus.LOCKED,locked.status());
         assertEquals(List.of(id("personal_sound")),locked.missingMilestones());

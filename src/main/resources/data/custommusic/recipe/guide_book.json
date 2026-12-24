@@ -4,9 +4,14 @@
     {
       "item": "minecraft:book"
     },
-    {
-      "item": "minecraft:redstone"
-    }
+    [
+      {
+        "item": "minecraft:red_dye"
+      },
+      {
+        "item": "minecraft:redstone"
+      }
+    ]
   ],
   "result": {
     "id": "custommusic:guide_book",

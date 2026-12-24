@@ -1,0 +1,26 @@
+// CI-only: do not change client run configurations or development assets.
+// ModDev Gradle 2.0.148 PrepareRunOrTest loads a two-key properties reference
+// for all run types. The dedicated GameTest server has no client AssetManager.
+gradle.projectsEvaluated {
+    def p = gradle.rootProject
+    def outputDir = p.layout.buildDirectory.dir("dedicated-server-assets")
+    def meta = outputDir.map { it.file("reference.properties") }
+    def write = p.tasks.register("writeDedicatedServerAssetReference") {
+        outputs.dir(outputDir)
+        doLast {
+            def output = meta.get().asFile
+            def root = new File(output.parentFile, "empty")
+            def indexes = new File(root, "indexes")
+            indexes.mkdirs()
+            new File(indexes, "no-client-assets.json").setText('{"objects":{}}\n', "UTF-8")
+            def props = new Properties()
+            props.setProperty("assets_root", root.absolutePath)
+            props.setProperty("asset_index", "no-client-assets")
+            output.withOutputStream { props.store(it, "Dedicated GameTest server: empty client asset index") }
+        }
+    }
+    p.tasks.named("prepareGameTestServerRun").configure {
+        assetProperties.set(meta)
+        dependsOn(write)
+    }
+}

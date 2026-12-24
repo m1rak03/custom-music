@@ -1,34 +1,28 @@
 {
   "materials": [
     {
-      "count": 5,
-      "ingredient": {
-        "item": "custommusic:coil"
-      }
-    },
-    {
-      "count": 4,
-      "ingredient": {
-        "item": "custommusic:membrane"
-      }
-    },
-    {
-      "count": 4,
-      "ingredient": {
-        "item": "custommusic:circuit"
-      }
-    },
-    {
-      "count": 1,
       "ingredient": {
         "item": "custommusic:chassis"
-      }
+      },
+      "count": 1
     },
     {
-      "count": 8,
       "ingredient": {
-        "item": "minecraft:copper_ingot"
-      }
+        "item": "custommusic:circuit"
+      },
+      "count": 3
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:receiver"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:lever"
+      },
+      "count": 2
     }
   ],
   "category": "audio",

@@ -3,32 +3,26 @@
   "category": "tools",
   "materials": [
     {
-      "count": 4,
       "ingredient": {
-        "item": "minecraft:gold_ingot"
-      }
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 2
     },
     {
-      "count": 2,
       "ingredient": {
         "item": "minecraft:redstone"
-      }
+      },
+      "count": 2
     },
     {
-      "count": 2,
       "ingredient": {
-        "item": "minecraft:quartz"
-      }
-    },
-    {
-      "count": 1,
-      "ingredient": {
-        "item": "minecraft:amethyst_shard"
-      }
+        "item": "minecraft:paper"
+      },
+      "count": 1
     }
   ],
   "result": {
-    "count": 1,
+    "count": 2,
     "id": "custommusic:circuit"
   }
 }

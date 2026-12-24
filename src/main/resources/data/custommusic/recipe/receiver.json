@@ -3,28 +3,22 @@
   "category": "radio",
   "materials": [
     {
-      "count": 1,
       "ingredient": {
-        "item": "minecraft:quartz"
-      }
+        "item": "custommusic:circuit"
+      },
+      "count": 1
     },
     {
-      "count": 2,
       "ingredient": {
-        "item": "minecraft:amethyst_shard"
-      }
+        "item": "custommusic:coil"
+      },
+      "count": 1
     },
     {
-      "count": 1,
       "ingredient": {
-        "item": "minecraft:diamond"
-      }
-    },
-    {
-      "count": 1,
-      "ingredient": {
-        "item": "minecraft:echo_shard"
-      }
+        "item": "minecraft:lapis_lazuli"
+      },
+      "count": 1
     }
   ],
   "result": {

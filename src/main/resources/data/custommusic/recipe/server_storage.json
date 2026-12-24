@@ -6,25 +6,25 @@
       "ingredient": {
         "item": "custommusic:chassis"
       },
-      "count": 2
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:memory_module"
+      },
+      "count": 3
     },
     {
       "ingredient": {
         "item": "custommusic:circuit"
       },
-      "count": 4
+      "count": 1
     },
     {
       "ingredient": {
         "item": "minecraft:iron_ingot"
       },
-      "count": 8
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:quartz"
-      },
-      "count": 4
+      "count": 2
     }
   ],
   "result": {

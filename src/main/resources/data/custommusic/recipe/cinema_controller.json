@@ -4,9 +4,9 @@
   "materials": [
     {
       "ingredient": {
-        "item": "minecraft:iron_ingot"
+        "item": "custommusic:receiver"
       },
-      "count": 4
+      "count": 1
     },
     {
       "ingredient": {
@@ -16,15 +16,15 @@
     },
     {
       "ingredient": {
-        "item": "minecraft:redstone"
+        "item": "minecraft:lever"
       },
-      "count": 4
+      "count": 2
     },
     {
       "ingredient": {
-        "item": "custommusic:receiver"
+        "item": "minecraft:iron_ingot"
       },
-      "count": 1
+      "count": 2
     }
   ],
   "result": {

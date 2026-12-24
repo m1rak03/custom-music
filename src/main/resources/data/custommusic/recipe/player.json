@@ -3,28 +3,22 @@
   "category": "audio",
   "materials": [
     {
-      "count": 5,
-      "ingredient": {
-        "item": "minecraft:iron_ingot"
-      }
-    },
-    {
-      "count": 2,
       "ingredient": {
         "item": "minecraft:note_block"
-      }
+      },
+      "count": 1
     },
     {
-      "count": 1,
       "ingredient": {
-        "item": "minecraft:jukebox"
-      }
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 2
     },
     {
-      "count": 1,
       "ingredient": {
-        "item": "minecraft:redstone"
-      }
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 2
     }
   ],
   "result": {

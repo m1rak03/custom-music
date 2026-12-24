@@ -4,19 +4,19 @@
   "materials": [
     {
       "ingredient": {
-        "item": "minecraft:netherite_ingot"
+        "item": "minecraft:iron_ingot"
       },
-      "count": 1
+      "count": 6
     },
     {
       "ingredient": {
-        "item": "minecraft:iron_block"
+        "item": "minecraft:copper_ingot"
       },
-      "count": 4
+      "count": 2
     },
     {
       "ingredient": {
-        "item": "minecraft:copper_block"
+        "item": "minecraft:iron_nugget"
       },
       "count": 4
     }

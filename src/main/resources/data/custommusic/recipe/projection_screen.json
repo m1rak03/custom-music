@@ -6,19 +6,19 @@
       "ingredient": {
         "item": "minecraft:white_wool"
       },
-      "count": 4
+      "count": 2
     },
     {
       "ingredient": {
         "item": "minecraft:iron_nugget"
       },
-      "count": 8
+      "count": 4
     },
     {
       "ingredient": {
         "item": "minecraft:string"
       },
-      "count": 4
+      "count": 2
     }
   ],
   "result": {

@@ -3,22 +3,22 @@
   "category": "tools",
   "materials": [
     {
-      "count": 5,
       "ingredient": {
-        "item": "minecraft:iron_block"
-      }
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 4
     },
     {
-      "count": 1,
       "ingredient": {
-        "item": "minecraft:netherite_ingot"
-      }
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 2
     },
     {
-      "count": 3,
       "ingredient": {
-        "item": "minecraft:copper_block"
-      }
+        "tag": "minecraft:planks"
+      },
+      "count": 2
     }
   ],
   "result": {

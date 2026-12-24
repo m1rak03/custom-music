@@ -3,14 +3,14 @@
   "category": "audio",
   "materials": [
     {
-      "count": 1,
       "ingredient": {
         "item": "minecraft:copper_block"
-      }
+      },
+      "count": 1
     }
   ],
   "result": {
-    "count": 1,
+    "count": 6,
     "id": "custommusic:coil"
   },
   "neoforge:conditions": [

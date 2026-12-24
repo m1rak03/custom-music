@@ -14,13 +14,13 @@
     },
     {
       "ingredient": {
-        "item": "custommusic:circuit"
+        "item": "custommusic:receiver"
       },
-      "count": 2
+      "count": 1
     },
     {
       "ingredient": {
-        "item": "custommusic:receiver"
+        "item": "custommusic:circuit"
       },
       "count": 1
     },
@@ -28,7 +28,7 @@
       "ingredient": {
         "item": "minecraft:copper_ingot"
       },
-      "count": 4
+      "count": 2
     }
   ]
 }

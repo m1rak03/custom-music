@@ -6,7 +6,6 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -37,7 +36,7 @@ public class EngineeringGameTests {
         var data=radio.get(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA);
         helper.assertTrue(data!=null && data.copyTag().getList("Items",10).size()==1,"Dropped radio preserves its recording");
         if(net.neoforged.fml.ModList.get().isLoaded("create")) {
-            helper.assertTrue(helper.getLevel().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("custommusic","create_coil")).isPresent(),"Create processing recipe loads");
+            helper.assertTrue(helper.getLevel().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("custommusic","create_coil")).isPresent(),"Conditional Create engineering recipe loads");
         }
         helper.succeed();
     }
@@ -54,9 +53,14 @@ public class EngineeringGameTests {
         player.setPos(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5);
         return new Setup(player, new EngineeringMenu(1, player.getInventory(), pos), pos);
     }
+    /** Stage the price the open, synchronized table actually displays (also respects datapacks). */
     private static void fill(EngineeringMenu menu, int extra) {
-        Item[] ingredients = EngineeringMenu.ingredients();
-        for (int i = 0; i < ingredients.length; i++) menu.parts.setItem(i, new ItemStack(ingredients[i], EngineeringMenu.COUNTS[i] + extra));
+        var recipe = menu.selected();
+        for (int i = 0; i < recipe.materials().size(); i++) {
+            var part = recipe.materials().get(i);
+            var stack = part.ingredient().getItems()[0].copyWithCount(part.count() + extra);
+            menu.parts.setItem(i, stack);
+        }
     }
     @GameTest(template = "test_empty")
     public static void assemblyConsumesExactComponents(GameTestHelper helper) {
@@ -75,7 +79,7 @@ public class EngineeringGameTests {
         Setup s = setup(helper); fill(s.menu, 0);
         s.menu.parts.getItem(0).shrink(1);
         helper.assertTrue(!s.menu.ready() && !s.menu.clickMenuButton(s.player, 0), "Missing coil must reject assembly");
-        for (int i = 1; i < 6; i++) helper.assertTrue(s.menu.parts.getItem(i).getCount() == EngineeringMenu.COUNTS[i], "Failed assembly cannot consume other components");
+        for (int i = 1; i < 6; i++) helper.assertTrue(s.menu.parts.getItem(i).getCount() == s.menu.selected().materials().get(i).count(), "Failed assembly cannot consume other components");
         s.menu.parts.setItem(0, new ItemStack(Items.DIRT, 64));
         helper.assertTrue(!s.menu.ready() && !s.menu.clickMenuButton(s.player, 0), "Incorrect material must reject assembly");
         fill(s.menu, 0); s.player.setPos(s.pos.getX() + 20, s.pos.getY(), s.pos.getZ());
@@ -90,10 +94,10 @@ public class EngineeringGameTests {
         Setup s = setup(helper); fill(s.menu, 0);
         s.menu.removed(s.player);
         helper.assertTrue(s.menu.parts.isEmpty(), "Closed table cannot keep temporary components");
-        Item[] ingredients = EngineeringMenu.ingredients();
-        for (int i = 0; i < 6; i++) helper.assertTrue(s.player.getInventory().countItem(ingredients[i]) == EngineeringMenu.COUNTS[i], "Closing returns unspent components");
+        var parts = s.menu.selected().materials();
+        for (int i = 0; i < parts.size(); i++) helper.assertTrue(s.player.getInventory().countItem(parts.get(i).ingredient().getItems()[0].getItem()) == parts.get(i).count(), "Closing returns unspent components");
         s.menu.removed(s.player);
-        for (int i = 0; i < 6; i++) helper.assertTrue(s.player.getInventory().countItem(ingredients[i]) == EngineeringMenu.COUNTS[i], "Repeated close cannot duplicate components");
+        for (int i = 0; i < parts.size(); i++) helper.assertTrue(s.player.getInventory().countItem(parts.get(i).ingredient().getItems()[0].getItem()) == parts.get(i).count(), "Repeated close cannot duplicate components");
         helper.succeed();
     }
     @GameTest(template = "test_empty")
@@ -136,8 +140,8 @@ public class EngineeringGameTests {
     }
     @GameTest(template = "test_empty")
     public static void inventoryCraftAndSelection(GameTestHelper helper) {
-        Setup s=setup(helper);Item[] items=EngineeringMenu.ingredients();
-        for(int i=0;i<6;i++)s.player.getInventory().setItem(i,new ItemStack(items[i],EngineeringMenu.COUNTS[i]));
+        Setup s=setup(helper);var parts=s.menu.selected().materials();
+        for(int i=0;i<parts.size();i++){var part=parts.get(i);s.player.getInventory().setItem(i,part.ingredient().getItems()[0].copyWithCount(part.count()));}
         helper.assertTrue(s.menu.ready()&&s.menu.clickMenuButton(s.player,0),"Craft uses inventory without staging");
         helper.assertTrue(!s.menu.clickMenuButton(s.player,0),"Repeated packet cannot duplicate output");
         helper.assertTrue(!s.menu.clickMenuButton(s.player,Integer.MAX_VALUE),"Invalid recipe selection rejected");

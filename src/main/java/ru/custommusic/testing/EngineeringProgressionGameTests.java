@@ -166,6 +166,19 @@ public final class EngineeringProgressionGameTests {
    h.assertTrue(peerView.gate(AMPLIFIER).status()==GateStatus.LOCKED&&!peerView.stages().stream().anyMatch(stage->stage.id().equals("custommusic:personal_sound")&&stage.completed())
         &&!peerView.toString().contains(a.getUUID().toString())&&!peerView.toString().contains(b.getUUID().toString()),
         "Even equal menu IDs/nonces on different players are scoped to only their own progress and omit raw player identities");
+   // The P2 amplifier contains no diaphragm. B must gain acoustics independently;
+   // their untouched amplifier parts remain staged while they build one real membrane batch.
+   h.assertTrue(!fact(ledger(h,b),FactKind.ITEM_DISCOVERED,"custommusic:membrane"),"Holding the amplifier kit does not invent a membrane discovery");
+   var membrane=select(h,b,mb,"custommusic:membrane");
+   for(var part:membrane.materials())h.assertTrue(b.getInventory().add(part.ingredient().getItems()[0].copyWithCount(part.count())),"Grant only the membrane raw materials");
+   int membranes=membrane.result().getCount();
+   h.assertTrue(mb.clickMenuButton(b,0)&&outputCount(b,"custommusic:membrane")==membranes
+        &&fact(ledger(h,b),FactKind.ITEM_CRAFTED,"custommusic:membrane"),"B actually crafts and receives the full membrane batch");
+   select(h,b,mb,AMPLIFIER);
+   h.assertTrue(peerAmp.consumption(mb.resources())!=null,"B's original amplifier kit is still intact");
+   deniedUnchanged(h,b,mb,pos,AMPLIFIER);
+   h.assertTrue(gate(b,AMPLIFIER)==GateStatus.LOCKED&&fact(ledger(h,b),FactKind.ITEM_DISCOVERED,"custommusic:membrane")
+        &&!ledger(h,b).completed().contains("custommusic:personal_sound"),"B's membrane alone does not grant earlier speaker research");
    ItemStack transferred=ItemStack.EMPTY;
    for(int i=0;i<36;i++)if(a.getInventory().getItem(i).is(item(SMALL))){transferred=a.getInventory().removeItem(i,1);break;}
    h.assertTrue(!transferred.isEmpty()&&outputCount(a,SMALL)==0&&b.getInventory().add(transferred)&&outputCount(b,SMALL)==1,"A genuinely transfers the crafted item from own inventory to B");
@@ -246,7 +259,9 @@ public final class EngineeringProgressionGameTests {
  public static void playerLedgerSurvivesActualNbtAndCloneWhileCorruptionIsPreserved(GameTestHelper h){
   mode(h,Mode.GATED,()->{
    var l=h.getLevel();var pos=table(h);var p=new Participant(l);var menu=open(h,p,pos);
-   fill(menu,select(h,p,menu,COIL));h.assertTrue(menu.clickMenuButton(p,0)&&outputCount(p,COIL)==1,"Eligible starter craft succeeds before persistence check");
+   var coil=select(h,p,menu,COIL);fill(menu,coil);int batch=coil.result().getCount();
+   h.assertTrue(menu.clickMenuButton(p,0)&&menu.parts.isEmpty()&&outputCount(p,COIL)==batch,"Eligible starter craft consumes exactly one kit and grants the entire batch before persistence");
+   deniedUnchanged(h,p,menu,pos,COIL);
    var original=ledger(h,p);h.assertTrue(fact(original,FactKind.ITEM_CRAFTED,COIL)&&original.completed().contains("custommusic:wirework"),"Actual starter craft establishes persisted wirework knowledge");
    var data=p.saveWithoutId(new CompoundTag());
    h.assertTrue(data.getCompound("NeoForgeData").contains(LEDGER_KEY,10),"Actual player serialization includes the server-owned progression compound");
@@ -308,11 +323,11 @@ public final class EngineeringProgressionGameTests {
  @GameTest(template="test_empty",batch="engineering_progression")
  public static void realFullInventoryOutputDropStillCreditsSuccessfulCraft(GameTestHelper h){
   mode(h,Mode.GATED,()->{
-   var l=h.getLevel();var pos=table(h);var p=new Participant(l);var menu=open(h,p,pos);fill(menu,select(h,p,menu,COIL));
+   var l=h.getLevel();var pos=table(h);var p=new Participant(l);var menu=open(h,p,pos);var coil=select(h,p,menu,COIL);fill(menu,coil);int batch=coil.result().getCount();
    for(int i=0;i<36;i++)p.getInventory().setItem(i,new ItemStack(Items.COBBLESTONE,64));
    long before=outputDrops(l,pos,COIL);
-   h.assertTrue(menu.clickMenuButton(p,0)&&menu.parts.isEmpty()&&outputCount(p,COIL)==0&&outputDrops(l,pos,COIL)==before+1,
-        "Actual successful engineering craft with full inventory grants exactly one dropped output");
+   h.assertTrue(menu.clickMenuButton(p,0)&&menu.parts.isEmpty()&&outputCount(p,COIL)==0&&outputDrops(l,pos,COIL)==before+batch,
+        "Actual successful engineering craft with full inventory drops exactly one full recipe batch");
    h.assertTrue(fact(ledger(h,p),FactKind.ITEM_CRAFTED,COIL),"Successful dropped output receives real craft evidence, without inventory insertion");
    deniedUnchanged(h,p,menu,pos,COIL);
   });

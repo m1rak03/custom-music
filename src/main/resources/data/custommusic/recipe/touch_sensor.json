@@ -12,19 +12,19 @@
       "ingredient": {
         "item": "custommusic:circuit"
       },
-      "count": 4
+      "count": 1
     },
     {
       "ingredient": {
         "item": "minecraft:quartz"
       },
-      "count": 8
+      "count": 2
     },
     {
       "ingredient": {
         "item": "minecraft:redstone"
       },
-      "count": 8
+      "count": 2
     }
   ],
   "result": {

@@ -12,17 +12,17 @@
       "ingredient": {
         "item": "minecraft:redstone"
       },
-      "count": 8
+      "count": 3
     },
     {
       "ingredient": {
-        "item": "minecraft:quartz"
+        "item": "minecraft:lapis_lazuli"
       },
-      "count": 4
+      "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:iron_ingot"
+        "item": "minecraft:iron_nugget"
       },
       "count": 2
     }

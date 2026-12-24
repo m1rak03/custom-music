@@ -3,22 +3,16 @@
   "category": "radio",
   "materials": [
     {
-      "count": 1,
       "ingredient": {
-        "item": "minecraft:echo_shard"
-      }
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 3
     },
     {
-      "count": 1,
       "ingredient": {
-        "item": "minecraft:lightning_rod"
-      }
-    },
-    {
-      "count": 1,
-      "ingredient": {
-        "item": "minecraft:blaze_rod"
-      }
+        "item": "minecraft:iron_nugget"
+      },
+      "count": 2
     }
   ],
   "result": {

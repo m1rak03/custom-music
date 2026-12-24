@@ -36,7 +36,19 @@ public class EngineeringRecipeGameTests {
         var copy=EngineeringRecipe.CODEC.codec().parse(ops,json).getOrThrow();
         h.assertTrue(copy.materials().size()==6&&copy.result().is(CustomMusic.RADIO_ITEM.get()),"Datapack codec round trip");
         var buffer=new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),h.getLevel().registryAccess());
-        try{var codec=new EngineeringRecipe.Serializer().streamCodec();codec.encode(buffer,copy);var decoded=codec.decode(buffer);h.assertTrue(decoded.category().equals("radio")&&decoded.materials().get(0).count()==4,"Client recipe synchronization round trip");}finally{buffer.release();}
+        try{
+            var codec=new EngineeringRecipe.Serializer().streamCodec();
+            codec.encode(buffer,copy);
+            var decoded=codec.decode(buffer);
+            h.assertTrue(decoded.category().equals("radio") && ItemStack.matches(copy.result(),decoded.result())
+                    && decoded.materials().stream().map(EngineeringRecipe.Part::count).toList().equals(List.of(2,2,1,1,1,1)),
+                    "Client receives the full P2 radio price and output");
+            for(int i=0;i<copy.materials().size();i++) {
+                var a=Arrays.stream(copy.materials().get(i).ingredient().getItems()).map(ItemStack::getItem).toList();
+                var b=Arrays.stream(decoded.materials().get(i).ingredient().getItems()).map(ItemStack::getItem).toList();
+                h.assertTrue(a.equals(b),"Network round trip preserves material identity and order: "+i);
+            }
+        }finally{buffer.release();}
         var bad=json.deepCopy().getAsJsonObject();bad.addProperty("category","invalid");h.assertTrue(EngineeringRecipe.CODEC.codec().parse(ops,bad).error().isPresent(),"Unknown categories rejected");h.succeed();
     }
 }

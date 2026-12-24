@@ -19,8 +19,13 @@ public class EngineeringMenu extends AbstractContainerMenu {
     private final Level menuLevel;
     public final List<RecipeHolder<EngineeringRecipe>> recipes;
     private final DataSlot selection=DataSlot.standalone();
-    // Legacy radio costs retained for compatibility with existing integrations/tests.
-    public static final int[] COUNTS={4,2,2,1,1,2};
+    /**
+     * @deprecated Fixed counts for the built-in radio, in {@link #ingredients()} order.
+     * This compatibility field does not track data packs; read the selected recipe's
+     * {@link EngineeringRecipe#materials()} for actual crafting costs.
+     */
+    @Deprecated
+    public static final int[] COUNTS={2,2,1,1,1,1};
     public static Item[] ingredients(){return new Item[]{CustomMusic.COIL.get(),CustomMusic.CIRCUIT.get(),CustomMusic.MEMBRANE.get(),CustomMusic.ANTENNA.get(),CustomMusic.CHASSIS.get(),CustomMusic.RECEIVER.get()};}
     public EngineeringMenu(int id,Inventory inv,BlockPos pos){
         super(CustomMusic.ENGINEERING_MENU.get(),id);this.inv=inv;this.pos=pos.immutable();this.menuLevel=inv.player.level();

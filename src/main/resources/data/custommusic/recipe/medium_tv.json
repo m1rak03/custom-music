@@ -3,34 +3,34 @@
   "category": "video",
   "materials": [
     {
-      "count": 1,
       "ingredient": {
         "item": "custommusic:chassis"
-      }
+      },
+      "count": 1
     },
     {
-      "count": 6,
+      "ingredient": {
+        "item": "custommusic:display_matrix"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:receiver"
+      },
+      "count": 1
+    },
+    {
       "ingredient": {
         "item": "custommusic:circuit"
-      }
+      },
+      "count": 1
     },
     {
-      "count": 7,
       "ingredient": {
         "item": "minecraft:glass_pane"
-      }
-    },
-    {
-      "count": 4,
-      "ingredient": {
-        "item": "minecraft:redstone"
-      }
-    },
-    {
-      "count": 4,
-      "ingredient": {
-        "item": "minecraft:quartz"
-      }
+      },
+      "count": 4
     }
   ],
   "result": {

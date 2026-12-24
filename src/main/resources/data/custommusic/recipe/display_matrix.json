@@ -6,25 +6,19 @@
       "ingredient": {
         "item": "minecraft:glass"
       },
-      "count": 16
+      "count": 6
     },
     {
       "ingredient": {
         "item": "minecraft:amethyst_shard"
       },
-      "count": 4
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:glowstone"
-      },
-      "count": 4
+      "count": 2
     },
     {
       "ingredient": {
         "item": "custommusic:optical_fiber"
       },
-      "count": 4
+      "count": 2
     },
     {
       "ingredient": {

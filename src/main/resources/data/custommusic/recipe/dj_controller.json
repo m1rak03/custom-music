@@ -12,13 +12,13 @@
       "ingredient": {
         "item": "custommusic:circuit"
       },
-      "count": 4
+      "count": 3
     },
     {
       "ingredient": {
-        "item": "custommusic:coil"
+        "item": "custommusic:receiver"
       },
-      "count": 2
+      "count": 1
     },
     {
       "ingredient": {
@@ -28,9 +28,9 @@
     },
     {
       "ingredient": {
-        "item": "minecraft:quartz"
+        "item": "custommusic:audio_cable"
       },
-      "count": 4
+      "count": 2
     }
   ],
   "result": {

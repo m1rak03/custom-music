@@ -2,37 +2,31 @@
   "materials": [
     {
       "ingredient": {
-        "item": "custommusic:circuit"
+        "item": "custommusic:chassis"
       },
-      "count": 6
+      "count": 1
     },
     {
       "ingredient": {
-        "item": "custommusic:chassis"
+        "item": "custommusic:memory_module"
       },
       "count": 2
     },
     {
       "ingredient": {
-        "item": "minecraft:glass"
+        "item": "custommusic:circuit"
       },
-      "count": 4
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:quartz"
-      },
-      "count": 8
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:redstone"
-      },
-      "count": 8
+      "count": 2
     },
     {
       "ingredient": {
         "item": "custommusic:coil"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
       },
       "count": 2
     }

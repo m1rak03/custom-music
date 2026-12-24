@@ -3,20 +3,20 @@
   "category": "audio",
   "materials": [
     {
-      "count": 8,
       "ingredient": {
         "item": "minecraft:copper_ingot"
-      }
+      },
+      "count": 3
     },
     {
-      "count": 1,
       "ingredient": {
         "item": "minecraft:string"
-      }
+      },
+      "count": 1
     }
   ],
   "result": {
-    "count": 1,
+    "count": 2,
     "id": "custommusic:coil"
   }
 }
