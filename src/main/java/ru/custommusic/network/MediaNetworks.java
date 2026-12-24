@@ -48,5 +48,13 @@ public final class MediaNetworks {
  private static void routeSpeaker(ServerLevel l,State s,SpeakerEntity speaker,CableGraph.Component<BlockPos> component,java.util.List<ComputerEntity> computers){var all=endpoints(l,component);var movies=all.stream().filter(e->e instanceof DisplayEntity||e instanceof WebDisplayEntity).toList();MultimediaEndpoint selected=component.overflow()?null:speaker.preferredMedia!=null?all.stream().filter(e->e.deviceId().equals(speaker.preferredMedia)).findFirst().orElse(null):movies.size()==1?movies.getFirst():movies.isEmpty()&&computers.size()==1?computers.getFirst():null;BlockPos next=selected==null?null:selected.devicePosition();UUID id=selected==null?null:selected.deviceId();String status=selected==null?(all.size()>1?"select_source":"no_source"):"connected";if(!Objects.equals(speaker.mediaComputer,next)||!Objects.equals(speaker.mediaComputerId,id)||!Objects.equals(speaker.mediaState,status)){speaker.mediaComputer=next;speaker.mediaComputerId=id;speaker.mediaState=status;speaker.sync();}}
  public static void cycleVideo(SpeakerEntity speaker,net.minecraft.world.entity.player.Player player){if(!(speaker.getLevel() instanceof ServerLevel l))return;flush(l);var component=state(l).graph.component(speaker.getBlockPos());var sources=endpoints(l,component).stream().filter(e->e instanceof ComputerEntity c?c.canView(player):e instanceof DisplayEntity d?d.canView(player):e instanceof WebDisplayEntity w&&w.access.permits(player,w.owner,DeviceAccess.Right.VIEW)).toList();int at=-1;for(int i=0;i<sources.size();i++)if(sources.get(i).deviceId().equals(speaker.preferredMedia))at=i;speaker.preferredMedia=sources.isEmpty()?null:sources.get((at+1)%sources.size()).deviceId();speaker.mediaPreferred=true;changed(l,speaker.getBlockPos());flush(l);speaker.sync();}
  public static java.util.List<BlockPos> connected(ServerLevel l,BlockPos pos){flush(l);var component=state(l).graph.component(pos);return component.overflow()?java.util.List.of():java.util.List.copyOf(component.nodes());}
+ /** Read-only view of the tick-maintained graph: no state creation, flush, cache traversal or chunk loads.
+  * A dirty or unloaded position is unavailable until the normal graph update completes. */
+ public static CableGraph.Kind diagnosticKind(ServerLevel l,BlockPos p){
+  var s=STATES.get(l);if(s==null||s.dirty.contains(p)||s.unloaded.contains(ChunkPos.asLong(p.getX()>>4,p.getZ()>>4)))return null;
+  var indexed=s.graph.kind(p);
+  if(indexed==null||!l.hasChunkAt(p))return null;
+  return indexed==nodeKind(l,p)?indexed:null;
+ }
  public static long traversals(ServerLevel l){return state(l).graph.traversals();}
 }

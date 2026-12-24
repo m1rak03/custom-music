@@ -105,6 +105,7 @@ public final class CustomMusic {
         TABS.register(bus); RECIPE_TYPES.register(bus); RECIPE_SERIALIZERS.register(bus); BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus);
         bus.addListener(WebWallNetwork::register);bus.addListener(Network::register);bus.addListener(ServerStorageNetwork::register);
         bus.addListener(SharedVideoNetwork::register);
+        bus.addListener(MediaNetworkMapNetwork::register);
         bus.addListener(RemoteBrowserNetwork::register);
         bus.addListener(DesktopRelayNetwork::register);
         bus.addListener(WirelessDiscoveryNetwork::register);

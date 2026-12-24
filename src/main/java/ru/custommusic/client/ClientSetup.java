@@ -28,6 +28,7 @@ public final class ClientSetup {
         SharedVideoNetwork.client=SharedVideoClient::receive;
         RemoteBrowserNetwork.client=RemoteBrowserClient::receive;
         MediaCatalogPayload.client=MediaLibraryScreen::receive;VideoQueuePayload.client=VideoQueueScreen::receive;
+        MediaNetworkMapNetwork.client=MediaNetworkMapScreen::receive;
         HeadphonesItem.open=()->net.minecraft.client.Minecraft.getInstance().setScreen(new HeadphonesScreen());
         GuideBookItem.open=()->net.minecraft.client.Minecraft.getInstance().setScreen(new GuideScreen());
     }
