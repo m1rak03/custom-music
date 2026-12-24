@@ -30,6 +30,7 @@ jobs:
         run: |
           git lfs fsck
           python -B -m unittest discover -s tools -p 'test_pack_browser.py' -v
+          python -B -m unittest discover -s tools -p 'test_mod_version.py' -v
           python -B tools/check_translations.py
       - name: Check recipe balance and asset recipe ownership
         shell: bash
@@ -39,6 +40,8 @@ jobs:
           python -B -m unittest discover -s tools -p 'test_art_recipe_ownership.py' -v
       - name: Build and run unit tests (no live stream probe)
         run: bash ./gradlew --no-daemon --console=plain -x downloadAssets -PpythonExe=python3 test build
+      - name: Verify built mod version and JAR name
+        run: python -B tools/check_mod_version.py
       - name: Dedicated server regression tests
         timeout-minutes: 25
         run: bash ./gradlew --no-daemon --console=plain -I gradle/dedicated-server-tests.init.gradle -x downloadAssets -PpythonExe=python3 -PclassAudit -PcustommusicRunDir="$RUNNER_TEMP/custommusic-gametest" runGameTestServer

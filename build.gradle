@@ -2,7 +2,10 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-version = '1.30.2'
+version = providers.gradleProperty('modVersion').get()
+if (!(version.toString() ==~ /[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)?/)) {
+    throw new GradleException("Invalid modVersion; expected a version such as 1.0.0 or 1.0.0-alpha.1")
+}
 group = 'ru.custommusic'
 base { archivesName = 'custommusic-1.21.1' }
 layout.buildDirectory = file(findProperty('custommusicBuildDir') ?: 'build')
