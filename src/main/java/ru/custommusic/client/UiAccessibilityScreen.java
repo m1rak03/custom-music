@@ -2,6 +2,8 @@ package ru.custommusic.client;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -10,12 +12,18 @@ import ru.custommusic.ClientUiConfig;
 
 /** Native settings preview: only Apply persists, no change to global Minecraft GUI or server settings. */
 final class UiAccessibilityScreen extends ScalableMenuScreen {
-    private static final int MIN_WIDTH=360,MIN_HEIGHT=270;
+    private static final int MIN_WIDTH=360,MIN_HEIGHT=300;
     private final UiScaleDraft draft=new UiScaleDraft(ClientUiConfig.scale());
     private final Runnable close;
     private final Map<String,Button> buttons=new LinkedHashMap<>();
     private boolean closed,failed;
-    UiAccessibilityScreen(Runnable close){super(tr("title"));this.close=close;}
+    private final Consumer<Screen> show;
+    UiAccessibilityScreen(Runnable close,Consumer<Screen> show){super(tr("title"));this.close=close;this.show=show;}
+    private void openBackups(){
+        if(closed||draft.dirty())return;
+        closed=true;
+        show.accept(new SettingsBackupScreen(()->show.accept(new UiAccessibilityScreen(close,show))));
+    }
     static Component tr(String key,Object...args){return Component.translatable("accessibility.custommusic."+key,args);}
     @Override protected void init(){rebuild(focusKey());}
     private String focusKey(){for(var b:buttons.entrySet())if(b.getValue()==getFocused())return b.getKey();return null;}
@@ -32,6 +40,9 @@ final class UiAccessibilityScreen extends ScalableMenuScreen {
         button("less",tr("less"),x,82,third,()->step(-1)).active=draft.requested()>UiScaleDraft.DEFAULT;
         button("reset",tr("reset"),x+third+4,82,third,()->{draft.reset();failed=false;rebuild("reset");});
         button("more",tr("more"),x+2*(third+4),82,w-2*(third+4),()->step(1)).active=draft.requested()<UiScaleDraft.MAX;
+        Button backups=button("backups",SettingsBackupScreen.tr("title"),x,viewHeight()-59,w,this::openBackups);
+        backups.active=!draft.dirty();
+        if(draft.dirty())backups.setTooltip(Tooltip.create(SettingsBackupScreen.tr("pending_scale")));
         button("apply",tr("apply"),x,viewHeight()-32,(w-4)/2,this::apply).active=ClientUiConfig.SPEC.isLoaded();
         button("cancel",Component.translatable("gui.cancel"),x+(w+4)/2,viewHeight()-32,(w-4)/2,this::onClose);
         Button restore=buttons.get(focus);

@@ -33,7 +33,7 @@ public final class ComputerBlock extends BaseEntityBlock {
   if(c.powered&&c.presenting&&(c.presentationApp==DesktopPresentation.MUSIC||c.presentationApp==DesktopPresentation.DEVICES)&&level.getGameTime()%20==0)c.refresh();
  }
 
- public void setPlacedBy(Level l,BlockPos p,BlockState s,LivingEntity actor,ItemStack stack){super.setPlacedBy(l,p,s,actor,stack);if(!l.isClientSide&&actor instanceof Player player&&l.getBlockEntity(p) instanceof ComputerEntity c){c.id=java.util.UUID.randomUUID();c.owner=player.getUUID();c.sync();}}
+ public void setPlacedBy(Level l,BlockPos p,BlockState s,LivingEntity actor,ItemStack stack){super.setPlacedBy(l,p,s,actor,stack);if(!l.isClientSide&&l.getBlockEntity(p) instanceof ComputerEntity c)c.resetPlacedIdentity(actor instanceof Player player?player.getUUID():null);}
  protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos p,Player actor,BlockHitResult hit){if(actor instanceof ServerPlayer sp&&l.getBlockEntity(p) instanceof ComputerEntity c)sp.openMenu(c,p);return InteractionResult.sidedSuccess(l.isClientSide);}
  protected void onPlace(BlockState s,Level l,BlockPos p,BlockState old,boolean moving){super.onPlace(s,l,p,old,moving);if(!s.is(old.getBlock())){ru.custommusic.network.AudioNetworks.changed(l,p);ru.custommusic.network.MediaNetworks.changed(l,p);}}
  protected void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){if(!s.is(next.getBlock())){ru.custommusic.network.AudioNetworks.changed(l,p);ru.custommusic.network.MediaNetworks.changed(l,p);}super.onRemove(s,l,p,next,moving);}

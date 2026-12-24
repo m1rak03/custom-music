@@ -25,7 +25,7 @@ public final class VirtualSwitchScreen extends Screen {
     private Component notice;
     private Operation queued;
     private int queuedHandle,page;
-    private boolean closed,invalidated;
+    private boolean closed,invalidated;private Mode selectedMode=Mode.PRIMARY;
     VirtualSwitchScreen(ComputerScreen desktop,ComputerMenu menu,ComputerEntity computer){
         super(tr("title"));this.desktop=desktop;this.menu=menu;this.computer=computer;device=computer.id;
     }
@@ -46,7 +46,7 @@ public final class VirtualSwitchScreen extends Screen {
         if(!current()){lose();return;}
         long now=SharedPlayback.now();
         if(!session.accept(scope(),r.pos(),r.device(),r.menuId(),r.nonce(),now)){if(session.timedOut(now))failed();return;}
-        if(!flow.accept(r.stage(),r.token(),now)){failed();return;}
+        if(!flow.accept(r.mode(),r.stage(),r.token(),now)){failed();return;}
         reply=r;page=0;
         notice=switch(r.stage()){case REJECTED->tr("rejected");case APPLIED->tr("applied");default->null;};
         rebuild();
@@ -59,14 +59,18 @@ public final class VirtualSwitchScreen extends Screen {
     private void lose(){if(invalidated||closed)return;invalidated=true;clear();notice=Component.translatable("topology.custommusic.context_lost");rebuild();}
     private void request(Operation op,int handle,Reply source){
         if(!current()){lose();return;}
-        if(queued!=null||!flow.can(op,SharedPlayback.now())||(op!=Operation.QUERY&&!live(source)))return;
+        if(queued!=null||!flow.can(op,SharedPlayback.now())||(!op.query()&&!live(source)))return;
         queued=op;queuedHandle=handle;notice=null;rebuild();sendQueued();
     }
-    private void refresh(){request(Operation.QUERY,0,null);}
+    private static Operation query(Mode mode){return switch(mode){case PRIMARY->Operation.QUERY;case BACKUP->Operation.QUERY_BACKUP;case CLEAR_BACKUP->Operation.QUERY_CLEAR_BACKUP;};}
+    private void refresh(){request(query(selectedMode),0,null);}
+    private void chooseMode(Mode mode){
+        if(current()&&queued==null&&!flow.waiting()&&flow.can(query(mode),SharedPlayback.now())){selectedMode=mode;refresh();}
+    }
     private void sendQueued(){
         if(queued==null||!current())return;long now=SharedPlayback.now();
         if(!THROTTLE.acquire(now))return;
-        var op=queued;int handle=queuedHandle;long token=op==Operation.QUERY?0:flow.token();queued=null;queuedHandle=0;
+        var op=queued;int handle=queuedHandle;long token=op.query()?0:flow.token();queued=null;queuedHandle=0;
         if(!flow.begin(op,now)){failed();return;}
         reply=null;page=0;var ticket=session.begin(now);
         try{VirtualSwitchNetwork.send(new Request(menu.pos,device,menu.containerId,ticket.nonce(),op,token,handle));}
@@ -79,7 +83,8 @@ public final class VirtualSwitchScreen extends Screen {
         if(node==null)return tr("unknown");
         var kind=Component.translatable("topology.custommusic.kind."+node.kind().name().toLowerCase(Locale.ROOT)).getString();
         var power=Component.translatable("topology.custommusic.status."+(node.powered()?"ready":"off")).getString();
-        return Component.literal(kind+"  ("+node.x()+", "+node.y()+", "+node.z()+") · "+power);
+        return Component.literal(kind+"  ("+node.x()+", "+node.y()+", "+node.z()+") · "+power+
+            (node.backupActive()?" · "+tr("backup_active").getString():node.backupConfigured()?" · "+tr("backup_set").getString():""));
     }
     @Override protected void init(){
         boolean first=session==null;if(first)session=new MediaNetworkMapViewState(scope());
@@ -93,18 +98,23 @@ public final class VirtualSwitchScreen extends Screen {
         if(layout==null)return;clearWidgets();
         int x=layout.x(),w=layout.content(),y=layout.footerY(),top=layout.panelsTop();
         Reply source=reply;boolean ready=live(source);boolean idle=current()&&queued==null&&!flow.waiting();
+        int modeWidth=(w-8)/3;
+        for(var mode:Mode.values()){
+            var key=switch(mode){case PRIMARY->"mode_primary";case BACKUP->"mode_backup";case CLEAR_BACKUP->"mode_clear";};
+            button(selectedMode==mode?Component.literal("● "+tr(key).getString()):tr(key),x+mode.ordinal()*(modeWidth+4),53,modeWidth,20,idle&&selectedMode!=mode,()->chooseMode(mode));
+        }
         if(ready&&(source.stage()==Stage.RECEIVER||source.stage()==Stage.SOURCE)){
             List<Node> nodes=listed();int max=MediaNetworkMapViewState.lastPage(nodes.size(),ROWS);
             page=Math.clamp(page,0,max);
             for(int i=0;i<ROWS&&page*ROWS+i<nodes.size();i++){
                 Node item=nodes.get(page*ROWS+i);
-                button(label(item),x+8,top+26+22*i,w-16,20,true,
+                button(label(item),x+8,top+42+22*i,w-16,20,true,
                     ()->request(source.stage()==Stage.RECEIVER?Operation.RECEIVER:Operation.PREVIEW,item.handle(),source));
             }
-            button(Component.literal("←"),x+8,top+208,40,20,page>0,()->{page--;rebuild();});
-            button(Component.literal("→"),x+w-48,top+208,40,20,page<max,()->{page++;rebuild();});
+            button(Component.literal("←"),x+8,top+224,40,20,page>0,()->{page--;rebuild();});
+            button(Component.literal("→"),x+w-48,top+224,40,20,page<max,()->{page++;rebuild();});
         }
-        if(ready&&source.stage()==Stage.PREVIEW)button(tr("confirm"),x+w-280,y,184,20,true,()->request(Operation.CONFIRM,0,source));
+        if(ready&&source.stage()==Stage.PREVIEW)button(tr(source.mode()==Mode.CLEAR_BACKUP?"confirm_clear":source.mode()==Mode.BACKUP?"confirm_backup":"confirm"),x+w-280,y,184,20,true,()->request(Operation.CONFIRM,0,source));
         button(tr("restart"),x,y,120,20,idle,this::refresh);
         button(Component.translatable("gui.back"),x+w-90,y,90,20,true,this::onClose);
     }
@@ -113,32 +123,32 @@ public final class VirtualSwitchScreen extends Screen {
         if(flow.expired(SharedPlayback.now())||session.timedOut(SharedPlayback.now())){failed();return;}
         if(queued!=null)sendQueued();
     }
-    private void card(GuiGraphics g,Component heading,Node item,int x,int y,int w,int border){
+    private void card(GuiGraphics g,Component heading,Component value,int x,int y,int w,int border){
         StudioUi.panel(g,x,y,w,53);g.fill(x+1,y+1,x+4,y+52,border);
         g.drawString(font,heading,x+10,y+8,StudioUi.MUTED,false);
-        g.drawWordWrap(font,label(item),x+10,y+24,w-20,StudioUi.INK);
+        g.drawWordWrap(font,value,x+10,y+24,w-20,StudioUi.INK);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         tick();StudioUi.background(g,width,height);g.pose().pushPose();g.pose().scale(layout.scale(),layout.scale(),1);
         mx=(int)(mx/layout.scale());my=(int)(my/layout.scale());
         int x=layout.x(),w=layout.content(),top=layout.panelsTop();
         g.drawString(font,title,x,10,StudioUi.INK,false);
-        g.drawWordWrap(font,tr("scope"),x,27,w,StudioUi.MUTED);
+        g.drawWordWrap(font,tr(selectedMode==Mode.BACKUP?"backup_scope":selectedMode==Mode.CLEAR_BACKUP?"clear_scope":"scope"),x,27,w,StudioUi.MUTED);
         StudioUi.panel(g,x,top,w,layout.footerY()-top-10);
         if(live(reply)){
             switch(reply.stage()){
                 case RECEIVER,SOURCE->{
                     g.drawString(font,tr(reply.stage()==Stage.RECEIVER?"receiver_prompt":"source_prompt"),x+8,top+9,StudioUi.INK,false);
-                    if(reply.stage()==Stage.SOURCE)g.drawWordWrap(font,label(node(reply.receiver())),x,50,w,StudioUi.INK);
+                    if(reply.stage()==Stage.SOURCE)g.drawString(font,font.plainSubstrByWidth(label(node(reply.receiver())).getString(),w-16),x+8,top+23,StudioUi.MUTED,false);
                     if(listed().isEmpty())g.drawWordWrap(font,tr("empty"),x+12,top+40,w-24,StudioUi.MUTED);
                     var pageText=Component.translatable("groups.custommusic.page",page+1,MediaNetworkMapViewState.lastPage(listed().size(),ROWS)+1);
-                    StudioUi.centered(g,font,pageText.getString(),x+w/2,top+215,StudioUi.MUTED);
+                    StudioUi.centered(g,font,pageText.getString(),x+w/2,top+231,StudioUi.MUTED);
                 }
                 case PREVIEW->{
                     g.drawString(font,tr("preview"),x+8,top+9,StudioUi.INK,false);
-                    card(g,tr("receiver"),node(reply.receiver()),x+8,top+26,w-16,StudioUi.COPPER);
-                    card(g,tr("previous"),node(reply.previous()),x+8,top+87,w-16,StudioUi.MUTED);
-                    card(g,tr("proposed"),node(reply.selected()),x+8,top+148,w-16,StudioUi.GREEN);
+                    card(g,tr("receiver"),label(node(reply.receiver())),x+8,top+26,w-16,StudioUi.COPPER);
+                    card(g,tr(reply.mode()==Mode.PRIMARY?"previous":"previous_backup"),label(node(reply.previous())),x+8,top+87,w-16,StudioUi.MUTED);
+                    card(g,tr(reply.mode()==Mode.PRIMARY?"proposed":"proposed_backup"),reply.mode()==Mode.CLEAR_BACKUP?tr("no_backup"):label(node(reply.selected())),x+8,top+148,w-16,StudioUi.GREEN);
                 }
                 default->{}
             }

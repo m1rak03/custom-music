@@ -76,6 +76,8 @@ public final class CustomMusic {
     public static net.minecraft.world.level.block.Block[] audioBlocks(){var list=new java.util.ArrayList<net.minecraft.world.level.block.Block>();list.add(SMALL_SPEAKER.get());for(var b:EQUIPMENT.values())list.add(b.get());return list.toArray(net.minecraft.world.level.block.Block[]::new);}    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<SpeakerEntity>> SPEAKER_ENTITY=ENTITIES.register("speaker",()->BlockEntityType.Builder.of(SpeakerEntity::new,audioBlocks()).build(null));
     public static final DeferredHolder<MenuType<?>,MenuType<SpeakerMenu>> SPEAKER_MENU=MENUS.register("speaker",()->IMenuTypeExtension.create((id,inv,data)->new SpeakerMenu(id,inv,data.readBlockPos())));
     public static final DeferredItem<HeadphonesItem> HEADPHONES=ITEMS.register("headphones",HeadphonesItem::new);
+    public static final DeferredItem<PocketRemoteItem> POCKET_REMOTE=ITEMS.register("pocket_remote",PocketRemoteItem::new);
+    public static final DeferredHolder<MenuType<?>,MenuType<PocketRemoteMenu>> POCKET_REMOTE_MENU=MENUS.register("pocket_remote",()->IMenuTypeExtension.create((id,inv,data)->new PocketRemoteMenu(id,inv,data.readEnum(net.minecraft.world.InteractionHand.class))));
     public static final DeferredItem<GuideBookItem> GUIDE_BOOK=ITEMS.register("guide_book",GuideBookItem::new);
     public static final DeferredItem<Item> DISC = ITEMS.registerSimpleItem("disc", new Item.Properties().stacksTo(1));
     public static final DeferredBlock<MusicBlock> RADIO = BLOCKS.register("radio", () -> new MusicBlock(false, BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL)));
@@ -100,6 +102,7 @@ public final class CustomMusic {
     public CustomMusic(IEventBus bus,net.neoforged.fml.ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,MediaLimitsConfig.SPEC,"custommusic-media-client.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,ClientUiConfig.SPEC,"custommusic-ui-client.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,LocalZoneConfig.SPEC,"custommusic-listening-zone-client.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON,MediaTransportConfig.SPEC,"custommusic-screen-stream.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,ru.custommusic.network.AudioNetworkConfig.SPEC,"custommusic-audio-network.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,ProgressionConfig.SPEC,"custommusic-progression.toml");
@@ -111,6 +114,7 @@ public final class CustomMusic {
         bus.addListener(ServerStatusNetwork::register);
         bus.addListener(NamedOutputGroupNetwork::register);
         bus.addListener(VirtualSwitchNetwork::register);
+        bus.addListener(NetworkTemplateNetwork::register);
         bus.addListener(ProgressionNetwork::register);
         bus.addListener(RemoteBrowserNetwork::register);
         bus.addListener(DesktopRelayNetwork::register);
@@ -118,5 +122,7 @@ public final class CustomMusic {
         bus.addListener(MediaPublicationNetwork::register);
         bus.addListener(PublishedLibraryNetwork::register);
         bus.addListener(PublicationSpaceNetwork::register);
+        bus.addListener(UnifiedMediaSearchNetwork::register);
+        bus.addListener(SharedCollectionNetwork::register);
     }
 }

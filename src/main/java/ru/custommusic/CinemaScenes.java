@@ -40,9 +40,14 @@ final class CinemaScenes {
   return b instanceof SpeakerEntity||b instanceof ServerStorageEntity?k:null;
  }
  /** Bounded read-only current visibility; never drives a chunk load or graph rebuild. */
- static Set<BlockPos> connected(ServerPlayer p,CinemaControllerEntity c){
-  var origin=c.getBlockPos();var kinds=new HashMap<BlockPos,CableGraph.Kind>();
-  var result=MediaTopologyQuery.collect(origin,at->{var k=visible(p,origin,at);if(k!=null)kinds.put(at,k);return k;},at->{var ns=new ArrayList<BlockPos>(6);for(var dir:Direction.values())ns.add(at.relative(dir));return ns;},Comparator.comparingLong(BlockPos::asLong),96,256);
+ static Set<BlockPos> connected(ServerPlayer p,CinemaControllerEntity c){return collect(c.getBlockPos(),at->visible(p,c.getBlockPos(),at));}
+ static Set<BlockPos> physicalConnected(CinemaControllerEntity c){
+  if(!(c.getLevel() instanceof ServerLevel l))return Set.of();var origin=c.getBlockPos();
+  return collect(origin,at->{if(Math.abs((long)at.getX()-origin.getX())>16||Math.abs((long)at.getY()-origin.getY())>16||Math.abs((long)at.getZ()-origin.getZ())>16)return null;return MediaNetworks.diagnosticKind(l,at);});
+ }
+ private static Set<BlockPos> collect(BlockPos origin,java.util.function.Function<BlockPos,CableGraph.Kind> reader){
+  var kinds=new HashMap<BlockPos,CableGraph.Kind>();
+  var result=MediaTopologyQuery.collect(origin,at->{var k=reader.apply(at);if(k!=null)kinds.put(at,k);return k;},at->{var ns=new ArrayList<BlockPos>(6);for(var dir:Direction.values())ns.add(at.relative(dir));return ns;},Comparator.comparingLong(BlockPos::asLong),96,256);
   long cables=result.nodes().stream().filter(at->kinds.get(at)==CableGraph.Kind.CABLE).count();
   if(result.truncated()||cables>AudioNetworkConfig.CABLES.get()||result.nodes().size()-cables>AudioNetworkConfig.DEVICES.get())return Set.of();
   return Set.copyOf(result.nodes());
@@ -67,7 +72,7 @@ final class CinemaScenes {
  }
  static void apply(CinemaControllerEntity c,Binding b,CinemaSceneBank.Scene s){
   // This only stages configuration: no play, queue, network media, power toggle or speaker command.
-  var d=b.screen();var pc=b.source();d.brightness=s.brightness();d.aspect=s.aspect();
+  CinemaMirrors.disable(c);var d=b.screen();var pc=b.source();d.brightness=s.brightness();d.aspect=s.aspect();
   if(!pc.id.equals(d.preferredComputer)){d.preferredComputer=pc.id;if(!pc.id.equals(d.computerId)||!"connected".equals(d.route))MediaNetworks.changed(c.getLevel(),d.getBlockPos());}
   c.target=d.getBlockPos();c.targetId=d.id;c.setIdleLevel(s.idle());c.showLight=s.show();c.applyLight();c.sync();d.sync();
  }

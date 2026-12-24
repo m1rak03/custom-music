@@ -20,7 +20,7 @@ final class CinemaProgram {
   this.origin=origin;this.display=display;this.displayId=displayId;this.source=source;this.sourceId=sourceId;this.due=due;this.ready=ready;
  }
  static CinemaProgram arm(CinemaControllerEntity c,ServerPlayer p,int slot){
-  var l=p.serverLevel();if(c.program!=null||c.running||c.lightBusy()||!manage(c,p,null))return null;
+  var l=p.serverLevel();if(c.program!=null||c.mirrorCount()!=0||c.running||c.lightBusy()||!manage(c,p,null))return null;
   var s=CinemaScenes.capture(p,c,CinemaScenes.connected(p,c));var due=CinemaShowClock.next(l.getDayTime(),slot);
   if(s==null||due<0)return null;
   var result=new CinemaProgram(p.getUUID(),UUID.randomUUID(),c.id,s.dimension(),c.getBlockPos(),BlockPos.of(s.screen()),s.screenId(),BlockPos.of(s.source()),s.sourceId(),due,false);

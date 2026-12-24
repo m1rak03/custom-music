@@ -821,6 +821,14 @@
       ]
     },
     {
+      "resultId": "custommusic:pocket_remote",
+      "tier": 2,
+      "requires": [
+        "custommusic:radio_parts",
+        "custommusic:electronics"
+      ]
+    },
+    {
       "resultId": "custommusic:radio",
       "tier": 2,
       "requires": [

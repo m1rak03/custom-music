@@ -37,6 +37,10 @@ public final class BrowserScreen extends Screen {
     private static final Map<Object,java.lang.ref.WeakReference<BrowserScreen>> OWNERS = Collections.synchronizedMap(new WeakHashMap<>());
     private boolean browserFocused, disposed, missing;
     private int ticks;
+    private boolean idleUi;
+    private final DesktopPerformancePolicy.AddressPoll addressPoll=new DesktopPerformancePolicy.AddressPoll();
+    void setIdleUi(boolean idle){idleUi=idle;}
+    long skippedAddressPolls(){return addressPoll.skipped();}
     private String failure = "", notice = ru.custommusic.Texts.tr("legacy.custommusic.m018");
 
     /** initialUrl may be a trusted data: fixture in a development test; address-bar navigation is HTTP/HTTPS only. */
@@ -138,6 +142,7 @@ public final class BrowserScreen extends Screen {
     public BrowserProfile profile(){return profile;}
     /** Hiding a desktop window must never destroy its Chromium context, tabs or login state. */
     public void setBrowserVisible(boolean value){
+        if(value)idleUi=false;
         // Even an already-hidden CEF surface can regain focus after a native callback.
         // Always revoke input focus, not only on the visibility transition.
         if(!value&&(visible||browserFocused))focusBrowser(false);
@@ -197,7 +202,12 @@ public final class BrowserScreen extends Screen {
         if (++ticks % 20 == 0 && browser == null) tryCreate();
         if (browser != null && failure.isEmpty()) {
             if(ticks%20==0){applyMediaVolume();installPopupLinks();}
-            if (!address.isFocused() && ticks % 10 == 0) {
+            // UI bookkeeping only: the existing native volume, popup, profile,
+            // capture and playback schedules above/below are untouched.
+            boolean saving=ru.custommusic.MediaLimitsConfig.fpsSaving();
+            boolean captured=saving&&idleUi&&!presentation&&DesktopLocalCapture.owns(this);
+            boolean quiet=DesktopPerformancePolicy.quiet(saving,idleUi,presentation,captured);
+            if(addressPoll.decide(ticks,address!=null&&!address.isFocused(),quiet)==DesktopPerformancePolicy.Poll.DRAW){
                 rememberUrl();syncAddress();
             }
         }

@@ -51,6 +51,7 @@ public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> 
  private net.minecraft.client.multiplayer.ClientLevel recentLevel;
  private net.minecraft.client.multiplayer.ClientPacketListener recentConnection;
  private int taskbarPage;
+ private int lastContentDrawn,lastContentSkipped;
  private record Hit(DesktopWindow window,int x,int y,int width,int height,Runnable action){boolean contains(double px,double py){return px>=x&&px<x+width&&py>=y&&py<y+height;}}
  private static final class DesktopWindow {
   final App app;int x,y,w,h;boolean minimized,recentPending;BrowserScreen browser;
@@ -286,7 +287,9 @@ public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> 
   int x=w.x+10,y=w.y+27,usable=w.w-20;
   button(g,w,x,y,Math.min(120,usable/2),Component.translatable("files.custommusic.back_files").getString(),()->publishedView=false);
   button(g,w,x+usable/2+2,y,usable/2-2,Component.translatable("space.custommusic.title").getString(),()->{var c=menu.computer();if(c!=null&&c.powered&&c.allowed(minecraft.player))showOverlay(new PublicationSpaceScreen(this,menu,c));});
-  g.drawString(font,Component.translatable("files.custommusic.my_publications",publishedTotal),x,y+23,DesktopUi.ACCENT,false);
+  int searchW=Math.min(135,usable/2);
+  g.drawString(font,font.plainSubstrByWidth(Component.translatable("files.custommusic.my_publications",publishedTotal).getString(),usable-searchW-4),x,y+23,DesktopUi.ACCENT,false);
+  button(g,w,x+usable-searchW,y+19,searchW,Component.translatable("mediasearch.custommusic.title").getString(),()->{var c=menu.computer();if(c!=null&&c.powered&&c.allowed(minecraft.player))showOverlay(new MediaSearchScreen(this,menu,c));});
   int rows=Math.max(1,Math.min(6,(w.h-166)/18));int listY=y+38;
   for(int i=0;i<rows&&i<publishedItems.size();i++){
    var item=publishedItems.get(i);int line=listY+i*18;
@@ -400,11 +403,16 @@ public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> 
    windows.remove(w);
   }
  }
- @Override protected void containerTick(){super.containerTick();if(uploadConnection!=null&&!publicationOrigin())cancelPublication();if(uploadFile!=null&&System.nanoTime()-uploadRequestedAt>15_000_000_000L){UploadNotices.record(UploadNoticeState.Outcome.UNCONFIRMED);cancelPublication();fileStatus=Component.translatable("files.custommusic.publish_timeout").getString();}var c=menu.computer();ensureRecent(c);if(c==null){closeAll();return;}if(overlay!=null)overlay.tick();if(!c.storageSource.isEmpty())for(var w:List.copyOf(windows))if((w.app==App.VIDEO||w.app==App.MUSIC)&&w.browser!=null&&!VideoSessions.managed(w.browser)){if(w.browser!=null)VideoSessions.detach(w.browser);w.browser=null;windows.remove(w);layoutDirty=true;}ensureDesktopProfile(c);if(!c.powered&&wasPowered)closeAll();wasPowered=c.powered;if(pendingCast&&c.presenting){pendingCast=false;DesktopLocalCapture.toggleBroadcast(c);}var active=top();if(active!=null&&active.app==App.BROWSER&&!VideoSessions.autoVideo(c.id))DesktopLocalCapture.source(c,active.browser);sendLayout();for(var w:List.copyOf(windows))if(w.browser!=null&&w.app!=App.VIDEO&&w.app!=App.MUSIC){w.browser.setBrowserVisible(!w.minimized&&top()==w);w.browser.tick();}if(overlay==null&&active!=null&&active.recentPending&&active.browser!=null&&active.browser.hasBrowser())rememberWindow(active);}
+ @Override protected void containerTick(){super.containerTick();if(uploadConnection!=null&&!publicationOrigin())cancelPublication();if(uploadFile!=null&&System.nanoTime()-uploadRequestedAt>15_000_000_000L){UploadNotices.record(UploadNoticeState.Outcome.UNCONFIRMED);cancelPublication();fileStatus=Component.translatable("files.custommusic.publish_timeout").getString();}var c=menu.computer();ensureRecent(c);if(c==null){closeAll();return;}if(overlay!=null)overlay.tick();if(!c.storageSource.isEmpty())for(var w:List.copyOf(windows))if((w.app==App.VIDEO||w.app==App.MUSIC)&&w.browser!=null&&!VideoSessions.managed(w.browser)){if(w.browser!=null)VideoSessions.detach(w.browser);w.browser=null;windows.remove(w);layoutDirty=true;}ensureDesktopProfile(c);if(!c.powered&&wasPowered)closeAll();wasPowered=c.powered;if(pendingCast&&c.presenting){pendingCast=false;DesktopLocalCapture.toggleBroadcast(c);}var active=top();if(active!=null&&active.app==App.BROWSER&&!VideoSessions.autoVideo(c.id))DesktopLocalCapture.source(c,active.browser);sendLayout();var layers=List.copyOf(windows);boolean saving=MediaLimitsConfig.fpsSaving();var bounds=saving?layerBounds(layers):List.<DesktopPerformancePolicy.Bounds>of();for(int i=0;i<layers.size();i++){var w=layers.get(i);if(w.browser!=null&&w.app!=App.VIDEO&&w.app!=App.MUSIC){w.browser.setBrowserVisible(!w.minimized&&top()==w);w.browser.setIdleUi(saving&&(overlay!=null||w.minimized||DesktopPerformancePolicy.covered(bounds,i,true)));w.browser.tick();}}if(overlay==null&&active!=null&&active.recentPending&&active.browser!=null&&active.browser.hasBrowser())rememberWindow(active);}
+ private static List<DesktopPerformancePolicy.Bounds> layerBounds(List<DesktopWindow> layers){return layers.stream().map(w->new DesktopPerformancePolicy.Bounds(w.x,w.y,w.w,w.h,w.minimized)).toList();}
+ private DesktopPerformancePolicy.Stats performanceStats(){
+  long skipped=0;for(var w:windows)if(w.browser!=null){long n=w.browser.skippedAddressPolls();skipped=Long.MAX_VALUE-skipped<n?Long.MAX_VALUE:skipped+n;}
+  return new DesktopPerformancePolicy.Stats(lastContentDrawn,lastContentSkipped,skipped);
+ }
  private void button(GuiGraphics g,DesktopWindow w,int x,int y,int width,String label,Runnable action){DesktopUi.box(g,x,y,width,18,0xff3a5267);g.drawString(font,font.plainSubstrByWidth(label,width-8),x+4,y+5,0xfff2f6fa,false);hits.add(new Hit(w,x,y,width,18,action));}
  @Override public void render(GuiGraphics g,int mx,int my,float partial){
-  var c=menu.computer();ensureRecent(c);if(overlay!=null){overlay.render(g,mx,my,partial);return;}hits.clear();int theme=c==null?0:c.theme;var palette=appearance==null?DesktopAppearance.defaultPalette(theme):appearance.palette(theme);g.fill(0,0,width,height,palette.background());for(int y=height/2;y<height-24;y+=4){int shift=(y-height/2)/2;g.fill(width/2-shift,y,width,y+4,palette.stripes());}g.fill(0,0,width,29,palette.bar());g.drawString(font,font.plainSubstrByWidth(title.getString(),Math.max(30,width-224)),8,8,0xffe9eff6,false);
-  if(c!=null&&c.powered){button(g,null,Math.max(5,width-214),3,126,Component.translatable(DesktopRelayClient.isPublishing(c.id)&&!VideoSessions.autoVideo(c.id)?"cast.custommusic.stop":"cast.custommusic.start").getString(),()->command(27));button(g,null,width-84,3,80,Component.translatable("cast.custommusic.expand").getString(),this::expandBrowser);if(DesktopRelayClient.isPublishing(c.id))g.drawString(font,Component.literal(font.plainSubstrByWidth(DesktopRelayClient.details().getString(),width-12)),6,24,0xffe9c88c,false);drawShortcuts(g,mx,my);int layer=0;for(var w:List.copyOf(windows))if(!w.minimized){g.flush();g.pose().pushPose();g.pose().translate(0,0,layer+=400);renderWindow(g,w,mx,my,partial);g.flush();g.pose().popPose();}
+  var c=menu.computer();ensureRecent(c);if(overlay!=null){overlay.render(g,mx,my,partial);return;}hits.clear();lastContentDrawn=lastContentSkipped=0;int theme=c==null?0:c.theme;var palette=appearance==null?DesktopAppearance.defaultPalette(theme):appearance.palette(theme);g.fill(0,0,width,height,palette.background());for(int y=height/2;y<height-24;y+=4){int shift=(y-height/2)/2;g.fill(width/2-shift,y,width,y+4,palette.stripes());}g.fill(0,0,width,29,palette.bar());g.drawString(font,font.plainSubstrByWidth(title.getString(),Math.max(30,width-224)),8,8,0xffe9eff6,false);
+  if(c!=null&&c.powered){button(g,null,Math.max(5,width-214),3,126,Component.translatable(DesktopRelayClient.isPublishing(c.id)&&!VideoSessions.autoVideo(c.id)?"cast.custommusic.stop":"cast.custommusic.start").getString(),()->command(27));button(g,null,width-84,3,80,Component.translatable("cast.custommusic.expand").getString(),this::expandBrowser);if(DesktopRelayClient.isPublishing(c.id))g.drawString(font,Component.literal(font.plainSubstrByWidth(DesktopRelayClient.details().getString(),width-12)),6,24,0xffe9c88c,false);drawShortcuts(g,mx,my);int layer=0;var layers=List.copyOf(windows);boolean saving=MediaLimitsConfig.fpsSaving();var bounds=saving?layerBounds(layers):List.<DesktopPerformancePolicy.Bounds>of();for(int i=0;i<layers.size();i++){var w=layers.get(i);if(w.minimized)continue;boolean skip=DesktopPerformancePolicy.covered(bounds,i,saving);g.flush();g.pose().pushPose();g.pose().translate(0,0,layer+=400);renderWindow(g,w,mx,my,partial,skip);g.flush();g.pose().popPose();if(skip)lastContentSkipped++;else lastContentDrawn++;}
   }else{g.drawCenteredString(font,tr("off"),width/2,height/2-10,0xffe9eff6);}
   g.fill(0,height-25,width,height,palette.bar());
   button(g,null,5,height-22,65,tr(c!=null&&c.powered?"shutdown":"power").getString(),()->command(0));
@@ -524,8 +532,29 @@ public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> 
  boolean isVirtualSwitchActive(VirtualSwitchScreen panel){return overlay==panel;}
  void virtualSwitchReply(VirtualSwitchNetwork.Reply data){if(overlay instanceof VirtualSwitchScreen panel)panel.accept(data);}
  void closeVirtualSwitch(VirtualSwitchScreen panel){if(overlay==panel){panel.removed();overlay=null;openNetworkMap();}}
+ void openNetworkTemplates(NamedOutputGroupScreen groups){var c=menu.computer();if(overlay==groups&&c!=null&&c.powered&&minecraft.player!=null&&menu.stillValid(minecraft.player)&&c.canView(minecraft.player)&&c.allowed(minecraft.player)&&c.canSettings(minecraft.player)){groups.removed();showOverlay(new NetworkTemplateScreen(this,menu,c));}}
+ boolean isNetworkTemplatesActive(NetworkTemplateScreen templates){return overlay==templates;}
+ void networkTemplateReply(NetworkTemplateNetwork.Snapshot data){if(overlay instanceof NetworkTemplateScreen templates)templates.accept(data);}
+ void closeNetworkTemplates(NetworkTemplateScreen templates){if(overlay==templates){templates.removed();overlay=null;var c=menu.computer();if(c!=null&&c.powered&&minecraft.player!=null&&menu.stillValid(minecraft.player)&&c.allowed(minecraft.player))showOverlay(new NamedOutputGroupScreen(this,menu,c));}}
 
 
+ boolean mediaSearchOpen(MediaSearchScreen s){return overlay==s;}
+ void closeMediaSearch(MediaSearchScreen s){if(overlay==s)overlay=null;}
+ void mediaSearchReply(UnifiedMediaSearchNetwork.Result r){if(overlay instanceof MediaSearchScreen s)s.accept(r);else if(overlay instanceof VideoBookmarkPanel panel)panel.accept(r);}
+ boolean privateMediaOpen(PrivateMediaOverlay screen){return overlay==screen;}
+ void openSharedCollections(MediaSearchScreen from,String name,List<UnifiedMediaSearch.Ref> refs,UnifiedMediaSearch.Ref selected){
+  var c=menu.computer();if(overlay!=from||c==null||!c.powered||!menu.stillValid(minecraft.player)||!c.allowed(minecraft.player))return;
+  from.onClose();showOverlay(new SharedCollectionPanel(this,menu,c,name,refs,selected));
+ }
+ void openVideoBookmarks(MediaSearchScreen from,UnifiedMediaSearch.Ref video){
+  var c=menu.computer();if(overlay!=from||c==null||!c.powered||!menu.stillValid(minecraft.player)||!c.allowed(minecraft.player))return;
+  from.onClose();showOverlay(new VideoBookmarkPanel(this,menu,c,video));
+ }
+ void closePrivateMedia(PrivateMediaOverlay panel,boolean back){
+  if(overlay!=panel)return;overlay=null;var c=menu.computer();
+  if(back&&c!=null&&c.powered&&minecraft.player!=null&&menu.stillValid(minecraft.player)&&c.allowed(minecraft.player))showOverlay(new MediaSearchScreen(this,menu,c));
+ }
+ void sharedCollectionReply(SharedCollectionNetwork.Result r){if(overlay instanceof SharedCollectionPanel panel)panel.accept(r);}
  boolean spaceOpen(PublicationSpaceScreen s){return overlay==s;}
  void closeSpace(PublicationSpaceScreen s){if(overlay==s)overlay=null;}
  void spaceReply(PublicationSpaceNetwork.Result r){if(overlay instanceof PublicationSpaceScreen s)s.accept(r);}
@@ -533,7 +562,7 @@ public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> 
  private void customize(){
   var c=menu.computer();if(!personalContext(c))return;
   ensureDesktopProfile(c);ensureRecent(c);
-  if(desktop!=null)showOverlay(new DesktopShortcutScreen(desktop,this::openDesktopAppearance,()->overlay=null));
+  if(desktop!=null)showOverlay(new DesktopShortcutScreen(desktop,this::openDesktopAppearance,()->overlay=null,this::performanceStats));
  }
  private void openDesktopAppearance(){
   var c=menu.computer();ensureRecent(c);
@@ -543,14 +572,17 @@ public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> 
   }));
  }
  private void openGuide(){var guide=new GuideScreen(()->overlay=null);showOverlay(guide);guide.openComputer();rememberRecent(RecentApplications.App.GUIDE);}
- private void openAccessibility(){showOverlay(new UiAccessibilityScreen(()->overlay=null));}
+ private void openAccessibility(){showOverlay(new UiAccessibilityScreen(()->overlay=null,this::showOverlay));}
  private void runShortcut(DesktopProfile.Shortcut row){if(row.app().equals("WEB"))launchBrowser(row.url());else if(row.app().equals("GUIDE"))openGuide();else try{launch(App.valueOf(row.app()));}catch(IllegalArgumentException ignored){}}
  private void drawShortcuts(GuiGraphics g,int mx,int my){if(desktop==null)return;int cols=Math.max(1,width/78),rows=Math.max(1,(height-75)/64),per=cols*rows;var list=desktop.rows();desktopPage=Math.clamp(desktopPage,0,Math.max(0,(list.size()-1)/per));for(int n=0;n<per&&desktopPage*per+n<list.size();n++){var row=list.get(desktopPage*per+n);int x=8+(n/rows)*78,y=39+(n%rows)*64;boolean hover=mx>=x&&mx<x+70&&my>=y&&my<y+59;if(hover)DesktopUi.box(g,x,y,70,59,0x403da7ba);DesktopUi.box(g,x+17,y+2,36,34,0xffedf1f5);g.renderItem(row.stack(),x+27,y+11);String label=font.plainSubstrByWidth(row.label(),68);g.drawString(font,label,x+(70-font.width(label))/2,y+42,0xffeff5fa,true);hits.add(new Hit(null,x,y,70,59,()->runShortcut(row)));}if(list.size()>per){button(g,null,width-66,height-47,28,"←",()->desktopPage=Math.max(0,desktopPage-1));button(g,null,width-34,height-47,28,"→",()->desktopPage++);}}
  public void returnBrowser(App app,BrowserScreen browser){var c=menu.computer();if(c!=null)BrowserSessionCache.take(c.id);var w=new DesktopWindow(app,8,30,width-16,height-58);clamp(w);windows.add(w);w.browser=browser;browser.rebindClose(()->close(w));browser.init(minecraft,w.w-8,w.h-26);browser.setBrowserVisible(true);selectPresentation(app);}
 
  private void expandBrowser(){var w=top();if(w==null||w.browser==null){launch(App.BROWSER);w=top();}if(w==null||w.browser==null)return;var browser=w.browser;var app=w.app;var c=menu.computer();browser.rebindClose(null);minecraft.setScreen(new ExpandedBrowserScreen(this,app,browser));}
- private void renderWindow(GuiGraphics g,DesktopWindow w,int mx,int my,float partial){
+ private void renderWindow(GuiGraphics g,DesktopWindow w,int mx,int my,float partial,boolean skipContent){
   DesktopUi.panel(g,w.x,w.y,w.w,w.h,DesktopUi.SURFACE);g.fill(w.x+2,w.y+2,w.x+w.w-2,w.y+22,0xffdce4ed);g.drawString(font,Component.literal(shortcutFor(w.app).label()),w.x+9,w.y+7,DesktopUi.INK,false);g.drawString(font,"_",w.x+w.w-31,w.y+5,DesktopUi.ACCENT,false);g.drawString(font,"×",w.x+w.w-15,w.y+5,StudioUi.RED,false);g.fill(w.x+w.w-7,w.y+w.h-7,w.x+w.w-3,w.y+w.h-3,DesktopUi.ACCENT);
+  // Preserve chrome, rounded corners and shadow. Only the entirely covered
+  // scissored interior is omitted; partially visible views still draw normally.
+  if(skipContent)return;
   int x=w.x+10,y=w.y+28,usable=w.w-20;
   g.enableScissor(w.x+4,w.y+22,w.x+w.w-4,w.y+w.h-4);
   if(w.browser!=null){g.pose().pushPose();g.pose().translate(w.x+4,w.y+22,0);w.browser.render(g,mx-w.x-4,my-w.y-22,partial);g.pose().popPose();}
@@ -590,5 +622,5 @@ public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> 
  @Override public boolean keyReleased(int key,int scan,int mods){if(overlay!=null)return overlay.keyReleased(key,scan,mods);var w=top();return w!=null&&w.browser!=null&&w.browser.keyReleased(key,scan,mods);}
  @Override public boolean charTyped(char c,int mods){if(overlay!=null)return overlay.charTyped(c,mods);var w=top();if(w!=null&&w.browser!=null)return w.browser.charTyped(c,mods);return w!=null&&((w.app==App.FILES&&!publishedView&&(fileName.isFocused()?fileName.charTyped(c,mods):fileUrl.isFocused()&&fileUrl.charTyped(c,mods)))||(w.app==App.SETTINGS&&home.charTyped(c,mods)));}
  @Override public boolean isPauseScreen(){return false;}
- @Override public void removed(){if(overlay instanceof ServerStatusScreen status)closeServerStatus(status);else if(overlay instanceof MediaNetworkMapScreen map)closeNetworkMap(map);else if(overlay instanceof NamedOutputGroupScreen groups){groups.removed();overlay=null;}else if(overlay instanceof SetupLessonScreen lesson)closeSetupLesson(lesson);else if(overlay instanceof VirtualSwitchScreen panel){panel.removed();overlay=null;}if(uploadFile!=null)cancelPublication();else publicationUiAttached=false;MouseCaptureGuard.arm();sendLayout(true);DesktopLocalCapture.screenClosed();detachWindows();super.removed();}
+ @Override public void removed(){if(overlay instanceof ServerStatusScreen status)closeServerStatus(status);else if(overlay instanceof MediaNetworkMapScreen map)closeNetworkMap(map);else if(overlay instanceof NamedOutputGroupScreen groups){groups.removed();overlay=null;}else if(overlay instanceof SetupLessonScreen lesson)closeSetupLesson(lesson);else if(overlay instanceof VirtualSwitchScreen panel){panel.removed();overlay=null;}else if(overlay instanceof MediaSearchScreen search)search.onClose();else if(overlay instanceof PrivateMediaOverlay panel){panel.removed();overlay=null;}else if(overlay instanceof NetworkTemplateScreen templates){templates.removed();overlay=null;}if(uploadFile!=null)cancelPublication();else publicationUiAttached=false;MouseCaptureGuard.arm();sendLayout(true);DesktopLocalCapture.screenClosed();detachWindows();super.removed();}
 }

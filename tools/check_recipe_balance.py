@@ -20,10 +20,10 @@ SHAPED, SHAPELESS = MC+'crafting_shaped', MC+'crafting_shapeless'
 ALTS = {'create_coil': 'coil', 'create_membrane': 'membrane'}
 
 # Stable recipe IDs / stations / categories from P1 68077b60ea8ebdddf7b1290947bac0db5f770467.
-# Changing these is a planned migration, not a cost adjustment.
+# Changing these is a planned migration, not a cost adjustment. Task #41 adds the pocket_remote without changing P2 prices.
 CATALOGUE = {
     'computers': 'advanced_power_supply control_chipset graphics_processor memory_module multimedia_computer server_storage web_keyboard',
-    'radio': 'antenna radio receiver wireless_receiver wireless_transmitter',
+    'radio': 'antenna pocket_remote radio receiver wireless_receiver wireless_transmitter',
     'audio': 'audio_amplifier audio_controller coil concert_speaker create_coil create_membrane dj_controller headphones home_speaker line_array_speaker membrane outdoor_speaker player small_speaker subwoofer wall_speaker writer',
     'cables': 'audio_cable media_cable optical_fiber',
     'tools': 'chassis circuit',
@@ -101,7 +101,7 @@ def parse(name, doc):
         require(doc.get(COND) == [{'type': 'neoforge:mod_loaded', 'modid': 'create'}], f'{name}: Create condition')
     result = doc['result']
     require(set(result) == {'id', 'count'} and result['id'] == CM+ALTS.get(name, name), f'{name}: output ID')
-    limit = 1 if name in {'disc', 'headphones', 'guide_book'} else 64
+    limit = 1 if name in {'disc', 'headphones', 'guide_book', 'pocket_remote'} else 64
     require(integer(result['count'], limit), f'{name}: output stack')
     shape = ()
     if kind == ENG:
@@ -151,7 +151,7 @@ def progression(recipes, stages, create):
     gates = {g['resultId']: g for g in stages['recipeGates']}
     milestones = {m['id']: m for m in stages['milestones']}
     eng = {k: r for k,r in recipes.items() if r.group not in (SHAPED, SHAPELESS) and (create or k not in ALTS)}
-    require(len(stages['recipeGates']) == len(gates) == 46 and set(gates) == {r.result for r in eng.values()}, 'gate set')
+    require(len(stages['recipeGates']) == len(gates) == 47 and set(gates) == {r.result for r in eng.values()}, 'gate set')
     require(len(stages['milestones']) == len(milestones) == 30 and stages['schema']==1, 'milestone set')
     pre = {k: set(m['prerequisites']) for k,m in milestones.items()}
     require(all(p <= milestones.keys() for p in pre.values()), 'unknown milestone prerequisite')
@@ -250,7 +250,7 @@ def validate(recipes, stages):
                     graph[r.result].add(i)
     order(graph)  # all alternatives, including routes not selected in a particular bill
     waves = [progression(recipes, stages, create) for create in (False, True)]
-    require(waves==[[6,10,14,14,2], [7,11,14,14,2]], f'changed gate waves: {waves}')
+    require(waves==[[6,10,15,14,2], [7,11,15,14,2]], f'changed gate waves: {waves}')
     # Preserve the explicit wood tag (oak is just one of many valid planks) and both beginner alternatives.
     require((('#minecraft:planks',),4) in recipes['engineering_table'].parts, 'table needs four tagged planks')
     require(set(recipes['guide_book'].parts)=={((MC+'book',),1), ((MC+'red_dye',MC+'redstone'),1)}, 'guide alternatives')

@@ -29,6 +29,17 @@ public final class SpeakerBlock extends BaseEntityBlock {
         return switch(state.getValue(FACING)){case EAST->Block.box(16-b[5],b[1],b[0],16-b[2],b[4],b[3]);case SOUTH->Block.box(16-b[3],b[1],16-b[5],16-b[0],b[4],16-b[2]);case WEST->Block.box(b[2],b[1],16-b[3],b[5],b[4],16-b[0]);default->Block.box(b[0],b[1],b[2],b[3],b[4],b[5]);};
     }    @Override protected RenderShape getRenderShape(BlockState state){return RenderShape.MODEL;}
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state){return new SpeakerEntity(pos,state);}
-    @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack){super.setPlacedBy(level,pos,state,placer,stack);if(!level.isClientSide&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker){speaker.resetPlacedOutputId();speaker.cycleSource();}}
+    @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack){super.setPlacedBy(level,pos,state,placer,stack);if(!level.isClientSide&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker){speaker.resetPlacedOutputId();speaker.resetPlacedMediaRoute();speaker.cycleSource();}}
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit){if(player instanceof ServerPlayer server&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker)server.openMenu(speaker,pos);return InteractionResult.sidedSuccess(level.isClientSide);}
+    @Override protected boolean hasAnalogOutputSignal(BlockState state){return AudioEquipment.of(state).emits();}
+    @Override protected int getAnalogOutputSignal(BlockState state,Level level,BlockPos pos){
+        return level.getBlockEntity(pos) instanceof SpeakerEntity speaker?speaker.redstoneOutput():0;
+    }
+    @Override protected void neighborChanged(BlockState state,Level level,BlockPos pos,Block block,BlockPos from,boolean moving){
+        super.neighborChanged(state,level,pos,block,from,moving);
+        if(!level.isClientSide&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker)speaker.redstoneNeighborChanged();
+    }
+    @Override protected void tick(BlockState state,net.minecraft.server.level.ServerLevel level,BlockPos pos,net.minecraft.util.RandomSource random){
+        if(level.getBlockEntity(pos) instanceof SpeakerEntity speaker)speaker.updateComparator();
+    }
     @Override protected void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moving){super.onPlace(state,level,pos,old,moving);if(!state.is(old.getBlock())){ru.custommusic.network.AudioNetworks.changed(level,pos);ru.custommusic.network.MediaNetworks.changed(level,pos);}}    @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving){if(!state.is(next.getBlock())){ru.custommusic.network.AudioNetworks.changed(level,pos);ru.custommusic.network.MediaNetworks.changed(level,pos);}super.onRemove(state,level,pos,next,moving);}}

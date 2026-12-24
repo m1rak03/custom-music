@@ -47,6 +47,18 @@ public final class SharedVideoClient {
  public static SharedVideoNetwork.State state(UUID id){if(!ready(Minecraft.getInstance()))return null;var w=WATCHES.get(id);return w==null?null:w.state;}
  public static boolean stale(UUID id){if(!ready(Minecraft.getInstance()))return true;var w=WATCHES.get(id);return w==null||w.state==null||SharedVideoLeasePolicy.stale(w.state.url(),w.state.error(),w.received,SharedPlayback.now());}
  public static long position(UUID id){if(!ready(Minecraft.getInstance()))return 0;var w=WATCHES.get(id);if(w==null||w.state==null)return 0;long elapsed=Math.min(SharedVideoLeasePolicy.TTL_MS,Math.max(0,SharedPlayback.now()-w.received));return w.state.position()+(w.state.mode()==SharedPlayback.PLAYING?elapsed+w.rtt/2:0);}
+ /** Display-only observation, never renews or requests a watch. */
+ static MediaSyncIndicator.Reading syncReading(DisplayEntity display){
+  var mc=Minecraft.getInstance();
+  if(!ready(mc)||display==null||display.getLevel()!=mc.level||display.isRemoved()||!display.enabled||!display.canView(mc.player)||
+      !mc.level.hasChunkAt(display.getBlockPos())||mc.level.getBlockEntity(display.getBlockPos())!=display||!display.hasSharedVideo()||!sourceAvailable(display))return null;
+  var w=WATCHES.get(display.id);long now=SharedPlayback.now();
+  if(!usable(w,now)||!w.pos.equals(display.getBlockPos()))return null;
+  var local=VideoSessions.session(display.id);if(local==null||!local.shared||!local.pos.equals(w.pos))return null;
+  var state=w.state;
+  return MediaSyncIndicator.measure(state.session(),state.revision(),state.mode(),w.received,now,
+      TvCountryGuide.isKnownStream(state.source()),local.syncSample);
+ }
  public static void volume(UUID id,float value){if(!ready(Minecraft.getInstance()))return;var w=WATCHES.get(id);if(w!=null)w.volume=Math.clamp(value,0,1);}
  public static float volume(UUID id){if(!ready(Minecraft.getInstance()))return .8f;var w=WATCHES.get(id);return w==null?.8f:w.volume;}
  public static void receive(SharedVideoNetwork.State s){
@@ -58,6 +70,7 @@ public final class SharedVideoClient {
   var media=VideoSessions.session(s.device());if(media==null||!media.shared)return;
   // A rejected menu command can still carry an admitted playable URL. Do not churn that decoder.
   if(!usable(w,now)||previous!=null&&!previous.session().equals(s.session())){VideoSessions.close(media);return;}
+  if(s.muted()||d.isCinemaMirror()){media.browser.runLocalVideoScript("(()=>{const v=document.querySelector('video');if(v){v.muted=true;v.volume=0}})()");media.pcm.reset();VideoAudio.close(media);}
   if(s.mode()!=SharedPlayback.PLAYING){media.browser.runLocalVideoScript("document.querySelector('video')?.pause()");media.pcm.reset();VideoAudio.close(media);}
  }
  /** A fresh state with no configured media is still eligible for source selection. */
@@ -72,11 +85,11 @@ public final class SharedVideoClient {
  public static void update(VideoSessions.Session session){
   var mc=Minecraft.getInstance();if(!ready(mc))return;var w=WATCHES.get(session.id);if(!usable(w,SharedPlayback.now())||!w.pos.equals(session.pos)){VideoSessions.close(session);return;}
   double distance=mc.player.position().distanceTo(session.pos.getCenter());double gain=Math.max(0,1-distance/48);gain=gain*gain*w.volume;
-  var s=w.state;
-  if(session.sharedReady>=2&&session.sharedDuration>0&&!TvCountryGuide.isKnownStream(s.source())&&session.sharedMediaSession.equals(s.session().toString())&&!s.session().equals(w.reportedSession)&&mc.level.getBlockEntity(session.pos) instanceof DisplayEntity d&&d.allowed(mc.player)){
+  var s=w.state;boolean mirror=mc.level.getBlockEntity(session.pos) instanceof DisplayEntity display&&display.isCinemaMirror();boolean silent=mirror||s.muted();
+  if(!mirror&&session.sharedReady>=2&&session.sharedDuration>0&&!TvCountryGuide.isKnownStream(s.source())&&session.sharedMediaSession.equals(s.session().toString())&&!s.session().equals(w.reportedSession)&&mc.level.getBlockEntity(session.pos) instanceof DisplayEntity d&&d.allowed(mc.player)){
    w.reportedSession=s.session();SharedVideoNetwork.send(new SharedVideoNetwork.Request(w.pos,session.id,s.session(),s.revision(),SharedVideoNetwork.DURATION,Integer.toString(session.sharedTrackCount),Math.min(SharedPlayback.MAX_POSITION,(long)(session.sharedDuration*1000)),SharedPlayback.now()));
   }
-  var j=new com.google.gson.JsonObject();j.addProperty("session",s.session().toString());j.addProperty("url",StorageClient.url(s.url(),session.pos));j.add("fallbacks",new com.google.gson.Gson().toJsonTree(TvCountryGuide.fallbackStreams(s.url())));j.addProperty("mode",s.mode());j.addProperty("track",s.track());j.addProperty("position",position(session.id));j.addProperty("seekRevision",s.revision());session.viewerVolume=w.volume;j.addProperty("volume",gain);j.addProperty("external",session.externalAudio);j.addProperty("loop",s.loop());j.addProperty("muted",s.muted());j.addProperty("stale",stale(session.id)||!(mc.level.getBlockEntity(session.pos) instanceof DisplayEntity d)||!sourceAvailable(d));session.browser.runLocalVideoScript("window.__applyShared?.("+j+")");
+  var j=new com.google.gson.JsonObject();j.addProperty("session",s.session().toString());j.addProperty("url",StorageClient.url(s.url(),session.pos));j.add("fallbacks",new com.google.gson.Gson().toJsonTree(TvCountryGuide.fallbackStreams(s.url())));j.addProperty("mode",s.mode());j.addProperty("track",s.track());j.addProperty("position",position(session.id));j.addProperty("seekRevision",s.revision());session.viewerVolume=silent?0:w.volume;j.addProperty("volume",silent?0:gain);j.addProperty("external",!silent&&session.externalAudio);j.addProperty("loop",s.loop());j.addProperty("muted",silent);j.addProperty("stale",stale(session.id)||!(mc.level.getBlockEntity(session.pos) instanceof DisplayEntity d)||!sourceAvailable(d));session.browser.runLocalVideoScript("window.__applyShared?.("+j+")");
  }
  @SubscribeEvent public static void tick(ClientTickEvent.Post e){
   var mc=Minecraft.getInstance();if(!ready(mc))return;long now=SharedPlayback.now();

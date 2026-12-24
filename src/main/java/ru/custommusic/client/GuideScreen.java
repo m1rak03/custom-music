@@ -100,7 +100,7 @@ public final class GuideScreen extends ScalableMenuScreen {
         revealChapter();rebuild(direction<0?"bodyPrev":"bodyNext");
     }
     private void openAccessibility(){
-        if(settingsEntry&&minecraft.screen==this)minecraft.setScreen(new UiAccessibilityScreen(()->minecraft.setScreen(this)));
+        if(settingsEntry&&minecraft.screen==this)minecraft.setScreen(new UiAccessibilityScreen(()->minecraft.setScreen(this),minecraft::setScreen));
     }
     private void openResearch(){
         if(researchEntry&&minecraft.screen==this&&minecraft.player!=null)minecraft.setScreen(new ResearchTreeScreen(this,minecraft.player.containerMenu,-1,null));

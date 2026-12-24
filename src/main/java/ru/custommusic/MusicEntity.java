@@ -17,6 +17,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class MusicEntity extends BlockEntity implements Container, MenuProvider {
     public static final int CAPACITY = 20;
+    // Server placement identity for a paired remote. Never exposed in portable items or tracking tags.
+    private java.util.UUID remotePlacementId=java.util.UUID.randomUUID();
+    private boolean needsRemoteIdSave=true;
+    public java.util.UUID remotePlacementId(){return remotePlacementId;}
+    void resetRemotePlacementId(){remotePlacementId=java.util.UUID.randomUUID();needsRemoteIdSave=false;setChanged();}
     private final NonNullList<ItemStack> items = NonNullList.withSize(CAPACITY, ItemStack.EMPTY);
     public int selected = 0;
     public boolean playing;
@@ -50,7 +55,7 @@ public class MusicEntity extends BlockEntity implements Container, MenuProvider 
     }
 
     public MusicEntity(BlockPos pos, BlockState state) { super(CustomMusic.ENTITY.get(), pos, state); }
-    @Override public void onLoad(){super.onLoad();MediaDeviceHooks.loaded.accept(this);if(level!=null&&!level.isClientSide)ru.custommusic.network.AudioNetworks.changed(level,worldPosition);}
+    @Override public void onLoad(){super.onLoad();MediaDeviceHooks.loaded.accept(this);if(level!=null&&!level.isClientSide){if(needsRemoteIdSave){needsRemoteIdSave=false;setChanged();}ru.custommusic.network.AudioNetworks.changed(level,worldPosition);}}
     @Override public void setRemoved(){MediaDeviceHooks.removed.accept(this);super.setRemoved();}
     public boolean writer() { return getBlockState().is(CustomMusic.WRITER.get()); }
     public boolean radio() { return getBlockState().is(CustomMusic.RADIO.get()); }
@@ -188,6 +193,7 @@ public class MusicEntity extends BlockEntity implements Container, MenuProvider 
     }
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.saveAdditional(tag, lookup); ContainerHelper.saveAllItems(tag, items, lookup);
+        tag.putUUID("RemotePlacementId",remotePlacementId);
         tag.putInt("selected", selected); tag.putBoolean("playing", playing);
         tag.putLong("offset", position()); tag.putLong("started", level == null ? 0 : level.getGameTime()); tag.putInt("revision", revision);
         tag.putInt("volumePercent", volumePercent); tag.putInt("bassDb", bassDb);
@@ -207,6 +213,7 @@ public class MusicEntity extends BlockEntity implements Container, MenuProvider 
     }
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.loadAdditional(tag, lookup); items.clear(); ContainerHelper.loadAllItems(tag, items, lookup);
+        if(tag.hasUUID("RemotePlacementId")){remotePlacementId=tag.getUUID("RemotePlacementId");needsRemoteIdSave=false;}else if(level==null||!level.isClientSide)needsRemoteIdSave=true;
         selected = Math.clamp(tag.getInt("selected"), 0, getContainerSize() - 1); playing = tag.getBoolean("playing");
         offsetMs = Math.max(0, tag.getLong("offset")); startedTick = tag.getLong("started"); revision = tag.getInt("revision");
         volumePercent = tag.contains("volumePercent") ? Math.clamp(tag.getInt("volumePercent"), 0, 100) : 100;
@@ -240,7 +247,7 @@ public class MusicEntity extends BlockEntity implements Container, MenuProvider 
     }
     /** Shared tracking/speaker tags retain only the current source and visual bank state. */
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup) {
-        var tag=saveWithoutMetadata(lookup);
+        var tag=saveWithoutMetadata(lookup);tag.remove("RemotePlacementId");
         if(radio()){
             tag.remove("radioPresets");
             tag.putInt("radioPresetMask",radioPresetMask());
@@ -250,8 +257,9 @@ public class MusicEntity extends BlockEntity implements Container, MenuProvider 
     /** Portable ItemStack component data is client-visible: leave the old current source and
      * antenna/mixer state, but never export newly saved inactive station addresses. */
     public static void discardPortablePresetBank(CompoundTag tag){
-        tag.remove("radioPresets");tag.remove("radioPresetMask");tag.remove("radioPresetSelected");
+        tag.remove("radioPresets");tag.remove("radioPresetMask");tag.remove("radioPresetSelected");tag.remove("RemotePlacementId");
     }
+    @Override public void removeComponentsFromTag(CompoundTag tag){super.removeComponentsFromTag(tag);tag.remove("RemotePlacementId");}
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
     @Override public Component getDisplayName(){return Component.translatable(writer()?"block.custommusic.writer":radio()?"block.custommusic.radio":"block.custommusic.player");}
     @Override public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) { return new MusicMenu(id, inv, this); }

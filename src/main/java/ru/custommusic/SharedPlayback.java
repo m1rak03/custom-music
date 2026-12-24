@@ -30,6 +30,8 @@ public final class SharedPlayback {
  public boolean pauseForDistance(long now){if(mode!=PLAYING||!configured())return false;position=position(now);anchor=now;mode=PAUSED;autoPaused=true;revision++;return true;}
  /** Never resume a pause explicitly requested by a player. */
  public boolean resumeForViewer(long now){if(!autoPaused||mode!=PAUSED||!configured())return false;anchor=now;mode=PLAYING;autoPaused=false;revision++;return true;}
+ /** A mirror has no local source/queue; only its transport generation advances. */
+ void advanceMirrorRevision(long value){if(value>=revision)revision=value;}
  public boolean configured(){return !url.isEmpty();}
  public long position(long now){return position+Math.min(MAX_POSITION-position,mode==PLAYING?Math.max(0,now-anchor):0);}
  public static boolean validUrl(String value){

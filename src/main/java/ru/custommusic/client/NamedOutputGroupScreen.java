@@ -25,6 +25,8 @@ public final class NamedOutputGroupScreen extends Screen {
     private NamedOutputGroupViewState.Layout layout;
     private Snapshot snapshot;
     private Map<Integer,Output> outputs=Map.of();
+    private Map<Integer,SpeakerEntity> zoneOutputs=Map.of();
+    private boolean listening,acoustics;
     private EditBox nameBox;
     private Button save;
     private Component notice;
@@ -64,6 +66,14 @@ public final class NamedOutputGroupScreen extends Screen {
         clearSnapshot();
         if(!validSnapshot(value)){notice=tr("error");rebuild();return;}
         snapshot=value;outputs=new LinkedHashMap<>();for(var output:value.outputs())outputs.put(output.handle(),output);
+        // Capture only loaded speaker objects from this exact authorized projection.
+        // A later replacement at the same coordinates does not inherit focus.
+        var speakers=new LinkedHashMap<Integer,SpeakerEntity>();var level=Minecraft.getInstance().level;
+        for(var output:value.outputs())if(output.kind()==Kind.SPEAKER){
+            var pos=menu.pos.offset(output.x(),output.y(),output.z());
+            if(level!=null&&level.hasChunkAt(pos)&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker&&!speaker.isRemoved()&&speaker.equipment().emits())speakers.put(output.handle(),speaker);
+        }
+        zoneOutputs=Map.copyOf(speakers);
         view.bind(value,value.groups().stream().map(Group::id).toList());
         groupPage=Math.clamp(groupPage,0,MediaNetworkMapViewState.lastPage(value.groups().size(),layout.rows()));
         notice=switch(value.result()){
@@ -96,7 +106,7 @@ public final class NamedOutputGroupScreen extends Screen {
         return true;
     }
     private void clearSnapshot(){
-        snapshot=null;outputs=Map.of();view.clear();outputPage=0;
+        snapshot=null;outputs=Map.of();zoneOutputs=Map.of();view.clear();outputPage=0;
     }
     private void loseContext(){
         if(view.contextLost())return;
@@ -124,6 +134,34 @@ public final class NamedOutputGroupScreen extends Screen {
         for(var g:snapshot.groups())if(g.id().equals(view.selected()))return g;
         return null;
     }
+    private static Component zone(String key,Object...args){return Component.translatable("zone.custommusic."+key,args);}
+    private boolean visibleZone(Group group){
+        return group!=null&&group.members().stream().anyMatch(member->member.kind()==Kind.SPEAKER&&zoneOutputs.containsKey(member.handle()));
+    }
+    private void focusZone(Snapshot source,Group group){
+        if(!listening||!live(source)||group==null||selected()!=group)return;
+        var groups=source.groups().stream().map(row->row.members().stream()
+            .filter(member->member.kind()==Kind.SPEAKER).map(Member::handle).toList()).toList();
+        var selection=ZoneGroupProjection.resolve(zoneOutputs,groups,source.groups().indexOf(group));
+        notice=selection!=null&&LocalZoneAudio.select(computer,group.id(),selection.available(),selection.focused())?zone("applied"):zone("no_visible");rebuild();
+    }
+    private void clearZone(){if(!listening||!current())return;LocalZoneAudio.clear();notice=zone("cleared");rebuild();}
+    private void cycleZoneSetting(net.neoforged.neoforge.common.ModConfigSpec.IntValue value,int...choices){
+        if(!listening||!current()||!LocalZoneConfig.SPEC.isLoaded())return;
+        int previous=LocalZoneConfig.value(value),next=choices[0];
+        for(int i=0;i<choices.length;i++)if(choices[i]==previous){next=choices[(i+1)%choices.length];break;}
+        try{value.set(next);LocalZoneConfig.SPEC.save();notice=null;if(value==LocalZoneConfig.OUTSIDE_PERCENT)LocalZoneAudio.refreshFloor();}
+        catch(RuntimeException failure){try{value.set(previous);}catch(RuntimeException ignored){}notice=zone("save_error");}
+        rebuild();
+    }
+    private void cycleProfile(){
+        if(!listening||!acoustics||!current()||!LocalZoneConfig.SPEC.isLoaded())return;
+        var before=LocalZoneConfig.profile();var choices=AcousticZoneProfile.Preset.values();
+        try{LocalZoneConfig.PROFILE.set(choices[(before.ordinal()+1)%choices.length]);LocalZoneConfig.SPEC.save();notice=null;}
+        catch(RuntimeException failure){try{LocalZoneConfig.PROFILE.set(before);}catch(RuntimeException ignored){}notice=zone("save_error");}
+        rebuild();
+    }
+    private static String signed(int value){return (value>0?"+":"")+value;}
     private Set<Integer> members(Group group){
         if(group==null)return Set.of();
         var result=new HashSet<Integer>();for(var member:group.members())result.add(member.handle());return result;
@@ -178,6 +216,7 @@ public final class NamedOutputGroupScreen extends Screen {
         var handles=view.handles(source);
         var ticket=session.begin(now);
         var intent=new Intent(menu.pos,device,menu.containerId,ticket.nonce(),source.token(),source.revision(),operation,group,name,handles);
+        LocalZoneAudio.clearFor(computer); // Groups edited: require a fresh explicit local selection.
         mutation=true;queued=false;sentAt=now;clearSnapshot();notice=null;rebuild();
         try{NamedOutputGroupNetwork.send(intent);}
         catch(RuntimeException ignored){session.invalidate();notice=tr("error");rebuild();}
@@ -204,6 +243,7 @@ public final class NamedOutputGroupScreen extends Screen {
         clearWidgets();controls.clear();nameBox=null;save=null;
         var source=snapshot;boolean ready=live(source),editing=view.edit()!=NamedOutputGroupViewState.Edit.NONE;
         int x=layout.x(),w=layout.content(),left=layout.leftWidth(),rx=layout.rightX(),rw=layout.rightWidth(),rows=layout.rows();
+        button("listening",zone(listening?"manage":"open"),x+w-302,4,146,20,current()&&!editing,()->{if(current()){listening=!listening;acoustics=false;notice=null;rebuild();}});
         var list=source==null?List.<Group>of():source.groups();
         groupPage=Math.clamp(groupPage,0,MediaNetworkMapViewState.lastPage(list.size(),rows));
         for(int i=0;i<rows&&groupPage*rows+i<list.size();i++){
@@ -242,7 +282,24 @@ public final class NamedOutputGroupScreen extends Screen {
         button("member-prev",Component.literal("←"),rx+5,py,35,18,ready&&outputPage>0,()->{outputPage--;rebuild();});
         button("member-next",Component.literal("→"),rx+rw-40,py,35,18,ready&&outputPage<MediaNetworkMapViewState.lastPage(rightTotal,rows),()->{outputPage++;rebuild();});
         int ey=layout.editorY(),ay=layout.actionsY();
-        if(editing){
+        if(listening&&!editing){
+            int half=(w-4)/2,third=(w-8)/3;
+            boolean settings=current()&&LocalZoneConfig.SPEC.isLoaded();
+            if(acoustics){
+                var preset=LocalZoneConfig.profile();var offsets=LocalZoneConfig.offsets();boolean custom=settings&&preset==AcousticZoneProfile.Preset.CUSTOM;
+                button("preset",zone("profile",zone("preset."+preset.name().toLowerCase(Locale.ROOT))),x,ey,half,20,settings,this::cycleProfile);
+                button("zone_back",zone("zone_back"),x+half+4,ey,w-half-4,20,current(),()->{acoustics=false;notice=null;rebuild();});
+                button("profile_bass",zone("bass_offset",signed(offsets.bass())),x,ay,third,20,custom,()->cycleZoneSetting(LocalZoneConfig.CUSTOM_BASS,-6,-4,-2,0,2,4,6));
+                button("profile_mid",zone("mid_offset",signed(offsets.mid())),x+third+4,ay,third,20,custom,()->cycleZoneSetting(LocalZoneConfig.CUSTOM_MID,-6,-4,-2,0,2,4,6));
+                button("profile_treble",zone("treble_offset",signed(offsets.treble())),x+2*(third+4),ay,w-2*(third+4),20,custom,()->cycleZoneSetting(LocalZoneConfig.CUSTOM_TREBLE,-6,-4,-2,0,2,4,6));
+            }else{
+                button("focus_zone",zone("focus"),x,ey,half,20,ready&&visibleZone(group),()->focusZone(source,group));
+                button("clear_zone",zone("clear"),x+half+4,ey,w-half-4,20,current()&&LocalZoneAudio.hasFocus(),this::clearZone);
+                button("fade_zone",zone("fade",LocalZoneConfig.value(LocalZoneConfig.FADE_MS)),x,ay,third,20,settings,()->cycleZoneSetting(LocalZoneConfig.FADE_MS,300,600,1200));
+                button("outside_zone",zone("outside",LocalZoneConfig.value(LocalZoneConfig.OUTSIDE_PERCENT)+"%"),x+third+4,ay,third,20,settings,()->cycleZoneSetting(LocalZoneConfig.OUTSIDE_PERCENT,0,25,50,75,100));
+                button("acoustics",zone("acoustics"),x+2*(third+4),ay,w-2*(third+4),20,current(),()->{acoustics=true;notice=null;rebuild();});
+            }
+        }else if(editing){
             if(view.edit()==NamedOutputGroupViewState.Edit.CREATE||view.edit()==NamedOutputGroupViewState.Edit.RENAME){
                 nameBox=new EditBox(font,x,ey,Math.max(120,w/2),20,tr("name"));
                 nameBox.setMaxLength(NamedOutputGroupViewState.MAX_NAME);nameBox.setValue(view.rawName(source));nameBox.setHint(tr("name"));
@@ -271,6 +328,7 @@ public final class NamedOutputGroupScreen extends Screen {
                 button("edit:"+edit,tr(edit.name().toLowerCase(Locale.ROOT)),x+i*(cell+4),ay,i==6?w-6*(cell+4):cell,20,enabled,()->start(source,edit));
             }
         }
+        button("templates",NetworkTemplateScreen.tr("title"),x+w-152,4,152,20,current()&&!editing&&computer.canSettings(Minecraft.getInstance().player),()->desktop.openNetworkTemplates(this));
         button("refresh",tr("refresh"),x,layout.footerY(),108,20,current()&&!queued&&!session.waiting(),this::request);
         button("back",Component.translatable("gui.back"),x+w-90,layout.footerY(),90,20,true,this::onClose);
         var restored=focus==null?null:controls.get(focus);
@@ -294,7 +352,7 @@ public final class NamedOutputGroupScreen extends Screen {
         gui.pose().pushPose();gui.pose().scale(layout.scale(),layout.scale(),1);
         int mx=(int)(mouseX/layout.scale()),my=(int)(mouseY/layout.scale());
         int x=layout.x(),w=layout.content(),rx=layout.rightX(),rw=layout.rightWidth(),left=layout.leftWidth();
-        text(gui,title,x,7,w,StudioUi.INK);
+        text(gui,title,x,7,w-314,StudioUi.INK);
         gui.drawWordWrap(font,tr("scope"),x,30,w,StudioUi.MUTED);
         int top=layout.panelTop(),bottom=layout.pagesY()+22;
         StudioUi.panel(gui,x,top,left,bottom-top);StudioUi.panel(gui,rx,top,rw,bottom-top);
@@ -318,13 +376,21 @@ public final class NamedOutputGroupScreen extends Screen {
                 case ENABLE -> tr("confirm_enable");
                 case DISABLE -> tr("confirm_disable");
             };
-            if(nameBox!=null)text(gui,prompt,x+w/2+8,layout.editorY()+6,w/2-8,StudioUi.MUTED);
-            else text(gui,prompt,x,layout.editorY()+6,w,StudioUi.MUTED);
+            if(!listening){
+                if(nameBox!=null)text(gui,prompt,x+w/2+8,layout.editorY()+6,w/2-8,StudioUi.MUTED);
+                else text(gui,prompt,x,layout.editorY()+6,w,StudioUi.MUTED);
+            }
             text(gui,tr("expires",Math.max(0,(FRESH_MS-(SharedPlayback.now()-sentAt)+999)/1000)),x+112,layout.footerY()+6,w-206,StudioUi.MUTED);
         }
         Component status=notice;
         if(status==null&&(queued||session.waiting()))status=tr(mutation?"saving":"loading");
-        if(status!=null)gui.drawWordWrap(font,status,x,layout.statusY(),w,notice==null?StudioUi.MUTED:StudioUi.INK);
+        if(listening){
+            boolean selectedHere=group!=null&&LocalZoneAudio.focusedGroup(computer,group.id());
+            text(gui,zone(selectedHere?"selected_active":LocalZoneAudio.hasFocus()?"active":"inactive"),x,layout.statusY(),w,StudioUi.GREEN);
+            var lines=font.split(zone(acoustics?"acoustic_scope":"scope"),w);
+            for(int i=0;i<Math.min(2,lines.size());i++)gui.drawString(font,lines.get(i),x,layout.statusY()+12+i*9,StudioUi.MUTED,false);
+            if(status!=null)text(gui,status,x,layout.statusY()+33,w,StudioUi.INK);
+        }else if(status!=null)gui.drawWordWrap(font,status,x,layout.statusY(),w,notice==null?StudioUi.MUTED:StudioUi.INK);
         for(var widget:renderables)widget.render(gui,mx,my,partial);
         for(var widget:controls.values()){
             if(widget instanceof Button&&widget.isMouseOver(mx,my)&&font.width(widget.getMessage())>widget.getWidth()-6){
@@ -349,6 +415,8 @@ public final class NamedOutputGroupScreen extends Screen {
         return super.keyPressed(key,scan,mods);
     }
     @Override public void onClose(){
+        if(listening&&acoustics&&current()){acoustics=false;notice=null;rebuild();return;}
+        if(listening&&current()){listening=false;notice=null;rebuild();return;}
         if(view.edit()!=NamedOutputGroupViewState.Edit.NONE&&current()){cancel();return;}
         desktop.closeOutputGroups(this);
     }

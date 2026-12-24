@@ -15,6 +15,7 @@ public final class ClientSetup {
         event.register(CustomMusic.MENU.get(), MusicScreen::new);
         event.register(CustomMusic.ENGINEERING_MENU.get(), EngineeringScreen::new);
         event.register(CustomMusic.SPEAKER_MENU.get(), SpeakerScreen::new);
+        event.register(CustomMusic.POCKET_REMOTE_MENU.get(), PocketRemoteScreen::new);
         event.register(CustomMusic.WIRELESS_MENU.get(),WirelessScreen::new);
         event.register(CustomMusic.COMPUTER_MENU.get(),ComputerScreen::new);event.register(CustomMusic.STORAGE_MENU.get(),ServerStorageScreen::new);ServerStorageNetwork.client=StorageClient::receive;
         BrowserNetwork.storageRoute=StorageClient::isLocalMedia;
@@ -26,6 +27,8 @@ public final class ClientSetup {
         MediaPublicationNetwork.client = ComputerScreen::publicationLease;
         PublishedLibraryNetwork.client = ComputerScreen::publishedResult;
         PublicationSpaceNetwork.client = PublicationSpaceScreen::receive;
+        UnifiedMediaSearchNetwork.client = MediaSearchScreen::receive;
+        SharedCollectionNetwork.client = SharedCollectionPanel::receive;
         SharedVideoNetwork.client=SharedVideoClient::receive;
         RemoteBrowserNetwork.client=RemoteBrowserClient::receive;
         MediaCatalogPayload.client=MediaLibraryScreen::receive;VideoQueuePayload.client=VideoQueueScreen::receive;
@@ -33,6 +36,7 @@ public final class ClientSetup {
         ServerStatusNetwork.client=ServerStatusScreen::receive;
         NamedOutputGroupNetwork.client=NamedOutputGroupScreen::receive;
         VirtualSwitchNetwork.client=VirtualSwitchScreen::receive;
+        NetworkTemplateNetwork.client=NetworkTemplateScreen::receive;
         ProgressionNetwork.client=ResearchClient::receive;
         HeadphonesItem.open=()->net.minecraft.client.Minecraft.getInstance().setScreen(new HeadphonesScreen());
         GuideBookItem.open=()->net.minecraft.client.Minecraft.getInstance().setScreen(new GuideScreen());

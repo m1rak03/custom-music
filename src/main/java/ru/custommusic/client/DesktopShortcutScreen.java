@@ -5,9 +5,30 @@ final class DesktopShortcutScreen extends Screen {
  private static final List<String> APPS=List.of("WEB","BROWSER","MUSIC","VIDEO","FILES","DEVICES","SYSTEM","SETTINGS","WEB_DISPLAY","GUIDE");
  private static final List<String> ICONS=List.of("custommusic:web_display_panel","minecraft:compass","minecraft:music_disc_cat","minecraft:painting","minecraft:chest","custommusic:small_speaker","custommusic:circuit","custommusic:audio_controller","custommusic:guide_book","minecraft:amethyst_shard","minecraft:ender_eye","minecraft:globe_banner_pattern","minecraft:clock","minecraft:jukebox","minecraft:redstone","minecraft:emerald","minecraft:diamond");
  private final DesktopProfile profile;private final Runnable appearance,close;private int selected=-1,page,kind;private EditBox name,icon,url;private int left,top,w,h;private String error="";
- DesktopShortcutScreen(DesktopProfile profile,Runnable appearance,Runnable close){super(Component.translatable("desktop.custommusic.customize"));this.profile=profile;this.appearance=appearance;this.close=close;}
+ private final java.util.function.Supplier<DesktopPerformancePolicy.Stats> performanceStats;private Button performance;private Component performanceError;private int performanceWidth,lookWidth;
+ DesktopShortcutScreen(DesktopProfile profile,Runnable appearance,Runnable close,java.util.function.Supplier<DesktopPerformancePolicy.Stats> performanceStats){super(Component.translatable("desktop.custommusic.customize"));this.profile=profile;this.appearance=appearance;this.close=close;this.performanceStats=performanceStats;}
+ private static net.minecraft.network.chat.MutableComponent perf(String k,Object...args){return Component.translatable("performance.custommusic."+k,args);}
+ private void togglePerformance(){
+  var config=ru.custommusic.MediaLimitsConfig.FPS_SAVING;
+  if(!ru.custommusic.MediaLimitsConfig.SPEC.isLoaded())return;
+  boolean before=ru.custommusic.MediaLimitsConfig.fpsSaving();
+  try{config.set(!before);ru.custommusic.MediaLimitsConfig.SPEC.save();performanceError=null;}
+  catch(RuntimeException fail){try{config.set(before);}catch(RuntimeException ignored){}performanceError=perf("save_error");}
+  refreshPerformance();
+ }
+ private void refreshPerformance(){
+  if(performance==null)return;
+  boolean loaded=ru.custommusic.MediaLimitsConfig.SPEC.isLoaded();performance.active=loaded;
+  performance.setMessage(perf(ru.custommusic.MediaLimitsConfig.fpsSaving()?"fps_on":"fps_off"));
+  var stat=performanceStats.get();
+  int fps=minecraft.getFps();
+  Component explanation=perf("hint").append("\n").append(fps>0?perf("fps_current",fps):perf("fps_unknown")).append("\n").append(perf("counters",stat.drawn(),stat.skipped(),stat.skippedBrowserPolls()));
+  if(!loaded)explanation=explanation.copy().append("\n").append(perf("unavailable"));
+  if(performanceError!=null)explanation=explanation.copy().append("\n").append(performanceError);
+  performance.setTooltip(Tooltip.create(explanation));
+ }
  private Component tr(String k){return Component.translatable("desktop.custommusic."+k);}private Button button(int x,int y,int bw,Component title,Runnable run){return addRenderableWidget(StudioUi.button(title,b->run.run()).bounds(left+x,top+y,bw,20).build());}
- protected void init(){w=Math.min(510,width-12);h=Math.min(270,height-12);left=(width-w)/2;top=(height-h)/2;int list=Math.min(155,w/3),ex=list+20,ew=w-ex-12;int lookWidth=Math.min(108,Math.max(68,w/3));var look=DesktopAppearanceScreen.tr("button");button(w-40-lookWidth,2,lookWidth,look,appearance).setTooltip(Tooltip.create(look));var rows=profile.rows();int count=Math.max(1,(h-89)/23);page=Math.min(page,Math.max(0,(rows.size()-1)/count));for(int n=0;n<count&&page*count+n<rows.size();n++){int index=page*count+n;button(10,35+n*23,list-6,Component.literal(rows.get(index).label()),()->{selected=index;kind=APPS.indexOf(rows.get(index).app());rebuildWidgets();});}
+ protected void init(){w=Math.min(510,width-12);h=Math.min(270,height-12);left=(width-w)/2;top=(height-h)/2;performanceWidth=Math.min(125,Math.max(60,(w-60)/3));lookWidth=Math.min(108,Math.max(54,(w-60)/3));performance=addRenderableWidget(StudioUi.button(perf("fps_off"),b->togglePerformance()).bounds(left+w-36-performanceWidth,top+3,performanceWidth,20).build());refreshPerformance();var look=DesktopAppearanceScreen.tr("button");button(w-40-performanceWidth-lookWidth,2,lookWidth,look,appearance).setTooltip(Tooltip.create(look));int list=Math.min(155,w/3),ex=list+20,ew=w-ex-12;var rows=profile.rows();int count=Math.max(1,(h-89)/23);page=Math.min(page,Math.max(0,(rows.size()-1)/count));for(int n=0;n<count&&page*count+n<rows.size();n++){int index=page*count+n;button(10,35+n*23,list-6,Component.literal(rows.get(index).label()),()->{selected=index;kind=APPS.indexOf(rows.get(index).app());rebuildWidgets();});}
   var chosen=selected>=0&&selected<rows.size()?rows.get(selected):null;if(kind<0)kind=0;
   name=addRenderableWidget(new EditBox(font,left+ex,top+58,ew,18,tr("name")));name.setMaxLength(32);name.setValue(chosen==null?"":chosen.name());name.setHint(tr("name"));
   icon=addRenderableWidget(new EditBox(font,left+ex,top+96,ew-48,18,tr("icon")));icon.setMaxLength(160);icon.setValue(chosen==null?DesktopProfile.icon(APPS.get(kind)):chosen.icon());
@@ -19,6 +40,6 @@ final class DesktopShortcutScreen extends Screen {
   button(ex,h-48,35,Component.literal("↑"),()->{if(selected>=0){selected=profile.move(selected,-1);profile.save();rebuildWidgets();}});button(ex+39,h-48,35,Component.literal("↓"),()->{if(selected>=0){selected=profile.move(selected,1);profile.save();rebuildWidgets();}});button(ex+78,h-48,ew-78,tr("remove"),()->{profile.remove(selected);profile.save();selected=-1;rebuildWidgets();});
   button(10,h-24,list-6,tr("reset"),()->{profile.defaults();profile.save();selected=-1;page=0;rebuildWidgets();});button(ex,h-24,ew,Component.translatable("gui.done"),this::onClose);
  }
- public void render(GuiGraphics g,int mx,int my,float p){StudioUi.background(g,width,height);DesktopUi.panel(g,left,top,w,h,DesktopUi.SURFACE);g.drawString(font,font.plainSubstrByWidth((error.isEmpty()?title:tr(error)).getString(),Math.max(1,w-52-Math.min(108,Math.max(68,w/3)))),left+12,top+12,error.isEmpty()?DesktopUi.INK:0xffb44141,false);int ex=Math.min(155,w/3)+20;g.drawString(font,tr("name"),left+ex,top+48,DesktopUi.MUTED,false);g.drawString(font,tr("icon"),left+ex,top+86,DesktopUi.MUTED,false);g.drawString(font,tr("url"),left+ex,top+124,DesktopUi.MUTED,false);for(var widget:renderables)widget.render(g,mx,my,p);try{var id=net.minecraft.resources.ResourceLocation.tryParse(icon.getValue());if(id!=null)g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id)),left+w-32,top+10);}catch(RuntimeException ignored){}}
+ public void render(GuiGraphics g,int mx,int my,float p){StudioUi.background(g,width,height);DesktopUi.panel(g,left,top,w,h,DesktopUi.SURFACE);g.drawString(font,font.plainSubstrByWidth((error.isEmpty()?title:tr(error)).getString(),Math.max(1,w-56-performanceWidth-lookWidth)),left+12,top+12,error.isEmpty()?DesktopUi.INK:0xffb44141,false);int ex=Math.min(155,w/3)+20;g.drawString(font,tr("name"),left+ex,top+48,DesktopUi.MUTED,false);g.drawString(font,tr("icon"),left+ex,top+86,DesktopUi.MUTED,false);g.drawString(font,tr("url"),left+ex,top+124,DesktopUi.MUTED,false);for(var widget:renderables)widget.render(g,mx,my,p);try{var id=net.minecraft.resources.ResourceLocation.tryParse(icon.getValue());if(id!=null)g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id)),left+w-32,top+10);}catch(RuntimeException ignored){}}
  public void onClose(){close.run();}public boolean isPauseScreen(){return false;}
 }

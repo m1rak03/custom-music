@@ -43,14 +43,16 @@ class TechnologyProgressionTest {
         return graph.evaluate(ledger).stages().stream().filter(v -> v.id().equals(id(stage))).findFirst().orElseThrow();
     }
 
-    @Test void bundledManifestHasExactThirtyMilestonesFortySixKnownResultsAndFiveLevels() throws IOException {
+    @Test void bundledManifestHasExactThirtyMilestonesFortySevenKnownResultsAndFiveLevels() throws IOException {
         var graph = bundled();
         assertEquals(30, graph.milestones().size());
-        assertEquals(46, graph.recipeGates().size());
+        assertEquals(47, graph.recipeGates().size());
         assertEquals(Set.of(0,1,2,3,4), graph.milestones().stream().map(Milestone::tier).collect(java.util.stream.Collectors.toSet()));
         assertEquals(Set.of(0,1,2,3,4), graph.recipeGates().stream().map(RecipeGate::tier).collect(java.util.stream.Collectors.toSet()));
         assertTrue(graph.tracks(table()));
         assertTrue(graph.tracks(crafted("coil")));
+        assertEquals(GateStatus.LOCKED,graph.gate(id("pocket_remote"),Mode.GATED,Actor.SURVIVAL,Ledger.empty()).status());
+        assertEquals(Set.of(id("radio_parts"),id("electronics")),Set.copyOf(graph.recipeGates().stream().filter(g->g.resultId().equals(id("pocket_remote"))).findFirst().orElseThrow().requires()));
         assertFalse(graph.tracks(new Fact(FactKind.ITEM_DISCOVERED, "minecraft:dirt")));
         assertEquals(List.of(id("workshop")), graph.milestones().stream().filter(m -> m.prerequisites().isEmpty()).map(Milestone::id).toList());
     }
@@ -386,7 +388,7 @@ class TechnologyProgressionTest {
     @Test void everyActualEngineeringRecipeReachableInFiveWavesWithAndWithoutCreate() throws Exception {
         var graph=bundled();
         var all=actualRecipes();
-        assertEquals(48,all.size());
+        assertEquals(49,all.size());
         assertEquals(2,all.stream().filter(ActualRecipe::createOnly).count());
         var byOutput=graph.recipeGates().stream().collect(java.util.stream.Collectors.toMap(RecipeGate::resultId,g->g));
         assertEquals(byOutput.keySet(),all.stream().map(ActualRecipe::result).collect(java.util.stream.Collectors.toSet()));
@@ -416,10 +418,10 @@ class TechnologyProgressionTest {
                 assertTrue(waves<=5,"No unintended locked/deadlocked branches");
             }
             assertEquals(5,waves);
-            assertEquals(create?48:46,crafted.size());
-            assertEquals(46,available.size());
+            assertEquals(create?49:47,crafted.size());
+            assertEquals(47,available.size());
             assertEquals(30,ledger.completed().size());
-            assertEquals(46,ledger.unlocked().size());
+            assertEquals(47,ledger.unlocked().size());
         }
     }
 }

@@ -3,6 +3,7 @@ package ru.custommusic;
 import java.util.*;
 import java.util.function.Consumer;
 import ru.custommusic.media.MediaCatalog;
+import ru.custommusic.media.ServerMediaLibrary;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -47,17 +48,19 @@ public final class SharedVideoNetwork {
  }
  public static boolean canWatch(ServerPlayer p,DisplayEntity d){
   if(!viewable(p,d))return false;
+  if(CinemaMirrors.active(d))return CinemaMirrors.sample(d,p,CinemaMirrors.catalog(p.serverLevel()),SharedPlayback.now())!=null;
   if(DisplayType.of(d.getBlockState())==DisplayType.CHANNELS&&TvCountryGuide.isKnownStream(d.sharedVideo.url()))return true;
   var asset=MediaCatalog.asset(d.sharedVideo.url());return poweredRoute(p,d)&&(asset==null||ru.custommusic.media.ServerMediaLibrary.allowed(p,asset));
  }
- private static boolean currentMenu(ServerPlayer p,DisplayEntity d){return p.containerMenu instanceof DisplayMenu m&&m.stillValid(p)&&m.display()==d||p.containerMenu instanceof ProjectorMenu projectorMenu&&projectorMenu.stillValid(p)&&projectorMenu.projector()==d||p.containerMenu instanceof CinemaControllerMenu cinema&&cinema.stillValid(p)&&cinema.controller().target()==d&&cinema.controller().connected();}
+ private static boolean currentMenu(ServerPlayer p,DisplayEntity d,int action){return p.containerMenu instanceof DisplayMenu m&&m.stillValid(p)&&m.display()==d||p.containerMenu instanceof ProjectorMenu projectorMenu&&projectorMenu.stillValid(p)&&projectorMenu.projector()==d||p.containerMenu instanceof CinemaControllerMenu cinema&&cinema.authorizesPlaybackButton(p,action)&&cinema.controller().target()==d&&cinema.controller().connected();}
  /** Public pure-policy entry point also exercised by server tests without a network connection. */
  public static String apply(ServerPlayer p,DisplayEntity d,Request r,long now){
+  if(CinemaMirrors.active(d))return "permission";
   if(r.action==RESUME_LIBRARY){
    var service=ru.custommusic.media.ServerMediaLibrary.service(p.server);
    return resumeLibrary(p,d,r,now,service==null?Map.of():service.catalog(),ru.custommusic.network.AudioNetworkConfig.VIDEO_SESSIONS.get());
   }
-  if(!r.device.equals(d.id)||!currentMenu(p,d))return "menu";
+  if(!r.device.equals(d.id)||!currentMenu(p,d,r.action))return "menu";
   if((r.action==SOURCE||r.action==CLEAR||r.action==ENQUEUE||r.action==REMOVE_QUEUE||r.action==CLEAR_QUEUE)?!d.canSettings(p):!d.allowed(p))return "permission";
   var s=d.sharedVideo;
   // Channel selection is validated against the server's own curated catalogue, not a client URL.
@@ -89,8 +92,8 @@ public final class SharedVideoNetwork {
   * No source, queue, revision or grant is touched on rejection.
   */
  public static String resumeLibrary(ServerPlayer p,DisplayEntity d,Request r,long now,Map<UUID,MediaCatalog.Entry> catalog,int sessionLimit){
-  if(r.action!=RESUME_LIBRARY)return "command";
-  if(!r.device.equals(d.id)||!r.pos.equals(d.getBlockPos())||!currentMenu(p,d))return "menu";
+  if(r.action!=RESUME_LIBRARY)return "command";if(CinemaMirrors.active(d))return "permission";
+  if(!r.device.equals(d.id)||!r.pos.equals(d.getBlockPos())||!currentMenu(p,d,r.action))return "menu";
   if(!d.canSettings(p)||!d.allowed(p))return "permission";
   var s=d.sharedVideo;
   if(!s.session().equals(r.session)||s.revision()!=r.revision)return "stale";
@@ -114,7 +117,7 @@ public final class SharedVideoNetwork {
  /** Trusted in-process policy entry point. A non-current menu receives no catalogue,
   * even if its requested device still exists. Network callers use the actual service catalogue. */
  public static MediaCatalogPayload catalogPage(ServerPlayer p,DisplayEntity d,Request r,Map<UUID,MediaCatalog.Entry> catalog){
-  if(r.action!=LIBRARY||!r.device.equals(d.id)||!r.pos.equals(d.getBlockPos())||!currentMenu(p,d))return null;
+  if(r.action!=LIBRARY||!r.device.equals(d.id)||!r.pos.equals(d.getBlockPos())||!currentMenu(p,d,r.action))return null;
   if(catalog==null)return new MediaCatalogPayload(d.id,0,0,List.of(),"library",r.nonce);
   LibraryBrowseQuery.Page page;
   try{page=LibraryBrowseQuery.decode(r.url).page(catalog.values(),p.getUUID(),p.hasPermissions(2),r.position);}
@@ -122,7 +125,13 @@ public final class SharedVideoNetwork {
   var entries=page.entries().stream().map(entry->new MediaCatalogPayload.Entry(entry.id(),entry.title())).toList();
   return new MediaCatalogPayload(d.id,page.offset(),page.total(),entries,"",r.nonce);
  }
- public static State snapshot(ServerPlayer p,DisplayEntity d,long nonce,String error,long now){var s=d.sharedVideo;boolean view=canWatch(p,d);String resolved=view?ru.custommusic.media.ServerMediaLibrary.resolve(p,d,s.url()):"";if(!view)ru.custommusic.media.ServerMediaLibrary.revoke(p,d.id);if(view&&s.configured()&&resolved.isEmpty()&&error.isEmpty())error="library";if(!view&&s.configured()&&error.isEmpty())error="signal";return new State(p.serverLevel().dimension().location().toString(),d.getBlockPos(),d.id,s.session(),s.revision(),resolved,view&&!resolved.isEmpty()?s.url():"",s.mode(),s.track(),view?s.position(now):0,nonce,view&&s.loop(),view&&s.muted(),error);}
+ public static State snapshot(ServerPlayer p,DisplayEntity d,long nonce,String error,long now){
+  if(CinemaMirrors.active(d)){var sample=CinemaMirrors.sample(d,p,CinemaMirrors.catalog(p.serverLevel()),now);
+   if(sample==null){ServerMediaLibrary.revoke(p,d.id);return denied(p,d,nonce,error.isEmpty()?"signal":error);}
+   String resolved=ServerMediaLibrary.resolve(p,d,sample.source());if(resolved.isEmpty()){ServerMediaLibrary.revoke(p,d.id);return denied(p,d,nonce,error.isEmpty()?"library":error);}
+   return new State(p.serverLevel().dimension().location().toString(),d.getBlockPos(),d.id,sample.session(),sample.revision(),resolved,sample.source(),sample.mode(),sample.track(),sample.position(),nonce,sample.loop(),true,error);
+  }
+  var s=d.sharedVideo;boolean view=canWatch(p,d);String resolved=view?ru.custommusic.media.ServerMediaLibrary.resolve(p,d,s.url()):"";if(!view)ru.custommusic.media.ServerMediaLibrary.revoke(p,d.id);if(view&&s.configured()&&resolved.isEmpty()&&error.isEmpty())error="library";if(!view&&s.configured()&&error.isEmpty())error="signal";return new State(p.serverLevel().dimension().location().toString(),d.getBlockPos(),d.id,s.session(),s.revision(),resolved,view&&!resolved.isEmpty()?s.url():"",s.mode(),s.track(),view?s.position(now):0,nonce,view&&s.loop(),view&&s.muted(),error);}
 
  private static void queueReply(ServerPlayer p,DisplayEntity d){var service=ru.custommusic.media.ServerMediaLibrary.service(p.server);var entries=new ArrayList<VideoQueuePayload.Entry>();for(String value:d.sharedVideo.queue()){var asset=ru.custommusic.media.MediaCatalog.asset(value);var entry=service==null||asset==null?null:service.catalog().get(asset);boolean allowed=asset==null||ru.custommusic.media.ServerMediaLibrary.allowed(p,asset);entries.add(new VideoQueuePayload.Entry("",allowed?(entry==null?value.substring(0,Math.min(128,value.length())):entry.title()):""));}PacketDistributor.sendToPlayer(p,new VideoQueuePayload(d.id,entries));}
  private static void reply(ServerPlayer p,State s){PacketDistributor.sendToPlayer(p,s);}
@@ -131,9 +140,10 @@ public final class SharedVideoNetwork {
   var l=p.serverLevel();
   if(!canWatch(p,d)){WATCHERS.remove(l,d.id,p.getUUID());return denied(p,d,nonce,"signal");}
   if(!WATCHERS.admit(l,d.id,p.getUUID(),d.getBlockPos(),now,watchLimit))return denied(p,d,nonce,"limit");
-  LAST_VIEWER.computeIfAbsent(l,k->new HashMap<>()).put(d.id,now);
+  var canonical=CinemaMirrors.leader(d);if(canonical==null)canonical=d;
+  LAST_VIEWER.computeIfAbsent(l,k->new HashMap<>()).put(canonical.id,now);
   // A distance-paused session is not counted as playing. It must reserve capacity again.
-  if(d.sharedVideo.autoPaused()&&playing(l)<sessionLimit&&d.sharedVideo.resumeForViewer(now))d.sync();
+  if(canonical.sharedVideo.autoPaused()&&playing(l)<sessionLimit&&canonical.sharedVideo.resumeForViewer(now))canonical.sync();
   return snapshot(p,d,nonce,"",now);
  }
  private static boolean currentWatch(ServerPlayer p,DisplayEntity d,long now){
@@ -150,18 +160,24 @@ public final class SharedVideoNetwork {
  public static void handle(ServerPlayer p,Request r){
   // LEAVE refers to the admitted watch, even if its device has unloaded or been removed.
   if(r.action==LEAVE){leaveWatch(p,r.pos,r.device);return;}
+  // The cinema uses vanilla button packets and calls apply() in-process. Never let a
+  // crafted media payload skip its ticket, scheduling, light and speaker state machine.
+  if(p.containerMenu instanceof CinemaControllerMenu&&r.action!=WATCH)return;
   long now=SharedPlayback.now();long[] rate=RATE.computeIfAbsent(p.getUUID(),k->new long[]{now,0});if(now-rate[0]>1000){rate[0]=now;rate[1]=0;}if(++rate[1]>20)return;
   if(r.action<WATCH||r.action>RESUME_LIBRARY)return;var d=device(p,r.pos,r.device);if(d==null)return;
-  if(r.action==DURATION){if(currentWatch(p,d,now)&&!TvCountryGuide.isKnownStream(d.sharedVideo.url())&&d.allowed(p)&&d.sharedVideo.session().equals(r.session)&&r.position>0&&r.position<=SharedPlayback.MAX_POSITION){long metadata=ru.custommusic.media.ServerMediaLibrary.duration(p.server,d.sharedVideo.url());d.sharedVideo.duration(metadata>0?metadata:r.position);try{d.sharedVideo.trackCount(Integer.parseInt(r.url));}catch(NumberFormatException ignored){}d.setChanged();}return;}
-  if(r.action==QUEUE){if(currentMenu(p,d)&&canWatch(p,d))queueReply(p,d);return;}
-  if(r.action==LIBRARY){if(!currentMenu(p,d))return;var service=ru.custommusic.media.ServerMediaLibrary.service(p.server);var page=catalogPage(p,d,r,service==null?null:service.catalog());if(page!=null)PacketDistributor.sendToPlayer(p,page);return;}
-  if(r.action==WATCH){long before=d.sharedVideo.revision();var state=watchState(p,d,r.nonce,now,ru.custommusic.network.AudioNetworkConfig.VIDEO_WATCHES.get(),ru.custommusic.network.AudioNetworkConfig.VIDEO_SESSIONS.get());if(before!=d.sharedVideo.revision())broadcast(p.serverLevel(),d,now);reply(p,state);return;}
+  if(r.action==DURATION){if(!CinemaMirrors.active(d)&&currentWatch(p,d,now)&&!TvCountryGuide.isKnownStream(d.sharedVideo.url())&&d.allowed(p)&&d.sharedVideo.session().equals(r.session)&&r.position>0&&r.position<=SharedPlayback.MAX_POSITION){long metadata=ru.custommusic.media.ServerMediaLibrary.duration(p.server,d.sharedVideo.url());d.sharedVideo.duration(metadata>0?metadata:r.position);try{d.sharedVideo.trackCount(Integer.parseInt(r.url));}catch(NumberFormatException ignored){}d.setChanged();}return;}
+  if(r.action==QUEUE){if(currentMenu(p,d,r.action)&&canWatch(p,d))queueReply(p,d);return;}
+  if(r.action==LIBRARY){if(!currentMenu(p,d,r.action))return;var service=ru.custommusic.media.ServerMediaLibrary.service(p.server);var page=catalogPage(p,d,r,service==null?null:service.catalog());if(page!=null)PacketDistributor.sendToPlayer(p,page);return;}
+  if(r.action==WATCH){var canonical=CinemaMirrors.leader(d);if(canonical==null)canonical=d;long before=canonical.sharedVideo.revision();var state=watchState(p,d,r.nonce,now,ru.custommusic.network.AudioNetworkConfig.VIDEO_WATCHES.get(),ru.custommusic.network.AudioNetworkConfig.VIDEO_SESSIONS.get());if(before!=canonical.sharedVideo.revision())broadcast(p.serverLevel(),canonical,now);reply(p,state);return;}
   String error=apply(p,d,r,now);if(!error.isEmpty()){reply(p,controlSnapshot(p,d,r.nonce,error,now));return;}
   if(r.action>=ENQUEUE&&r.action<=NEXT)queueReply(p,d);reply(p,controlSnapshot(p,d,r.nonce,"",now));broadcast(p.serverLevel(),d,now);
  }
  private static State denied(ServerPlayer p,DisplayEntity d,long nonce,String error){return new State(p.serverLevel().dimension().location().toString(),d.getBlockPos(),d.id,d.sharedVideo.session(),d.sharedVideo.revision(),"","",SharedPlayback.STOPPED,0,0,nonce,false,false,error);}
  public static void refreshViewers(DisplayEntity d){if(d.getLevel() instanceof ServerLevel l)broadcast(l,d,SharedPlayback.now());}
  private static void broadcast(ServerLevel l,DisplayEntity d,long now){
+  broadcastOne(l,d,now);for(var follower:CinemaMirrors.followers(d))broadcastOne(l,follower,now);
+ }
+ private static void broadcastOne(ServerLevel l,DisplayEntity d,long now){
   for(var entry:WATCHERS.viewers(l,d.id).entrySet()){
    var id=entry.getKey();var w=entry.getValue();var player=l.getServer().getPlayerList().getPlayer(id);
    if(player==null||now-w.seen()>VideoWatchRegistry.TTL_MS||!w.pos().equals(d.getBlockPos())||!canWatch(player,d)){
@@ -204,11 +220,17 @@ public final class SharedVideoNetwork {
     var player=l.getServer().getPlayerList().getPlayer(entry.getKey());
     if(player!=null&&now-entry.getValue().seen()<=6000&&entry.getValue().pos().equals(d.getBlockPos())&&canWatch(player,d)){anyone=true;break;}
    }
+   if(!anyone)for(var mirror:CinemaMirrors.followers(d)){
+    for(var entry:WATCHERS.viewers(l,mirror.id).entrySet()){
+     var player=l.getServer().getPlayerList().getPlayer(entry.getKey());
+     if(player!=null&&now-entry.getValue().seen()<=6000&&entry.getValue().pos().equals(mirror.getBlockPos())&&canWatch(player,mirror)){anyone=true;break;}
+    }if(anyone)break;
+   }
    var last=LAST_VIEWER.computeIfAbsent(l,k->new HashMap<>());
    if(anyone)last.put(d.id,now);
    else if(now-last.computeIfAbsent(d.id,k->now)>=8000&&d.sharedVideo.pauseForDistance(now)){d.sync();broadcast(l,d,now);}
   }
-  for(var id:WATCHERS.devices(l)){var viewers=WATCHERS.viewers(l,id);if(viewers.isEmpty())continue;var w=viewers.values().iterator().next();if(l.hasChunkAt(w.pos())&&l.getBlockEntity(w.pos()) instanceof DisplayEntity d&&d.id.equals(id))broadcast(l,d,now);else WATCHERS.removeDevice(l,id);}}
+  for(var id:WATCHERS.devices(l)){var viewers=WATCHERS.viewers(l,id);if(viewers.isEmpty())continue;var w=viewers.values().iterator().next();if(l.hasChunkAt(w.pos())&&l.getBlockEntity(w.pos()) instanceof DisplayEntity d&&d.id.equals(id))broadcastOne(l,d,now);else WATCHERS.removeDevice(l,id);}}
  @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){RATE.remove(p.getUUID());WATCHERS.removeUser(p.getUUID());}}
  @SubscribeEvent public static void changedDimension(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e){if(e.getEntity() instanceof ServerPlayer p)WATCHERS.removeUser(p.getUUID());}
  @SubscribeEvent public static void unload(net.neoforged.neoforge.event.level.LevelEvent.Unload e){if(e.getLevel() instanceof ServerLevel l){WATCHERS.removeLevel(l);CHECKPOINTS.remove(l);LAST_VIEWER.remove(l);}}

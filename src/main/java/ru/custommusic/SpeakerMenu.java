@@ -6,8 +6,9 @@ public final class SpeakerMenu extends AbstractContainerMenu {
     public SpeakerEntity speaker;
     private final net.minecraft.core.BlockPos pos;
     private final Player owner;
+    private final java.util.UUID openedOutputId;
     public SpeakerMenu(int id,Inventory inventory,SpeakerEntity speaker){this(id,inventory,speaker.getBlockPos());}
-    public SpeakerMenu(int id,Inventory inventory,net.minecraft.core.BlockPos pos){super(CustomMusic.SPEAKER_MENU.get(),id);this.pos=pos.immutable();owner=inventory.player;speaker();}
+    public SpeakerMenu(int id,Inventory inventory,net.minecraft.core.BlockPos pos){super(CustomMusic.SPEAKER_MENU.get(),id);this.pos=pos.immutable();owner=inventory.player;speaker();openedOutputId=speaker==null?null:speaker.placedOutputId();}
     public SpeakerEntity speaker(){if(speaker==null||speaker.isRemoved()){if(owner.level().getBlockEntity(pos) instanceof SpeakerEntity value)speaker=value;}return speaker;}
     @Override public boolean stillValid(Player player){return player==owner&&speaker()!=null&&!speaker.isRemoved()&&player.isAlive()&&speaker.getLevel()==player.level()&&player.level().getBlockState(speaker.getBlockPos()).getBlock() instanceof SpeakerBlock&&ru.custommusic.compat.MovingAudio.worldPosition(player.level(),player.position()).distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(player.level(),speaker.getBlockPos()))<=64;}
     @Override public boolean clickMenuButton(Player player,int button){
@@ -21,6 +22,11 @@ case 15->{if(speaker.equipment().emits())return false;ru.custommusic.network.Aud
 case 16,17,18->{if(!speaker.equipment().transport())return false;if(speaker.equipment()==AudioEquipment.DJ){var source=speaker.sourceEntity();if(source!=null)source.action(button-16,0);}else ru.custommusic.network.AudioNetworks.transport(speaker,button-16);}
 case 19->{if(!speaker.equipment().emits())return false;speaker.mediaRole=AudioChannelRole.values()[(speaker.mediaRole.ordinal()+1)%3];}
 case 20->{if(!speaker.equipment().emits())return false;ru.custommusic.network.MediaNetworks.cycleVideo(speaker,player);}
+case 21->{
+    if(player.containerMenu!=this||player.isSpectator()||openedOutputId==null||!openedOutputId.equals(speaker.placedOutputId())
+        ||!(player.level() instanceof net.minecraft.server.level.ServerLevel level)||!level.mayInteract(player,pos))return false;
+    return speaker.cycleRedstoneMode();
+}
 default->{return false;}}
         speaker.sync();return true;
     }

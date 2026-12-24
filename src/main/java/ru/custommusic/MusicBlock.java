@@ -47,6 +47,10 @@ public class MusicBlock extends BaseEntityBlock {
             }
         return drops;
     }
+    @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,net.minecraft.world.entity.LivingEntity placer,net.minecraft.world.item.ItemStack stack){
+        super.setPlacedBy(level,pos,state,placer,stack);
+        if(!level.isClientSide&&level.getBlockEntity(pos) instanceof MusicEntity entity)entity.resetRemotePlacementId();
+    }
     @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new MusicEntity(pos, state); }
     /**

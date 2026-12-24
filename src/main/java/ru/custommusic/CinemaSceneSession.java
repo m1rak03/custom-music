@@ -11,7 +11,7 @@ final class CinemaSceneSession {
  private int selected=-1,credit=24;private long last=Long.MIN_VALUE,expires,version;
  private CinemaControllerEntity controller;private CinemaSceneBank bank;private CinemaSceneBank.Scene captured;
  private boolean spend(long t){if(last==Long.MIN_VALUE||t<last){credit=24;last=t;}else if(t>last){credit=(int)Math.min(24L,credit+Math.min(24L,t-last));last=t;}if(credit==0)return false;credit--;return true;}
- private void clear(){selected=-1;controller=null;bank=null;captured=null;for(int i=0;i<16;i++)data.set(i,0);}
+ void clear(){selected=-1;controller=null;bank=null;captured=null;for(int i=0;i<16;i++)data.set(i,0);}
  private boolean fail(){clear();data.set(6,2);return false;}
  boolean action(CinemaControllerMenu menu,ServerPlayer p,CinemaControllerEntity c,int a){
   var l=p.serverLevel();long now=l.getGameTime();
