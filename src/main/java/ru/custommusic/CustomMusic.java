@@ -114,5 +114,6 @@ public final class CustomMusic {
         bus.addListener(WirelessDiscoveryNetwork::register);
         bus.addListener(MediaPublicationNetwork::register);
         bus.addListener(PublishedLibraryNetwork::register);
+        bus.addListener(PublicationSpaceNetwork::register);
     }
 }

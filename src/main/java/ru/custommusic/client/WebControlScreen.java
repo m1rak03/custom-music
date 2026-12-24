@@ -30,7 +30,7 @@ public final class WebControlScreen extends Screen {
   var origin=qualityContext();if(!origin.matches(origin))return;
   String draft=address.getValue();boolean hadDraft=!draft.equals(e.url);releaseHeld();
   quality=new MediaQualityScreen(()->quality!=null&&origin.matches(qualityContext()),
-   ()->WebWallClient.canAdjustQuality(origin.surface()),()->WebWallClient.effectiveQuality(origin.surface()),()->{
+   ()->WebWallClient.canAdjustQuality(origin.surface()),()->WebWallClient.effectiveQuality(origin.surface()),()->WebWallClient.localTraffic(origin.surface()),()->{
     if(quality!=null){quality.removed();quality=null;}
     if(origin.matches(qualityContext())&&hadDraft){address.setValue(draft);setFocused(address);address.setFocused(true);}
     else if(qualityButton!=null&&qualityButton.active)setFocused(qualityButton);

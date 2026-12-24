@@ -152,6 +152,11 @@ public final class MediaStreamServer implements AutoCloseable {
   return Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)&&!Files.isSymbolicLink(path)?path:null;
  }
  public PublishedMediaStore.Item audioItem(UUID asset){return closed||published==null?null:published.audio(asset);}
+ public PublicationInspection.Usage publicationUsage(UUID player){return closed||published==null?null:published.usage(player);}
+ public PublicationInspection.Report inspectPublications(UUID player)throws java.io.IOException{
+  if(closed||published==null)throw new java.io.IOException("Unavailable");
+  return published.inspect(player);
+ }
  public List<PublishedMediaStore.Item> owned(UUID player){return published==null?List.of():published.owned(player);}
  public synchronized boolean unpublish(UUID player,UUID asset)throws IOException{
   if(closed||published==null||!published.unpublish(player,asset))return false;

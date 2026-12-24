@@ -138,7 +138,7 @@
   },
   {
     "title": "Personal headphones",
-    "text": "Craft headphones at the engineering table and right-click. Open a local MP3, adjust volume and bass, and use Play/Pause/Stop or seek. Personal files are never uploaded or published to other players. Stereo is preserved.\n\nKeep headphones in your inventory. Pause and Stop release the decoder, and logout clears the selected file. Seeking a long MP3 runs in the background and may take time. The audio budget is shared with the other mod sources."
+    "text": "Craft headphones at the Engineering Table. Right-click to equip them in the head slot, then press H while wearing them to open their panel. Choose a personal local file explicitly. Play, pause, stop, seek, adjust volume or bass. The file is not uploaded to the server. Removing the headphones stops personal listening; logging out clears the selected file.\n\nSleep timer: choose 15, 30 or 60 minutes or enter 1–240 minutes. You can cancel it before it expires. At zero it pauses your personal file and silences only your headphone wireless output. Wake headphones to allow output again. Other players and speakers, pairing and settings are unchanged. Removing/replacing the headset or leaving the world clears the timer.\n\nSound profiles: name and create a preset from the current volume and bass; select a saved preset with the arrows and Apply. Overwriting and deletion require confirmation. Up to 16 presets are saved locally for your player. The last applied preset is restored when you next wear headphones after signing in. Applying a preset does not start playback."
   },
   {
     "title": "Storage: files, music and projector",

@@ -64,6 +64,7 @@ public final class WebWallClient {
  }
  /** Only the actual local hosting lease exposes quality settings, never a receiver. */
  public static boolean canAdjustQuality(UUID id){return qualityHost(id)!=null;}
+ public static HostTrafficMeter.Window localTraffic(UUID id){var stream=qualityHost(id);return stream==null?null:stream.quality.localTraffic(System.nanoTime());}
  public static AdaptiveQualityPolicy.Profile effectiveQuality(UUID id){var stream=qualityHost(id);return stream==null?null:stream.quality.effective();}
  public static boolean owns(BrowserScreen b){return WALLS.values().stream().anyMatch(w->w.browser==b&&w.stream!=null&&w.stream.hosting);}
  public static void audio(BrowserScreen b,int rate,byte[] pcm){var mc=Minecraft.getInstance();mc.execute(()->{if(!ready(mc))return;for(var w:WALLS.values())if(w.browser==b&&w.stream!=null&&w.stream.hosting&&pcm.length<=16384&&rate>=8000&&rate<=96000){w.pcm.appendStereo(rate,-1,pcm);byte[] data=new byte[pcm.length+4];ByteBuffer.wrap(data).putInt(rate).put(pcm);var packet=new RelayPacket(RelayPacket.AUDIO,now(),data);if(!w.stream.audio.offer(packet)){w.stream.audio.poll();w.stream.audio.offer(packet);}w.stream.schedule();}});}

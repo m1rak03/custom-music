@@ -103,6 +103,19 @@ public final class PublishedMediaStore {
         return items.values().stream().filter(i -> owner.equals(i.owner()))
             .sorted(Comparator.comparing(Item::title).thenComparing(Item::id)).toList();
     }
+    /** Counts exactly the same committed and reserved entries used by upload admission. */
+    public synchronized PublicationInspection.Usage usage(UUID owner) {
+        Objects.requireNonNull(owner);
+        long used=0,reserved=0;int files=0,queued=0;
+        for(var item:items.values())if(owner.equals(item.owner())){used+=item.bytes();files++;}
+        for(var item:pending.values())if(owner.equals(item.owner())){reserved+=item.bytes();queued++;}
+        return new PublicationInspection.Usage(used,reserved,files,queued);
+    }
+    /** Disk IO is off the server thread and outside the catalog monitor. */
+    public PublicationInspection.Report inspect(UUID owner) throws InterruptedIOException {
+        Objects.requireNonNull(owner);
+        return PublicationInspection.scan(root,owned(owner),i->owns(owner,i.id()));
+    }
     public synchronized boolean owns(UUID owner, UUID asset) {
         Item item = asset == null ? null : items.get(asset);
         return item != null && item.owner().equals(owner);
@@ -126,11 +139,8 @@ public final class PublishedMediaStore {
         String ext=extension(title);
         if (owner == null || ext.isEmpty() || length < 1 || length > (ext.equals(".mp3") ? MAX_MP3_FILE : MAX_FILE))
             throw new IOException("Unsupported media or size");
-        int ownCount = 0; long ownBytes = 0;
-        for (var group : List.of(items.values(), pending.values())) {
-            for (Item entry : group) if (entry.owner().equals(owner)) { ownCount++; ownBytes += entry.bytes(); }
-        }
-        if (items.size()+pending.size() >= MAX_FILES || ownCount >= MAX_OWNER_FILES || length > MAX_OWNER_BYTES - ownBytes)
+        var own=usage(owner);
+        if (items.size()+pending.size() >= MAX_FILES || own.freeFiles() == 0 || length > own.freeBytes())
             throw new IOException("Publication quota exceeded");
         UUID id;
         do { id=UUID.randomUUID(); } while (items.containsKey(id) || pending.containsKey(id));

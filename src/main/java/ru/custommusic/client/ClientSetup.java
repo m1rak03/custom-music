@@ -25,6 +25,7 @@ public final class ClientSetup {
         WirelessDiscoveryNetwork.client=WirelessScreen::receive;
         MediaPublicationNetwork.client = ComputerScreen::publicationLease;
         PublishedLibraryNetwork.client = ComputerScreen::publishedResult;
+        PublicationSpaceNetwork.client = PublicationSpaceScreen::receive;
         SharedVideoNetwork.client=SharedVideoClient::receive;
         RemoteBrowserNetwork.client=RemoteBrowserClient::receive;
         MediaCatalogPayload.client=MediaLibraryScreen::receive;VideoQueuePayload.client=VideoQueueScreen::receive;

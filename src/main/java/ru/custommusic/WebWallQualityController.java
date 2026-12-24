@@ -13,6 +13,7 @@ import ru.custommusic.AdaptiveQualityPolicy.Sample;
 public final class WebWallQualityController {
     public record Decision(Profile profile,long generation){}
     private final AdaptiveQualityPolicy policy=new AdaptiveQualityPolicy();
+    private final HostTrafficMeter traffic=new HostTrafficMeter();
     private Decision decision;
     private Profile ceiling;
     private boolean automatic,closed,attempted;
@@ -40,7 +41,7 @@ public final class WebWallQualityController {
         Objects.requireNonNull(ceiling);
         long budget=Math.clamp(budgetBytesPerSecond,1,32L*1024*1024);
         if(decision==null||!ceiling.equals(this.ceiling)||auto!=automatic){
-            this.ceiling=ceiling;automatic=auto;
+            traffic.clear();this.ceiling=ceiling;automatic=auto;
             decision=new Decision(policy.update(ceiling,auto,null),++generation);
             resetWindow(nowNanos,budget);
         }else{
@@ -58,6 +59,7 @@ public final class WebWallQualityController {
                 resetWindow(nowNanos,budget);
             }
         }
+        traffic.sample(nowNanos,budget);
         if(attempted&&nowNanos-lastAttempt<decision.profile().intervalNanos())return null;
         attempted=true;lastAttempt=nowNanos;
         if(rawPending||(automatic&&!channelWritable)){if(automatic)dropped++;return null;}
@@ -65,6 +67,7 @@ public final class WebWallQualityController {
     }
 
     public synchronized boolean current(Decision ticket){return !closed&&ticket!=null&&ticket==decision;}
+    public synchronized HostTrafficMeter.Window localTraffic(long now){return closed?null:traffic.read(now);}
     public synchronized Profile effective(){return decision==null?null:decision.profile();}
     /** Linearize local posting against a changed/retired capture decision.
      * The action is only a bounded local enqueue, never a network wait. */
@@ -82,7 +85,9 @@ public final class WebWallQualityController {
     /** Record the actual JPEG completion; posted means accepted for local raw
      * transport processing, not socket delivery or a receiver acknowledgement. */
     public synchronized void completed(Decision ticket,long captureAtNanos,long finishedAtNanos,long encodeNanos,int encodedBytes,boolean posted){
-        if(!current(ticket)||!automatic)return;
+        if(!current(ticket))return;
+        traffic.completed(encodedBytes,posted);
+        if(!automatic)return;
         if(encodedBytes<1||encodedBytes>512*1024){encodeFailed(ticket,captureAtNanos,finishedAtNanos,encodeNanos);return;}
         encoded++;bytes+=encodedBytes;timing(captureAtNanos,finishedAtNanos,encodeNanos);
         if(!posted)dropped++;
@@ -97,5 +102,5 @@ public final class WebWallQualityController {
         windowStart=now;windowBudget=budget;captured=encoded=dropped=0;bytes=encodeTime=maxAge=0;
     }
     /** A retired lease cannot reuse or submit any previous capture decision. */
-    public synchronized void close(){closed=true;decision=null;policy.reset();}
+    public synchronized void close(){closed=true;decision=null;policy.reset();traffic.clear();}
 }

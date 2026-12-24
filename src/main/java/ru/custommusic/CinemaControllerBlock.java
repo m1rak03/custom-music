@@ -25,7 +25,7 @@ public final class CinemaControllerBlock extends BaseEntityBlock {
  protected int getSignal(BlockState s,BlockGetter l,BlockPos p,Direction d){return s.getValue(POWER);}
  protected int getDirectSignal(BlockState s,BlockGetter l,BlockPos p,Direction d){return s.getValue(POWER);}
  public BlockEntity newBlockEntity(BlockPos p,BlockState s){return new CinemaControllerEntity(p,s);}
- public void setPlacedBy(Level l,BlockPos p,BlockState s,LivingEntity actor,ItemStack stack){super.setPlacedBy(l,p,s,actor,stack);if(!l.isClientSide&&actor instanceof Player player&&l.getBlockEntity(p) instanceof CinemaControllerEntity c){c.id=java.util.UUID.randomUUID();c.owner=player.getUUID();c.sync();}}
+ public void setPlacedBy(Level l,BlockPos p,BlockState s,LivingEntity actor,ItemStack stack){super.setPlacedBy(l,p,s,actor,stack);if(!l.isClientSide&&l.getBlockEntity(p) instanceof CinemaControllerEntity c){c.id=java.util.UUID.randomUUID();if(actor instanceof Player player)c.owner=player.getUUID();c.scenes=new CinemaSceneBank();c.resetLightTransition();c.sync();}}
  protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos p,Player actor,BlockHitResult hit){if(actor instanceof ServerPlayer player&&l.getBlockEntity(p) instanceof CinemaControllerEntity c)player.openMenu(c,p);return InteractionResult.sidedSuccess(l.isClientSide);}
  protected void onPlace(BlockState s,Level l,BlockPos p,BlockState old,boolean moving){super.onPlace(s,l,p,old,moving);if(!s.is(old.getBlock()))ru.custommusic.network.MediaNetworks.changed(l,p);}
  protected void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){if(!s.is(next.getBlock()))ru.custommusic.network.MediaNetworks.changed(l,p);super.onRemove(s,l,p,next,moving);}

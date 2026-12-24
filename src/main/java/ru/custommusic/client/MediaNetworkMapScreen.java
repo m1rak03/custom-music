@@ -13,7 +13,7 @@ import java.util.*;
 /** Read-only snapshot of the current authorized, loaded wired media component. */
 public final class MediaNetworkMapScreen extends Screen {
     private enum Filter { ALL,DEVICES,PROBLEMS,CABLES }
-    private static final MediaNetworkMapViewState.Throttle THROTTLE=new MediaNetworkMapViewState.Throttle();
+    static final MediaNetworkMapViewState.Throttle THROTTLE=new MediaNetworkMapViewState.Throttle();
     private final ComputerScreen desktop;
     private final ComputerMenu menu;
     private final ComputerEntity computer;
@@ -26,8 +26,32 @@ public final class MediaNetworkMapScreen extends Screen {
     private Set<Integer> highlighted=Set.of();
     private MediaNetworkMapViewState.NodeKey selectedKey;
     private int selected=-1,page,neighborPage;
+    // Only the practice step crosses the screen transition, never an old node identity/position.
+    private final LessonJump lessonJump=new LessonJump();
+    static final class LessonJump {
+        private int step=-1;
+        void arm(int next){if(next>=0&&next<SetupLesson.FINISHED)step=next;}
+        void clear(){step=-1;}
+        int consume(MediaNetworkMapNetwork.Snapshot value){
+            if(step<0)return -1;
+            var example=new SetupLesson(step);clear();
+            final MediaNetworkDiagnostics.Input input;
+            // The map payload's shape permits more origin status values than the
+            // diagnostics model. Reject only invalid adapter data, and consume
+            // the jump before validating so a later snapshot cannot inherit it.
+            try{input=MediaDiagnosticsSnapshotAdapter.fromSnapshot(value);}
+            catch(IllegalArgumentException|NullPointerException invalid){return -1;}
+            example.bind(input);return example.target(input);
+        }
+    }
+    void followLessonStep(int step){if(state==null)lessonJump.arm(step);}
     private long received;
     private boolean queued,closed,contextLost,diagnosing,diagnosticsFailed,explicitSelection;
+    private final VisibleConnectionMonitor monitor=new VisibleConnectionMonitor();
+    private VisibleConnectionMonitor.Reading observed;
+    private int alertFlags;
+    private boolean showingLoad;
+    private long alertAt;
     private final MediaDiagnosticsWizardState wizard=new MediaDiagnosticsWizardState();
     private Component status;
     private Filter filter=Filter.ALL;
@@ -38,6 +62,7 @@ public final class MediaNetworkMapScreen extends Screen {
     MediaNetworkMapScreen(ComputerScreen desktop,ComputerMenu menu,ComputerEntity computer){
         super(tr("title"));this.desktop=desktop;this.menu=menu;this.computer=computer;this.device=computer.id;
     }
+    private static Component load(String key,Object... args){return Component.translatable("load.custommusic."+key,args);}
     static Component tr(String key,Object... args){return Component.translatable("topology.custommusic."+key,args);}
     private static Component diag(String key,Object...args){return Component.translatable("diagnostics.custommusic."+key,args);}
     private MediaNetworkMapViewState.Scope scope(){
@@ -67,15 +92,51 @@ public final class MediaNetworkMapScreen extends Screen {
         var keys=value.nodes().stream().map(MediaNetworkMapScreen::key).toList();
         var links=value.edges().stream().map(e->new MediaNetworkMapViewState.Link(e.from(),e.to())).toList();
         if(value.nodes().stream().anyMatch(n->n.status()==null||n.kind()==null)||!MediaNetworkMapViewState.validTopology(keys,links)){
-            clearSnapshot();status=tr("error");rebuild();return;
+            lessonJump.clear();forgetLoad();clearSnapshot();status=tr("error");rebuild();return;
         }
-        snapshot=value;received=SharedPlayback.now();status=null;project();refreshDiagnostics();rebuild();
+        snapshot=value;received=SharedPlayback.now();status=null;observeLoad();project();refreshDiagnostics();rebuild();
+        int index=lessonJump.consume(value);
+        if(index>=0)select(value,index,true); // select and highlight only on this fresh, validated map
     }
+    private static boolean alertsEnabled(){return MediaLimitsConfig.SPEC.isLoaded()&&MediaLimitsConfig.CONNECTION_ALERTS.get();}
+    private void observeLoad(){
+        var cfg=ru.custommusic.network.AudioNetworkConfig.SPEC;
+        int cables=cfg.isLoaded()?ru.custommusic.network.AudioNetworkConfig.CABLES.get():0;
+        int devices=cfg.isLoaded()?ru.custommusic.network.AudioNetworkConfig.DEVICES.get():0;
+        observed=VisibleConnectionAdapter.read(snapshot,cables,devices);
+        if(observed==null){forgetLoad();return;}
+        int next=monitor.observe(observed,received,alertsEnabled());
+        if(next!=0){
+            alertFlags=next;alertAt=received;
+            var player=Minecraft.getInstance().player;
+            if(player!=null)player.displayClientMessage(alertText(),true);
+        }
+    }
+    private Component alertText(){
+        var message=Component.empty();
+        for(int i=0;i<4;i++)if((alertFlags&(1<<i))!=0){
+            if(!message.getSiblings().isEmpty())message.append(" · ");
+            message.append(load(switch(i){case 0->"over";case 1->"recovered";case 2->"lost";default->"restored";}));
+        }
+        return message;
+    }
+    private void forgetLoad(){monitor.reset();observed=null;alertFlags=0;}
+    private void mute(){
+        if(!current()||!MediaLimitsConfig.SPEC.isLoaded())return;
+        boolean prior=alertsEnabled();
+        try{MediaLimitsConfig.CONNECTION_ALERTS.set(!prior);MediaLimitsConfig.SPEC.save();alertFlags=0;status=null;}
+        catch(RuntimeException unavailable){
+            if(MediaLimitsConfig.SPEC.isLoaded())try{MediaLimitsConfig.CONNECTION_ALERTS.set(prior);}catch(RuntimeException ignored){}
+            status=tr("error");
+        }
+        rebuild();
+    }
+    private void toggleLoad(){if(current()){showingLoad=!showingLoad;diagnosing=false;rebuild();}}
     private static MediaNetworkMapViewState.NodeKey key(MediaNetworkMapNetwork.Node n){
         return new MediaNetworkMapViewState.NodeKey(n.x(),n.y(),n.z(),n.kind()==null?null:n.kind().name());
     }
     private void clearSnapshot(){
-        snapshot=null;points=List.of();matches=List.of();highlighted=Set.of();neighbors=List.of();selected=-1;
+        snapshot=null;observed=null;points=List.of();matches=List.of();highlighted=Set.of();neighbors=List.of();selected=-1;
         wizard.clear();diagnosticsFailed=false;
     }
     private void refreshDiagnostics(){
@@ -90,7 +151,7 @@ public final class MediaNetworkMapScreen extends Screen {
     }
     private void toggleDiagnostics(){
         if(!current())return;
-        diagnosing=!diagnosing;
+        showingLoad=false;diagnosing=!diagnosing;
         if(diagnosing&&diagnosticReport()!=null)wizard.prefer(snapshot,explicitSelection?selected:-1);
         rebuild();
     }
@@ -113,11 +174,11 @@ public final class MediaNetworkMapScreen extends Screen {
     }
     private void loseContext(){
         if(contextLost)return;
-        contextLost=true;if(state!=null)state.invalidate();queued=false;clearSnapshot();selectedKey=null;explicitSelection=false;
+        contextLost=true;lessonJump.clear();forgetLoad();if(state!=null)state.invalidate();queued=false;clearSnapshot();selectedKey=null;explicitSelection=false;
         status=tr("context_lost");query="";if(search!=null)search.setValue("");rebuild();
     }
     private void timeout(){
-        state.invalidate();clearSnapshot();status=tr("timeout");rebuild();
+        state.invalidate();lessonJump.clear();forgetLoad();clearSnapshot();status=tr("timeout");rebuild();
     }
     private void request(){
         if(!current()){loseContext();return;}
@@ -131,7 +192,7 @@ public final class MediaNetworkMapScreen extends Screen {
         try{
             MediaNetworkMapNetwork.send(new MediaNetworkMapNetwork.Request(menu.pos,device,menu.containerId,ticket.nonce()));
         }catch(RuntimeException unavailable){
-            state.invalidate();status=tr("error");
+            state.invalidate();lessonJump.clear();status=tr("error");
         }
         rebuild();
     }
@@ -219,8 +280,16 @@ public final class MediaNetworkMapScreen extends Screen {
         if(!usable(snapshot)){wizard.clear();diagnosticsFailed=false;}
         boolean live=current(),ready=live&&snapshot!=null;
         int x=layout.x(),w=layout.content(),bw=(w-12)/4;
+        if(showingLoad){
+            button("mute",load(alertsEnabled()?"alerts_on":"alerts_off"),null,x+w-160,4,160,20,live&&MediaLimitsConfig.SPEC.isLoaded(),this::mute);
+            int fy=layout.footerY();
+            button("refresh",tr("refresh"),null,x,fy,90,20,live&&!queued&&!state.waiting(),this::request);
+            button("back",Component.translatable("gui.back"),null,x+w-90,fy,90,20,true,this::onClose);
+            var f=controls.get(focus==null?"mute":focus);if(f!=null&&f.active)setFocused(f);return;
+        }
         button("diagnosis",diag(diagnosing?"map":"open"),null,x+w-112,4,112,20,live,this::toggleDiagnostics);
         if(diagnosing){rebuildWizard(live,focus);return;}
+        button("load",load("title"),load("scope"),x+w-308,4,76,20,live,this::toggleLoad);
         button("groups",NamedOutputGroupScreen.tr("open"),NamedOutputGroupScreen.tr("scope"),x+w-228,4,112,20,live&&computer.powered&&computer.allowed(Minecraft.getInstance().player),()->{if(current()&&computer.powered)desktop.openOutputGroups(this);});
         for(var option:Filter.values()){
             String k=switch(option){case ALL->"all";case DEVICES->"filter_devices";case PROBLEMS->"problems";case CABLES->"filter_cables";};
@@ -329,8 +398,12 @@ public final class MediaNetworkMapScreen extends Screen {
         var groups=controls.get("groups");if(groups!=null)groups.active=current()&&computer.powered&&computer.allowed(Minecraft.getInstance().player);
         StudioUi.background(g,width,height);g.pose().pushPose();g.pose().scale(layout.scale(),layout.scale(),1);
         int mx=(int)(mouseX/layout.scale()),my=(int)(mouseY/layout.scale()),x=layout.x(),w=layout.content();
-        text(g,diagnosing?diag("title"):title,x,7,w-(diagnosing?120:236),StudioUi.INK);
-        text(g,diagnosing?diag("scope"):tr("readonly"),x,18,w-(diagnosing?120:236),StudioUi.MUTED);
+        if(showingLoad){
+            drawLoad(g,mx,my,partial);g.pose().popPose();return;
+        }
+        text(g,diagnosing?diag("title"):title,x,7,w-(diagnosing?120:316),StudioUi.INK);
+        boolean recent=alertFlags!=0&&alertsEnabled()&&SharedPlayback.now()-alertAt<12_000;
+        text(g,recent?alertText():diagnosing?diag("scope"):tr("readonly"),x,18,w-(diagnosing?120:316),recent?StudioUi.COPPER:StudioUi.MUTED);
         if(diagnosing){drawWizard(g,mx,my,partial);g.pose().popPose();return;}
         int top=layout.panelsTop(),bottom=layout.panelsBottom();
         StudioUi.panel(g,x,top,layout.graphWidth(),bottom-top);StudioUi.panel(g,layout.listX(),top,layout.listWidth(),bottom-top);
@@ -359,6 +432,40 @@ public final class MediaNetworkMapScreen extends Screen {
             text(g,summary,x+94,layout.footerY()+6,w-188,StudioUi.MUTED);
         }
         g.pose().popPose();
+    }
+    private void drawLoad(GuiGraphics g,int mx,int my,float partial){
+        int x=layout.x(),w=layout.content(),top=34,bottom=layout.footerY()-6;
+        text(g,load("title"),x,8,w-170,StudioUi.INK);
+        StudioUi.panel(g,x,top,w,bottom-top);
+        wrap(g,load("scope"),x+8,top+10,w-16,StudioUi.MUTED,3);
+        var o=usable(snapshot)?observed:null;
+        if(o==null)wrap(g,status!=null?status:load("unknown"),x+8,top+52,w-16,StudioUi.COPPER,3);
+        else{
+            wrap(g,load("counts",o.cables(),o.cableLimit()==0?"?":o.cableLimit(),o.devices(),o.deviceLimit()==0?"?":o.deviceLimit()),x+8,top+52,w-16,StudioUi.INK,3);
+            wrap(g,load("links",o.links(),o.routes()),x+8,top+88,w-16,StudioUi.INK,2);
+            String state=switch(o.load()){case OVER->"over";case CLEAR->"within";case UNKNOWN->"unknown";};
+            wrap(g,load(state),x+8,top+118,w-16,o.load()==VisibleConnectionMonitor.Condition.OVER?StudioUi.RED:StudioUi.MUTED,3);
+            if(o.partial())wrap(g,tr("partial"),x+8,top+158,w-16,StudioUi.COPPER,2);
+        }
+        wrap(g,load("wire_unknown"),x+8,top+188,w-16,StudioUi.MUTED,3);
+        // Optional real sender observation for the selected visible, loaded WebWall port.
+        // No lookup outside a fresh authorized map and no remote lease or receiver telemetry.
+        if(o!=null&&selected>=0&&selected<snapshot.nodes().size()){
+            var node=snapshot.nodes().get(selected);
+            if(node.kind()==MediaNetworkMapNetwork.Kind.WEB_DISPLAY){
+                var mc=Minecraft.getInstance();var pos=menu.pos.offset(node.x(),node.y(),node.z());
+                if(mc.level!=null&&mc.player!=null&&mc.level.hasChunkAt(pos)
+                    &&mc.level.getBlockEntity(pos) instanceof WebDisplayEntity wall&&wall.valid
+                    &&wall.access.permits(mc.player,wall.owner,DeviceAccess.Right.VIEW)){
+                    var m=WebWallClient.localTraffic(wall.surface);
+                    if(m!=null)wrap(g,load("jpeg",m.bytesPerSecond(),m.budgetBytesPerSecond(),m.accepted(),m.rejected()),
+                        x+8,top+222,w-16,StudioUi.INK,3);
+                }
+            }
+        }
+        if(status!=null)wrap(g,status,x+8,bottom-56,w-16,StudioUi.RED,5);
+        else if(alertFlags!=0&&alertsEnabled())wrap(g,alertText(),x+8,bottom-56,w-16,StudioUi.COPPER,5);
+        for(var widget:renderables)widget.render(g,mx,my,partial);
     }
     private void wrap(GuiGraphics g,Component message,int x,int y,int width,int color,int maxLines){
         var lines=font.split(message,Math.max(1,width));
@@ -401,7 +508,7 @@ public final class MediaNetworkMapScreen extends Screen {
         double mx=x/layout.scale(),my=y/layout.scale();
         if(super.mouseClicked(mx,my,b))return true;
         var source=snapshot;
-        if(!diagnosing&&b==0&&usable(source)&&mx>=layout.x()&&mx<layout.x()+layout.graphWidth()&&my>=layout.panelsTop()+18&&my<layout.panelsBottom()-12){
+        if(!showingLoad&&!diagnosing&&b==0&&usable(source)&&mx>=layout.x()&&mx<layout.x()+layout.graphWidth()&&my>=layout.panelsTop()+18&&my<layout.panelsBottom()-12){
             int index=MediaNetworkMapLayout.nearest(points,mx,my,9,highlighted::contains);
             if(index>=0){select(source,index,false);return true;}
         }
@@ -412,7 +519,7 @@ public final class MediaNetworkMapScreen extends Screen {
     @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){return super.mouseDragged(x/layout.scale(),y/layout.scale(),b,dx/layout.scale(),dy/layout.scale());}
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy){
         double mx=x/layout.scale(),my=y/layout.scale();
-        if(!diagnosing&&usable(snapshot)&&mx>=layout.listX()&&mx<layout.listX()+layout.listWidth()&&my>=layout.panelsTop()&&my<layout.panelsBottom()&&dy!=0){
+        if(!showingLoad&&!diagnosing&&usable(snapshot)&&mx>=layout.listX()&&mx<layout.listX()+layout.listWidth()&&my>=layout.panelsTop()&&my<layout.panelsBottom()&&dy!=0){
             page=Math.clamp(page-(int)Math.signum(dy),0,MediaNetworkMapViewState.lastPage(matches.size(),MediaNetworkMapViewState.PAGE_SIZE));rebuild();return true;
         }
         return super.mouseScrolled(mx,my,dx,dy);
@@ -422,12 +529,12 @@ public final class MediaNetworkMapScreen extends Screen {
         if(diagnosing&&(key==GLFW.GLFW_KEY_PAGE_UP||key==GLFW.GLFW_KEY_PAGE_DOWN)){
             moveCheck(snapshot,key==GLFW.GLFW_KEY_PAGE_UP?-1:1);return true;
         }
-        if(!diagnosing&&usable(snapshot)&&!search.isFocused()&&(key==GLFW.GLFW_KEY_PAGE_UP||key==GLFW.GLFW_KEY_PAGE_DOWN)){
+        if(!showingLoad&&!diagnosing&&usable(snapshot)&&!search.isFocused()&&(key==GLFW.GLFW_KEY_PAGE_UP||key==GLFW.GLFW_KEY_PAGE_DOWN)){
             page=Math.clamp(page+(key==GLFW.GLFW_KEY_PAGE_UP?-1:1),0,MediaNetworkMapViewState.lastPage(matches.size(),MediaNetworkMapViewState.PAGE_SIZE));rebuild();return true;
         }
         return super.keyPressed(key,scan,mods);
     }
-    @Override public void onClose(){if(diagnosing&&current()){diagnosing=false;rebuild();return;}desktop.closeNetworkMap(this);}
-    @Override public void removed(){closed=true;queued=false;if(state!=null)state.invalidate();clearSnapshot();selectedKey=null;explicitSelection=false;super.removed();}
+    @Override public void onClose(){if(showingLoad&&current()){showingLoad=false;rebuild();return;}if(diagnosing&&current()){diagnosing=false;rebuild();return;}desktop.closeNetworkMap(this);}
+    @Override public void removed(){closed=true;queued=false;lessonJump.clear();forgetLoad();if(state!=null)state.invalidate();clearSnapshot();selectedKey=null;explicitSelection=false;super.removed();}
     @Override public boolean isPauseScreen(){return false;}
 }

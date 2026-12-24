@@ -9,19 +9,21 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import ru.custommusic.AdaptiveQualityPolicy;
 import ru.custommusic.MediaLimitsConfig;
+import ru.custommusic.HostTrafficMeter;
 import ru.custommusic.MediaTransportConfig;
 
 /** Local web-wall sender preferences. No remote receiver data or commands. */
 final class MediaQualityScreen extends Screen {
     private final BooleanSupplier current,localHost;
     private final Supplier<AdaptiveQualityPolicy.Profile> effective;
+    private final Supplier<HostTrafficMeter.Window> traffic;
     private final Runnable close;
     private MediaQualityOptions.Layout layout;
     private Button mode,preset;
     private boolean closed;
     private Component notice;
-    MediaQualityScreen(BooleanSupplier current,BooleanSupplier localHost,Supplier<AdaptiveQualityPolicy.Profile> effective,Runnable close){
-        super(tr("title"));this.current=current;this.localHost=localHost;this.effective=effective;this.close=close;
+    MediaQualityScreen(BooleanSupplier current,BooleanSupplier localHost,Supplier<AdaptiveQualityPolicy.Profile> effective,Supplier<HostTrafficMeter.Window> traffic,Runnable close){
+        super(tr("title"));this.current=current;this.localHost=localHost;this.effective=effective;this.traffic=traffic;this.close=close;
     }
     static Component tr(String key,Object...args){return Component.translatable("quality.custommusic."+key,args);}
     private boolean live(){return !closed&&current.getAsBoolean();}
@@ -92,6 +94,12 @@ final class MediaQualityScreen extends Screen {
         var target=host()?effective.get():null;
         if(target!=null)lines(g,profile("current",target),120,StudioUi.GREEN,2);
         else if(host())lines(g,tr("waiting"),120,StudioUi.MUTED,2);
+        if(host()){
+            var measure=traffic.get();
+            Component local=measure==null?Component.translatable("load.custommusic.unknown"):
+                Component.translatable("load.custommusic.jpeg",measure.bytesPerSecond(),measure.budgetBytesPerSecond(),measure.accepted(),measure.rejected());
+            lines(g,local,143,StudioUi.MUTED,2);
+        }
         lines(g,tr(auto?"auto_hint":"manual_hint"),166,StudioUi.MUTED,3);
         lines(g,tr("target_hint"),202,StudioUi.MUTED,3);
         Component status=!live()?tr("context_lost"):!host()?tr("host_only"):!loaded()?tr("config_unavailable"):notice;

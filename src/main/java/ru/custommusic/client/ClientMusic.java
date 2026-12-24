@@ -69,11 +69,13 @@ public final class ClientMusic {
         if (headsetVoice!=null) { headsetVoice.dispose(); headsetVoice=null; }
         headsetVoiceKey="";
     }
+    // Personal output only: never stop or reconfigure the transmitter, speakers or another player.
+    static void quietHeadphones() { headsetSnapshot=null; clearHeadsetVoice(); }
     private static void headsetSignal(Network.Packet packet) {
         if (packet.kind()==18) { headsetSnapshot=null; clearHeadsetVoice(); return; }
         try {
             var mc=Minecraft.getInstance();
-            if(mc.level==null || mc.player==null)return;
+            if(mc.level==null || mc.player==null || !HeadphonesClient.outputAllowed())return;
             var route=WirelessSignalCodec.decode(packet.bytes());
             UUID worn=HeadphonesItem.identifier(mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
             if(worn==null || !worn.equals(route.headsetId())) { headsetSnapshot=null; clearHeadsetVoice(); return; }
@@ -89,6 +91,7 @@ public final class ClientMusic {
     }
     private static void updateHeadset(long now, String dimension) {
         var mc=Minecraft.getInstance();
+        if(!HeadphonesClient.outputAllowed()){quietHeadphones();return;}
         var state=headsetSnapshot;
         UUID worn=mc.player==null?null:HeadphonesItem.identifier(mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
         if (state==null || !state.dimension().equals(dimension) || now-state.receivedAt()>HEADSET_TIMEOUT_MS
@@ -296,7 +299,7 @@ public final class ClientMusic {
         // Reserve the headset's channel before allocating positional world outputs.
         // Otherwise a busy cinema/speaker installation could starve a valid wireless route.
         var headsetRoute=headsetSnapshot;
-        boolean reserveHeadset=headsetRoute!=null && headsetRoute.dimension().equals(dimension)
+        boolean reserveHeadset=HeadphonesClient.outputAllowed() && headsetRoute!=null && headsetRoute.dimension().equals(dimension)
                 && now-headsetRoute.receivedAt()<=HEADSET_TIMEOUT_MS && HeadphonesClient.carried()
                 && !HeadphonesClient.playing() && !HeadphonesClient.loading
                 && (headsetRoute.radioUrl().length()>0 || Files.exists(CACHE.resolve(headsetRoute.track()+".mp3")));
