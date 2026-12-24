@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "الموضع النسبي: %s، %s، %s",
   "topology.custommusic.filter_cables": "الكابلات",
   "topology.custommusic.filter_devices": "الأجهزة فقط",
-  "topology.custommusic.neighbors": "الجيران المرئيون: %s"
+  "topology.custommusic.neighbors": "الجيران المرئيون: %s",
+  "quality.custommusic.open": "الجودة",
+  "quality.custommusic.title": "جودة شاشة الويب",
+  "quality.custommusic.host_only": "إعدادات الجودة تخص المضيف المحلي لشاشة الويب.",
+  "quality.custommusic.local_hint": "إعدادات المرسل المحلي · ليست إحصاءات المستقبِل",
+  "quality.custommusic.manual": "الوضع: يدوي",
+  "quality.custommusic.auto": "الوضع: تلقائي",
+  "quality.custommusic.next_profile": "تغيير الملف التعريفي",
+  "quality.custommusic.configured": "الإعداد المحدد: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "الحد الأعلى التلقائي: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "الهدف الحالي للمرسل: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "بانتظار معلمات الالتقاط المحلي.",
+  "quality.custommusic.context_lost": "تغيرت شاشة الويب أو الجلسة. أغلق هذه الإعدادات.",
+  "quality.custommusic.config_unavailable": "إعدادات العميل غير متاحة.",
+  "quality.custommusic.save_error": "تعذر حفظ إعدادات الجودة.",
+  "quality.custommusic.auto_hint": "قد يخفض الوضع التلقائي هدف الفيديو المحلي عند ضغط المرسل؛ الإعداد المحدد هو الحد الأعلى.",
+  "quality.custommusic.manual_hint": "يستخدم الوضع اليدوي الإعداد المختار. الوضع التلقائي متوقف.",
+  "quality.custommusic.target_hint": "الأهداف ليست قياسات FPS أو معدل البت أو جودة المستقبِل."
 }

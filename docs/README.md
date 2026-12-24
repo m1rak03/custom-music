@@ -27,6 +27,7 @@
 - [Кинотеатр: Cinema Projector и Projection Screen — 1.15.0](guides/PROJECTOR.md)
 - [Живое радио](guides/RADIO.md)
 - [Общий гостевой браузер 1.19](guides/SHARED-BROWSER.md)
+- [Адаптивное качество веб-экрана / Adaptive web-wall quality (S2)](guides/WEB-WALL-QUALITY.md)
 - [Совместный URL-просмотр и книга — 1.16.0](guides/SHARED-VIDEO.md)
 - [Small Speaker](guides/SPEAKER.md)
 - [Текстуры версии 1.3.0](guides/TEXTURES.md)

@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "Pozycja względna: %s, %s, %s",
   "topology.custommusic.filter_cables": "Kable",
   "topology.custommusic.filter_devices": "Tylko urządzenia",
-  "topology.custommusic.neighbors": "Widoczni sąsiedzi: %s"
+  "topology.custommusic.neighbors": "Widoczni sąsiedzi: %s",
+  "quality.custommusic.open": "Jakość",
+  "quality.custommusic.title": "Jakość ściany internetowej",
+  "quality.custommusic.host_only": "Ustawienia jakości należą do lokalnego hosta ściany internetowej.",
+  "quality.custommusic.local_hint": "Lokalne ustawienia nadawcy · nie statystyki odbiorcy",
+  "quality.custommusic.manual": "Tryb: Ręczny",
+  "quality.custommusic.auto": "Tryb: Auto",
+  "quality.custommusic.next_profile": "Zmień profil",
+  "quality.custommusic.configured": "Ustawiony profil: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "Limit Auto: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "Bieżący cel nadawcy: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "Oczekiwanie na lokalne parametry przechwytywania.",
+  "quality.custommusic.context_lost": "Ściana internetowa lub sesja uległy zmianie. Zamknij ustawienia.",
+  "quality.custommusic.config_unavailable": "Konfiguracja klienta jest niedostępna.",
+  "quality.custommusic.save_error": "Nie udało się zapisać ustawień jakości.",
+  "quality.custommusic.auto_hint": "Auto może obniżyć lokalny cel wideo przy przeciążeniu nadawcy; ustawiony profil to maksimum.",
+  "quality.custommusic.manual_hint": "Tryb ręczny używa wybranego profilu. Auto jest wyłączone.",
+  "quality.custommusic.target_hint": "Cele nie są zmierzonymi FPS, przepływnością ani jakością u odbiorcy."
 }

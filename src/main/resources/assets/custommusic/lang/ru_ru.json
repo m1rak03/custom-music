@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "Относительная позиция: %s, %s, %s",
   "topology.custommusic.filter_cables": "Кабели",
   "topology.custommusic.filter_devices": "Только устройства",
-  "topology.custommusic.neighbors": "Видимые соседи: %s"
+  "topology.custommusic.neighbors": "Видимые соседи: %s",
+  "quality.custommusic.open": "Качество",
+  "quality.custommusic.title": "Качество веб-экрана",
+  "quality.custommusic.host_only": "Настройки качества доступны на клиенте, который транслирует веб-экран.",
+  "quality.custommusic.local_hint": "Настройки локальной трансляции · не статистика зрителя",
+  "quality.custommusic.manual": "Режим: вручную",
+  "quality.custommusic.auto": "Режим: авто",
+  "quality.custommusic.next_profile": "Сменить профиль",
+  "quality.custommusic.configured": "Заданный профиль: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "Предел авто: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "Текущая цель отправителя: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "Ожидание параметров локальной трансляции.",
+  "quality.custommusic.context_lost": "Веб-экран или сеанс изменился. Закройте настройки.",
+  "quality.custommusic.config_unavailable": "Настройки клиента недоступны.",
+  "quality.custommusic.save_error": "Не удалось сохранить настройки качества.",
+  "quality.custommusic.auto_hint": "Авто может снизить параметры видео при нагрузке на отправителя; заданный профиль — максимум.",
+  "quality.custommusic.manual_hint": "Вручную используется выбранный профиль. Авто выключено.",
+  "quality.custommusic.target_hint": "Целевые параметры не являются измеренными FPS, битрейтом или качеством у зрителя."
 }

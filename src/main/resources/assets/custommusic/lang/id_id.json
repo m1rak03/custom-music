@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "Posisi relatif: %s, %s, %s",
   "topology.custommusic.filter_cables": "Kabel",
   "topology.custommusic.filter_devices": "Hanya perangkat",
-  "topology.custommusic.neighbors": "Tetangga terlihat: %s"
+  "topology.custommusic.neighbors": "Tetangga terlihat: %s",
+  "quality.custommusic.open": "Kualitas",
+  "quality.custommusic.title": "Kualitas layar web",
+  "quality.custommusic.host_only": "Pengaturan kualitas milik host lokal layar web.",
+  "quality.custommusic.local_hint": "Pengaturan pengirim lokal · bukan statistik penerima",
+  "quality.custommusic.manual": "Mode: Manual",
+  "quality.custommusic.auto": "Mode: Otomatis",
+  "quality.custommusic.next_profile": "Ubah profil",
+  "quality.custommusic.configured": "Profil yang diatur: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "Batas otomatis: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "Target pengirim saat ini: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "Menunggu target tangkapan lokal.",
+  "quality.custommusic.context_lost": "Layar web atau sesi berubah. Tutup pengaturan ini.",
+  "quality.custommusic.config_unavailable": "Konfigurasi klien tidak tersedia.",
+  "quality.custommusic.save_error": "Pengaturan kualitas tidak dapat disimpan.",
+  "quality.custommusic.auto_hint": "Mode otomatis dapat menurunkan target video lokal saat pengirim terbebani; profil yang diatur adalah batas maksimum.",
+  "quality.custommusic.manual_hint": "Mode manual menggunakan profil yang dipilih. Otomatis dinonaktifkan.",
+  "quality.custommusic.target_hint": "Target bukan FPS, bitrate, atau kualitas penerima yang diukur."
 }

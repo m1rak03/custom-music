@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "Posición relativa: %s, %s, %s",
   "topology.custommusic.filter_cables": "Cables",
   "topology.custommusic.filter_devices": "Solo dispositivos",
-  "topology.custommusic.neighbors": "Vecinos visibles: %s"
+  "topology.custommusic.neighbors": "Vecinos visibles: %s",
+  "quality.custommusic.open": "Calidad",
+  "quality.custommusic.title": "Calidad de la pantalla web",
+  "quality.custommusic.host_only": "Los ajustes de calidad pertenecen al anfitrión local de la pantalla web.",
+  "quality.custommusic.local_hint": "Ajustes del emisor local · no son estadísticas del receptor",
+  "quality.custommusic.manual": "Modo: Manual",
+  "quality.custommusic.auto": "Modo: Auto",
+  "quality.custommusic.next_profile": "Cambiar perfil",
+  "quality.custommusic.configured": "Perfil configurado: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "Límite de Auto: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "Objetivo actual del emisor: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "Esperando parámetros de captura local.",
+  "quality.custommusic.context_lost": "La pantalla web o la sesión ha cambiado. Cierra estos ajustes.",
+  "quality.custommusic.config_unavailable": "La configuración del cliente no está disponible.",
+  "quality.custommusic.save_error": "No se pudieron guardar los ajustes de calidad.",
+  "quality.custommusic.auto_hint": "Auto puede reducir el objetivo de vídeo local si el emisor está sobrecargado; el perfil configurado es el máximo.",
+  "quality.custommusic.manual_hint": "Manual usa el perfil elegido. Auto está desactivado.",
+  "quality.custommusic.target_hint": "Los objetivos no son FPS, tasa de bits ni calidad del receptor medidos."
 }

@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "Відносна позиція: %s, %s, %s",
   "topology.custommusic.filter_cables": "Кабелі",
   "topology.custommusic.filter_devices": "Лише пристрої",
-  "topology.custommusic.neighbors": "Видимі сусіди: %s"
+  "topology.custommusic.neighbors": "Видимі сусіди: %s",
+  "quality.custommusic.open": "Якість",
+  "quality.custommusic.title": "Якість вебекрана",
+  "quality.custommusic.host_only": "Налаштування якості належать клієнту, який транслює вебекран.",
+  "quality.custommusic.local_hint": "Налаштування локальної трансляції · не статистика глядача",
+  "quality.custommusic.manual": "Режим: вручну",
+  "quality.custommusic.auto": "Режим: авто",
+  "quality.custommusic.next_profile": "Змінити профіль",
+  "quality.custommusic.configured": "Заданий профіль: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "Межа авто: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "Поточна ціль відправника: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "Очікування параметрів локальної трансляції.",
+  "quality.custommusic.context_lost": "Вебекран або сеанс змінився. Закрийте налаштування.",
+  "quality.custommusic.config_unavailable": "Налаштування клієнта недоступні.",
+  "quality.custommusic.save_error": "Не вдалося зберегти налаштування якості.",
+  "quality.custommusic.auto_hint": "Авто може знизити параметри відео при навантаженні на відправника; заданий профіль — максимальний.",
+  "quality.custommusic.manual_hint": "Уручну використовується вибраний профіль. Авто вимкнено.",
+  "quality.custommusic.target_hint": "Цільові параметри не є виміряними FPS, бітрейтом чи якістю у глядача."
 }

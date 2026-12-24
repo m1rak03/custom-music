@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "Relative Position: %s, %s, %s",
   "topology.custommusic.filter_cables": "Kabel",
   "topology.custommusic.filter_devices": "Nur Geräte",
-  "topology.custommusic.neighbors": "Sichtbare Nachbarn: %s"
+  "topology.custommusic.neighbors": "Sichtbare Nachbarn: %s",
+  "quality.custommusic.open": "Qualität",
+  "quality.custommusic.title": "Qualität der Web-Wand",
+  "quality.custommusic.host_only": "Die Qualität wird beim lokalen Host der Web-Wand eingestellt.",
+  "quality.custommusic.local_hint": "Lokale Sendereinstellungen · keine Empfängerstatistik",
+  "quality.custommusic.manual": "Modus: Manuell",
+  "quality.custommusic.auto": "Modus: Auto",
+  "quality.custommusic.next_profile": "Profil wechseln",
+  "quality.custommusic.configured": "Eingestelltes Profil: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "Auto-Obergrenze: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "Aktuelles Senderziel: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "Warte auf lokale Aufnahmeparameter.",
+  "quality.custommusic.context_lost": "Web-Wand oder Sitzung geändert. Einstellungen schließen.",
+  "quality.custommusic.config_unavailable": "Client-Konfiguration nicht verfügbar.",
+  "quality.custommusic.save_error": "Qualitätseinstellungen konnten nicht gespeichert werden.",
+  "quality.custommusic.auto_hint": "Auto kann das lokale Videoziel bei Senderlast senken; das eingestellte Profil ist die Obergrenze.",
+  "quality.custommusic.manual_hint": "Manuell verwendet das gewählte Profil. Auto ist aus.",
+  "quality.custommusic.target_hint": "Zielwerte sind keine gemessenen FPS, Bitrate oder Empfängerqualität."
 }

@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "Relatieve positie: %s, %s, %s",
   "topology.custommusic.filter_cables": "Kabels",
   "topology.custommusic.filter_devices": "Alleen apparaten",
-  "topology.custommusic.neighbors": "Zichtbare buren: %s"
+  "topology.custommusic.neighbors": "Zichtbare buren: %s",
+  "quality.custommusic.open": "Kwaliteit",
+  "quality.custommusic.title": "Kwaliteit van de webwand",
+  "quality.custommusic.host_only": "De kwaliteitsinstellingen zijn van de lokale host van de webwand.",
+  "quality.custommusic.local_hint": "Lokale zenderinstellingen · geen ontvangerstatistieken",
+  "quality.custommusic.manual": "Modus: Handmatig",
+  "quality.custommusic.auto": "Modus: Auto",
+  "quality.custommusic.next_profile": "Profiel wijzigen",
+  "quality.custommusic.configured": "Ingesteld profiel: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "Auto-bovengrens: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "Huidig zenderdoel: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "Wachten op lokale opnameparameters.",
+  "quality.custommusic.context_lost": "Webwand of sessie gewijzigd. Sluit deze instellingen.",
+  "quality.custommusic.config_unavailable": "Clientconfiguratie niet beschikbaar.",
+  "quality.custommusic.save_error": "Kwaliteitsinstellingen konden niet worden opgeslagen.",
+  "quality.custommusic.auto_hint": "Auto kan het lokale videodoel verlagen bij zenderbelasting; het ingestelde profiel is het maximum.",
+  "quality.custommusic.manual_hint": "Handmatig gebruikt het gekozen profiel. Auto staat uit.",
+  "quality.custommusic.target_hint": "Doelwaarden zijn geen gemeten FPS, bitrate of ontvangerkwaliteit."
 }

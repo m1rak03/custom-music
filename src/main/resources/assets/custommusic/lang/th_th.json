@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "ตำแหน่งสัมพัทธ์: %s, %s, %s",
   "topology.custommusic.filter_cables": "สายเคเบิล",
   "topology.custommusic.filter_devices": "เฉพาะอุปกรณ์",
-  "topology.custommusic.neighbors": "เพื่อนบ้านที่มองเห็นได้: %s"
+  "topology.custommusic.neighbors": "เพื่อนบ้านที่มองเห็นได้: %s",
+  "quality.custommusic.open": "คุณภาพ",
+  "quality.custommusic.title": "คุณภาพจอเว็บ",
+  "quality.custommusic.host_only": "การตั้งค่าคุณภาพเป็นของโฮสต์จอเว็บในเครื่อง",
+  "quality.custommusic.local_hint": "การตั้งค่าฝั่งส่งในเครื่อง · ไม่ใช่สถิติฝั่งรับ",
+  "quality.custommusic.manual": "โหมด: กำหนดเอง",
+  "quality.custommusic.auto": "โหมด: อัตโนมัติ",
+  "quality.custommusic.next_profile": "เปลี่ยนโปรไฟล์",
+  "quality.custommusic.configured": "โปรไฟล์ที่ตั้งไว้: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "ขีดสูงสุดอัตโนมัติ: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "เป้าหมายฝั่งส่งปัจจุบัน: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "กำลังรอค่าเป้าหมายการจับภาพในเครื่อง",
+  "quality.custommusic.context_lost": "จอเว็บหรือเซสชันเปลี่ยนไปแล้ว ปิดการตั้งค่านี้",
+  "quality.custommusic.config_unavailable": "ไม่สามารถใช้การตั้งค่าไคลเอนต์ได้",
+  "quality.custommusic.save_error": "ไม่สามารถบันทึกการตั้งค่าคุณภาพได้",
+  "quality.custommusic.auto_hint": "โหมดอัตโนมัติอาจลดเป้าหมายวิดีโอในเครื่องเมื่อฝั่งส่งมีภาระสูง โดยใช้โปรไฟล์ที่ตั้งไว้เป็นขีดสูงสุด",
+  "quality.custommusic.manual_hint": "โหมดกำหนดเองใช้โปรไฟล์ที่เลือก โหมดอัตโนมัติปิดอยู่",
+  "quality.custommusic.target_hint": "ค่าเป้าหมายไม่ใช่ FPS บิตเรต หรือคุณภาพฝั่งรับที่วัดได้"
 }

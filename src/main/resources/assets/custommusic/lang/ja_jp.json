@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "相対位置：%s, %s, %s",
   "topology.custommusic.filter_cables": "ケーブル",
   "topology.custommusic.filter_devices": "機器のみ",
-  "topology.custommusic.neighbors": "表示可能な隣接ノード：%s"
+  "topology.custommusic.neighbors": "表示可能な隣接ノード：%s",
+  "quality.custommusic.open": "画質",
+  "quality.custommusic.title": "ウェブウォールの画質",
+  "quality.custommusic.host_only": "画質はウェブウォールのローカルホスト側で設定します。",
+  "quality.custommusic.local_hint": "ローカル送信側の設定 · 受信側の統計ではありません",
+  "quality.custommusic.manual": "モード：手動",
+  "quality.custommusic.auto": "モード：自動",
+  "quality.custommusic.next_profile": "プロファイルを変更",
+  "quality.custommusic.configured": "設定プロファイル：%s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "自動の上限：%s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "現在の送信目標：%s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "ローカルキャプチャの目標値を待機中。",
+  "quality.custommusic.context_lost": "ウェブウォールまたはセッションが変わりました。この設定を閉じてください。",
+  "quality.custommusic.config_unavailable": "クライアント設定を利用できません。",
+  "quality.custommusic.save_error": "画質設定を保存できませんでした。",
+  "quality.custommusic.auto_hint": "自動モードは送信側に負荷がかかると映像の目標値を下げることがあります。設定プロファイルが上限です。",
+  "quality.custommusic.manual_hint": "手動モードは選択したプロファイルを使用します。自動はオフです。",
+  "quality.custommusic.target_hint": "目標値は実測 FPS、ビットレート、受信側の画質ではありません。"
 }

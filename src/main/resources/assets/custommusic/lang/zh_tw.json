@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "相對位置：%s, %s, %s",
   "topology.custommusic.filter_cables": "纜線",
   "topology.custommusic.filter_devices": "僅裝置",
-  "topology.custommusic.neighbors": "可見相鄰節點：%s"
+  "topology.custommusic.neighbors": "可見相鄰節點：%s",
+  "quality.custommusic.open": "畫質",
+  "quality.custommusic.title": "網頁牆畫質",
+  "quality.custommusic.host_only": "畫質設定由網頁牆的本機主機管理。",
+  "quality.custommusic.local_hint": "本機傳送端設定 · 非接收端統計資料",
+  "quality.custommusic.manual": "模式：手動",
+  "quality.custommusic.auto": "模式：自動",
+  "quality.custommusic.next_profile": "切換設定檔",
+  "quality.custommusic.configured": "已設定的設定檔：%s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "自動模式上限：%s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "目前傳送目標：%s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "正在等待本機擷取目標。",
+  "quality.custommusic.context_lost": "網頁牆或工作階段已變更。請關閉此設定。",
+  "quality.custommusic.config_unavailable": "用戶端組態無法使用。",
+  "quality.custommusic.save_error": "無法儲存畫質設定。",
+  "quality.custommusic.auto_hint": "傳送端負載較高時，自動模式可能降低本機影片目標；已設定的設定檔為上限。",
+  "quality.custommusic.manual_hint": "手動模式使用選取的設定檔，自動模式已關閉。",
+  "quality.custommusic.target_hint": "目標參數並非實測 FPS、位元率或接收端畫質。"
 }

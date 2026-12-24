@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "相对位置：%s, %s, %s",
   "topology.custommusic.filter_cables": "线缆",
   "topology.custommusic.filter_devices": "仅设备",
-  "topology.custommusic.neighbors": "可见相邻节点：%s"
+  "topology.custommusic.neighbors": "可见相邻节点：%s",
+  "quality.custommusic.open": "画质",
+  "quality.custommusic.title": "网页墙画质",
+  "quality.custommusic.host_only": "画质设置由网页墙的本地主机管理。",
+  "quality.custommusic.local_hint": "本地发送端设置 · 非接收端统计数据",
+  "quality.custommusic.manual": "模式：手动",
+  "quality.custommusic.auto": "模式：自动",
+  "quality.custommusic.next_profile": "切换配置",
+  "quality.custommusic.configured": "已设配置：%s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "自动模式上限：%s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "当前发送目标：%s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "正在等待本地捕获目标。",
+  "quality.custommusic.context_lost": "网页墙或会话已更改，请关闭此设置。",
+  "quality.custommusic.config_unavailable": "客户端配置不可用。",
+  "quality.custommusic.save_error": "无法保存画质设置。",
+  "quality.custommusic.auto_hint": "发送端压力较大时，自动模式可能降低本地视频目标；已设配置为上限。",
+  "quality.custommusic.manual_hint": "手动模式使用选定配置，自动模式已关闭。",
+  "quality.custommusic.target_hint": "目标参数并非实测 FPS、码率或接收端画质。"
 }

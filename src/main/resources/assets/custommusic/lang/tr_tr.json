@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "Göreli konum: %s, %s, %s",
   "topology.custommusic.filter_cables": "Kablolar",
   "topology.custommusic.filter_devices": "Yalnız cihazlar",
-  "topology.custommusic.neighbors": "Görünür komşular: %s"
+  "topology.custommusic.neighbors": "Görünür komşular: %s",
+  "quality.custommusic.open": "Kalite",
+  "quality.custommusic.title": "Web duvarı kalitesi",
+  "quality.custommusic.host_only": "Kalite ayarları yerel web duvarı sunucusuna aittir.",
+  "quality.custommusic.local_hint": "Yerel gönderici ayarları · alıcı istatistikleri değil",
+  "quality.custommusic.manual": "Mod: Elle",
+  "quality.custommusic.auto": "Mod: Otomatik",
+  "quality.custommusic.next_profile": "Profili değiştir",
+  "quality.custommusic.configured": "Ayarlanan profil: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "Otomatik üst sınır: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "Geçerli gönderici hedefi: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "Yerel yakalama hedefi bekleniyor.",
+  "quality.custommusic.context_lost": "Web duvarı veya oturum değişti. Bu ayarları kapatın.",
+  "quality.custommusic.config_unavailable": "İstemci yapılandırması kullanılamıyor.",
+  "quality.custommusic.save_error": "Kalite ayarları kaydedilemedi.",
+  "quality.custommusic.auto_hint": "Otomatik mod gönderici yük altındayken yerel video hedefini düşürebilir; ayarlanan profil üst sınırdır.",
+  "quality.custommusic.manual_hint": "Elle mod seçilen profili kullanır. Otomatik mod kapalıdır.",
+  "quality.custommusic.target_hint": "Hedefler ölçülmüş FPS, bit hızı veya alıcı kalitesi değildir."
 }

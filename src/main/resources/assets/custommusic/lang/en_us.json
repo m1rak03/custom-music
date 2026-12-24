@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "Relative position: %s, %s, %s",
   "topology.custommusic.filter_cables": "Cables",
   "topology.custommusic.filter_devices": "Devices only",
-  "topology.custommusic.neighbors": "Visible neighbors: %s"
+  "topology.custommusic.neighbors": "Visible neighbors: %s",
+  "quality.custommusic.open": "Quality",
+  "quality.custommusic.title": "Web wall quality",
+  "quality.custommusic.host_only": "Quality settings belong to the local web-wall host.",
+  "quality.custommusic.local_hint": "Local sender settings · not receiver statistics",
+  "quality.custommusic.manual": "Mode: Manual",
+  "quality.custommusic.auto": "Mode: Auto",
+  "quality.custommusic.next_profile": "Change profile",
+  "quality.custommusic.configured": "Configured profile: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "Auto ceiling: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "Current sender target: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "Waiting for a local capture target.",
+  "quality.custommusic.context_lost": "Web wall or session changed. Close these settings.",
+  "quality.custommusic.config_unavailable": "Client configuration is unavailable.",
+  "quality.custommusic.save_error": "Could not save quality settings.",
+  "quality.custommusic.auto_hint": "Auto may lower the local video target under sender pressure; the configured profile is a maximum.",
+  "quality.custommusic.manual_hint": "Manual uses the selected profile. Auto is off.",
+  "quality.custommusic.target_hint": "Targets are not measured FPS, bitrate or receiver quality."
 }

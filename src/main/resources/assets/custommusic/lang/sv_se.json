@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "Relativ position: %s, %s, %s",
   "topology.custommusic.filter_cables": "Kablar",
   "topology.custommusic.filter_devices": "Endast enheter",
-  "topology.custommusic.neighbors": "Synliga grannar: %s"
+  "topology.custommusic.neighbors": "Synliga grannar: %s",
+  "quality.custommusic.open": "Kvalitet",
+  "quality.custommusic.title": "Webbväggens kvalitet",
+  "quality.custommusic.host_only": "Kvalitetsinställningarna tillhör den lokala värden för webbväggen.",
+  "quality.custommusic.local_hint": "Lokala sändarinställningar · inte mottagarstatistik",
+  "quality.custommusic.manual": "Läge: Manuellt",
+  "quality.custommusic.auto": "Läge: Auto",
+  "quality.custommusic.next_profile": "Byt profil",
+  "quality.custommusic.configured": "Inställd profil: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "Auto-tak: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "Aktuellt sändarmål: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "Väntar på lokala inspelningsparametrar.",
+  "quality.custommusic.context_lost": "Webbväggen eller sessionen ändrades. Stäng inställningarna.",
+  "quality.custommusic.config_unavailable": "Klientkonfigurationen är inte tillgänglig.",
+  "quality.custommusic.save_error": "Kvalitetsinställningarna kunde inte sparas.",
+  "quality.custommusic.auto_hint": "Auto kan sänka det lokala videomålet vid hög sändarbelastning; den inställda profilen är maxgränsen.",
+  "quality.custommusic.manual_hint": "Manuellt använder vald profil. Auto är av.",
+  "quality.custommusic.target_hint": "Målvärdena är inte uppmätt FPS, bithastighet eller mottagarkvalitet."
 }

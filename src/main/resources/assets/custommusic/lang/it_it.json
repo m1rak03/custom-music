@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "Posizione relativa: %s, %s, %s",
   "topology.custommusic.filter_cables": "Cavi",
   "topology.custommusic.filter_devices": "Solo dispositivi",
-  "topology.custommusic.neighbors": "Vicini visibili: %s"
+  "topology.custommusic.neighbors": "Vicini visibili: %s",
+  "quality.custommusic.open": "Qualità",
+  "quality.custommusic.title": "Qualità dello schermo web",
+  "quality.custommusic.host_only": "Le impostazioni di qualità appartengono all’host locale dello schermo web.",
+  "quality.custommusic.local_hint": "Impostazioni del mittente locale · non statistiche del ricevitore",
+  "quality.custommusic.manual": "Modalità: Manuale",
+  "quality.custommusic.auto": "Modalità: Auto",
+  "quality.custommusic.next_profile": "Cambia profilo",
+  "quality.custommusic.configured": "Profilo configurato: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "Limite Auto: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "Obiettivo attuale del mittente: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "In attesa dei parametri di acquisizione locali.",
+  "quality.custommusic.context_lost": "Lo schermo web o la sessione è cambiato. Chiudi queste impostazioni.",
+  "quality.custommusic.config_unavailable": "Configurazione del client non disponibile.",
+  "quality.custommusic.save_error": "Impossibile salvare le impostazioni di qualità.",
+  "quality.custommusic.auto_hint": "Auto può ridurre l’obiettivo video locale in caso di sovraccarico del mittente; il profilo configurato è il massimo.",
+  "quality.custommusic.manual_hint": "Manuale usa il profilo scelto. Auto è disattivato.",
+  "quality.custommusic.target_hint": "Gli obiettivi non misurano FPS, bitrate o qualità del ricevitore."
 }

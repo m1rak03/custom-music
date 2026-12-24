@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "Vị trí tương đối: %s, %s, %s",
   "topology.custommusic.filter_cables": "Cáp",
   "topology.custommusic.filter_devices": "Chỉ thiết bị",
-  "topology.custommusic.neighbors": "Nút lân cận hiển thị: %s"
+  "topology.custommusic.neighbors": "Nút lân cận hiển thị: %s",
+  "quality.custommusic.open": "Chất lượng",
+  "quality.custommusic.title": "Chất lượng màn hình web",
+  "quality.custommusic.host_only": "Cài đặt chất lượng thuộc máy chủ màn hình web cục bộ.",
+  "quality.custommusic.local_hint": "Cài đặt bên gửi cục bộ · không phải thống kê bên nhận",
+  "quality.custommusic.manual": "Chế độ: Thủ công",
+  "quality.custommusic.auto": "Chế độ: Tự động",
+  "quality.custommusic.next_profile": "Đổi cấu hình",
+  "quality.custommusic.configured": "Cấu hình đã đặt: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "Giới hạn tự động: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "Mục tiêu bên gửi hiện tại: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "Đang chờ mục tiêu ghi hình cục bộ.",
+  "quality.custommusic.context_lost": "Màn hình web hoặc phiên đã thay đổi. Hãy đóng cài đặt này.",
+  "quality.custommusic.config_unavailable": "Không thể truy cập cấu hình máy khách.",
+  "quality.custommusic.save_error": "Không thể lưu cài đặt chất lượng.",
+  "quality.custommusic.auto_hint": "Chế độ tự động có thể giảm mục tiêu video cục bộ khi bên gửi quá tải; cấu hình đã đặt là mức tối đa.",
+  "quality.custommusic.manual_hint": "Thủ công dùng cấu hình đã chọn. Chế độ tự động đã tắt.",
+  "quality.custommusic.target_hint": "Các mục tiêu không phải FPS, tốc độ bit hoặc chất lượng bên nhận đã đo."
 }

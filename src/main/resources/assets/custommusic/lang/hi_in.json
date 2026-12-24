@@ -920,5 +920,22 @@
   "topology.custommusic.relative": "सापेक्ष स्थिति: %s, %s, %s",
   "topology.custommusic.filter_cables": "केबल",
   "topology.custommusic.filter_devices": "केवल उपकरण",
-  "topology.custommusic.neighbors": "दृश्यमान पड़ोसी: %s"
+  "topology.custommusic.neighbors": "दृश्यमान पड़ोसी: %s",
+  "quality.custommusic.open": "गुणवत्ता",
+  "quality.custommusic.title": "वेब स्क्रीन की गुणवत्ता",
+  "quality.custommusic.host_only": "गुणवत्ता सेटिंग्स स्थानीय वेब स्क्रीन होस्ट के लिए हैं।",
+  "quality.custommusic.local_hint": "स्थानीय प्रेषक की सेटिंग्स · प्राप्तकर्ता के आँकड़े नहीं",
+  "quality.custommusic.manual": "मोड: मैनुअल",
+  "quality.custommusic.auto": "मोड: ऑटो",
+  "quality.custommusic.next_profile": "प्रोफ़ाइल बदलें",
+  "quality.custommusic.configured": "निर्धारित प्रोफ़ाइल: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.ceiling": "ऑटो की अधिकतम सीमा: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.current": "प्रेषक का वर्तमान लक्ष्य: %s×%s · %s FPS · JPEG %s%%",
+  "quality.custommusic.waiting": "स्थानीय कैप्चर के लक्ष्य की प्रतीक्षा है।",
+  "quality.custommusic.context_lost": "वेब स्क्रीन या सत्र बदल गया। ये सेटिंग्स बंद करें।",
+  "quality.custommusic.config_unavailable": "क्लाइंट कॉन्फ़िगरेशन उपलब्ध नहीं है।",
+  "quality.custommusic.save_error": "गुणवत्ता सेटिंग्स सहेजी नहीं जा सकीं।",
+  "quality.custommusic.auto_hint": "प्रेषक पर दबाव होने पर ऑटो स्थानीय वीडियो लक्ष्य घटा सकता है; निर्धारित प्रोफ़ाइल अधिकतम सीमा है।",
+  "quality.custommusic.manual_hint": "मैनुअल में चुनी गई प्रोफ़ाइल उपयोग होती है। ऑटो बंद है।",
+  "quality.custommusic.target_hint": "लक्ष्य मापे गए FPS, बिटरेट या प्राप्तकर्ता की गुणवत्ता नहीं हैं।"
 }
