@@ -186,9 +186,10 @@ tasks.named('processResources') {
 }
 def packedBrowser = layout.buildDirectory.file('packed/windows_amd64.zip.xz')
 tasks.register('packBrowser', Exec) {
-    inputs.files('tools/pack_browser.py','libs/offline-browser/windows_amd64.zip')
+    dependsOn 'verifyOfflineBrowserBundle'
+    inputs.files('tools/pack_browser.py', 'libs/offline-browser/windows_amd64.zip', 'libs/offline-browser/windows_amd64.manifest')
     outputs.file(packedBrowser)
-    commandLine (findProperty('pythonExe') ?: 'python'), 'tools/pack_browser.py', 'libs/offline-browser/windows_amd64.zip', packedBrowser.get().asFile
+    commandLine (findProperty('pythonExe') ?: 'python'), 'tools/pack_browser.py', 'libs/offline-browser/windows_amd64.zip', packedBrowser.get().asFile, 'libs/offline-browser/windows_amd64.manifest'
 }
 tasks.named('processResources') {
     dependsOn 'packBrowser'
@@ -200,7 +201,6 @@ tasks.register('verifyOfflineBrowserBundle') {
         def archive=file('libs/offline-browser/windows_amd64.zip')
         def manifest=file('libs/offline-browser/windows_amd64.manifest')
         if (!archive.isFile() || archive.length()<1000000 || !manifest.isFile())
-            throw new GradleException('Full offline browser bundle missing from libs/offline-browser.')
+            throw new GradleException('Full offline browser bundle missing from libs/offline-browser. Install Git LFS and run git lfs pull before building.')
     }
 }
-tasks.named('processResources') { dependsOn 'verifyOfflineBrowserBundle' }

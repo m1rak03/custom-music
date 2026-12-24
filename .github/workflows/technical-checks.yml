@@ -1,0 +1,49 @@
+name: CustomMusic technical checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['dot/technical-network-stabilization']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check actual bundled Chromium, packer and translations
+        shell: bash
+        run: |
+          git lfs fsck
+          python -B -m unittest discover -s tools -p 'test_pack_browser.py' -v
+          python -B tools/check_translations.py
+      - name: Build and run unit tests (no live stream probe)
+        run: bash ./gradlew --no-daemon --console=plain -PpythonExe=python3 test build
+      - name: Dedicated server regression tests
+        timeout-minutes: 25
+        run: bash ./gradlew --no-daemon --console=plain -PpythonExe=python3 -PclassAudit -PcustommusicRunDir="$RUNNER_TEMP/custommusic-gametest" runGameTestServer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CustomMusic-test-reports
+          path: |
+            build/reports/tests/test/
+            build/test-results/test/
+            ${{ runner.temp }}/custommusic-gametest/logs/
+            ${{ runner.temp }}/custommusic-gametest/class-audit.log
+            ${{ runner.temp }}/custommusic-gametest/crash-reports/
+          if-no-files-found: warn

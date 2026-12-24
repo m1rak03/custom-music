@@ -29,8 +29,9 @@ public final class SharedVideoNetwork {
   public static final StreamCodec<RegistryFriendlyByteBuf,State> CODEC=StreamCodec.of((b,p)->{b.writeUtf(p.dimension,256);b.writeBlockPos(p.pos);b.writeUUID(p.device);b.writeUUID(p.session);b.writeLong(p.revision);b.writeUtf(p.url,2048);b.writeUtf(p.source,2048);b.writeVarInt(p.mode);b.writeVarInt(p.track);b.writeLong(p.position);b.writeLong(p.nonce);b.writeBoolean(p.loop);b.writeBoolean(p.muted);b.writeUtf(p.error,64);},b->new State(b.readUtf(256),b.readBlockPos(),b.readUUID(),b.readUUID(),b.readLong(),b.readUtf(2048),b.readUtf(2048),b.readVarInt(),b.readVarInt(),b.readLong(),b.readLong(),b.readBoolean(),b.readBoolean(),b.readUtf(64)));
   public Type<? extends CustomPacketPayload> type(){return TYPE;}
  }
- private record Watch(BlockPos pos,UUID device,long seen){}
- private static final Map<ServerLevel,Map<UUID,Map<UUID,Watch>>> WATCHERS=new IdentityHashMap<>();
+ private static final VideoWatchRegistry<ServerLevel,BlockPos> WATCHERS=new VideoWatchRegistry<>((level,device,viewer)->{
+  var service=ru.custommusic.media.ServerMediaLibrary.service(level.getServer());if(service!=null)service.revoke(device,viewer);
+ });
  private static final Map<ServerLevel,Map<BlockPos,UUID>> CHECKPOINTS=new IdentityHashMap<>();
  private static final Map<UUID,long[]> RATE=new HashMap<>();
  private static final Map<ServerLevel,Map<UUID,Long>> LAST_VIEWER=new IdentityHashMap<>();
@@ -75,21 +76,50 @@ public final class SharedVideoNetwork {
 
  private static void queueReply(ServerPlayer p,DisplayEntity d){var service=ru.custommusic.media.ServerMediaLibrary.service(p.server);var entries=new ArrayList<VideoQueuePayload.Entry>();for(String value:d.sharedVideo.queue()){var asset=ru.custommusic.media.MediaCatalog.asset(value);var entry=service==null||asset==null?null:service.catalog().get(asset);boolean allowed=asset==null||ru.custommusic.media.ServerMediaLibrary.allowed(p,asset);entries.add(new VideoQueuePayload.Entry("",allowed?(entry==null?value.substring(0,Math.min(128,value.length())):entry.title()):""));}PacketDistributor.sendToPlayer(p,new VideoQueuePayload(d.id,entries));}
  private static void reply(ServerPlayer p,State s){PacketDistributor.sendToPlayer(p,s);}
+ /** State-bearing WATCH; the only path which admits or renews viewing. Server tests can supply fixed limits. */
+ public static State watchState(ServerPlayer p,DisplayEntity d,long nonce,long now,int watchLimit,int sessionLimit){
+  var l=p.serverLevel();
+  if(!canWatch(p,d)){WATCHERS.remove(l,d.id,p.getUUID());return denied(p,d,nonce,"signal");}
+  if(!WATCHERS.admit(l,d.id,p.getUUID(),d.getBlockPos(),now,watchLimit))return denied(p,d,nonce,"limit");
+  LAST_VIEWER.computeIfAbsent(l,k->new HashMap<>()).put(d.id,now);
+  // A distance-paused session is not counted as playing. It must reserve capacity again.
+  if(d.sharedVideo.autoPaused()&&playing(l)<sessionLimit&&d.sharedVideo.resumeForViewer(now))d.sync();
+  return snapshot(p,d,nonce,"",now);
+ }
+ private static boolean currentWatch(ServerPlayer p,DisplayEntity d,long now){
+  var l=p.serverLevel();
+  if(!WATCHERS.authorized(l,d.id,p.getUUID(),d.getBlockPos(),now))return false;
+  if(canWatch(p,d))return true;
+  WATCHERS.remove(l,d.id,p.getUUID());return false;
+ }
+ /** Menu commands remain possible when a screen has no signal, but cannot mint a viewing lease. */
+ public static State controlSnapshot(ServerPlayer p,DisplayEntity d,long nonce,String error,long now){
+  return currentWatch(p,d,now)?snapshot(p,d,nonce,error,now):denied(p,d,nonce,error.isEmpty()?"signal":error);
+ }
+ public static boolean leaveWatch(ServerPlayer p,BlockPos pos,UUID device){return WATCHERS.leave(p.serverLevel(),device,p.getUUID(),pos);}
  public static void handle(ServerPlayer p,Request r){
+  // LEAVE refers to the admitted watch, even if its device has unloaded or been removed.
+  if(r.action==LEAVE){leaveWatch(p,r.pos,r.device);return;}
   long now=SharedPlayback.now();long[] rate=RATE.computeIfAbsent(p.getUUID(),k->new long[]{now,0});if(now-rate[0]>1000){rate[0]=now;rate[1]=0;}if(++rate[1]>20)return;
   if(r.action<WATCH||r.action>CHANNEL)return;var d=device(p,r.pos,r.device);if(d==null)return;
-  if(r.action==DURATION){if(canWatch(p,d)&&!TvCountryGuide.isKnownStream(d.sharedVideo.url())&&d.allowed(p)&&d.sharedVideo.session().equals(r.session)&&r.position>0&&r.position<=SharedPlayback.MAX_POSITION){long metadata=ru.custommusic.media.ServerMediaLibrary.duration(p.server,d.sharedVideo.url());d.sharedVideo.duration(metadata>0?metadata:r.position);try{d.sharedVideo.trackCount(Integer.parseInt(r.url));}catch(NumberFormatException ignored){}d.setChanged();}return;}
+  if(r.action==DURATION){if(currentWatch(p,d,now)&&!TvCountryGuide.isKnownStream(d.sharedVideo.url())&&d.allowed(p)&&d.sharedVideo.session().equals(r.session)&&r.position>0&&r.position<=SharedPlayback.MAX_POSITION){long metadata=ru.custommusic.media.ServerMediaLibrary.duration(p.server,d.sharedVideo.url());d.sharedVideo.duration(metadata>0?metadata:r.position);try{d.sharedVideo.trackCount(Integer.parseInt(r.url));}catch(NumberFormatException ignored){}d.setChanged();}return;}
   if(r.action==QUEUE){if(currentMenu(p,d)&&canWatch(p,d))queueReply(p,d);return;}
   if(r.action==LIBRARY){if(!currentMenu(p,d))return;var service=ru.custommusic.media.ServerMediaLibrary.service(p.server);if(service==null){PacketDistributor.sendToPlayer(p,new MediaCatalogPayload(d.id,0,0,List.of(),"library"));return;}String search=r.url.length()>128?"":r.url.toLowerCase(Locale.ROOT);var visible=service.catalog().values().stream().filter(entry->entry.allowed(p.getUUID(),p.hasPermissions(2))&&entry.title().toLowerCase(Locale.ROOT).contains(search)).sorted(Comparator.comparing(ru.custommusic.media.MediaCatalog.Entry::title)).toList();int offset=(int)Math.clamp(r.position,0,visible.size());var page=visible.stream().skip(offset).limit(8).map(entry->new MediaCatalogPayload.Entry(entry.id(),entry.title())).toList();PacketDistributor.sendToPlayer(p,new MediaCatalogPayload(d.id,offset,visible.size(),page,""));return;}
-  var watchers=WATCHERS.computeIfAbsent(p.serverLevel(),k->new HashMap<>()).computeIfAbsent(d.id,k->new HashMap<>());
-  if(r.action==LEAVE){watchers.remove(p.getUUID());return;}
-  if(r.action==WATCH){if(canWatch(p,d)){if(!watchers.containsKey(p.getUUID())&&WATCHERS.get(p.serverLevel()).values().stream().filter(group->group.containsKey(p.getUUID())).count()>=ru.custommusic.network.AudioNetworkConfig.VIDEO_WATCHES.get()){reply(p,new State(p.serverLevel().dimension().location().toString(),d.getBlockPos(),d.id,d.sharedVideo.session(),d.sharedVideo.revision(),"","",0,0,0,r.nonce,false,false,"limit"));return;}watchers.put(p.getUUID(),new Watch(r.pos,r.device,now));LAST_VIEWER.computeIfAbsent(p.serverLevel(),k->new HashMap<>()).put(d.id,now);if(d.sharedVideo.resumeForViewer(now)){d.sync();broadcast(p.serverLevel(),d,now);}reply(p,snapshot(p,d,r.nonce,"",now));}else reply(p,snapshotDenied(p,d,r.nonce));return;}
-  String error=apply(p,d,r,now);if(!error.isEmpty()){reply(p,snapshot(p,d,r.nonce,error,now));return;}
-  if(r.action>=ENQUEUE&&r.action<=NEXT)queueReply(p,d);reply(p,snapshot(p,d,r.nonce,"",now));broadcast(p.serverLevel(),d,now);
+  if(r.action==WATCH){long before=d.sharedVideo.revision();var state=watchState(p,d,r.nonce,now,ru.custommusic.network.AudioNetworkConfig.VIDEO_WATCHES.get(),ru.custommusic.network.AudioNetworkConfig.VIDEO_SESSIONS.get());if(before!=d.sharedVideo.revision())broadcast(p.serverLevel(),d,now);reply(p,state);return;}
+  String error=apply(p,d,r,now);if(!error.isEmpty()){reply(p,controlSnapshot(p,d,r.nonce,error,now));return;}
+  if(r.action>=ENQUEUE&&r.action<=NEXT)queueReply(p,d);reply(p,controlSnapshot(p,d,r.nonce,"",now));broadcast(p.serverLevel(),d,now);
  }
- private static State snapshotDenied(ServerPlayer p,DisplayEntity d,long nonce){ru.custommusic.media.ServerMediaLibrary.revoke(p,d.id);return new State(p.serverLevel().dimension().location().toString(),d.getBlockPos(),d.id,d.sharedVideo.session(),d.sharedVideo.revision(),"","",SharedPlayback.STOPPED,0,0,nonce,false,false,"signal");}
+ private static State denied(ServerPlayer p,DisplayEntity d,long nonce,String error){return new State(p.serverLevel().dimension().location().toString(),d.getBlockPos(),d.id,d.sharedVideo.session(),d.sharedVideo.revision(),"","",SharedPlayback.STOPPED,0,0,nonce,false,false,error);}
  public static void refreshViewers(DisplayEntity d){if(d.getLevel() instanceof ServerLevel l)broadcast(l,d,SharedPlayback.now());}
- private static void broadcast(ServerLevel l,DisplayEntity d,long now){var viewers=WATCHERS.getOrDefault(l,Map.of()).get(d.id);if(viewers==null)return;for(var id:List.copyOf(viewers.keySet())){var player=l.getServer().getPlayerList().getPlayer(id);var w=viewers.get(id);if(player==null||now-w.seen>10_000||!canWatch(player,d)){viewers.remove(id);if(player!=null&&player.level()==l)reply(player,snapshotDenied(player,d,0));}else reply(player,snapshot(player,d,0,"",now));}}
+ private static void broadcast(ServerLevel l,DisplayEntity d,long now){
+  for(var entry:WATCHERS.viewers(l,d.id).entrySet()){
+   var id=entry.getKey();var w=entry.getValue();var player=l.getServer().getPlayerList().getPlayer(id);
+   if(player==null||now-w.seen()>VideoWatchRegistry.TTL_MS||!w.pos().equals(d.getBlockPos())||!canWatch(player,d)){
+    WATCHERS.remove(l,d.id,id);
+    if(player!=null&&player.level()==l)reply(player,denied(player,d,0,"signal"));
+   }else reply(player,snapshot(player,d,0,"",now));
+  }
+ }
  public static boolean canStart(ServerLevel level,DisplayEntity display){
   return display.sharedVideo.mode()==SharedPlayback.PLAYING
    ||playing(level)<ru.custommusic.network.AudioNetworkConfig.VIDEO_SESSIONS.get();
@@ -112,24 +142,25 @@ public final class SharedVideoNetwork {
  /** Mark active chunks dirty every five seconds without sending block updates or frame data. */
  public static void checkpoint(ServerLevel l){var active=CHECKPOINTS.get(l);if(active==null)return;for(var pos:List.copyOf(active.keySet())){if(!l.hasChunkAt(pos)||!(l.getBlockEntity(pos) instanceof DisplayEntity d)||!d.id.equals(active.get(pos))||!d.sharedVideo.configured()){active.remove(pos);continue;}if(d.sharedVideo.mode()==SharedPlayback.PLAYING)d.setChanged();}}
  public static void finishEnded(ServerLevel l){var active=CHECKPOINTS.get(l);if(active==null)return;long now=SharedPlayback.now();for(var pos:List.copyOf(active.keySet()))if(l.hasChunkAt(pos)&&l.getBlockEntity(pos) instanceof DisplayEntity d&&d.id.equals(active.get(pos))&&d.sharedVideo.mode()==SharedPlayback.PLAYING){long metadata=ru.custommusic.media.ServerMediaLibrary.duration(l.getServer(),d.sharedVideo.url());if(metadata>0&&d.sharedVideo.duration(metadata))d.setChanged();if(d.sharedVideo.duration()>0&&d.sharedVideo.position(now)>=d.sharedVideo.duration()){UUID before=d.sharedVideo.session();if(d.sharedVideo.finish(now)){long nextDuration=ru.custommusic.media.ServerMediaLibrary.duration(l.getServer(),d.sharedVideo.url());if(nextDuration>0)d.sharedVideo.duration(nextDuration);if(!before.equals(d.sharedVideo.session())||d.sharedVideo.mode()==SharedPlayback.STOPPED){ru.custommusic.media.ServerMediaLibrary.revokeDevice(d);ru.custommusic.network.MediaNetworks.changed(l,d.getBlockPos());}d.sync();}}}}
- @SubscribeEvent public static void tick(LevelTickEvent.Post e){if(!(e.getLevel() instanceof ServerLevel l))return;if(l.getGameTime()%10==0)finishEnded(l);if(l.getGameTime()%100==0)checkpoint(l);if(l.getGameTime()%40!=0)return;var groups=WATCHERS.get(l);long now=SharedPlayback.now();
+ @SubscribeEvent public static void tick(LevelTickEvent.Post e){if(!(e.getLevel() instanceof ServerLevel l))return;if(l.getGameTime()%10==0)finishEnded(l);if(l.getGameTime()%100==0)checkpoint(l);if(l.getGameTime()%40!=0)return;long now=SharedPlayback.now();
   // No viewers for eight seconds: freeze the timeline, not the movie session.
   // The source remains configured and resumes on the next authorized WATCH.
   var active=CHECKPOINTS.get(l);if(active!=null)for(var pos:List.copyOf(active.keySet())){
    if(!l.hasChunkAt(pos)||!(l.getBlockEntity(pos) instanceof DisplayEntity d)||!d.id.equals(active.get(pos)))continue;
    if(d.sharedVideo.mode()!=SharedPlayback.PLAYING)continue;
-   var viewers=groups==null?null:groups.get(d.id);
+   var viewers=WATCHERS.viewers(l,d.id);
    boolean anyone=false;
-   if(viewers!=null)for(var entry:viewers.entrySet()){
+   for(var entry:viewers.entrySet()){
     var player=l.getServer().getPlayerList().getPlayer(entry.getKey());
-    if(player!=null&&now-entry.getValue().seen<=6000&&canWatch(player,d)){anyone=true;break;}
+    if(player!=null&&now-entry.getValue().seen()<=6000&&entry.getValue().pos().equals(d.getBlockPos())&&canWatch(player,d)){anyone=true;break;}
    }
    var last=LAST_VIEWER.computeIfAbsent(l,k->new HashMap<>());
    if(anyone)last.put(d.id,now);
    else if(now-last.computeIfAbsent(d.id,k->now)>=8000&&d.sharedVideo.pauseForDistance(now)){d.sync();broadcast(l,d,now);}
   }
-  if(groups==null)return;for(var id:List.copyOf(groups.keySet())){var viewers=groups.get(id);if(viewers.isEmpty()){groups.remove(id);continue;}var w=viewers.values().iterator().next();if(l.hasChunkAt(w.pos)&&l.getBlockEntity(w.pos) instanceof DisplayEntity d&&d.id.equals(id))broadcast(l,d,now);else groups.remove(id);}}
- @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){var id=e.getEntity().getUUID();RATE.remove(id);WATCHERS.values().forEach(m->m.values().forEach(v->v.remove(id)));}
- @SubscribeEvent public static void unload(net.neoforged.neoforge.event.level.LevelEvent.Unload e){if(e.getLevel() instanceof ServerLevel l){WATCHERS.remove(l);CHECKPOINTS.remove(l);LAST_VIEWER.remove(l);}}
+  for(var id:WATCHERS.devices(l)){var viewers=WATCHERS.viewers(l,id);if(viewers.isEmpty())continue;var w=viewers.values().iterator().next();if(l.hasChunkAt(w.pos())&&l.getBlockEntity(w.pos()) instanceof DisplayEntity d&&d.id.equals(id))broadcast(l,d,now);else WATCHERS.removeDevice(l,id);}}
+ @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){RATE.remove(p.getUUID());WATCHERS.removeUser(p.getUUID());}}
+ @SubscribeEvent public static void changedDimension(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e){if(e.getEntity() instanceof ServerPlayer p)WATCHERS.removeUser(p.getUUID());}
+ @SubscribeEvent public static void unload(net.neoforged.neoforge.event.level.LevelEvent.Unload e){if(e.getLevel() instanceof ServerLevel l){WATCHERS.removeLevel(l);CHECKPOINTS.remove(l);LAST_VIEWER.remove(l);}}
  @SubscribeEvent public static void stop(net.neoforged.neoforge.event.server.ServerStoppedEvent e){WATCHERS.clear();CHECKPOINTS.clear();LAST_VIEWER.clear();RATE.clear();}
 }

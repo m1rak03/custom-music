@@ -29,4 +29,42 @@ public final class SharedVideoGameTests {
   c.powered=true;b.access.toggle(DeviceAccess.Right.VIEW);h.assertTrue(SharedVideoNetwork.canWatch(viewer,b),"Old ACL switches cannot revoke shared use");
   var revoked=SharedVideoNetwork.snapshot(viewer,b,0,"",now+11_000);h.assertTrue(!revoked.url().isEmpty(),"Public video remains available after legacy ACL toggle");h.succeed();
  }
+ @GameTest(template="test_empty",batch="shared_video_watch_leases") public static void viewingBudgetAndRevocation(GameTestHelper h){
+  var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));
+  for(int x=-1;x<=1;x++)l.setBlockAndUpdate(p.east(x),x==0?CustomMusic.COMPUTER.get().defaultBlockState():CustomMusic.MEDIA_CABLE.get().defaultBlockState());
+  l.setBlockAndUpdate(p.west(2),CustomMusic.DISPLAYS.get(DisplayType.SMALL).get().defaultBlockState());
+  l.setBlockAndUpdate(p.east(2),CustomMusic.PROJECTOR.get().defaultBlockState());
+  var a=(DisplayEntity)l.getBlockEntity(p.west(2));var b=(DisplayEntity)l.getBlockEntity(p.east(2));var c=(ComputerEntity)l.getBlockEntity(p);
+  var viewer=new FakePlayer(l,new GameProfile(UUID.randomUUID(),"watch-viewer"));var guest=new FakePlayer(l,new GameProfile(UUID.randomUUID(),"watch-guest"));
+  viewer.setPos(p.getCenter());guest.setPos(p.getCenter());c.powered=true;MediaNetworks.flush(l);
+  long now=SharedPlayback.now();String urlA="https://example.invalid/synthetic-a.mp4",urlB="https://example.invalid/synthetic-b.mp4";
+  a.sharedVideo.source(urlA,now);a.sharedVideo.command(SharedPlayback.PLAYING,0,now);a.sync();
+  b.sharedVideo.source(urlB,now);b.sharedVideo.command(SharedPlayback.PLAYING,0,now);b.sharedVideo.pauseForDistance(now+100);b.sync();
+  try{
+   var first=SharedVideoNetwork.watchState(viewer,a,1,now+100,1,1);
+   h.assertTrue(first.url().equals(urlA),"Admitted watcher sees its source");
+   h.assertTrue(SharedVideoNetwork.watchState(guest,a,2,now+100,1,1).url().equals(urlA),"Independent viewer can subscribe");
+   var limited=SharedVideoNetwork.watchState(viewer,b,3,now+100,1,1);
+   h.assertTrue(limited.error().equals("limit")&&limited.url().isEmpty(),"At watch limit a second screen must not issue its URL");
+   var rejected=SharedVideoNetwork.controlSnapshot(viewer,b,4,"stale",now+101);
+   h.assertTrue(rejected.error().equals("stale")&&rejected.url().isEmpty()&&rejected.source().isEmpty(),"A rejected command cannot bypass viewing admission");
+   h.assertTrue(SharedVideoNetwork.leaveWatch(viewer,a.getBlockPos(),a.id),"Exact LEAVE removes watch");
+   h.assertTrue(SharedVideoNetwork.controlSnapshot(viewer,a,5,"",now+102).url().isEmpty(),"After LEAVE control reply contains no source");
+   h.assertTrue(SharedVideoNetwork.controlSnapshot(guest,a,6,"",now+102).url().equals(urlA),"Other viewer keeps access");
+   var waiting=SharedVideoNetwork.watchState(viewer,b,7,now+102,1,1);
+   h.assertTrue(waiting.mode()==SharedPlayback.PAUSED&&b.sharedVideo.autoPaused(),"Automatic distance resume must respect active-session cap");
+   var generation=b.sharedVideo.session();
+   a.sharedVideo.command(SharedPlayback.STOPPED,0,now+103);a.sync();
+   var resumed=SharedVideoNetwork.watchState(viewer,b,8,now+103,1,Integer.MAX_VALUE);
+   h.assertTrue(resumed.mode()==SharedPlayback.PLAYING&&!b.sharedVideo.autoPaused()&&generation.equals(resumed.session()),"When capacity becomes available the same distance-paused session resumes");
+   h.assertTrue(SharedVideoNetwork.controlSnapshot(viewer,b,9,"",now+10_104).url().isEmpty(),"An expired watcher cannot retrieve the URL through a command");
+  }finally{
+   SharedVideoNetwork.leaveWatch(viewer,a.getBlockPos(),a.id);
+   SharedVideoNetwork.leaveWatch(viewer,b.getBlockPos(),b.id);
+   SharedVideoNetwork.leaveWatch(guest,a.getBlockPos(),a.id);
+   a.sharedVideo.clear(now+104);b.sharedVideo.clear(now+104);a.sync();b.sync();
+  }
+  h.succeed();
+ }
+
 }

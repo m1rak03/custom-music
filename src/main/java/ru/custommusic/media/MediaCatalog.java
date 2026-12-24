@@ -5,7 +5,7 @@ import java.util.*;
 import com.google.gson.*;
 /** Flat administrator-owned directory. HTTP/player input is never interpreted as a file path. */
 public final class MediaCatalog {
- public record Entry(UUID id,String title,Path file,boolean publicAccess,Set<UUID> viewers,long durationMs){public Entry(UUID id,String title,Path file,boolean publicAccess,Set<UUID> viewers){this(id,title,file,publicAccess,viewers,0);}
+ public record Entry(UUID id,String title,Path file,boolean publicAccess,Set<UUID> viewers,long durationMs){public Entry{viewers=Set.copyOf(viewers);}public Entry(UUID id,String title,Path file,boolean publicAccess,Set<UUID> viewers){this(id,title,file,publicAccess,viewers,0);}
  public boolean allowed(UUID viewer,boolean operator){return operator||publicAccess||viewers.contains(viewer);}public String mime(){return file.toString().toLowerCase(Locale.ROOT).endsWith(".webm")?"video/webm":"video/mp4";}}
  public static Map<UUID,Entry> load(Path folder,Path manifest)throws IOException{
   Files.createDirectories(folder);Path root=folder.toRealPath();if(!Files.isRegularFile(manifest)||Files.size(manifest)>1024*1024)throw new IOException("Missing/oversized catalog");
