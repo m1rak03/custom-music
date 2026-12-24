@@ -60,20 +60,48 @@ public final class BrowserProfile {
         catch (AtomicMoveNotSupportedException e) { Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING); }
         dirty = false;
     }
+    private static JsonArray storedArray(JsonObject root,String key){
+        JsonElement value=root.get(key);
+        return value!=null&&value.isJsonArray()?value.getAsJsonArray():new JsonArray();
+    }
+    private static String storedString(JsonObject row,String key){
+        JsonElement value=row.get(key);
+        if(value==null||!value.isJsonPrimitive()||!value.getAsJsonPrimitive().isString())throw new IllegalArgumentException("profile row");
+        return value.getAsString();
+    }
     private void read() {
+        final JsonObject root;
         try {
             if (!Files.isRegularFile(file) || Files.size(file) > 4_000_000) return;
-            JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-            if (root.has("volume")) volume(root.get("volume").getAsInt()); if (root.has("zoom")) zoom(root.get("zoom").getAsInt()); if(root.has("backgroundPlayback")) backgroundPlayback=root.get("backgroundPlayback").getAsBoolean();
-            if (root.has("history")) for (var entry : root.getAsJsonArray("history")) {
-                var v = entry.getAsJsonObject(); String url = web(v.get("url").getAsString());
-                if (url != null && history.size() < MAX_HISTORY) history.add(new Visit(url, title(v.get("title").getAsString()), v.get("time").getAsLong()));
-            }
-            if (root.has("bookmarks")) for (var entry : root.getAsJsonArray("bookmarks")) {
-                var b = entry.getAsJsonObject(); String url = web(b.get("url").getAsString());
-                if (url != null && !bookmarked(url) && bookmarks.size() < MAX_BOOKMARKS) bookmarks.add(new Bookmark(url, title(b.get("title").getAsString())));
-            }
-        } catch (IOException | RuntimeException e) { history.clear(); bookmarks.clear(); volume = 80; zoom = 100; }
-        dirty = false;
+            JsonElement parsed=JsonParser.parseString(Files.readString(file));
+            if(!parsed.isJsonObject())return;
+            root=parsed.getAsJsonObject();
+        } catch(IOException|RuntimeException invalid){return;}
+        // Recover independent preferences and rows. One malformed value
+        // should not wipe valid history, bookmarks or playback settings.
+        try{if(root.has("volume"))volume=Math.clamp(root.get("volume").getAsInt(),0,100);}catch(RuntimeException ignored){}
+        try{if(root.has("zoom"))zoom=Math.clamp(root.get("zoom").getAsInt(),25,300);}catch(RuntimeException ignored){}
+        JsonElement playback=root.get("backgroundPlayback");
+        if(playback!=null&&playback.isJsonPrimitive()&&playback.getAsJsonPrimitive().isBoolean())backgroundPlayback=playback.getAsBoolean();
+        for(var entry:storedArray(root,"history")){
+            if(history.size()>=MAX_HISTORY)break;
+            try{
+                var v=entry.getAsJsonObject();
+                String url=web(storedString(v,"url"));
+                JsonElement time=v.get("time");
+                if(url!=null&&time!=null&&time.isJsonPrimitive()&&time.getAsJsonPrimitive().isNumber())
+                    history.add(new Visit(url,title(storedString(v,"title")),time.getAsLong()));
+            }catch(RuntimeException ignored){}
+        }
+        for(var entry:storedArray(root,"bookmarks")){
+            if(bookmarks.size()>=MAX_BOOKMARKS)break;
+            try{
+                var b=entry.getAsJsonObject();
+                String url=web(storedString(b,"url"));
+                if(url!=null&&!bookmarked(url))bookmarks.add(new Bookmark(url,title(storedString(b,"title"))));
+            }catch(RuntimeException ignored){}
+        }
+        // Reading/recovery alone never overwrites the source profile.
+        dirty=false;
     }
 }

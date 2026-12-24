@@ -383,6 +383,10 @@ public final class BrowserScreen extends Screen {
     }
     public static BrowserScreen ownerOf(Object surface){var ref=OWNERS.get(surface);return ref==null?null:ref.get();}
     private void installPopupLinks(){castScript("(()=>{if(window.__cmLinks)return;window.__cmLinks=true;document.addEventListener('click',e=>{const a=e.target?.closest?.('a[href]');if(a&&a.target==='_blank'&&/^https?:$/.test(new URL(a.href,location.href).protocol)){e.preventDefault();location.assign(a.href)}},true)})()");}
+    // Called only on the Minecraft thread after rechecking the source's
+    // registration. Parked/disposed surfaces must not navigate the new tab.
+    // Active in-world presentation surfaces retain their popup navigation.
+    boolean acceptsPopupFrom(Object source){return browser==source&&hasBrowser()&&(visible||presentation);}
     public void openPopup(String url){try{String target=BrowserScreenBridge.normalize(url);if(presentation)wallNavigation(ru.custommusic.WebWallNetwork.NAVIGATE,target);else openTab(target);}catch(IllegalArgumentException ignored){}}
     public BrowserScreen guest(){guest=true;return this;}
     public void wallNavigation(int action,String value){if(action==ru.custommusic.WebWallNetwork.NAVIGATE||action==ru.custommusic.WebWallNetwork.HOME){loadNavigation(value);}else if(action==ru.custommusic.WebWallNetwork.BACK)call("goBack",new Class<?>[0]);else if(action==ru.custommusic.WebWallNetwork.FORWARD)call("goForward",new Class<?>[0]);else if(action==ru.custommusic.WebWallNetwork.RELOAD)call("reload",new Class<?>[0]);}
