@@ -91,6 +91,11 @@ public final class StudioUi {
         g.fill(end-2,y+height-7,end+3,y+height-1,RIM);
         g.fill(end-1,y+height-7,end+2,y+height-2,COPPER);
     }
+    public static void keyboardFocus(GuiGraphics g,int x,int y,int w,int h){
+        if(w<8||h<8)return;
+        g.fill(x,y,x+w,y+1,INK);g.fill(x,y+h-1,x+w,y+h,INK);
+        g.fill(x,y+1,x+1,y+h-1,INK);g.fill(x+w-1,y+1,x+w,y+h-1,INK);
+    }
     private static void cutBox(GuiGraphics g,int x,int y,int w,int h,int color){
         if(w<3||h<3)return;
         g.fill(x+1,y,x+w-1,y+h,color);
@@ -117,6 +122,9 @@ public final class StudioUi {
             g.fill(x+2,y+2,x+w-2,y+h-2,body);
             if(h>14)g.fill(x+3,y+2,x+w-3,y+3,active?0xff607d91:0xff3b4c5a);
             if(marked&&w>12)g.fill(x+2,y+3,x+4,y+h-3,COPPER);
+            // Focus is not merely a different hover color: a bright full perimeter is visible
+            // when navigating by keyboard, independently of the selected indicator.
+            if(active&&isFocused())keyboardFocus(g,x,y,w,h);
             Font font=Minecraft.getInstance().font;
             String text=font.plainSubstrByWidth(getMessage().getString(),w-(leftAligned?14:6));
             int tx=leftAligned?x+7:x+(w-font.width(text))/2;

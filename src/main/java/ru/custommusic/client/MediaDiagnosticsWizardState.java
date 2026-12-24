@@ -3,24 +3,32 @@ package ru.custommusic.client;
 import java.util.EnumMap;
 import java.util.Map;
 import ru.custommusic.MediaNetworkDiagnostics;
+import ru.custommusic.DiagnosticExport;
+import java.util.function.Consumer;
 
 /** UI-only step cursor, reports bound to the exact accepted snapshot object. */
 final class MediaDiagnosticsWizardState {
     private Object source;
+    private String export;
     private Map<MediaNetworkDiagnostics.Goal,MediaNetworkDiagnostics.Report> reports=Map.of();
     private MediaNetworkDiagnostics.Goal goal=MediaNetworkDiagnostics.Goal.NETWORK;
     private int step;
     void clear(){
         // Retain only the user's goal and ordinal navigation cursor, not any
         // old finding, node index, status, or snapshot. Fresh reports clamp it.
-        source=null;reports=Map.of();
+        source=null;reports=Map.of();export=null;
     }
     void bind(Object snapshot,MediaNetworkDiagnostics.Input input){
         clear();
         if(snapshot==null)throw new IllegalArgumentException("snapshot required");
         var next=new EnumMap<MediaNetworkDiagnostics.Goal,MediaNetworkDiagnostics.Report>(MediaNetworkDiagnostics.Goal.class);
         for(var g:MediaNetworkDiagnostics.Goal.values())next.put(g,MediaNetworkDiagnostics.analyze(g,input));
-        reports=Map.copyOf(next);source=snapshot;clamp();
+        export=DiagnosticExport.format(input);reports=Map.copyOf(next);source=snapshot;clamp();
+    }
+    /** Caller rechecks the live permission and age before invoking the clipboard. */
+    boolean copyReport(Object snapshot,Consumer<String> clipboard){
+        if(report(snapshot)==null||export==null)return false;
+        clipboard.accept(export);return true;
     }
     MediaNetworkDiagnostics.Goal goal(){return goal;}
     MediaNetworkDiagnostics.Report report(Object snapshot){return snapshot!=null&&source==snapshot?reports.get(goal):null;}

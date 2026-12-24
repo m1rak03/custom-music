@@ -67,7 +67,7 @@ final class MediaQualityScreen extends Screen {
     }
     @Override protected void init(){
         String prior=mode==null||getFocused()==mode?"mode":getFocused()==preset?"preset":"";
-        layout=MediaQualityOptions.Layout.fit(width,height);
+        layout=MediaQualityOptions.Layout.fit(width,height,ru.custommusic.ClientUiConfig.scale());
         int x=layout.x(),w=layout.content();
         mode=addRenderableWidget(StudioUi.button(tr(MediaTransportConfig.autoQuality()?"auto":"manual"),b->toggle()).bounds(x,67,w,20).build());
         preset=addRenderableWidget(StudioUi.button(tr("next_profile"),b->nextPreset()).bounds(x,93,w,20).build());

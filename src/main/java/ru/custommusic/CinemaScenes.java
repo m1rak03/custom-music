@@ -56,13 +56,13 @@ final class CinemaScenes {
   return new Binding(d,pc);
  }
  static CinemaSceneBank.Scene capture(ServerPlayer p,CinemaControllerEntity c,Set<BlockPos> visible){
-  if(c.running||c.lightBusy()||c.target==null||!visible.contains(c.target))return null;
+  if(c.programPhase()!=0||c.running||c.lightBusy()||c.target==null||!visible.contains(c.target))return null;
   var l=p.serverLevel();if(!(l.getBlockEntity(c.target) instanceof DisplayEntity d)||!"connected".equals(d.route))return null;
   var b=binding(p,visible,c.target,c.targetId,d.computer,d.computerId);if(b==null)return null;
   return new CinemaSceneBank.Scene(l.dimension().location().toString(),d.getBlockPos().asLong(),d.id,b.source().getBlockPos().asLong(),b.source().id,c.idleLight,c.showLight,d.brightness,d.aspect);
  }
  static Binding resolve(ServerPlayer p,CinemaControllerEntity c,Set<BlockPos> visible,CinemaSceneBank.Scene s){
-  if(s==null||c.running||c.lightBusy()||!s.dimension().equals(p.serverLevel().dimension().location().toString()))return null;
+  if(s==null||c.programPhase()!=0||c.running||c.lightBusy()||!s.dimension().equals(p.serverLevel().dimension().location().toString()))return null;
   return binding(p,visible,BlockPos.of(s.screen()),s.screenId(),BlockPos.of(s.source()),s.sourceId());
  }
  static void apply(CinemaControllerEntity c,Binding b,CinemaSceneBank.Scene s){

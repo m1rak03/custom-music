@@ -44,9 +44,11 @@ final class MediaLibraryViewState {
     static List<UUID> filter(List<UUID> ids){return ids==null?null:ids.stream().distinct().sorted().toList();}
 
     record Layout(float scale,int width,int height,int x,int contentWidth){
-        static Layout fit(int width,int height){
-            float scale=Math.min(1f,Math.min(Math.max(1,width)/500f,Math.max(1,height)/350f));
-            int virtualWidth=Math.max(500,Math.round(width/scale)),virtualHeight=Math.max(350,Math.round(height/scale));
+        static Layout fit(int width,int height){return fit(width,height,100);}
+        static Layout fit(int width,int height,int percent){
+            var viewport=UiViewport.fit(width,height,500,350,percent);
+            float scale=viewport.scale();
+            int virtualWidth=viewport.width(),virtualHeight=viewport.height();
             int content=Math.min(620,virtualWidth-24);
             return new Layout(scale,virtualWidth,virtualHeight,(virtualWidth-content)/2,content);
         }

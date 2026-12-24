@@ -99,6 +99,7 @@ public final class CustomMusic {
 
     public CustomMusic(IEventBus bus,net.neoforged.fml.ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,MediaLimitsConfig.SPEC,"custommusic-media-client.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,ClientUiConfig.SPEC,"custommusic-ui-client.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON,MediaTransportConfig.SPEC,"custommusic-screen-stream.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,ru.custommusic.network.AudioNetworkConfig.SPEC,"custommusic-audio-network.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,ProgressionConfig.SPEC,"custommusic-progression.toml");
@@ -107,7 +108,9 @@ public final class CustomMusic {
         bus.addListener(WebWallNetwork::register);bus.addListener(Network::register);bus.addListener(ServerStorageNetwork::register);
         bus.addListener(SharedVideoNetwork::register);
         bus.addListener(MediaNetworkMapNetwork::register);
+        bus.addListener(ServerStatusNetwork::register);
         bus.addListener(NamedOutputGroupNetwork::register);
+        bus.addListener(VirtualSwitchNetwork::register);
         bus.addListener(ProgressionNetwork::register);
         bus.addListener(RemoteBrowserNetwork::register);
         bus.addListener(DesktopRelayNetwork::register);

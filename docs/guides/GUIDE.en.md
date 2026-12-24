@@ -64,10 +64,12 @@ Connect it to an audio cable network or a receiver/transmitter bridge. It become
 
 Desktop shortcuts and the taskbar launch Browser, Music, Devices, Video and Settings. Drag window title bars, resize at the lower-right corner, minimize with `_`, close with `×`, or restore via the taskbar. Escape closes the active window first.
 
+The taskbar clock opens the six most recent successfully opened apps and the full app list. Clear history at any time; this stores app IDs only, never websites or media details, and the list itself does not start apps or playback. Open ≡ (or right-click the desktop), then Appearance, to select one of five personal palettes or follow the shared theme, pin/unpin apps and reorder them. Open and minimized windows remain reachable. Reset appearance leaves shortcuts and recent apps untouched. These local settings are scoped to the player, server/save, dimension and computer.
+
 - **Browser:** the existing BrowserScreen/MCEF surface inside a movable desktop window. This reuses the browser already shipped with the mod.
 - **Music:** controls a connected existing player/radio: source selection, transport, ±10-second seek, volume and bass. Physical discs stay in the player, and imports use the original Recording Studio.
 - **Devices:** paged list of connected external devices with localized names and coordinates.
-- **Settings:** three desktop themes and an HTTP/HTTPS homepage. Save the URL with Save. Power, theme, homepage, selected source, owner and device UUID persist in world NBT. Open window layout belongs to the current GUI session.
+- **Settings:** three shared desktop themes and an HTTP/HTTPS homepage. Save the URL with Save. Power, theme, homepage, selected source, owner and device UUID persist in world NBT. Open window layout belongs to the current GUI session.
 - **Video:** a reserved workspace for a future video player. No video playback, TVs or projectors are claimed in this release. The common MultimediaEndpoint contract prepares device identity, position, power and capabilities for future outputs.
 
 Website accounts/cookies stay in the player's client profile. Minimizing a browser window retains its session; closing the desktop or shutting down closes the browser surface. The computer does not replace the player's system browser.

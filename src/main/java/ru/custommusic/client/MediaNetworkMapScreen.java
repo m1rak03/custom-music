@@ -160,6 +160,14 @@ public final class MediaNetworkMapScreen extends Screen {
         var source=diagnosticReport()==null?null:snapshot;
         wizard.chooseGoal(goal,source,explicitSelection?selected:-1);rebuild();
     }
+    private void copyDiagnosticReport(MediaNetworkMapNetwork.Snapshot source){
+        if(!diagnosing||!usable(source)||diagnosticReport()==null)return;
+        var control=controls.get("copy_diagnostics");
+        if(control==null)return;
+        try{
+            if(wizard.copyReport(source,minecraft.keyboardHandler::setClipboard))control.setMessage(diag("copied"));
+        }catch(RuntimeException unavailable){control.setMessage(diag("copy_failed"));}
+    }
     private void moveCheck(MediaNetworkMapNetwork.Snapshot source,int delta){
         if(!diagnosing)return;
         if(diagnosticReport()==null){rebuild();return;}
@@ -321,6 +329,7 @@ public final class MediaNetworkMapScreen extends Screen {
         }
         int fy=layout.footerY();
         button("refresh",tr("refresh"),null,x,fy,90,20,live&&!queued&&!state.waiting(),this::request);
+        button("switch_routes",VirtualSwitchScreen.tr("open"),VirtualSwitchScreen.tr("scope"),x+w-206,fy,112,20,live&&computer.powered&&computer.allowed(Minecraft.getInstance().player)&&computer.canSettings(Minecraft.getInstance().player),()->{if(current()&&computer.powered)desktop.openVirtualSwitch(this);});
         button("back",Component.translatable("gui.back"),null,x+w-90,fy,90,20,true,this::onClose);
         var nextFocus=focus==null?null:controls.get(focus);
         if(nextFocus!=null&&nextFocus.active)setFocused(nextFocus);
@@ -340,6 +349,7 @@ public final class MediaNetworkMapScreen extends Screen {
         button("check_next",diag("next"),null,x+w-132,nav,132,20,report!=null&&wizard.step()+1<report.findings().size(),()->moveCheck(source,1));
         int fy=layout.footerY();
         button("refresh",tr("refresh"),null,x,fy,90,20,live&&!queued&&!state.waiting(),this::request);
+        button("copy_diagnostics",diag("copy_report"),diag("copy_scope"),x+96,fy,w-214,20,report!=null,()->copyDiagnosticReport(source));
         button("back",live?diag("map"):Component.translatable("gui.back"),null,x+w-112,fy,112,20,true,this::onClose);
         var nextFocus=focus==null?null:controls.get(focus);
         if(nextFocus!=null&&nextFocus.active)setFocused(nextFocus);
@@ -347,6 +357,7 @@ public final class MediaNetworkMapScreen extends Screen {
     }
     @Override public void tick(){
         if(!current()){loseContext();return;}
+        var switchRoutes=controls.get("switch_routes");if(switchRoutes!=null)switchRoutes.active=current()&&computer.powered&&computer.allowed(Minecraft.getInstance().player)&&computer.canSettings(Minecraft.getInstance().player);
         var groups=controls.get("groups");if(groups!=null)groups.active=computer.powered&&computer.allowed(Minecraft.getInstance().player);
         long now=SharedPlayback.now();
         if(queued){sendQueued();return;}
@@ -395,6 +406,7 @@ public final class MediaNetworkMapScreen extends Screen {
         if(!current())loseContext();
         else if(state.timedOut(SharedPlayback.now()))timeout();
         else if(snapshot!=null&&MediaNetworkMapViewState.expired(received,SharedPlayback.now()))request();
+        var switchRoutes=controls.get("switch_routes");if(switchRoutes!=null)switchRoutes.active=current()&&computer.powered&&computer.allowed(Minecraft.getInstance().player)&&computer.canSettings(Minecraft.getInstance().player);
         var groups=controls.get("groups");if(groups!=null)groups.active=current()&&computer.powered&&computer.allowed(Minecraft.getInstance().player);
         StudioUi.background(g,width,height);g.pose().pushPose();g.pose().scale(layout.scale(),layout.scale(),1);
         int mx=(int)(mouseX/layout.scale()),my=(int)(mouseY/layout.scale()),x=layout.x(),w=layout.content();
@@ -429,7 +441,7 @@ public final class MediaNetworkMapScreen extends Screen {
         for(var widget:renderables)widget.render(g,mx,my,partial);
         if(snapshot!=null){
             Component summary=snapshot.truncated()?tr("partial"):tr("count",snapshot.nodes().stream().filter(n->!cable(n)).count(),snapshot.edges().size());
-            text(g,summary,x+94,layout.footerY()+6,w-188,StudioUi.MUTED);
+            text(g,summary,x+94,layout.footerY()+6,w-304,StudioUi.MUTED);
         }
         g.pose().popPose();
     }

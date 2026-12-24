@@ -56,5 +56,31 @@ public final class MediaNetworks {
   if(indexed==null||!l.hasChunkAt(p))return null;
   return indexed==nodeKind(l,p)?indexed:null;
  }
+ /** A complete, small, loaded component suitable for an explicit switch. Unlike connected(),
+  * does not flush, create graph state, warm caches or infer the absence of a dirty cable.
+  * Never send this internal, unfiltered set to a client. Empty means not confidently known. */
+ public static Set<BlockPos> switchingDomain(ServerLevel l,BlockPos origin){
+  var s=STATES.get(l);if(s==null||diagnosticKind(l,origin)!=CableGraph.Kind.SOURCE)return Set.of();
+  var seen=new LinkedHashSet<BlockPos>();var queue=new ArrayDeque<BlockPos>();
+  seen.add(origin);queue.add(origin);int cables=0,devices=0;
+  while(!queue.isEmpty()){
+   var p=queue.remove();var at=diagnosticKind(l,p);if(at==null)return Set.of();
+   if(at==CableGraph.Kind.CABLE)cables++;else devices++;
+   if(cables>AudioNetworkConfig.CABLES.get()||devices>AudioNetworkConfig.DEVICES.get())return Set.of();
+   for(var direction:Direction.values()){
+    var n=p.relative(direction);if(seen.contains(n))continue;
+    var indexed=s.graph.kind(n);
+    var live=l.hasChunkAt(n)&&!s.unloaded.contains(ChunkPos.asLong(n.getX()>>4,n.getZ()>>4))?nodeKind(l,n):null;
+    if(!linkedForSwitch(at,indexed)&&!linkedForSwitch(at,live))continue;
+    if(live==null||indexed!=live||s.dirty.contains(n))return Set.of();
+    if(seen.size()>=MediaTopologyQuery.MAX_NODES)return Set.of();
+    seen.add(n);queue.add(n);
+   }
+  }
+  return Set.copyOf(seen);
+ }
+ private static boolean linkedForSwitch(CableGraph.Kind a,CableGraph.Kind b){
+  return b!=null&&(a==CableGraph.Kind.CABLE||b==CableGraph.Kind.CABLE||a==CableGraph.Kind.RELAY||b==CableGraph.Kind.RELAY);
+ }
  public static long traversals(ServerLevel l){return state(l).graph.traversals();}
 }

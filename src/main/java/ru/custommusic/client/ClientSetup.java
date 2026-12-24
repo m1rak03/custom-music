@@ -30,7 +30,9 @@ public final class ClientSetup {
         RemoteBrowserNetwork.client=RemoteBrowserClient::receive;
         MediaCatalogPayload.client=MediaLibraryScreen::receive;VideoQueuePayload.client=VideoQueueScreen::receive;
         MediaNetworkMapNetwork.client=MediaNetworkMapScreen::receive;
+        ServerStatusNetwork.client=ServerStatusScreen::receive;
         NamedOutputGroupNetwork.client=NamedOutputGroupScreen::receive;
+        VirtualSwitchNetwork.client=VirtualSwitchScreen::receive;
         ProgressionNetwork.client=ResearchClient::receive;
         HeadphonesItem.open=()->net.minecraft.client.Minecraft.getInstance().setScreen(new HeadphonesScreen());
         GuideBookItem.open=()->net.minecraft.client.Minecraft.getInstance().setScreen(new GuideScreen());

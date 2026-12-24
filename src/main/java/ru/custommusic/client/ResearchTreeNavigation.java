@@ -15,8 +15,9 @@ final class ResearchTreeNavigation {
         }
     }
     record Layout(float scale, int left, int top) {
-        static Layout fit(int width, int height) {
-            float scale = Math.max(.001f, Math.min(1f, Math.min(Math.max(1,width-8)/(float)WIDTH,Math.max(1,height-8)/(float)HEIGHT)));
+        static Layout fit(int width, int height) {return fit(width,height,100);}
+        static Layout fit(int width,int height,int percent) {
+            float scale=UiViewport.fit(Math.max(1,width-8),Math.max(1,height-8),WIDTH,HEIGHT,percent).scale();
             int left = ((int)(Math.max(1,width)/scale)-WIDTH)/2;
             int top = ((int)(Math.max(1,height)/scale)-HEIGHT)/2;
             return new Layout(scale,left,top);

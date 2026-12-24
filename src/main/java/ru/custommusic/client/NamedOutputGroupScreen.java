@@ -185,7 +185,7 @@ public final class NamedOutputGroupScreen extends Screen {
     @Override protected void init(){
         boolean first=session==null;
         if(first)session=new MediaNetworkMapViewState(scope());
-        String focus=focusKey();layout=NamedOutputGroupViewState.Layout.fit(width,height);rebuild(focus);
+        String focus=focusKey();layout=NamedOutputGroupViewState.Layout.fit(width,height,ru.custommusic.ClientUiConfig.scale());rebuild(focus);
         if(!current())loseContext();else if(first)request();
     }
     private String focusKey(){

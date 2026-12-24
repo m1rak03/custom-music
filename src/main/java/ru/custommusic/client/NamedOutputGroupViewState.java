@@ -73,10 +73,13 @@ final class NamedOutputGroupViewState {
         };
     }
     record Layout(float scale,int width,int height,int x,int content,int leftWidth,int rightX,int rightWidth){
-        static Layout fit(int width,int height){
-            var base=MediaNetworkMapViewState.Layout.fit(width,height);
-            int left=(base.content()-8)*35/100;
-            return new Layout(base.scale(),base.width(),base.height(),base.x(),base.content(),left,base.x()+left+8,base.content()-left-8);
+        static Layout fit(int width,int height){return fit(width,height,100);}
+        static Layout fit(int width,int height,int percent){
+            // Same logical minimum/content width as the topology map, without scaling the map itself.
+            var viewport=UiViewport.fit(width,height,600,395,percent);
+            int content=Math.min(860,viewport.width()-24),x=(viewport.width()-content)/2;
+            int left=(content-8)*35/100;
+            return new Layout(viewport.scale(),viewport.width(),viewport.height(),x,content,left,x+left+8,content-left-8);
         }
         int panelTop(){return 54;}
         int pagesY(){return height-150;}

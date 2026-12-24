@@ -44,7 +44,7 @@ public final class ResearchTreeScreen extends Screen {
     }
     static Component tr(String key,Object...args){return ResearchLabels.tr(key,args);}
     @Override protected void init(){
-        layout=ResearchTreeNavigation.Layout.fit(width,height);
+        layout=ResearchTreeNavigation.Layout.fit(width,height,ru.custommusic.ClientUiConfig.scale());
         if(!started){
             started=true;
             // Public definitions are bundled with the mod. They describe goals, never grant research.

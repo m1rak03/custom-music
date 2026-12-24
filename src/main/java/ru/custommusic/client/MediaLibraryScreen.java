@@ -197,7 +197,7 @@ public final class MediaLibraryScreen extends Screen {
             profile=MediaCollectionProfile.current();
             selectedCollection=collections().isEmpty()?null:collections().getFirst().id();syncSelectedName();
         }
-        layout=MediaLibraryViewState.Layout.fit(width,height);
+        layout=MediaLibraryViewState.Layout.fit(width,height,ru.custommusic.ClientUiConfig.scale());
         int x=layout.x(),w=layout.contentWidth();
         search=new EditBox(font,x,56,w,20,Component.translatable("guide.custommusic.search"));
         search.setMaxLength(128);search.setValue(query);search.setHint(Component.translatable("guide.custommusic.search"));

@@ -50,9 +50,11 @@ final class MediaQualityOptions {
         }
     }
     record Layout(float scale,int width,int height,int x,int content){
-        static Layout fit(int width,int height){
-            float scale=Math.min(1f,Math.min(Math.max(1,width)/360f,Math.max(1,height)/300f));
-            int vw=Math.max(360,Math.round(width/scale)),vh=Math.max(300,Math.round(height/scale));
+        static Layout fit(int width,int height){return fit(width,height,100);}
+        static Layout fit(int width,int height,int percent){
+            var viewport=UiViewport.fit(width,height,360,300,percent);
+            float scale=viewport.scale();
+            int vw=viewport.width(),vh=viewport.height();
             int content=Math.min(440,vw-24);
             return new Layout(scale,vw,vh,(vw-content)/2,content);
         }

@@ -6,6 +6,7 @@ import net.minecraft.world.item.ItemStack;
 public final class ComputerMenu extends AbstractContainerMenu {
  private java.util.UUID expected;
  NamedOutputGroupNetwork.Session outputGroupSession;
+ VirtualSwitchNetwork.Session virtualSwitchSession;
  public final BlockPos pos;private final Player owner;
  public ComputerMenu(int id,Inventory inv,BlockPos pos){super(CustomMusic.COMPUTER_MENU.get(),id);this.pos=pos.immutable();owner=inv.player;if(owner.level().getBlockEntity(pos) instanceof ComputerEntity e)expected=e.id;}
  public ComputerEntity computer(){return owner.level().getBlockEntity(pos) instanceof ComputerEntity c&&(expected==null||expected.equals(c.id))?c:null;}

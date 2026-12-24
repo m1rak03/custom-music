@@ -183,6 +183,11 @@ public final class MediaDiagnosticsGameTests {
        &&status(absent,Kind.SPEAKER)==Status.PENDING&&status(absent,Kind.CINEMA)==Status.PENDING,"Fixture proves projected-local unresolved statuses");
   var input=MediaDiagnosticsSnapshotAdapter.fromSnapshot(absent);var absentReports=new EnumMap<Goal,Report>(Goal.class);
   for(var goal:Goal.values())absentReports.put(goal,analyze(h,goal,absent));
+  var exported=ru.custommusic.DiagnosticExport.format(input);
+  h.assertTrue(exported.contains("visible_devices=4\n")&&exported.contains("visible_cables=1\n")&&exported.contains("playback_verified=unknown\n")
+       &&!exported.contains(privateMarker)&&!exported.contains("private-channel-marker")&&!exported.contains(computer.id.toString())
+       &&!exported.contains(actor.getUUID().toString())&&!exported.contains(Long.toString(request.nonce()))&&!exported.contains("x="),
+       "Clipboard schema exports only fixed aggregate fields of the authorized visible projection");
   var publicText=input+" "+absentReports;
   h.assertTrue(!publicText.contains(privateMarker)&&!publicText.contains("private-channel-marker")
        &&!publicText.contains(computer.id.toString())&&!publicText.contains(actor.getUUID().toString())&&!publicText.contains(display.id.toString())
@@ -198,6 +203,8 @@ public final class MediaDiagnosticsGameTests {
   before=world(l,positions);
   var omitted=read(h,actor,request);
   h.assertTrue(absent.equals(omitted)&&input.equals(MediaDiagnosticsSnapshotAdapter.fromSnapshot(omitted)),"Actual authorized snapshot and sanitized wizard input cannot expose omitted target existence or changed private metadata");
+  h.assertTrue(exported.equals(ru.custommusic.DiagnosticExport.format(MediaDiagnosticsSnapshotAdapter.fromSnapshot(omitted))),
+       "Export cannot reveal changed private metadata and omitted destination existence");
   for(var goal:Goal.values()){
    var result=analyze(h,goal,omitted);
    h.assertTrue(absentReports.get(goal).equals(result),"Advice is identical for absent and omitted destinations in "+goal);

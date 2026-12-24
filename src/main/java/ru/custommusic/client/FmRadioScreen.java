@@ -48,7 +48,7 @@ public final class FmRadioScreen extends Screen {
     private Button button(int x,int y,int width,String name,Runnable action){return addRenderableWidget(new StudioUi.ActionButton(left+x,top+y,width,18,name,action));}
     public int stationCount(){return stations.size();}
     @Override protected void init(){
-        uiScale=Math.min(1f,Math.min(width/320f,height/275f));left=((int)(width/uiScale)-W)/2;top=((int)(height/uiScale)-H)/2;if(favorites==null)favorites=new RadioFavorites(minecraft.gameDirectory.toPath().resolve("config/custommusic/radio-favorites.json"));
+        var viewport=UiViewport.fit(width,height,320,275,ru.custommusic.ClientUiConfig.scale());uiScale=viewport.scale();left=(viewport.width()-W)/2;top=(viewport.height()-H)/2;if(favorites==null)favorites=new RadioFavorites(minecraft.gameDirectory.toPath().resolve("config/custommusic/radio-favorites.json"));
         button(12,10,42,ru.custommusic.Texts.tr("legacy.custommusic.m022"),this::onClose);
         button(246,10,42,ru.custommusic.Texts.tr("legacy.custommusic.m057"),()->{if(selected>=0){String url=stations.get(selected).homepage();if(!LiveRadioStream.basicUrl(url))url="https://www.radio-browser.info/";BrowserScreenBridge.open(this,url);}});
         star=button(59,10,26,"☆",()->{if(selected<0||selected>=stations.size())return;try{favorites.toggle(stations.get(selected));status=Component.translatable("radio.custommusic.saved").getString();if(onlyFavorites)load();}catch(java.io.IOException ex){status=Component.translatable("radio.custommusic.save_error").getString();}});star.setTooltip(Tooltip.create(Component.translatable("radio.custommusic.favorite")));button(215,10,26,"★",()->{onlyFavorites=true;load();minecraft.setScreen(new RadioFavoritesScreen(this,favorites));}).setTooltip(Tooltip.create(Component.translatable("radio.custommusic.favorites")));
@@ -125,7 +125,10 @@ public final class FmRadioScreen extends Screen {
         private boolean dragging;private long lastTune;
         Dial(){super(left+12,top+69,276,31,Component.empty(),0);refresh();setTooltip(Tooltip.create(Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m070"))));}
         void refresh(){if(!dragging){value=selected<0?0:selected/(double)Math.max(1,stations.size()-1);updateMessage();}}
-        @Override protected void updateMessage(){setMessage(Component.empty());}
+        @Override protected void updateMessage(){
+            int frequency=selected<0?RadioStations.MIN_FREQUENCY:RadioStations.frequency(selected,stations.size());
+            setMessage(Component.literal(String.format(Locale.ROOT,"%.1f",frequency/10d)+Component.translatable("radio.custommusic.virtual_dial").getString()));
+        }
         @Override protected void applyValue(){
             // Smooth interactive tuning, throttled to avoid flooding the server
             // and repeatedly opening dozens of MP3 decoders while dragging.
@@ -142,6 +145,7 @@ public final class FmRadioScreen extends Screen {
             g.drawString(font,"87.5",x+7,y+19,StudioUi.MUTED,false);g.drawString(font,"108.0",x+getWidth()-35,y+19,StudioUi.MUTED,false);
             if(!stations.isEmpty())for(int i=0;i<stations.size();i++){int sx=x+8+(int)((getWidth()-16)*i/(double)Math.max(1,stations.size()-1));g.fill(sx,y+13,sx+2,y+16,StudioUi.GREEN);}
             int needle=x+8+(int)((getWidth()-16)*value);g.fill(needle-1,y+2,needle+1,y+28,AMBER);
+            if(isFocused())StudioUi.keyboardFocus(g,x,y,getWidth(),getHeight());
         }
     }
     private final class MixSlider extends AbstractSliderButton {
@@ -152,7 +156,7 @@ public final class FmRadioScreen extends Screen {
         int amount(){return bass?(int)Math.round(value*24)-12:(int)Math.round(value*100);}
         @Override protected void updateMessage(){setMessage(Component.literal(bass?ru.custommusic.Texts.tr("legacy.custommusic.m073")+(amount()>0?"+":"")+amount()+ru.custommusic.Texts.tr("legacy.custommusic.m074"):ru.custommusic.Texts.tr("legacy.custommusic.m075")+amount()+"%"));}
         @Override protected void applyValue(){int v=amount();if(v!=sent){sent=v;control(bass?6:5,v);}}
-        @Override public void renderWidget(GuiGraphics g,int mx,int my,float partial){StudioUi.slider(g,getX(),getY(),getWidth(),getHeight(),value,getMessage().getString(),isHoveredOrFocused(),bass?StudioUi.COPPER:StudioUi.GREEN);}
+        @Override public void renderWidget(GuiGraphics g,int mx,int my,float partial){StudioUi.slider(g,getX(),getY(),getWidth(),getHeight(),value,getMessage().getString(),isHoveredOrFocused(),bass?StudioUi.COPPER:StudioUi.GREEN);if(isFocused())StudioUi.keyboardFocus(g,getX(),getY(),getWidth(),getHeight());}
         @Override public void onClick(double x,double y){dragging=true;super.onClick(x,y);}
         @Override public void onRelease(double x,double y){super.onRelease(x,y);dragging=false;}
         void sync(){MusicEntity e=entity();if(e==null||dragging||isFocused())return;value=bass?(e.bassDb+12)/24.0:e.volumePercent/100.0;sent=amount();updateMessage();}
