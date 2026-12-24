@@ -19,7 +19,7 @@ class BrowserPopupRouterTest {
         final Map<Object,Owner> owners=new IdentityHashMap<>();
         final Deque<Runnable> queued=new ArrayDeque<>();
         Fixture(){owners.put(a,owner);}
-        boolean popup(Object source){return BrowserPopupRouter.queueOwnedPopup(source,URL,owners::get,Owner::accepts,(o,url)->o.opened.add(url),queued::addLast);}
+        boolean popup(Object source){return BrowserPopupDispatch.queueOwnedPopup(source,URL,owners::get,Owner::accepts,(o,url)->o.opened.add(url),queued::addLast);}
         void drain(){while(!queued.isEmpty())queued.removeFirst().run();}
     }
     @Test void activeOwnedPopupIsConsumedAndOpenedOnClientThread(){
