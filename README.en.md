@@ -10,7 +10,7 @@ Build your own multimedia workshop in Minecraft: start with a record player, cra
 
 **Minecraft 1.21.1 · NeoForge 21.1.262 · Java 21**
 
-**Target stable version: 1.0.0.** This page describes the 1.0.0 release candidate. Publication is confirmed only when its verified final JAR appears in [GitHub Releases](https://github.com/m1rak03/custom-music/releases). [1.30.2](https://github.com/m1rak03/custom-music/releases/tag/v1.30.2) is an earlier release line and does not include every feature below.
+**Stable version 1.0.0 is published.** [Download the JAR](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar) · [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256) · [Release notes](https://github.com/m1rak03/custom-music/releases/tag/v1.0.0). [1.30.2](https://github.com/m1rak03/custom-music/releases/tag/v1.30.2) is an earlier release line and does not include every feature below.
 
 ## Feature tour
 
@@ -36,7 +36,7 @@ Console idea credited to **Naygiger**; shower-head cosmetic headset idea credite
 ## Install
 
 1. Install Minecraft **1.21.1**, NeoForge **21.1.262**, and Java **21**.
-2. Once published, choose **1.0.0** in [GitHub Releases](https://github.com/m1rak03/custom-music/releases) and download the Minecraft 1.21.1 JAR. Until that release appears, use only a verified developer-provided candidate in a test world. Put the matching JAR in the server and every client's `mods` directory. Remove other CustomMusic versions.
+2. Download the [official 1.0.0 JAR](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar) for Minecraft 1.21.1 and check its [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256): `02bb7b26c658086e9aa623d258e6761c6df8d1382711e3526c773b3de5a49ccf`. Put the matching JAR in the server and every client's `mods` directory. Remove other CustomMusic versions.
 3. On a supported Windows x64 client, the bundled native Chromium runtime extracts from the JAR automatically on first startup; no separate MCEF or Chrome download. Dedicated servers do not load or extract the client browser.
 4. For migration from an earlier version, back up the world and configurations before testing on a copy; update all players and the server together. The numeric version reset from 1.30.x to 1.0.0 may require updating modpack version constraints manually. [1.30.2](https://github.com/m1rak03/custom-music/releases/tag/v1.30.2) is archived, not the current 1.0.0 installation target.
 
@@ -44,12 +44,12 @@ The bundled browser targets **Windows x64 clients only**. Linux/macOS dedicated 
 
 ## Build and verification
 
-Install JDK 21, Git, Git LFS and Python 3.11+ with `lzma`. To build the current development branch before publication (or select tag `v1.0.0` after it is published):
+Install JDK 21, Git, Git LFS and Python 3.11+ with `lzma`. To build the exact published 1.0.0 source, check out tag `v1.0.0`:
 
 ```bash
 git clone https://github.com/m1rak03/custom-music.git
 cd custom-music
-git switch dot/technical-network-stabilization # development; after publication: git checkout v1.0.0
+git checkout v1.0.0 # source of the published release
 git lfs pull
 git lfs fsck
 ./gradlew --no-daemon --console=plain -x downloadAssets -PpythonExe=python3 test build
@@ -58,7 +58,7 @@ python3 tools/check_mod_version.py
 
 Windows: run `.\gradlew.bat --no-daemon --console=plain -x downloadAssets -PpythonExe=python test build`, then `python tools/check_mod_version.py`. Output is in `build/libs/`. The sole source of the mod version is `modVersion` in `gradle.properties`.
 
-The 1.0.0 candidates have passed compilation, unit tests and JAR packaging. Follow the [technical checks workflow](https://github.com/m1rak03/custom-music/actions/workflows/technical-checks.yml) for current regression results. The exact final stable build needs its own successful full CI and checksum, reported with its release record. Static asset previews and server tests are not manual GPU/client, Windows Chromium or physical two-client validation; those limits remain explicitly separate.
+The published 1.0.0 build passed compilation, unit tests, JAR verification and 204/204 dedicated-server GameTests in its [exact CI run](https://github.com/m1rak03/custom-music/actions/runs/51775801716). Verify the [release checksum](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256). Static asset previews and server tests are not manual GPU/client, Windows Chromium, physical two-client or measured FPS/TPS validation; those limits remain separate.
 
 [Release procedure](docs/guides/RELEASE-PROCESS.md) · [Offline browser details](docs/guides/OFFLINE-BROWSER.md) · [English guide (earlier feature documentation)](docs/guides/GUIDE.en.md)
 
