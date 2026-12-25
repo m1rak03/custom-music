@@ -21,7 +21,8 @@ final class PortablePlayerSound extends AbstractTickableSoundInstance {
     },new ThreadPoolExecutor.AbortPolicy());
     private final PortableAudioPipe pipe;
     private final PortablePlayerNetwork.Cue cue;
-    private volatile boolean cancelled,failed;
+    private volatile boolean cancelled,failed,temporaryBusy;
+    boolean transientLimit(){return temporaryBusy;}
     boolean ended(){return cancelled||failed;}
     private volatile Prefetched audio;
     PortablePlayerSound(PortablePlayerNetwork.Cue cue,PortableAudioPipe pipe){
@@ -55,14 +56,14 @@ final class PortablePlayerSound extends AbstractTickableSoundInstance {
                     if(ready.queue.remainingCapacity()==0){Thread.sleep(8);continue;}
                     first=stream.read(8192);if(first!=null)ready.queue.offer(first);
                 }
-            }catch(Exception|LinkageError ex){
+            }catch(AudioDecoderBudget.Full busy){temporaryBusy=true;}catch(Exception|LinkageError ex){
                 failed=true;
                 if(!cancelled)com.mojang.logging.LogUtils.getLogger().debug("Portable audio stopped: {}",ex.getClass().getSimpleName());
             }finally{
                 var active=audio;if(active!=null)active.finished=true;
                 if(!future.isDone())future.complete(Prefetched.empty());
             }
-        });}catch(RejectedExecutionException busy){failed=true;future.complete(Prefetched.empty());}
+        });}catch(RejectedExecutionException busy){temporaryBusy=true;future.complete(Prefetched.empty());}
         return future;
     }
     private void quiesce(){cancelled=true;pipe.close();}

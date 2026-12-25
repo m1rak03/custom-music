@@ -26,7 +26,7 @@ public final class PortablePlayerClient {
     private static final ClientSessionScope SCOPE=new ClientSessionScope();
     private static boolean opted;
     private static UUID ownSession;
-    private static long expectSelfUntil=-1,orphanResync=-100;
+    private static long expectSelfUntil=-1,orphanResync=-100,deniedUntil=-1;
     private static Active active;
     private static final class Active{
         final PortablePlayerNetwork.Cue cue;final PortableAudioPipe pipe;long received;
@@ -39,7 +39,7 @@ public final class PortablePlayerClient {
     public static final class Register{
         @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e){e.register(PANEL);}
         @SubscribeEvent public static void setup(FMLClientSetupEvent e){e.enqueueWork(()->{
-            PortablePlayerNetwork.refused=()->{if(current(Minecraft.getInstance())){opted=false;if(active!=null&&!self(active.cue))clear();}};
+            PortablePlayerNetwork.refused=()->{if(current(Minecraft.getInstance())){opted=false;deniedUntil=Minecraft.getInstance().level.getGameTime()+21;if(active!=null&&!self(active.cue))clear();}};
             PortablePlayerNetwork.cue=PortablePlayerClient::cue;PortablePlayerNetwork.slice=PortablePlayerClient::slice;
             PortablePlayerNetwork.stop=s->{if(active!=null&&active.cue.handle().equals(s.handle()))clear();};
             PortableMusicPlayerItem.onLocalUse=h->{var mc=Minecraft.getInstance();if(!current(mc))return;
@@ -50,7 +50,7 @@ public final class PortablePlayerClient {
     }
     private static boolean current(Minecraft mc){return mc.isSameThread()&&SCOPE.enter(mc.player==null?null:mc.level,mc.getConnection(),PortablePlayerClient::reset);}
     private static void clear(){var old=active;active=null;if(old!=null)old.close();}
-    private static void reset(){clear();opted=false;ownSession=null;expectSelfUntil=-1;orphanResync=-100;}
+    private static void reset(){clear();opted=false;ownSession=null;expectSelfUntil=-1;orphanResync=-100;deniedUntil=-1;}
     private static boolean self(PortablePlayerNetwork.Cue c){var p=Minecraft.getInstance().player;return p!=null&&p.getUUID().equals(c.carrier());}
     static boolean allowed(PortablePlayerNetwork.Cue c){
         var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||!mc.level.dimension().location().toString().equals(c.dimension()))return false;
@@ -86,10 +86,12 @@ public final class PortablePlayerClient {
         if(!allowed(a.cue)||now-a.received>55||now<a.received){clear();return;}
         if(mc.isPaused())return;
         if(a.failed)return; // Do not repeatedly allocate a faulty decoder on heartbeat.
+        if(a.sound!=null&&a.sound.transientLimit()){a.close();a.blocked=true;a.lastRearm=now;}
         if(a.sound!=null&&a.sound.ended()&&!a.blocked){a.close();a.failed=true;return;}
         int occupied=ClientMusic.outputCount()+HeadphonesClient.outputCount()+DesktopAudio.count()+VideoAudio.outputCount()-count();
         boolean muted=mc.options.getSoundSourceVolume(SoundSource.MASTER)<=0||mc.options.getSoundSourceVolume(SoundSource.RECORDS)<=0||LocalPlaybackGain.roomGain(self(a.cue))<=0;
-        if(muted||occupied>=MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS)){
+        boolean decoderBusy=a.sound==null&&AudioDecoderBudget.active()>=MediaLimitsConfig.value(MediaLimitsConfig.AUDIO);
+        if(muted||decoderBusy||occupied>=MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS)){
             if(!a.blocked){a.close();a.blocked=true;}return; // Never fetch media while locally muted.
         }
         if(a.blocked){
@@ -109,7 +111,7 @@ public final class PortablePlayerClient {
     private static final class Options extends Screen{
         private Button toggle;
         Options(){super(tr("panel"));}
-        @Override public void tick(){if(toggle!=null)toggle.setMessage(label());}
+        @Override public void tick(){if(toggle!=null){toggle.setMessage(label());toggle.active=opted||minecraft==null||minecraft.level==null||minecraft.level.getGameTime()>=deniedUntil;}}
         private Component label(){return tr("toggle",tr(opted?"listen_on":"listen_off"));}
         @Override protected void init(){int w=Math.min(260,Math.max(40,width-12));
             toggle=addRenderableWidget(Button.builder(label(),b->{opted=!opted;if(!opted&&active!=null&&!self(active.cue))clear();

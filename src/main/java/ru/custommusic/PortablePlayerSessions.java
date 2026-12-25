@@ -44,6 +44,7 @@ public final class PortablePlayerSessions {
         final Set<UUID> listeners=new LinkedHashSet<>();
         final Map<UUID,View> views=new HashMap<>();
         final Map<UUID,Integer> lastResync=new HashMap<>();
+        final LinkedHashMap<UUID,Integer> lastDenied=new LinkedHashMap<>();
         int readTick=-1, reads;
     }
     static final class Source {
@@ -72,7 +73,7 @@ public final class PortablePlayerSessions {
             cue=new PortablePlayerNetwork.Cue(handle,s.session,s.owner,s.level.dimension().location().toString(),offset,s.index.bytes(),(int)(ms-point.timeMs()),false);
         }
     }
-    static boolean alive(ServerPlayer p){return p!=null&&p.isAlive()&&!p.isSpectator()&&!p.hasDisconnected();}
+    static boolean alive(ServerPlayer p){return p!=null&&!p.isFakePlayer()&&p.isAlive()&&!p.isSpectator()&&!p.hasDisconnected();}
     private static UUID disc(ItemStack s){
         if(!s.is(CustomMusic.DISC.get())||s.getCount()!=1||!DiscData.published(s))return null;
         String id=DiscData.id(s);return id.isEmpty()?null:UUID.fromString(id);
@@ -109,7 +110,7 @@ public final class PortablePlayerSessions {
     private static void message(ServerPlayer p,String key){p.displayClientMessage(Component.translatable("portable.custommusic."+key),true);}
     public static void use(ServerPlayer p,InteractionHand hand){
         var held=p.getItemInHand(hand);
-        if(!alive(p)||!held.is(CustomMusic.PORTABLE_MUSIC_PLAYER.get())||held.getCount()!=1)return;
+        if(!alive(p)||p.server.getPlayerList().getPlayer(p.getUUID())!=p||!held.is(CustomMusic.PORTABLE_MUSIC_PLAYER.get())||held.getCount()!=1)return;
         var b=BOOKS.computeIfAbsent(p.server,Book::new);var existing=b.sources.get(p.getUUID());
         if(existing!=null){remove(p.server,b,existing);message(p,"stopped");return;}
         var other=p.getItemInHand(hand==InteractionHand.MAIN_HAND?InteractionHand.OFF_HAND:InteractionHand.MAIN_HAND);
@@ -136,11 +137,16 @@ public final class PortablePlayerSessions {
         }catch(RejectedExecutionException busy){remove(p.server,b,s);message(p,"busy");}
     }
     public static void listen(ServerPlayer p,boolean enabled){
-        if(!alive(p))return;
+        if(!alive(p)||p.server.getPlayerList().getPlayer(p.getUUID())!=p)return;
         var b=BOOKS.computeIfAbsent(p.server,Book::new);
         if(enabled){
             if(b.listeners.contains(p.getUUID()))return;
-            if(b.listeners.size()>=PortablePlayerPolicy.MAX_LISTENERS){message(p,"busy");b.deliver.accept(p,new PortablePlayerNetwork.Refused());return;}
+            if(b.listeners.size()>=PortablePlayerPolicy.MAX_LISTENERS){
+                int now=p.server.getTickCount();var last=b.lastDenied.get(p.getUUID());if(last!=null&&now-last<20)return;
+                if(last==null&&b.lastDenied.size()>=256)b.lastDenied.pollFirstEntry();
+                b.lastDenied.put(p.getUUID(),now);message(p,"busy");b.deliver.accept(p,new PortablePlayerNetwork.Refused());return;
+            }
+            b.lastDenied.remove(p.getUUID());
             b.listeners.add(p.getUUID());
         }else{
             b.listeners.remove(p.getUUID());if(!b.sources.containsKey(p.getUUID()))b.lastResync.remove(p.getUUID());var v=b.views.get(p.getUUID());
@@ -243,7 +249,7 @@ public final class PortablePlayerSessions {
     private static void leave(ServerPlayer player){
         var b=BOOKS.get(player.server);if(b==null)return;
         var id=player.getUUID();var source=b.sources.get(id);if(source!=null)remove(player.server,b,source);
-        b.listeners.remove(id);b.lastResync.remove(id);end(player.server,b,id);
+        b.listeners.remove(id);b.lastDenied.remove(id);b.lastResync.remove(id);end(player.server,b,id);
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p)leave(p);}
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent e){if(e.getEntity() instanceof ServerPlayer p)leave(p);}

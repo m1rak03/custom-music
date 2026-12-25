@@ -8,7 +8,7 @@ public final class PortableAudioPipe extends InputStream {
     private boolean closed;
     private final Deque<byte[]> data=new ArrayDeque<>();
     public PortableAudioPipe(int start,int end){if(start<0||end<=start||end>64*1024*1024)throw new IllegalArgumentException();next=start;this.end=end;}
-    public synchronized int wanted(){return !closed&&next<end&&used+Math.min(PortablePlayerPolicy.CHUNK,end-next)<=BUFFER_LIMIT?next:-1;}
+    public synchronized int wanted(){return !closed&&data.size()<3&&next<end&&used+Math.min(PortablePlayerPolicy.CHUNK,end-next)<=BUFFER_LIMIT?next:-1;}
     public synchronized boolean accept(int offset,byte[] slice){
         if(offset!=next||wanted()<0||slice.length<1||slice.length>Math.min(PortablePlayerPolicy.CHUNK,end-next))return false;
         data.addLast(slice);next+=slice.length;used+=slice.length;notifyAll();return true;

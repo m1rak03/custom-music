@@ -11,9 +11,10 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder(CustomMusic.ID) @PrefixGameTestTemplate(false)
 public final class PortablePlayerGameTests {
     private static final class Actor extends ServerPlayer{
-        boolean disconnected;
+        boolean disconnected, automated;
         Actor(ServerLevel level){super(level.getServer(),level,new GameProfile(UUID.randomUUID(),"portableTest"),ClientInformation.createDefault());}
         @Override public boolean hasDisconnected(){return disconnected;}
+        @Override public boolean isFakePlayer(){return automated;}
     }
     @GameTest(template="test_empty")
     public static void carriedPlayerAndPublicationFollowCarrierButStopOnLoss(GameTestHelper h){
@@ -44,7 +45,8 @@ public final class PortablePlayerGameTests {
         h.assertTrue(nether!=null,"Nether dimension must exist in test server");
         var elsewhere=new Actor(nether);elsewhere.setPos(2,70,2);
         h.assertTrue(!PortablePlayerSessions.hears(elsewhere,a,true),"Identical coordinates in a different dimension must stay silent");
-        b.setPos(3,70,2);b.disconnected=true;h.assertTrue(!PortablePlayerSessions.hears(b,a,true),"Disconnected listeners have no route");h.succeed();
+        b.setPos(3,70,2);b.automated=true;h.assertTrue(!PortablePlayerSessions.hears(b,a,true),"Automation actors cannot receive media");
+        b.automated=false;b.disconnected=true;h.assertTrue(!PortablePlayerSessions.hears(b,a,true),"Disconnected listeners have no route");h.succeed();
     }
     @GameTest(template="test_empty")
     public static void onlyConsentingCurrentListenerGetsCueAndTickRevokesItsRoute(GameTestHelper h)throws Exception{
