@@ -25,6 +25,7 @@ final class ResearchLabels {
             case ITEM_DISCOVERED -> tr("discover",name);
             case ITEM_CRAFTED -> tr("craft",name);
             case TABLE_USED -> tr("use_table",name);
+            case STATION_ASSEMBLED -> Component.translatable("station.custommusic.paired");
         };
     }
 }
