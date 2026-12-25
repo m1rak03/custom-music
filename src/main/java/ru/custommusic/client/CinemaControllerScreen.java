@@ -71,11 +71,20 @@ public final class CinemaControllerScreen extends ScalableControlMenuScreen<Cine
  private void availability(){if(!scenes){if(fade!=null){var c=menu.controller();fade.active=c!=null&&!c.running&&!c.lightBusy();if(c!=null)fade.setMessage(tr("fade",Component.translatable("access.custommusic."+(c.gradualLight?"on":"off"))));}return;}int n=menu.sceneData(0);if(save!=null)save.active=n>0&&menu.sceneData(7)==1;if(apply!=null)apply.active=n>0&&menu.sceneData(8)==1;if(delete!=null)delete.active=n>0&&menu.sceneData(1)==1;}
  @Override protected void containerTick(){super.containerTick();if(ticketView!=version()){pending=0;rebuildWidgets();}if(mirrors&&menu.controller()!=null&&mirrorView!=menu.controller().mirrorCount()){pending=0;rebuildWidgets();}if(schedule&&menu.controller()!=null&&(previousPhase!=menu.controller().programPhase()||previousAuto!=menu.autoState())){pending=0;rebuildWidgets();}availability();}
  @Override public boolean keyPressed(int key,int scan,int modifiers){if(key==256&&mirrors){if(pending!=0)confirm(0);else mirrorTab();return true;}if(key==256&&tickets){if(pending!=0)confirm(0);else ticketTab();return true;}if(key==256&&schedule){if(pending!=0)confirm(0);else scheduleTab();return true;}if(key==256&&scenes){if(pending!=0)confirm(0);else toggle();return true;}return super.keyPressed(key,scan,modifiers);}
- protected void renderBg(GuiGraphics g,float p,int x,int y){StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);}
- private void row(GuiGraphics g,Component value,int y,int color){g.drawString(font,font.plainSubstrByWidth(value.getString(),268),10,y,color,false);}
+ protected void renderBg(GuiGraphics g,float p,int x,int y){
+  StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);
+  if(mirrors||tickets||schedule||scenes){
+   StudioUi.panel(g,leftPos+6,topPos+24,276,116);
+   StudioUi.panel(g,leftPos+6,topPos+141,276,45);
+  }else{
+   StudioUi.panel(g,leftPos+6,topPos+24,276,112);
+   StudioUi.panel(g,leftPos+6,topPos+138,276,45);
+  }
+ }
+ private void row(GuiGraphics g,Component value,int y,int color){StudioUi.label(g,font,value,10,y,268,color);}
  private String delta(int i){return "Δ("+menu.sceneData(i)+", "+menu.sceneData(i+1)+", "+menu.sceneData(i+2)+")";}
  protected void renderLabels(GuiGraphics g,int x,int y){
-  g.drawString(font,font.plainSubstrByWidth((mirrors?tr("mirrors"):tickets?tr("tickets"):schedule?tr("schedule"):scenes?tr("scenes"):title).getString(),scenes||schedule||tickets||mirrors?157:60),10,9,StudioUi.INK,false);var c=menu.controller();if(c==null)return;
+  StudioUi.label(g,font,mirrors?tr("mirrors"):tickets?tr("tickets"):schedule?tr("schedule"):scenes?tr("scenes"):title,10,9,scenes||schedule||tickets||mirrors?157:60,StudioUi.INK);var c=menu.controller();if(c==null)return;
   if(mirrors){row(g,tr("mirror_count",c.mirrorCount()),30,StudioUi.INK);row(g,tr("mirror_local"),45,StudioUi.MUTED);row(g,tr("mirror_audio"),60,StudioUi.MUTED);
    if(pending!=0)row(g,tr(pending==60?"mirror_link":"mirror_unlink"),80,StudioUi.COPPER);
    row(g,menu.scheduleDenied()?tr("mirror_denied"):tr("mirror_session"),144,menu.scheduleDenied()?StudioUi.RED:StudioUi.MUTED);return;
@@ -106,7 +115,7 @@ public final class CinemaControllerScreen extends ScalableControlMenuScreen<Cine
    if(pending!=0)row(g,pending==35?tr("scene_overwrite"):tr("scene_delete"),105,StudioUi.COPPER);
    int result=menu.sceneData(6);row(g,result==1?Component.translatable("gui.done"):result==2?group("stale"):tr("scene_note"),145,result==2?StudioUi.RED:StudioUi.GREEN);return;
   }
-  if(role()==1)row(g,tr("ticket_guest"),38,StudioUi.MUTED);g.drawCenteredString(font,tr("show_light",c.showLight),144,79,StudioUi.INK);g.drawCenteredString(font,tr("idle_light",c.idleLight),144,101,StudioUi.INK);
+  if(role()==1)row(g,tr("ticket_guest"),38,StudioUi.MUTED);StudioUi.centeredLabel(g,font,tr("show_light",c.showLight),144,79,210,StudioUi.INK);StudioUi.centeredLabel(g,font,tr("idle_light",c.idleLight),144,101,210,StudioUi.INK);
   row(g,tr(c.running?"running":"idle"),140,StudioUi.GREEN);String target=c.target==null?"—":c.target.getX()+", "+c.target.getY()+", "+c.target.getZ();row(g,tr("target",target),153,StudioUi.MUTED);if(imageHeight>=189)row(g,tr("redstone"),169,StudioUi.MUTED);
  }
  @Override protected void beforePanelRender(){availability();}

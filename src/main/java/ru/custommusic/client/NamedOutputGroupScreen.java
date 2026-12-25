@@ -349,17 +349,17 @@ public final class NamedOutputGroupScreen extends Screen {
         }
     }
     private void text(GuiGraphics gui,Component text,int x,int y,int max,int color){
-        gui.drawString(font,font.plainSubstrByWidth(text.getString(),Math.max(1,max)),x,y,color,false);
+        StudioUi.label(gui,font,text,x,y,max,color);
     }
     @Override public void render(GuiGraphics gui,int mouseX,int mouseY,float partial){
-        tick();
-        StudioUi.background(gui,width,height);
-        gui.pose().pushPose();gui.pose().scale(layout.scale(),layout.scale(),1);
+        tick();if(layout==null)return;
+        gui.fill(0,0,width,height,StudioUi.DARK);
         int mx=(int)(mouseX/layout.scale()),my=(int)(mouseY/layout.scale());
+        gui.pose().pushPose();try{gui.pose().scale(layout.scale(),layout.scale(),1);StudioUi.background(gui,layout.width(),layout.height());
         int x=layout.x(),w=layout.content(),rx=layout.rightX(),rw=layout.rightWidth(),left=layout.leftWidth();
-        if(bookUi.shown){bookUi.draw(gui,mx,my,partial);gui.pose().popPose();return;}
+        if(bookUi.shown){bookUi.draw(gui,mx,my,partial);return;}
         text(gui,title,x,7,w-314,StudioUi.INK);
-        gui.drawWordWrap(font,tr("scope"),x,30,w,StudioUi.MUTED);
+        StudioUi.wrapLabel(gui,font,tr("scope"),x,30,w,2,StudioUi.MUTED);
         int top=layout.panelTop(),bottom=layout.pagesY()+22;
         StudioUi.panel(gui,x,top,left,bottom-top);StudioUi.panel(gui,rx,top,rw,bottom-top);
         text(gui,tr("groups"),x+6,top+6,left-12,StudioUi.INK);
@@ -393,17 +393,11 @@ public final class NamedOutputGroupScreen extends Screen {
         if(listening){
             boolean selectedHere=group!=null&&LocalZoneAudio.focusedGroup(computer,group.id());
             text(gui,zone(selectedHere?"selected_active":LocalZoneAudio.hasFocus()?"active":"inactive"),x,layout.statusY(),w,StudioUi.GREEN);
-            var lines=font.split(zone(acoustics?"acoustic_scope":"scope"),w);
-            for(int i=0;i<Math.min(2,lines.size());i++)gui.drawString(font,lines.get(i),x,layout.statusY()+12+i*9,StudioUi.MUTED,false);
+            StudioUi.wrapLabel(gui,font,zone(acoustics?"acoustic_scope":"scope"),x,layout.statusY()+12,w,2,StudioUi.MUTED);
             if(status!=null)text(gui,status,x,layout.statusY()+33,w,StudioUi.INK);
-        }else if(status!=null)gui.drawWordWrap(font,status,x,layout.statusY(),w,notice==null?StudioUi.MUTED:StudioUi.INK);
+        }else if(status!=null)StudioUi.wrapLabel(gui,font,status,x,layout.statusY(),w,4,notice==null?StudioUi.MUTED:StudioUi.INK);
         for(var widget:renderables)widget.render(gui,mx,my,partial);
-        for(var widget:controls.values()){
-            if(widget instanceof Button&&widget.isMouseOver(mx,my)&&font.width(widget.getMessage())>widget.getWidth()-6){
-                gui.renderTooltip(font,widget.getMessage(),mx,my);break;
-            }
-        }
-        gui.pose().popPose();
+        }finally{gui.pose().popPose();StudioUi.renderClippedTooltip(gui,font,children(),mx,my,mouseX,mouseY,layout.scale());}
     }
     @Override public boolean mouseClicked(double x,double y,int b){boolean ok=super.mouseClicked(x/layout.scale(),y/layout.scale(),b);if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return ok;}
     @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/layout.scale(),y/layout.scale(),b);}
@@ -514,7 +508,7 @@ public final class NamedOutputGroupScreen extends Screen {
         void draw(GuiGraphics gui,int mx,int my,float partial){
             int x=layout.x(),w=layout.content(),half=(w-4)/2,rx=x+half+4,y=layout.panelTop();
             text(gui,zone("book_title"),x,9,w,StudioUi.INK);
-            text(gui,zone("book_scope"),x,31,w,StudioUi.MUTED);
+            StudioUi.wrapLabel(gui,font,zone("book_scope"),x,31,w,2,StudioUi.MUTED);
             StudioUi.panel(gui,x,y,half,layout.pagesY()-y-3);
             StudioUi.panel(gui,rx,y,w-half-4,layout.pagesY()-y-3);
             text(gui,zone("book_title"),x+6,y+6,half-12,StudioUi.INK);
@@ -527,9 +521,7 @@ public final class NamedOutputGroupScreen extends Screen {
             if(deleting())text(gui,tr("delete").copy().append(": "+book.rows().get(idx).name()+"?"),x,layout.actionsY()+5,w,StudioUi.COPPER);
             if(note!=null)text(gui,note,x,layout.statusY()+5,w,StudioUi.INK);
             for(var widget:renderables)widget.render(gui,mx,my,partial);
-            for(var b:controls.values())if(b instanceof Button&&b.isMouseOver(mx,my)&&font.width(b.getMessage())>b.getWidth()-6){
-                gui.renderTooltip(font,b.getMessage(),mx,my);break;
-            }
+
         }
     }
     @Override public boolean isPauseScreen(){return false;}

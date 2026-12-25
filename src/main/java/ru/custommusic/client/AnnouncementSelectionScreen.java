@@ -54,20 +54,21 @@ final class AnnouncementSelectionScreen extends Screen {
   else button(tr("preview"),x,ay,w,ready&&mask!=0&&source>=0,()->ask(AnnouncementSelectionNetwork.PREVIEW));
   button(groups("refresh"),x,layout.footerY(),130,current()&&!session.waiting(),()->ask(AnnouncementSelectionNetwork.QUERY));button(Component.translatable("gui.back"),x+w-90,layout.footerY(),90,true,this::onClose);
  }
- private void line(GuiGraphics g,Component text,int x,int y,int max,int color){g.drawString(font,font.plainSubstrByWidth(text.getString(),max),x,y,color,false);}
+ private void line(GuiGraphics g,Component text,int x,int y,int max,int color){StudioUi.label(g,font,text,x,y,max,color);}
  @Override public void render(GuiGraphics g,int mx,int my,float part){
-  StudioUi.background(g,width,height);var pose=g.pose();pose.pushPose();pose.scale(layout.scale(),layout.scale(),1);int x=layout.x(),w=layout.content(),rx=layout.rightX(),rw=layout.rightWidth(),left=layout.leftWidth(),py=layout.panelTop();
-  line(g,title,x,6,w,StudioUi.INK);g.drawWordWrap(font,tr("shared_scope"),x,23,w,StudioUi.MUTED);
+  if(layout==null)return;g.fill(0,0,width,height,StudioUi.DARK);int lx=(int)(mx/layout.scale()),ly=(int)(my/layout.scale());var pose=g.pose();pose.pushPose();try{pose.scale(layout.scale(),layout.scale(),1);StudioUi.background(g,layout.width(),layout.height());int x=layout.x(),w=layout.content(),rx=layout.rightX(),rw=layout.rightWidth(),left=layout.leftWidth(),py=layout.panelTop();
+  line(g,title,x,6,w,StudioUi.INK);StudioUi.wrapLabel(g,font,tr("shared_scope"),x,23,w,3,StudioUi.MUTED);
   StudioUi.panel(g,x,py,left,layout.pagesY()+21-py);StudioUi.panel(g,rx,py,rw,layout.pagesY()+21-py);
   boolean review=state!=null&&state.phase()==AnnouncementSelectionNetwork.REVIEW;
   line(g,groups("groups"),x+5,py+5,left-10,StudioUi.INK);line(g,review?groups("kind.speaker"):tr("sources"),rx+5,py+5,rw-10,StudioUi.INK);
   if(state!=null){if(state.groups().isEmpty())line(g,groups("empty"),x+5,layout.rowY(0)+4,left-10,StudioUi.MUTED);if(!review&&state.sources().isEmpty())line(g,tr("no_source"),rx+5,layout.rowY(0)+4,rw-10,StudioUi.MUTED);
    if(review)line(g,Component.literal(name(state.sources().get(state.selected())).getString()+" · "+groups("chosen",state.speakers().size()).getString()+" · "+groups("hidden_count",state.excluded()).getString()),x,layout.editorY(),w,StudioUi.COPPER);
   }
-  var note=status!=null?status:session.waiting()?groups("loading"):state!=null&&state.phase()==AnnouncementSelectionNetwork.REVIEW?tr("shared_hint"):null;if(note!=null)line(g,note,x,layout.statusY(),w,StudioUi.INK);
-  for(var widget:renderables)widget.render(g,(int)(mx/layout.scale()),(int)(my/layout.scale()),part);pose.popPose();
+  var note=status!=null?status:session.waiting()?groups("loading"):state!=null&&state.phase()==AnnouncementSelectionNetwork.REVIEW?tr("shared_hint"):null;if(note!=null)StudioUi.wrapLabel(g,font,note,x,layout.statusY(),w,4,StudioUi.INK);
+  for(var widget:renderables)widget.render(g,lx,ly,part);
+  }finally{pose.popPose();StudioUi.renderClippedTooltip(g,font,children(),lx,ly,mx,my,layout.scale());}
  }
- @Override public boolean mouseClicked(double x,double y,int b){return super.mouseClicked(x/layout.scale(),y/layout.scale(),b);}
+ @Override public boolean mouseClicked(double x,double y,int b){if(layout==null)return false;boolean handled=super.mouseClicked(x/layout.scale(),y/layout.scale(),b);if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return handled;}
  @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/layout.scale(),y/layout.scale(),b);}
  @Override public void mouseMoved(double x,double y){super.mouseMoved(x/layout.scale(),y/layout.scale());}
  @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){return super.mouseDragged(x/layout.scale(),y/layout.scale(),b,dx/layout.scale(),dy/layout.scale());}

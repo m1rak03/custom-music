@@ -66,10 +66,12 @@ final class RecentAppsScreen extends ScalableMenuScreen {
         StudioUi.background(g, viewWidth(), viewHeight());
         DesktopUi.panel(g, left, top, panelWidth, panelHeight, DesktopUi.SURFACE);
         Component header = history.hasError() ? tr("storage_error") : title;
-        g.drawString(font, font.plainSubstrByWidth(header.getString(), panelWidth-24), left+12, top+11,
-            history.hasError() ? 0xff974042 : DesktopUi.INK, false);
+        g.fill(left+4,top+4,left+panelWidth-4,top+23,0xffe5d5c1);
+        g.fill(left+4,top+22,left+panelWidth-4,top+23,DesktopUi.COPPER);
+        StudioUi.label(g,font,header,left+12,top+11,panelWidth-24,history.hasError()?0xff974042:DesktopUi.INK);
+        DesktopUi.panel(g,left+8,top+51,panelWidth-16,panelHeight-106,0xfff0e6d9);
         if (!all && history.rows().isEmpty()) {
-            g.drawWordWrap(font, tr("empty"), left+12, top+55, panelWidth-24, DesktopUi.MUTED);
+            StudioUi.wrapLabel(g,font,tr("empty"),left+14,top+57,panelWidth-28,4,DesktopUi.MUTED);
         }
         for(var widget:renderables)widget.render(g,mx,my,partial);
     }

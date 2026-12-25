@@ -77,34 +77,41 @@ final class MediaQualityScreen extends Screen {
     }
     @Override public void tick(){refreshButtons();}
     private static Component profile(String key,AdaptiveQualityPolicy.Profile p){return tr(key,p.width(),p.height(),p.fps(),p.quality());}
-    private void lines(GuiGraphics g,Component message,int y,int color,int max){
+    private void lines(GuiGraphics g,MediaReadoutTips tips,Component message,int y,int color,int max){
         if(message==null)return;
-        var lines=font.split(message,layout.content());
-        for(int i=0;i<Math.min(max,lines.size());i++)g.drawString(font,lines.get(i),layout.x(),y+9*i,color,false);
+        StudioUi.wrapLabel(g,font,message,layout.x(),y,layout.content(),max,color);
+        tips.wrap(message,layout.x(),y,layout.content(),max);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
-        refreshButtons();
-        StudioUi.background(g,width,height);g.pose().pushPose();g.pose().scale(layout.scale(),layout.scale(),1);
-        mx=(int)(mx/layout.scale());my=(int)(my/layout.scale());
-        boolean auto=MediaTransportConfig.autoQuality();
-        g.drawCenteredString(font,title,layout.width()/2,8,StudioUi.INK);
-        lines(g,tr("local_hint"),22,StudioUi.MUTED,2);
-        if(loaded())lines(g,profile(auto?"ceiling":"configured",MediaTransportConfig.profile()),43,StudioUi.INK,2);
-        for(var widget:renderables)widget.render(g,mx,my,partial);
-        var target=host()?effective.get():null;
-        if(target!=null)lines(g,profile("current",target),120,StudioUi.GREEN,2);
-        else if(host())lines(g,tr("waiting"),120,StudioUi.MUTED,2);
-        if(host()){
-            var measure=traffic.get();
-            Component local=measure==null?Component.translatable("load.custommusic.unknown"):
-                Component.translatable("load.custommusic.jpeg",measure.bytesPerSecond(),measure.budgetBytesPerSecond(),measure.accepted(),measure.rejected());
-            lines(g,local,143,StudioUi.MUTED,2);
-        }
-        lines(g,tr(auto?"auto_hint":"manual_hint"),166,StudioUi.MUTED,3);
-        lines(g,tr("target_hint"),202,StudioUi.MUTED,3);
-        Component status=!live()?tr("context_lost"):!host()?tr("host_only"):!loaded()?tr("config_unavailable"):notice;
-        lines(g,status,239,StudioUi.RED,3);
-        g.pose().popPose();
+        refreshButtons();int px=mx,py=my;
+        StudioUi.background(g,width,height);mx=(int)(mx/layout.scale());my=(int)(my/layout.scale());
+        var tips=new MediaReadoutTips(font,mx,my);g.pose().pushPose();
+        try{
+            g.pose().scale(layout.scale(),layout.scale(),1);
+            int x=layout.x(),w=layout.content();
+            StudioUi.frame(g,x-6,6,w+12,layout.height()-12);
+            StudioUi.panel(g,x-3,21,w+6,41);StudioUi.panel(g,x-3,64,w+6,52);
+            StudioUi.panel(g,x-3,118,w+6,43);StudioUi.panel(g,x-3,163,w+6,70);
+            boolean auto=MediaTransportConfig.autoQuality();
+            StudioUi.centeredLabel(g,font,title,layout.width()/2,12,w-12,StudioUi.INK);tips.line(title,x+6,12,w-12);
+            lines(g,tips,tr("local_hint"),25,StudioUi.MUTED,2);
+            if(loaded())lines(g,tips,profile(auto?"ceiling":"configured",MediaTransportConfig.profile()),43,StudioUi.INK,2);
+            var target=host()?effective.get():null;
+            if(target!=null)lines(g,tips,profile("current",target),121,StudioUi.GREEN,2);
+            else if(host())lines(g,tips,tr("waiting"),121,StudioUi.MUTED,2);
+            if(host()){
+                var measure=traffic.get();
+                Component local=measure==null?Component.translatable("load.custommusic.unknown"):
+                    Component.translatable("load.custommusic.jpeg",measure.bytesPerSecond(),measure.budgetBytesPerSecond(),measure.accepted(),measure.rejected());
+                lines(g,tips,local,143,StudioUi.MUTED,2);
+            }
+            lines(g,tips,tr(auto?"auto_hint":"manual_hint"),166,StudioUi.MUTED,3);
+            lines(g,tips,tr("target_hint"),202,StudioUi.MUTED,3);
+            Component status=!live()?tr("context_lost"):!host()?tr("host_only"):!loaded()?tr("config_unavailable"):notice;
+            lines(g,tips,status,239,StudioUi.RED,3);
+            for(var widget:renderables)widget.render(g,mx,my,partial);
+        }finally{g.pose().popPose();}
+        if(!tips.render(g,px,py))StudioUi.renderClippedTooltip(g,font,children(),mx,my,px,py,layout.scale());
     }
     @Override public boolean mouseClicked(double x,double y,int b){return super.mouseClicked(x/layout.scale(),y/layout.scale(),b);}
     @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/layout.scale(),y/layout.scale(),b);}

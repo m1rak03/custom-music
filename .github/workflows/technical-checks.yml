@@ -51,6 +51,11 @@ jobs:
           python -B -m unittest discover -s tools -p 'test_schedule_panel_art.py' -v
           python -B -m unittest discover -s tools -p 'test_portable_lifecycle_safety.py' -v
           python -B -m unittest discover -s tools -p 'test_ui_accessibility_coverage.py' -v
+          python -B -m unittest discover -s tools -p 'test_native_copper_panels.py' -v
+          python -B -m unittest discover -s tools -p 'test_wired_workshop_ui.py' -v
+          python -B -m unittest discover -s tools -p 'test_copper_media_layout.py' -v
+          python -B scripts/test_copper_desktop_batch.py
+          python -B scripts/test_browser_chrome_layout.py
       - name: Check retired equipment compatibility and wired/local mixing contracts
         shell: bash
         run: |

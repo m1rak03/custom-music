@@ -67,20 +67,24 @@ final class DesktopAppearanceScreen extends ScalableMenuScreen {
     @Override protected void renderScaled(GuiGraphics g,int mx,int my,float partial){
         StudioUi.background(g,viewWidth(),viewHeight());DesktopUi.panel(g,left,top,panelWidth,panelHeight,DesktopUi.SURFACE);
         Component header=appearance.hasError()?tr("storage_error"):appearance.sessionOnly()?tr("session_only"):title;
-        g.drawString(font,font.plainSubstrByWidth(header.getString(),panelWidth-24),left+12,top+10,appearance.hasError()?0xff974042:DesktopUi.INK,false);
-        g.drawString(font,tr("theme"),left+12,top+21,DesktopUi.MUTED,false);
+        g.fill(left+4,top+4,left+panelWidth-4,top+20,0xffe5d5c1);
+        g.fill(left+4,top+19,left+panelWidth-4,top+20,DesktopUi.COPPER);
+        StudioUi.label(g,font,header,left+12,top+9,panelWidth-24,appearance.hasError()?0xff974042:DesktopUi.INK);
+        StudioUi.label(g,font,tr("theme"),left+12,top+21,panelWidth-24,DesktopUi.COPPER);
         var palette=appearance.palette(computerTheme);
         int swatch=left+panelWidth-36;
         g.fill(swatch,top+30,swatch+24,top+50,palette.bar());
         g.fill(swatch+2,top+32,swatch+22,top+45,palette.background());
         g.fill(swatch+11,top+40,swatch+22,top+45,palette.stripes());
-        g.drawString(font,tr("taskbar"),left+12,top+57,DesktopUi.MUTED,false);
+        StudioUi.label(g,font,tr("taskbar"),left+12,top+57,panelWidth-24,DesktopUi.COPPER);
         int available=panelWidth-24-Math.max(58,Math.min(100,(panelWidth-24)/3))-52;
         for(int i=0;i<pageSize&&page*pageSize+i<rows.size();i++){
             var app=rows.get(page*pageSize+i);
-            String label=RecentAppsScreen.label(app).getString();
-            if(appearance.pins().contains(app))label="• "+label;
-            g.drawString(font,font.plainSubstrByWidth(label,Math.max(1,available)),left+12,top+74+i*24,DesktopUi.INK,false);
+            boolean pinned=appearance.pins().contains(app);int y=top+68+i*24;
+            g.fill(left+8,y,left+panelWidth-8,y+20,pinned?0xffe5cdb1:(i%2==0?0xffefe5d8:DesktopUi.SURFACE));
+            if(pinned)g.fill(left+8,y+2,left+10,y+18,DesktopUi.COPPER);
+            Component label=RecentAppsScreen.label(app);
+            StudioUi.label(g,font,label,left+12,y+6,Math.max(1,available),DesktopUi.INK);
         }
         for(var widget:renderables)widget.render(g,mx,my,partial);
     }

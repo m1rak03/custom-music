@@ -26,7 +26,7 @@ public final class SpeakerScreen extends ScalableControlMenuScreen<SpeakerMenu>{
      if(!SpeakerWiringProbe.current(minecraft.player,menu,eqTarget)){lines(g,probe("unknown"),12,12,StudioUi.COPPER,2);return;}
      lines(g,Component.translatable("eq.custommusic.title"),10,7,StudioUi.INK,1);response.render(g,font,eqTarget);
      String[] k={"bass","mid","treble","cutoff"};int[] values={eqTarget.bassDb,eqTarget.midDb,eqTarget.trebleDb,eqTarget.cutoff};
-     for(int i=0;i<4;i++)StudioUi.centered(g,font,font.plainSubstrByWidth(tr(k[i]),59)+" "+values[i]+(i==3?"Hz":"dB"),74+(i%2)*140,165+(i/2)*20,StudioUi.INK);
+     for(int i=0;i<4;i++)StudioUi.centeredLabel(g,font,Component.literal(tr(k[i])+" "+values[i]+(i==3?" Hz":" dB")),74+(i%2)*140,165+(i/2)*20,92,StudioUi.INK);
  }
  private SpeakerWiringProbe.Observation observation;
  private WireContinuity.Face probeFace=WireContinuity.Face.EAST;
@@ -67,7 +67,7 @@ public final class SpeakerScreen extends ScalableControlMenuScreen<SpeakerMenu>{
      readProbe();
  }
  private void lines(GuiGraphics g,Component c,int x,int y,int color,int count){
-     var rows=font.split(c,imageWidth-x-10);for(int i=0;i<Math.min(rows.size(),count);i++)g.drawString(font,rows.get(i),x,y+9*i,color,false);
+     StudioUi.wrapLabel(g,font,c,x,y,imageWidth-x-10,count,color);
  }
  private void drawProbe(GuiGraphics g){
      if(!probeCurrent())invalidateProbe();
@@ -111,6 +111,19 @@ public final class SpeakerScreen extends ScalableControlMenuScreen<SpeakerMenu>{
          redstone.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(key+"_tip")));
      }
      test.visible=w!=null&&emits;test.active=test.visible;eqButton.visible=eqButton.active=test.visible;power.setWidth(test.visible?83:270);source.visible=emits;unlink.visible=emits;group.visible=!emits;group.setX(leftPos+10);group.setWidth(270);prev.visible=pause.visible=next.visible=control;video.visible=channel.visible=emits;if(w!=null){channel.setMessage(Component.translatable("cinema.custommusic.channel."+w.mediaRole.name().toLowerCase()));source.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("speaker.custommusic.network."+w.networkState)));}minus[1].active=plus[1].active=emits;minus[5].active=plus[5].active=w!=null&&(w.equipment()==AudioEquipment.SUB||!emits);if(w!=null)power.setMessage(Component.translatable(w.enabled?"speaker.custommusic.on":"speaker.custommusic.off"));}
- protected void renderBg(GuiGraphics g,float p,int x,int y){StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);}
- protected void renderLabels(GuiGraphics g,int x,int y){if(eqTarget!=null){drawEq(g);return;}if(probeTarget!=null){drawProbe(g);return;}g.drawString(font,font.plainSubstrByWidth(title.getString(),redstone!=null&&redstone.visible?148:imageWidth-20),10,7,StudioUi.INK,false);var w=menu.speaker();if(w==null)return;String[] lines={tr("volume")+": "+w.volumePercent+"%",tr("range")+": "+(w.equipment().emits()?w.soundRange:"—"),tr("bass")+": "+w.bassDb+" "+Component.translatable("unit.custommusic.db").getString(),tr("mid")+": "+w.midDb+" "+Component.translatable("unit.custommusic.db").getString(),tr("treble")+": "+w.trebleDb+" "+Component.translatable("unit.custommusic.db").getString(),tr("cutoff")+": "+w.cutoff+" "+Component.translatable("unit.custommusic.hz").getString()};for(int i=0;i<6;i++)StudioUi.centered(g,font,lines[i],145,52+i*22,StudioUi.INK);}
+ protected void renderBg(GuiGraphics g,float p,int x,int y){
+     StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);
+     if(eqTarget!=null){
+         StudioUi.panel(g,leftPos+6,topPos+21,278,133);
+         StudioUi.panel(g,leftPos+6,topPos+156,278,45);
+     }else if(probeTarget!=null){
+         StudioUi.panel(g,leftPos+6,topPos+21,278,35);
+         StudioUi.panel(g,leftPos+6,topPos+57,278,93);
+     }else{
+         StudioUi.panel(g,leftPos+6,topPos+44,278,136);
+         for(int i=1;i<6;i++)g.fill(leftPos+38,topPos+44+i*22,leftPos+253,topPos+45+i*22,StudioUi.OUTLINE);
+         StudioUi.panel(g,leftPos+6,topPos+181,278,47);
+     }
+ }
+ protected void renderLabels(GuiGraphics g,int x,int y){if(eqTarget!=null){drawEq(g);return;}if(probeTarget!=null){drawProbe(g);return;}StudioUi.label(g,font,title,10,7,redstone!=null&&redstone.visible?148:imageWidth-20,StudioUi.INK);var w=menu.speaker();if(w==null)return;String[] lines={tr("volume")+": "+w.volumePercent+"%",tr("range")+": "+(w.equipment().emits()?w.soundRange:"—"),tr("bass")+": "+w.bassDb+" "+Component.translatable("unit.custommusic.db").getString(),tr("mid")+": "+w.midDb+" "+Component.translatable("unit.custommusic.db").getString(),tr("treble")+": "+w.trebleDb+" "+Component.translatable("unit.custommusic.db").getString(),tr("cutoff")+": "+w.cutoff+" "+Component.translatable("unit.custommusic.hz").getString()};for(int i=0;i<6;i++)StudioUi.centeredLabel(g,font,Component.literal(lines[i]),145,52+i*22,208,StudioUi.INK);}
 }

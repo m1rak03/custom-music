@@ -125,13 +125,19 @@ public final class GuideScreen extends ScalableMenuScreen {
         return super.keyPressed(key,scan,mods);
     }
     @Override protected void renderScaled(GuiGraphics g,int mx,int my,float p){
-        g.fill(left,top,left+bookWidth,top+bookHeight,0xff553927);g.fill(left+6,top+6,left+bookWidth-6,top+bookHeight-6,0xffe2d3ac);
-        g.fill(left+toc+14,top+10,left+toc+16,top+bookHeight-10,0xff927750);
+        DesktopUi.box(g,left+2,top+3,bookWidth,bookHeight,0x650c1012);
+        DesktopUi.box(g,left,top,bookWidth,bookHeight,0xff5d4030);
+        DesktopUi.box(g,left+2,top+2,bookWidth-4,bookHeight-4,0xffb78658);
+        g.fill(left+6,top+6,left+bookWidth-6,top+bookHeight-6,0xffeadfc4);
+        g.fill(left+6,top+6,left+bookWidth-6,top+26,0xffe2ceab);
+        g.fill(left+toc+14,top+10,left+toc+16,top+bookHeight-10,DesktopUi.COPPER);
+        g.fill(left+toc+16,top+10,left+toc+17,top+bookHeight-10,0xffc3ab86);
         g.renderItem(new net.minecraft.world.item.ItemStack(CustomMusic.GUIDE_BOOK.get()),left+12,top+9);
-        g.drawString(font,font.plainSubstrByWidth(title.getString(),toc-22),left+32,top+13,0xff513523,false);
-        g.drawString(font,font.plainSubstrByWidth(chapters.get(chapter).title,bodyWidth),bodyX,top+16,0xff3e2c20,false);
+        StudioUi.label(g,font,title,left+32,top+13,toc-22,0xff513523);
+        StudioUi.label(g,font,Component.literal(chapters.get(chapter).title),bodyX,top+16,bodyWidth,0xff3e2c20);
+        g.fill(bodyX,top+30,bodyX+bodyWidth,top+31,0xffb4946e);
         for(int i=0;i<pageLines&&page*pageLines+i<lines.size();i++)g.drawString(font,lines.get(page*pageLines+i),bodyX,top+40+i*font.lineHeight,0xff44372a,false);
-        g.drawCenteredString(font,(page+1)+" / "+Math.max(1,(lines.size()+pageLines-1)/pageLines),bodyX+bodyWidth/2,top+bookHeight-25,0xff55422b);
+        StudioUi.centeredLabel(g,font,Component.literal((page+1)+" / "+Math.max(1,(lines.size()+pageLines-1)/pageLines)),bodyX+bodyWidth/2,top+bookHeight-25,Math.max(1,bodyWidth-82),0xff55422b);
         for(var widget:renderables)widget.render(g,mx,my,p);
     }
     @Override public boolean isPauseScreen(){return false;}

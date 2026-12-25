@@ -84,27 +84,32 @@ public class EngineeringScreen extends ScalableNativeInventoryScreen<Engineering
     @Override protected void containerTick(){super.containerTick();refresh();}
     @Override public boolean keyPressed(int key,int scan,int modifiers){if(search!=null&&search.isFocused()&&key!=256&&key!=org.lwjgl.glfw.GLFW.GLFW_KEY_TAB){return search.keyPressed(key,scan,modifiers)||search.canConsumeInput();}return super.keyPressed(key,scan,modifiers);}
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my){
-        StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);StudioUi.panel(g,leftPos+119,topPos+44,183,90);
+        StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);
+        StudioUi.panel(g,leftPos+5,topPos+21,300,22);
+        StudioUi.panel(g,leftPos+5,topPos+44,112,90);
+        StudioUi.panel(g,leftPos+119,topPos+44,183,90);
+        StudioUi.panel(g,leftPos+87,topPos+134,133,22);
+        StudioUi.panel(g,leftPos+70,topPos+156,169,80);
+        StudioUi.panel(g,leftPos+5,topPos+156,63,80);
         EngineeringRecipe r=displayed();
         drawnAllocation=r==null?null:r.allocation(menu.resources());
         if(r!=null){g.renderItem(r.result(),leftPos+125,topPos+48);g.renderItemDecorations(font,r.result(),leftPos+125,topPos+48);
             var supplied=drawnAllocation.supplied();
-            for(int i=0;i<r.materials().size();i++){var part=r.materials().get(i);int x=leftPos+125+(i%3)*58,y=topPos+76+(i/3)*27;boolean enough=supplied[i]>=part.count();StudioUi.slot(g,x,y,enough);ItemStack[] options=part.ingredient().getItems();if(options.length>0)g.renderFakeItem(options[(int)((System.currentTimeMillis()/1500)%options.length)],x,y);g.drawString(font,supplied[i]+"/"+part.count(),x+19,y+4,enough?StudioUi.GREEN:StudioUi.RED,false);if(!enough){g.fill(x-1,y-1,x+17,y,StudioUi.RED);g.fill(x-1,y+16,x+17,y+17,StudioUi.RED);}}
+            for(int i=0;i<r.materials().size();i++){var part=r.materials().get(i);int x=leftPos+125+(i%3)*58,y=topPos+76+(i/3)*27;boolean enough=supplied[i]>=part.count();StudioUi.slot(g,x,y,enough);ItemStack[] options=part.ingredient().getItems();if(options.length>0)g.renderFakeItem(options[(int)((System.currentTimeMillis()/1500)%options.length)],x,y);StudioUi.label(g,font,Component.literal(supplied[i]+"/"+part.count()),x+19,y+4,35,enough?StudioUi.GREEN:StudioUi.RED);if(!enough){g.fill(x-1,y-1,x+17,y,StudioUi.RED);g.fill(x-1,y+16,x+17,y+17,StudioUi.RED);}}
         }
         for(var slot:menu.slots)StudioUi.slot(g,leftPos+slot.x,topPos+slot.y,false);
     }
     @Override protected void renderLabels(GuiGraphics g,int mx,int my){
-        g.drawString(font,font.plainSubstrByWidth(title.getString(),292),10,7,StudioUi.INK,false);
-        EngineeringRecipe r=displayed();if(r!=null){g.drawString(font,font.plainSubstrByWidth(recipeName(menu.selectedIndex()).getString(),150),145,51,StudioUi.INK,false);g.drawString(font,tr("materials"),125,65,StudioUi.MUTED,false);}
-        if(view.isEmpty())g.drawWordWrap(font,Component.translatable("engineering.custommusic.empty"),12,70,96,StudioUi.MUTED);
-        StudioUi.centered(g,font,font.plainSubstrByWidth(view.counter(),EngineeringRecipeView.COUNTER_WIDTH),EngineeringRecipeView.COUNTER_CENTER,142,StudioUi.MUTED);
+        StudioUi.label(g,font,title,10,7,292,StudioUi.INK);
+        EngineeringRecipe r=displayed();if(r!=null){StudioUi.label(g,font,recipeName(menu.selectedIndex()),145,51,150,StudioUi.INK);StudioUi.label(g,font,Component.translatable("engineering.custommusic.materials"),125,65,168,StudioUi.MUTED);}
+        if(view.isEmpty())StudioUi.wrapLabel(g,font,Component.translatable("engineering.custommusic.empty"),12,70,96,5,StudioUi.MUTED);
+        StudioUi.centeredLabel(g,font,Component.literal(view.counter()),EngineeringRecipeView.COUNTER_CENTER,142,EngineeringRecipeView.COUNTER_WIDTH,StudioUi.MUTED);
         wrapLabel(g,playerInventoryTitle,8,185,60,1,StudioUi.MUTED);
         if(r!=null&&drawnAllocation!=null&&!drawnAllocation.complete())wrapLabel(g,Component.translatable("engineering.custommusic.missing"),8,160,60,2,StudioUi.RED);
     }
     /** The inventory frame begins at x73. Labels in its left rail must not paint over actual slots. */
     private void wrapLabel(GuiGraphics g,Component label,int x,int y,int width,int maxLines,int color){
-        var lines=font.split(label,width);
-        for(int i=0;i<Math.min(maxLines,lines.size());i++)g.drawString(font,lines.get(i),x,y+i*font.lineHeight,color,false);
+        StudioUi.wrapLabel(g,font,label,x,y,width,maxLines,color);
     }
     @Override protected void panelTooltips(GuiGraphics g,int mx,int my,int sx,int sy){
         super.panelTooltips(g,mx,my,sx,sy);EngineeringRecipe r=displayed();if(r==null||drawnAllocation==null)return;

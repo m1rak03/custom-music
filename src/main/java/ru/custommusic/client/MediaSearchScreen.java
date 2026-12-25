@@ -185,23 +185,29 @@ final class MediaSearchScreen extends Screen {
         for(int i=0;i<rows.length;i++){
             boolean present=live&&i<page.rows().size();rows[i].active=present;rows[i].visible=present;
             if(present){var v=page.rows().get(i);String text=(v.ref().equals(selected)?"● ":"")+tr(v.ref().kind()==Kind.VIDEO?"video":"audio").getString()+" · "+v.title();
-                rows[i].setMessage(Component.literal(font.plainSubstrByWidth(text,w-34)));
+                rows[i].setMessage(Component.literal(text));
                 rows[i].setTooltip(Tooltip.create(Component.literal(v.title()).append(v.ownPublication()?Component.literal(" · ").append(tr("own")):Component.empty())));}
         }
     }
-    private void line(GuiGraphics g,Component c,int x,int y,int width,int color){g.drawString(font,font.plainSubstrByWidth(c.getString(),width),x,y,color,false);}
+    private void line(GuiGraphics g,MediaReadoutTips tips,Component c,int x,int y,int width,int color){StudioUi.label(g,font,c,x,y,width,color);tips.line(c,x,y,width);}
     @Override public void render(GuiGraphics g,int mx,int my,float dt){
-        refresh();g.pose().pushPose();g.pose().scale(scale,scale,1);StudioUi.background(g,w,h);
-        line(g,title,10,9,w-20,StudioUi.INK);line(g,tr("scope"),10,23,w-20,StudioUi.MUTED);
-        line(g,mode==Mode.TAGGED?tr("rule"):groupName().isEmpty()?col("none"):col("selected",groupName()),163,71,w-210,StudioUi.COPPER);
-        if(fresh())line(g,tr("count",page.total(),page.total()==0?0:page.offset()+1,page.offset()+page.rows().size()),55,237,w-110,StudioUi.MUTED);
-        else if(networkStatus!=null)line(g,networkStatus,55,237,w-110,StudioUi.COPPER);
-        var row=chosen();if(row!=null){
-            line(g,Component.literal(row.title()),10,253,w-20,StudioUi.INK);
-            line(g,tr("tags",personal()?String.join(", ",profile.tags(row.ref())):""),10,266,w-20,StudioUi.MUTED);
-        }
-        Component status=localStatus!=null?localStatus:!personal()?col("profile_unavailable"):tr("hint");line(g,status,10,h-23,w-120,StudioUi.MUTED);
-        for(var part:renderables)part.render(g,(int)(mx/scale),(int)(my/scale),dt);g.pose().popPose();
+        refresh();int px=mx,py=my;mx=(int)(mx/scale);my=(int)(my/scale);var tips=new MediaReadoutTips(font,mx,my);
+        StudioUi.background(g,width,height);g.pose().pushPose();try{
+            g.pose().scale(scale,scale,1);StudioUi.frame(g,4,5,w-8,h-10);
+            StudioUi.panel(g,6,38,w-12,48);StudioUi.panel(g,6,89,w-12,138);
+            StudioUi.panel(g,6,250,w-12,148);
+            line(g,tips,title,10,13,w-20,StudioUi.INK);line(g,tips,tr("scope"),10,27,w-20,StudioUi.MUTED);
+            line(g,tips,mode==Mode.TAGGED?tr("rule"):groupName().isEmpty()?col("none"):col("selected",groupName()),163,71,w-210,StudioUi.COPPER);
+            if(fresh())line(g,tips,tr("count",page.total(),page.total()==0?0:page.offset()+1,page.offset()+page.rows().size()),55,237,w-110,StudioUi.MUTED);
+            else if(networkStatus!=null)line(g,tips,networkStatus,55,237,w-110,StudioUi.COPPER);
+            var row=chosen();if(row!=null){
+                line(g,tips,Component.literal(row.title()),10,253,w-20,StudioUi.INK);
+                line(g,tips,tr("tags",personal()?String.join(", ",profile.tags(row.ref())):""),10,266,w-20,StudioUi.MUTED);
+            }
+            Component status=localStatus!=null?localStatus:!personal()?col("profile_unavailable"):tr("hint");line(g,tips,status,10,h-23,w-120,StudioUi.MUTED);
+            for(var part:renderables)part.render(g,mx,my,dt);
+        }finally{g.pose().popPose();}
+        if(!tips.render(g,px,py))StudioUi.renderClippedTooltip(g,font,children(),mx,my,px,py,scale);
     }
     @Override public boolean mouseClicked(double x,double y,int b){boolean ok=super.mouseClicked(x/scale,y/scale,b);if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return ok;}
     @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/scale,y/scale,b);}

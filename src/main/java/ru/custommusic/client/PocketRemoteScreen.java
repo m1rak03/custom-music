@@ -44,16 +44,30 @@ public final class PocketRemoteScreen extends ScalableControlMenuScreen<PocketRe
         unbind.active=menu.status()!=PocketRemoteMenu.UNPAIRED;
     }
 
-    @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my){StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);}
+    @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my){
+        StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);
+        StudioUi.panel(g,leftPos+8,topPos+22,216,40);
+        StudioUi.panel(g,leftPos+8,topPos+63,216,49);
+    }
     @Override protected void renderLabels(GuiGraphics g,int mx,int my){
-        g.drawString(font,font.plainSubstrByWidth(title.getString(),imageWidth-20),10,8,StudioUi.INK,false);
+        StudioUi.label(g,font,title,10,8,imageWidth-20,StudioUi.INK);
         var kind=menu.kind();var status=menu.status();boolean ready=status==PocketRemoteMenu.READY&&kind!=null;
         if(ready){
-            g.drawString(font,font.plainSubstrByWidth(tr(kind.name().toLowerCase(Locale.ROOT)).getString(),imageWidth-24),12,29,StudioUi.INK,false);
-            g.drawString(font,tr(menu.active()?"active":"inactive"),12,43,menu.active()?StudioUi.GREEN:StudioUi.MUTED,false);
+            StudioUi.label(g,font,tr(kind.name().toLowerCase(Locale.ROOT)),12,29,imageWidth-24,StudioUi.INK);
+            StudioUi.label(g,font,tr(menu.active()?"active":"inactive"),12,43,imageWidth-24,menu.active()?StudioUi.GREEN:StudioUi.MUTED);
         }else{
-            g.drawWordWrap(font,tr(status==PocketRemoteMenu.UNPAIRED?"hint":"unavailable"),12,27,imageWidth-24,StudioUi.COPPER);
+            StudioUi.wrapLabel(g,font,tr(status==PocketRemoteMenu.UNPAIRED?"hint":"unavailable"),12,27,imageWidth-24,3,StudioUi.COPPER);
         }
-        if(ready&&menu.volume()>=0)g.drawCenteredString(font,tr("volume",menu.volume()),116,96,StudioUi.INK);
+        if(ready&&menu.volume()>=0)StudioUi.centeredLabel(g,font,tr("volume",menu.volume()),116,96,120,StudioUi.INK);
     }
+    @Override protected void panelTooltips(GuiGraphics g,int mx,int my,int sx,int sy){
+        super.panelTooltips(g,mx,my,sx,sy);
+        var status=menu.status();
+        if(status!=PocketRemoteMenu.READY||menu.kind()==null){
+            var message=tr(status==PocketRemoteMenu.UNPAIRED?"hint":"unavailable");
+            if(font.split(message,imageWidth-24).size()>3&&isHovering(12,27,imageWidth-24,30,mx,my))
+                g.renderTooltip(font,message,sx,sy);
+        }
+    }
+
 }

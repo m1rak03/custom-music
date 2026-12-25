@@ -164,16 +164,19 @@ public class MusicScreen extends ScalableNativeInventoryScreen<MusicMenu> {
         if(internet) {
             StudioUi.panel(g,leftPos+12,topPos+29,171,22);
             if(input!=null&&input.isFocused())g.fill(leftPos+12,topPos+50,leftPos+183,topPos+51,StudioUi.COPPER);
-            StudioUi.panel(g,leftPos+8,topPos+83,228,119);return;
+            StudioUi.panel(g,leftPos+8,topPos+83,228,119);
+            StudioUi.panel(g,leftPos+8,topPos+204,228,28);return;
         }
         if(menu.entity.writer()) {
             StudioUi.panel(g,leftPos+8,topPos+23,228,31);
             StudioUi.panel(g,leftPos+12,topPos+62,220,22);
             if(input!=null&&input.isFocused())g.fill(leftPos+12,topPos+83,leftPos+232,topPos+84,StudioUi.COPPER);
+            StudioUi.panel(g,leftPos+8,topPos+86,228,44);
             StudioUi.panel(g,leftPos+8,topPos+132,228,13);
         } else {
             StudioUi.panel(g,leftPos+8,topPos+20,228,62);
             if(menu.entity.radio())drawRadioDial(g);
+            StudioUi.panel(g,leftPos+8,topPos+82,228,65);
             long duration=DiscData.duration(menu.entity.getItem(menu.entity.selected));
             StudioUi.progress(g,leftPos+12,topPos+114,220,duration<=0?0:menu.entity.position()/(double)duration,StudioUi.GREEN);
         }
@@ -186,12 +189,12 @@ public class MusicScreen extends ScalableNativeInventoryScreen<MusicMenu> {
         }
     }
     private void drawRadioDial(GuiGraphics g) {
-        g.fill(leftPos+13,topPos+46,leftPos+125,topPos+75,0xffdfd3af);
-        g.fill(leftPos+15,topPos+48,leftPos+123,topPos+73,0xffc1bd94);
-        for(int x=19;x<121;x+=10)g.fill(leftPos+x,topPos+51,leftPos+x+1,topPos+((x-19)%20==0?60:56),0xff625c3c);
+        g.fill(leftPos+13,topPos+46,leftPos+125,topPos+75,StudioUi.COPPER);
+        g.fill(leftPos+15,topPos+48,leftPos+123,topPos+73,StudioUi.INSET);
+        for(int x=19;x<121;x+=10)g.fill(leftPos+x,topPos+51,leftPos+x+1,topPos+((x-19)%20==0?60:56),StudioUi.MUTED);
         int needle=19+(int)((menu.entity.radioFrequency-875)/205.0*100);
-        g.fill(leftPos+needle,topPos+49,leftPos+needle+2,topPos+64,0xffa54935);
-        StudioUi.centered(g,font,ru.custommusic.Texts.tr("legacy.custommusic.m158"),leftPos+69,topPos+64,0xff514b32);
+        g.fill(leftPos+needle,topPos+49,leftPos+needle+2,topPos+64,StudioUi.COPPER);
+        StudioUi.centeredLabel(g,font,Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m158")),leftPos+69,topPos+64,102,StudioUi.INK);
     }
     private String status() {
         if(menu.entity.liveRadio()) {String live=LiveRadioStream.status(menu.entity.radioUrl);return menu.entity.playing?(live.isEmpty()?ru.custommusic.Texts.tr("legacy.custommusic.m100"):live):ru.custommusic.Texts.tr("legacy.custommusic.m159");}
@@ -202,36 +205,37 @@ public class MusicScreen extends ScalableNativeInventoryScreen<MusicMenu> {
     }
     @Override protected void renderLabels(GuiGraphics g,int mouseX,int mouseY) {
         if(internet) {
-            g.drawString(font,ru.custommusic.Texts.tr("legacy.custommusic.m164"),10,7,StudioUi.INK,false);
+            StudioUi.label(g,font,Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m164")),10,7,124,StudioUi.INK);
             if(results.isEmpty()) {
-                StudioUi.centered(g,font,searching?ru.custommusic.Texts.tr("legacy.custommusic.m165"):ru.custommusic.Texts.tr("legacy.custommusic.m166"),122,126,StudioUi.INK);
-                StudioUi.centered(g,font,ru.custommusic.Texts.tr("legacy.custommusic.m167"),122,141,StudioUi.MUTED);
+                StudioUi.centeredLabel(g,font,Component.literal(searching?ru.custommusic.Texts.tr("legacy.custommusic.m165"):ru.custommusic.Texts.tr("legacy.custommusic.m166")),122,126,216,StudioUi.INK);
+                StudioUi.centeredLabel(g,font,Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m167")),122,141,216,StudioUi.MUTED);
             }
-            int y=207;for(var line:font.split(Component.literal(status()),218)){g.drawString(font,line,13,y,StudioUi.MUTED,false);y+=10;if(y>227)break;}
+            StudioUi.wrapLabel(g,font,Component.literal(status()),13,207,218,2,StudioUi.MUTED);
             return;
         }
         String heading=menu.entity.radio()?ru.custommusic.Texts.tr("legacy.custommusic.m056"):title.getString();
-        g.drawString(font,font.plainSubstrByWidth(heading,menu.entity.writer()||menu.entity.radio()?124:154),10,7,StudioUi.INK,false);
-        g.drawString(font,playerInventoryTitle,31,inventoryLabelY,StudioUi.MUTED,false);
+        StudioUi.label(g,font,Component.literal(heading),10,7,menu.entity.writer()||menu.entity.radio()?124:154,StudioUi.INK);
+        StudioUi.label(g,font,playerInventoryTitle,31,inventoryLabelY,181,StudioUi.MUTED);
         if(menu.entity.writer()) {
-            g.drawString(font,ru.custommusic.Texts.tr("legacy.custommusic.m168"),39,29,StudioUi.INK,false);
-            g.drawString(font,ru.custommusic.Texts.tr("legacy.custommusic.m169"),39,41,StudioUi.MUTED,false);
-            g.drawString(font,ru.custommusic.Texts.tr("legacy.custommusic.m170"),12,55,StudioUi.MUTED,false);
-            g.drawString(font,ru.custommusic.Texts.tr("legacy.custommusic.m171"),12,116,StudioUi.MUTED,false);
+            StudioUi.label(g,font,Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m168")),39,29,193,StudioUi.INK);
+            StudioUi.label(g,font,Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m169")),39,41,193,StudioUi.MUTED);
+            StudioUi.label(g,font,Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m170")),12,55,220,StudioUi.MUTED);
+            StudioUi.label(g,font,Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m171")),12,116,141,StudioUi.MUTED);
             StudioUi.lamp(g,13,137,ClientMusic.busy?StudioUi.COPPER:StudioUi.GREEN);
-            g.drawString(font,font.plainSubstrByWidth(status(),205),21,135,StudioUi.MUTED,false);
+            StudioUi.label(g,font,Component.literal(status()),21,135,205,StudioUi.MUTED);
         } else {
             String track=menu.entity.liveRadio()?menu.entity.radioName:DiscData.title(menu.entity.getItem(menu.entity.selected));
             if(menu.entity.radio()) {
                 StudioUi.lamp(g,147,28,menu.entity.playing?StudioUi.GREEN:StudioUi.COPPER);
-                g.drawString(font,ru.custommusic.Texts.tr("legacy.custommusic.m172"),154,26,StudioUi.MUTED,false);
+                StudioUi.label(g,font,Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m172")),154,26,78,StudioUi.MUTED);
             }
             long seconds=menu.entity.position()/1000;
-            g.drawString(font,font.plainSubstrByWidth(track.isEmpty()?ru.custommusic.Texts.tr("legacy.custommusic.m095"):track,171),12,106,StudioUi.INK,false);
+            StudioUi.label(g,font,track.isEmpty()?Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m095")):Component.literal(track),12,106,146,StudioUi.INK);
             String time=menu.entity.liveRadio()?"LIVE":String.format("%d:%02d",seconds/60,seconds%60);
-            g.drawString(font,time,232-font.width(time),106,StudioUi.COPPER,false);
+            var clock=StudioUi.fitLabel(font,Component.literal(time),70);
+            g.drawString(font,clock,232-font.width(clock),106,StudioUi.COPPER,false);
             StudioUi.lamp(g,13,140,menu.entity.playing?StudioUi.GREEN:StudioUi.COPPER);
-            g.drawString(font,font.plainSubstrByWidth(status(),207),21,138,StudioUi.MUTED,false);
+            StudioUi.label(g,font,Component.literal(status()),21,138,207,StudioUi.MUTED);
         }
     }
     @Override protected void renderPanel(GuiGraphics g,int mouseX,int mouseY,float partial) {
@@ -242,7 +246,21 @@ public class MusicScreen extends ScalableNativeInventoryScreen<MusicMenu> {
         }
         super.renderPanel(g,mouseX,mouseY,partial);
     }
-    @Override protected void panelTooltips(GuiGraphics g,int mx,int my,int sx,int sy){if(!internet)super.panelTooltips(g,mx,my,sx,sy);}
+    @Override protected void panelTooltips(GuiGraphics g,int mx,int my,int sx,int sy){
+        if(!internet)super.panelTooltips(g,mx,my,sx,sy);
+        if(internet){
+            var text=Component.literal(status());
+            if(isHovering(13,207,218,20,mx,my)&&font.split(text,218).size()>2)g.renderTooltip(font,text,sx,sy);
+            return;
+        }
+        int y=menu.entity.writer()?135:138;
+        var text=Component.literal(status());
+        if(isHovering(21,y,207,10,mx,my)&&font.width(text)>205){g.renderTooltip(font,text,sx,sy);return;}
+        if(!menu.entity.writer()){
+            String track=menu.entity.liveRadio()?menu.entity.radioName:DiscData.title(menu.entity.getItem(menu.entity.selected));
+            if(!track.isEmpty()&&font.width(track)>146&&isHovering(12,106,146,9,mx,my))g.renderTooltip(font,Component.literal(track),sx,sy);
+        }
+    }
     @Override public void removed(){saveInput();cancelRequest();super.removed();}
     @Override protected boolean panelMouseClicked(double x,double y,int button) {
         if(!internet)return super.panelMouseClicked(x,y,button);

@@ -57,12 +57,13 @@ final class AnnouncementAudienceScreen extends Screen {
   button(Component.translatable("gui.done"),x,h-30,w,true,this::onClose);
  }
  @Override public void render(GuiGraphics g,int mx,int my,float part){
-  StudioUi.background(g,width,height);var pose=g.pose();pose.pushPose();pose.scale(layout.scale(),layout.scale(),1);int x=layout.x(),w=layout.content(),h=layout.height();
-  g.drawString(font,title,x,9,StudioUi.INK,false);g.drawWordWrap(font,tr("listener_scope"),x,28,w,StudioUi.MUTED);StudioUi.panel(g,x,80,w,154);
-  var label=pending!=0?Component.translatable("groups.custommusic.loading"):status;if(label!=null)g.drawWordWrap(font,label,x,h-102,w,StudioUi.INK);
-  for(var button:renderables)button.render(g,(int)(mx/layout.scale()),(int)(my/layout.scale()),part);pose.popPose();
+  if(layout==null)return;g.fill(0,0,width,height,StudioUi.DARK);int lx=(int)(mx/layout.scale()),ly=(int)(my/layout.scale());var pose=g.pose();pose.pushPose();try{pose.scale(layout.scale(),layout.scale(),1);StudioUi.background(g,layout.width(),layout.height());int x=layout.x(),w=layout.content(),h=layout.height();
+  StudioUi.label(g,font,title,x,9,w,StudioUi.INK);StudioUi.wrapLabel(g,font,tr("listener_scope"),x,28,w,5,StudioUi.MUTED);StudioUi.panel(g,x,80,w,154);
+  var label=pending!=0?Component.translatable("groups.custommusic.loading"):status;if(label!=null)StudioUi.wrapLabel(g,font,label,x,h-102,w,4,StudioUi.INK);
+  for(var button:renderables)button.render(g,lx,ly,part);
+  }finally{pose.popPose();StudioUi.renderClippedTooltip(g,font,children(),lx,ly,mx,my,layout.scale());}
  }
- @Override public boolean mouseClicked(double x,double y,int b){return super.mouseClicked(x/layout.scale(),y/layout.scale(),b);}
+ @Override public boolean mouseClicked(double x,double y,int b){if(layout==null)return false;boolean handled=super.mouseClicked(x/layout.scale(),y/layout.scale(),b);if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return handled;}
  @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/layout.scale(),y/layout.scale(),b);}
  @Override public void mouseMoved(double x,double y){super.mouseMoved(x/layout.scale(),y/layout.scale());}
  @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){return super.mouseDragged(x/layout.scale(),y/layout.scale(),b,dx/layout.scale(),dy/layout.scale());}

@@ -125,16 +125,22 @@ final class SharedCollectionPanel extends PrivateMediaOverlay{
         revoke.active=owns()&&idle()&&chosenGrant()!=null;
         prevPage.active=ready&&page>0;nextPage.active=ready&&(page+1)*ROWS<view.rows().size();
         for(int i=0;i<rows.length;i++){int at=page*ROWS+i;boolean show=ready&&at<view.rows().size();rows[i].active=rows[i].visible=show;
-            if(show){var row=view.rows().get(at);String name=(row.ref().equals(selected)?"● ":"")+Component.translatable("mediasearch.custommusic."+(row.ref().kind()==Kind.VIDEO?"video":"audio")).getString()+" · "+row.title();rows[i].setMessage(Component.literal(font.plainSubstrByWidth(name,w-32)));rows[i].setTooltip(Tooltip.create(Component.literal(row.title())));}}
+            if(show){var row=view.rows().get(at);String name=(row.ref().equals(selected)?"● ":"")+Component.translatable("mediasearch.custommusic."+(row.ref().kind()==Kind.VIDEO?"video":"audio")).getString()+" · "+row.title();rows[i].setMessage(Component.literal(name));rows[i].setTooltip(Tooltip.create(Component.literal(row.title())));}}
     }
+    private void readout(GuiGraphics g,MediaReadoutTips tips,Component c,int x,int y,int width,int color){StudioUi.label(g,font,c,x,y,width,color);tips.line(c,x,y,width);}
     @Override public void render(GuiGraphics g2,int mx,int my,float dt){
-        refresh();g2.pose().pushPose();g2.pose().scale(scale,scale,1);StudioUi.background(g2,w,h);
-        line(g2,title,10,10,w-170,StudioUi.INK);line(g2,tr("scope"),10,26,w-20,StudioUi.MUTED);
-        if(fresh()&&view.selected()!=null){var v=view.selected();line(g2,Component.literal(v.name()).append(" · ").append(role(v.role())),51,49,w-104,StudioUi.COPPER);
-            line(g2,tr("count",view.rows().size()),51,213,w-104,StudioUi.MUTED);}
-        if(copyName!=null)line(g2,tr("copy_from",copyName),10,282,w-20,StudioUi.MUTED);
-        var grant=chosenGrant();if(grant!=null)line(g2,Component.literal(grant.name()).append(" · ").append(role(grant.role())),52,326,w-236,StudioUi.INK);
-        line(g2,status==null?tr("hint"):status,10,h-23,w-124,StudioUi.COPPER);
-        paintWidgets(g2,mx,my,dt);g2.pose().popPose();
+        refresh();int lx=(int)(mx/scale),ly=(int)(my/scale);var tips=new MediaReadoutTips(font,lx,ly);
+        StudioUi.background(g2,width,height);g2.pose().pushPose();try{
+            g2.pose().scale(scale,scale,1);StudioUi.frame(g2,4,5,w-8,h-10);
+            StudioUi.panel(g2,6,40,w-12,26);StudioUi.panel(g2,6,67,w-12,139);StudioUi.panel(g2,6,231,w-12,58);StudioUi.panel(g2,6,292,w-12,52);
+            readout(g2,tips,title,10,14,w-170,StudioUi.INK);readout(g2,tips,tr("scope"),10,28,w-20,StudioUi.MUTED);
+            if(fresh()&&view.selected()!=null){var v=view.selected();readout(g2,tips,Component.literal(v.name()).append(" · ").append(role(v.role())),51,49,w-104,StudioUi.COPPER);
+                readout(g2,tips,tr("count",view.rows().size()),51,213,w-104,StudioUi.MUTED);}
+            if(copyName!=null)readout(g2,tips,tr("copy_from",copyName),10,282,w-20,StudioUi.MUTED);
+            var grant=chosenGrant();if(grant!=null)readout(g2,tips,Component.literal(grant.name()).append(" · ").append(role(grant.role())),52,326,w-236,StudioUi.INK);
+            readout(g2,tips,status==null?tr("hint"):status,10,h-23,w-124,StudioUi.COPPER);
+            paintWidgets(g2,mx,my,dt);
+        }finally{g2.pose().popPose();}
+        if(!tips.render(g2,mx,my))StudioUi.renderClippedTooltip(g2,font,children(),lx,ly,mx,my,scale);
     }
 }

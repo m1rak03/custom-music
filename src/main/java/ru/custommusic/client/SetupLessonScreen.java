@@ -54,7 +54,7 @@ final class SetupLessonScreen extends Screen {
             cursor=Minecraft.getInstance().gameDirectory.toPath().resolve("config/custommusic/lessons").resolve(player.getUUID()+".cursor");
             lesson=new SetupLesson(SetupLesson.read(cursor));
         }
-        layout=MediaNetworkMapViewState.Layout.fit(width,height);
+        layout=MediaNetworkMapViewState.Layout.fit(width,height,ru.custommusic.ClientUiConfig.scale());
         if(!current()){desktop.closeSetupLesson(this);return;}
         if(first&&lesson.step()!=SetupLesson.FINISHED)request();else rebuild();
     }
@@ -139,13 +139,14 @@ final class SetupLessonScreen extends Screen {
     }
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         tick();if(closed||layout==null)return;
-        StudioUi.background(g,width,height);
-        g.pose().pushPose();g.pose().scale(layout.scale(),layout.scale(),1);
+        g.fill(0,0,width,height,StudioUi.DARK);
+        int lx=(int)(mx/layout.scale()),ly=(int)(my/layout.scale());
+        g.pose().pushPose();try{g.pose().scale(layout.scale(),layout.scale(),1);StudioUi.background(g,layout.width(),layout.height());
         int x=layout.x(),w=layout.content(),step=lesson.step();
-        g.drawString(font,title,x,8,StudioUi.INK,false);
-        g.drawWordWrap(font,tr("scope"),x,34,w,StudioUi.MUTED);
-        StudioUi.progress(g,x,70,w,step/4d,StudioUi.GREEN);
-        g.drawWordWrap(font,Component.literal((step<4?(step+1)+"/4 · ":"✓ ")+tr("step"+step).getString()),x,85,w,StudioUi.INK);
+        StudioUi.label(g,font,title,x,8,w,StudioUi.INK);
+        StudioUi.wrapLabel(g,font,tr("scope"),x,34,w,3,StudioUi.MUTED);
+        StudioUi.panel(g,x,66,w,64);StudioUi.progress(g,x+8,74,w-16,step/4d,StudioUi.GREEN);
+        StudioUi.wrapLabel(g,font,Component.literal(step<4?(step+1)+"/4 · ":"✓ ").append(tr("step"+step)),x+8,88,w-16,4,StudioUi.INK);
         boolean ready=live(input);
         if(ready&&hint&&step<3){
             // A visible outline plus a text arrow: the hint is not color-only.
@@ -156,24 +157,27 @@ final class SetupLessonScreen extends Screen {
             }
         }
         if(ready&&step==3&&lesson.target(input)>=0){
-            var n=input.nodes().get(lesson.target(input));g.drawWordWrap(font,Component.literal(label(n)),x+8,136,w-16,StudioUi.COPPER);
+            var n=input.nodes().get(lesson.target(input));StudioUi.wrapLabel(g,font,Component.literal(label(n)),x+8,136,w-16,3,StudioUi.COPPER);
         }
         Component message=status;
         if(message==null&&step<4){
             if(!ready)message=map("loading");
             else if(lesson.target(input)<0)message=tr("assemble");
         }
-        if(message!=null)g.drawWordWrap(font,message,x,264,w,StudioUi.COPPER);
-        if(ready&&input.truncated())g.drawWordWrap(font,map("partial"),x,294,w,StudioUi.MUTED);
-        super.render(g,(int)(mx/layout.scale()),(int)(my/layout.scale()),partial);g.pose().popPose();
+        if(message!=null)StudioUi.wrapLabel(g,font,message,x,264,w,3,StudioUi.COPPER);
+        if(ready&&input.truncated())StudioUi.wrapLabel(g,font,map("partial"),x,294,w,4,StudioUi.MUTED);
+        for(var widget:renderables)widget.render(g,lx,ly,partial);
+        }finally{g.pose().popPose();StudioUi.renderClippedTooltip(g,font,children(),lx,ly,mx,my,layout.scale());}
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
         if(key==GLFW.GLFW_KEY_F5&&current()&&!queued&&!state.waiting()){request();return true;}
         return super.keyPressed(key,scan,mods);
     }
-    @Override public boolean mouseClicked(double x,double y,int b){return super.mouseClicked(x/layout.scale(),y/layout.scale(),b);}
+    @Override public boolean mouseClicked(double x,double y,int b){if(layout==null)return false;boolean handled=super.mouseClicked(x/layout.scale(),y/layout.scale(),b);if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return handled;}
     @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/layout.scale(),y/layout.scale(),b);}
     @Override public void mouseMoved(double x,double y){super.mouseMoved(x/layout.scale(),y/layout.scale());}
+    @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){return layout!=null&&super.mouseDragged(x/layout.scale(),y/layout.scale(),b,dx/layout.scale(),dy/layout.scale());}
+    @Override public boolean mouseScrolled(double x,double y,double dx,double dy){return layout!=null&&super.mouseScrolled(x/layout.scale(),y/layout.scale(),dx,dy);}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void onClose(){desktop.closeSetupLesson(this);}
     @Override public void removed(){closed=true;queued=false;if(state!=null)state.invalidate();if(lesson!=null)clear();super.removed();}

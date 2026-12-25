@@ -78,15 +78,21 @@ final class VideoBookmarkPanel extends PrivateMediaOverlay{
         create.active=edit;delete.active=copy.active=edit&&chosen()!=null;
         previous.active=edit&&page>0;next.active=edit&&(page+1)*ROWS<list.size();
         for(int i=0;i<marks.length;i++){int pos=page*ROWS+i;boolean visible=edit&&pos<list.size();marks[i].active=marks[i].visible=visible;
-            if(visible){var mark=list.get(pos);String text=(mark.id().equals(selected)?"● ":"")+VideoBookmarkTime.format(mark.positionMs())+" · "+mark.label();marks[i].setMessage(Component.literal(font.plainSubstrByWidth(text,w-30)));marks[i].setTooltip(Tooltip.create(Component.literal(mark.label())));}}
+            if(visible){var mark=list.get(pos);String text=(mark.id().equals(selected)?"● ":"")+VideoBookmarkTime.format(mark.positionMs())+" · "+mark.label();marks[i].setMessage(Component.literal(text));marks[i].setTooltip(Tooltip.create(Component.literal(mark.label())));}}
     }
+    private void readout(GuiGraphics g,MediaReadoutTips tips,Component c,int x,int y,int width,int color){StudioUi.label(g,font,c,x,y,width,color);tips.line(c,x,y,width);}
     @Override public void render(GuiGraphics g2,int mx,int my,float dt){
-        refresh();g2.pose().pushPose();g2.pose().scale(scale,scale,1);StudioUi.background(g2,w,h);
-        line(g2,title,10,10,w-122,StudioUi.INK);
-        if(allowed()){line(g2,Component.literal(row.title()),10,28,w-20,StudioUi.INK);
-            line(g2,row.durationMs()>0?tr("duration",VideoBookmarkTime.format(row.durationMs())):tr("unknown"),10,42,w-20,StudioUi.MUTED);}
-        if(editable())line(g2,tr("count",entries().size()),50,200,w-100,StudioUi.MUTED);
-        line(g2,status!=null?status:profile==null?Component.translatable("collections.custommusic.profile_unavailable"):tr("hint"),10,h-23,w-122,StudioUi.COPPER);
-        paintWidgets(g2,mx,my,dt);g2.pose().popPose();
+        refresh();int lx=(int)(mx/scale),ly=(int)(my/scale);var tips=new MediaReadoutTips(font,lx,ly);
+        StudioUi.background(g2,width,height);g2.pose().pushPose();try{
+            g2.pose().scale(scale,scale,1);StudioUi.frame(g2,4,5,w-8,h-10);
+            StudioUi.panel(g2,6,25,w-12,28);StudioUi.panel(g2,6,54,w-12,138);StudioUi.panel(g2,6,222,w-12,49);
+            readout(g2,tips,title,10,14,w-122,StudioUi.INK);
+            if(allowed()){readout(g2,tips,Component.literal(row.title()),10,28,w-20,StudioUi.INK);
+                readout(g2,tips,row.durationMs()>0?tr("duration",VideoBookmarkTime.format(row.durationMs())):tr("unknown"),10,42,w-20,StudioUi.MUTED);}
+            if(editable())readout(g2,tips,tr("count",entries().size()),50,200,w-100,StudioUi.MUTED);
+            readout(g2,tips,status!=null?status:profile==null?Component.translatable("collections.custommusic.profile_unavailable"):tr("hint"),10,h-23,w-122,StudioUi.COPPER);
+            paintWidgets(g2,mx,my,dt);
+        }finally{g2.pose().popPose();}
+        if(!tips.render(g2,mx,my))StudioUi.renderClippedTooltip(g2,font,children(),lx,ly,mx,my,scale);
     }
 }

@@ -63,24 +63,30 @@ final class PublicationSpaceScreen extends Screen {
  }
  @Override public void tick(){controls();}
  private static String units(long bytes){return bytes<1024?bytes+" B":bytes<1048576?String.format(Locale.ROOT,"%.2f KiB",bytes/1024.0):String.format(Locale.ROOT,"%.2f MiB",bytes/1048576.0);}
- private void text(GuiGraphics g,Component c,int y,int color){
-  int actual=font.width(c);float f=actual<=w-20?1f:Math.max(0.70f,(w-20f)/Math.max(1,actual));
-  g.pose().pushPose();g.pose().translate(10,y,0);g.pose().scale(f,f,1);
-  g.drawString(font,font.plainSubstrByWidth(c.getString(),(int)((w-20)/f)),0,0,color,false);g.pose().popPose();
+ private void text(GuiGraphics g,MediaReadoutTips tips,Component c,int y,int color){
+  StudioUi.label(g,font,c,10,y,w-20,color);tips.line(c,10,y,w-20);
  }
  @Override public void render(GuiGraphics g,int mx,int my,float dt){
-  controls();g.pose().pushPose();g.pose().scale(scale,scale,1);StudioUi.background(g,w,h);text(g,title,10,StudioUi.INK);
-  if(result!=null&&result.status()!=PublicationSpaceNetwork.Status.DISABLED){
-   long free=Math.max(0,result.byteLimit()-result.used()-result.reserved());
-   text(g,tr("bytes",units(result.used()),units(result.byteLimit()),units(result.reserved()),units(free)),29,StudioUi.MUTED);
-   text(g,tr("files",result.files(),result.pending(),result.fileLimit()-result.files()-result.pending(),result.fileLimit()),43,StudioUi.MUTED);
-  }
-  text(g,tr(notice),62,StudioUi.COPPER);
-  if(result!=null&&result.status()==PublicationSpaceNetwork.Status.SCANNED){
-   text(g,tr("unknown",result.unknown()),76,StudioUi.MUTED);
-   for(int i=0;i<rows&&page*rows+i<result.matches().size();i++){var m=result.matches().get(page*rows+i);text(g,Component.literal("#"+m.group()+"   "+m.title()+"   ·   "+units(m.bytes())),93+17*i,StudioUi.INK);}
-  }
-  for(var widget:renderables)widget.render(g,(int)(mx/scale),(int)(my/scale),dt);g.pose().popPose();
+  controls();int px=mx,py=my;mx=(int)(mx/scale);my=(int)(my/scale);var tips=new MediaReadoutTips(font,mx,my);
+  StudioUi.background(g,width,height);g.pose().pushPose();try{
+   g.pose().scale(scale,scale,1);StudioUi.frame(g,4,5,w-8,h-10);StudioUi.panel(g,6,25,w-12,31);StudioUi.panel(g,6,89,w-12,Math.max(20,h-155));
+   text(g,tips,title,13,StudioUi.INK);
+   if(result!=null&&result.status()!=PublicationSpaceNetwork.Status.DISABLED){
+    long free=Math.max(0,result.byteLimit()-result.used()-result.reserved());
+    text(g,tips,tr("bytes",units(result.used()),units(result.byteLimit()),units(result.reserved()),units(free)),29,StudioUi.MUTED);
+    text(g,tips,tr("files",result.files(),result.pending(),result.fileLimit()-result.files()-result.pending(),result.fileLimit()),43,StudioUi.MUTED);
+   }
+   text(g,tips,tr(notice),62,StudioUi.COPPER);
+   if(result!=null&&result.status()==PublicationSpaceNetwork.Status.SCANNED){
+    text(g,tips,tr("unknown",result.unknown()),76,StudioUi.MUTED);
+    for(int i=0;i<rows&&page*rows+i<result.matches().size();i++){
+     var m=result.matches().get(page*rows+i);text(g,tips,Component.literal("#"+m.group()+"   "+m.title()+"   ·   "+units(m.bytes())),93+17*i,StudioUi.INK);
+    }
+   }
+   if(result!=null){int n=result.matches().size();StudioUi.centeredLabel(g,font,Component.literal((page+1)+" / "+Math.max(1,(n+rows-1)/rows)),w/2,h-22,w-210,StudioUi.MUTED);}
+   for(var widget:renderables)widget.render(g,mx,my,dt);
+  }finally{g.pose().popPose();}
+  if(!tips.render(g,px,py))StudioUi.renderClippedTooltip(g,font,children(),mx,my,px,py,scale);
  }
  @Override public boolean mouseClicked(double x,double y,int b){boolean ok=super.mouseClicked(x/scale,y/scale,b);if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return ok;}
  @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/scale,y/scale,b);}

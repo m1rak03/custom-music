@@ -1,7 +1,6 @@
 package ru.custommusic.client;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -26,6 +25,8 @@ abstract class ScalableControlMenuScreen<M extends AbstractContainerMenu> extend
    logicalWidth=Math.max(1,(int)Math.ceil(w/geometry.scale()));logicalHeight=Math.max(1,(int)Math.ceil(h/geometry.scale()));
    leftPos=geometry.left();topPos=geometry.top();
  }
+ /** Paint the canvas before vanilla lays out slots/widgets; do not blur already drawn mod content. */
+ @Override public void renderBackground(GuiGraphics g,int x,int y,float partial){StudioUi.background(g,width,height);}
  protected void beforePanelRender(){}
  /** Render both vanilla slots and mod widgets on the same logical canvas. */
  protected void renderPanel(GuiGraphics g,int x,int y,float p){super.render(g,x,y,p);}
@@ -40,11 +41,7 @@ abstract class ScalableControlMenuScreen<M extends AbstractContainerMenu> extend
    try{g.pose().scale(geometry.scale(),geometry.scale(),1);renderPanel(g,mx,my,p);}
    finally{g.pose().popPose();width=oldW;height=oldH;rendering=false;}
    panelTooltips(g,mx,my,x,y);
-   // Long translated controls remain readable even at minimum fit.
-   for(var c:children())if(c instanceof Button b&&b.visible&&
-       (b.isMouseOver(mx,my)||b.isFocused())&&font.width(b.getMessage())>b.getWidth()-6){
-     g.renderTooltip(font,b.getMessage(),x,y);break;
-   }
+   StudioUi.renderClippedTooltip(g,font,children(),mx,my,x,y,geometry.scale());
  }
  protected boolean panelMouseClicked(double x,double y,int b){return super.mouseClicked(x,y,b);}
  protected boolean panelMouseReleased(double x,double y,int b){return super.mouseReleased(x,y,b);}

@@ -17,8 +17,27 @@ public final class StoragePanel extends ScalableMenuScreen {
  public void receive(ServerStorageNetwork.Reply r){if(r.offset()<0)return;if(r.action()==ServerStorageNetwork.LIST){blocks=r.offset();var a=new com.google.gson.Gson().fromJson(r.text(),ServerStorageNetwork.Asset[].class);rows=a==null?List.of():List.of(a);if(selected!=null&&rows.stream().limit(visible()).noneMatch(v->v.id().equals(selected)))selected=null;}else if(r.action()==ServerStorageNetwork.STATUS)state=new com.google.gson.Gson().fromJson(r.text(),ServerStorageNetwork.PlaybackInfo.class);else if(r.action()==ServerStorageNetwork.COMMIT)refresh();}
  public void tick(){if(++ticks%100==0)refresh();else if(ticks%20==0)request(ServerStorageNetwork.STATUS,ServerStorageNetwork.ZERO,0);}
  public void onFilesDrop(List<Path> files){if(!computer&&!files.isEmpty()){chosen=files.getFirst();StorageClient.status="";}}
- protected void renderScaled(GuiGraphics g,int mx,int my,float p){g.drawString(font,title,10,10,StudioUi.INK,false);g.drawString(font,Component.translatable("storage.custommusic.capacity",blocks,blocks*16),10,32,StudioUi.MUTED,false);String info=state==null?tr("idle").getString():Component.translatable("shared.custommusic.mode."+state.mode()).getString()+" • "+state.title()+" • "+(state.position()/60000)+":"+String.format("%02d",state.position()/1000%60);g.drawString(font,font.plainSubstrByWidth(info,vw-20),10,53,StudioUi.GREEN,false);
- for(int i=0;i<Math.min(rows.size(),visible());i++){var a=rows.get(i);int y=76+i*22;g.fill(8,y,vw-8,y+20,a.id().equals(selected)?0xff486479:StudioUi.PANEL);g.drawString(font,font.plainSubstrByWidth((a.name().toLowerCase(Locale.ROOT).endsWith(".mp3")?"♪ ":"▶ ")+a.name(),vw-30),14,y+6,StudioUi.INK,false);}String message=StorageClient.status.isBlank()?tr(computer?"computer_hint":"drop").getString():Component.translatable(StorageClient.status).getString();if(chosen!=null&&StorageClient.status.isBlank())message=chosen.getFileName()+" • "+tr("upload").getString();g.drawString(font,font.plainSubstrByWidth(message+StorageClient.progress(),vw-20),10,vh-154,StudioUi.COPPER,false);for(var widget:renderables)widget.render(g,mx,my,p);}
+ protected void renderScaled(GuiGraphics g,int mx,int my,float p){
+    StudioUi.frame(g,3,3,vw-6,vh-6);
+    StudioUi.panel(g,6,27,vw-12,43);
+    StudioUi.panel(g,6,73,vw-12,vh-229);
+    StudioUi.panel(g,6,vh-155,vw-12,121);
+    StudioUi.panel(g,6,vh-32,vw-12,26);
+    StudioUi.label(g,font,title,10,10,vw-20,StudioUi.INK);
+    StudioUi.label(g,font,Component.translatable("storage.custommusic.capacity",blocks,blocks*16),10,32,vw-20,StudioUi.MUTED);
+    String info=state==null?tr("idle").getString():Component.translatable("shared.custommusic.mode."+state.mode()).getString()+" • "+state.title()+" • "+(state.position()/60000)+":"+String.format("%02d",state.position()/1000%60);
+    StudioUi.label(g,font,Component.literal(info),10,53,vw-20,StudioUi.GREEN);
+    for(int i=0;i<Math.min(rows.size(),visible());i++){
+      var a=rows.get(i);int y=76+i*22;boolean marked=a.id().equals(selected);
+      g.fill(8,y,vw-8,y+20,marked?StudioUi.OUTLINE:StudioUi.INSET);
+      if(marked)g.fill(8,y,10,y+20,StudioUi.COPPER);
+      StudioUi.label(g,font,Component.literal((a.name().toLowerCase(Locale.ROOT).endsWith(".mp3")?"♪ ":"▶ ")+a.name()),14,y+6,vw-30,StudioUi.INK);
+    }
+    String message=StorageClient.status.isBlank()?tr(computer?"computer_hint":"drop").getString():Component.translatable(StorageClient.status).getString();
+    if(chosen!=null&&StorageClient.status.isBlank())message=chosen.getFileName()+" • "+tr("upload").getString();
+    StudioUi.label(g,font,Component.literal(message+StorageClient.progress()),10,vh-154,vw-20,StudioUi.COPPER);
+    for(var widget:renderables)widget.render(g,mx,my,p);
+ }
  public boolean mouseClicked(double x,double y,int b){int i=ControlPanelGeometry.row(viewport(),x,y,Math.min(rows.size(),visible()));if(b==0&&i>=0){selected=rows.get(i).id();setFocused(null);return true;}return super.mouseClicked(x,y,b);}public boolean keyPressed(int key,int scan,int mods){
    if((getFocused()==null||hasControlDown())&&(key==org.lwjgl.glfw.GLFW.GLFW_KEY_UP||key==org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN)){
      int count=Math.min(rows.size(),visible()),at=-1;for(int i=0;i<count;i++)if(rows.get(i).id().equals(selected)){at=i;break;}

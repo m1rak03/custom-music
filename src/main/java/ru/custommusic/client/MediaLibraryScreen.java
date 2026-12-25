@@ -298,40 +298,44 @@ public final class MediaLibraryScreen extends Screen {
         if(ready!=commandsReady){commandsReady=ready;rebuild();}
     }
     private static String formatPosition(long ms){long seconds=ms/1000;return String.format(Locale.ROOT,"%d:%02d:%02d",seconds/3600,seconds/60%60,seconds%60);}
-    private void statusLine(GuiGraphics g,Component line,int y,int color){
+    private void statusLine(GuiGraphics g,MediaReadoutTips tips,Component line,int y,int color){
         if(line==null)return;
         int x=layout.x(),w=layout.contentWidth();
-        g.drawString(font,font.plainSubstrByWidth(line.getString(),w),x,y,color,false);
+        StudioUi.label(g,font,line,x,y,w,color);tips.line(line,x,y,w);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         if(!currentContext())loseContext();
         else if(page!=null&&!debounce&&!requests.waiting()&&MediaLibraryViewState.pageExpired(pageReceived,SharedPlayback.now()))request(offset);
-        StudioUi.background(g,width,height);
-        g.pose().pushPose();g.pose().scale(layout.scale(),layout.scale(),1);
-        mx=(int)(mx/layout.scale());my=(int)(my/layout.scale());
-        g.drawCenteredString(font,title,layout.width()/2,12,StudioUi.INK);
-        for(var widget:renderables)widget.render(g,mx,my,partial);
-        Component center=catalogStatus;
-        if(center==null&&(debounce||requests.waiting()))center=tr("loading");
-        if(center==null&&page!=null&&page.entries().isEmpty())center=mode==Mode.ALL&&query.isBlank()?shared("library_empty"):tr("empty");
-        if(center!=null)statusLine(g,center,layout.rowY(1),catalogStatus==null?StudioUi.MUTED:StudioUi.RED);
-        if(confirmDelete!=null&&selected()!=null){
-            // Explicit local-only confirmation, separate from catalog actions.
-            // The prompt can wrap for long translated text and collection names.
-            var lines=font.split(tr("delete_confirm",selected().name()),layout.contentWidth());
-            for(int i=0;i<Math.min(3,lines.size());i++)g.drawString(font,lines.get(i),layout.x(),layout.statusY()+9*i,StudioUi.COPPER,false);
-        }else{
-            statusLine(g,tr(enqueue?"queue_hint":"choose_hint"),layout.statusY(),StudioUi.MUTED);
-            Component detail=notice!=null?notice:profile==null&&!contextLost?tr("profile_unavailable"):
-                !commandsReady&&page!=null?(display.canSettings(minecraft.player)?shared("connecting"):shared("error.permission")):null;
-            statusLine(g,detail,layout.statusY()+12,notice!=null?StudioUi.RED:StudioUi.MUTED);
-        }
-        if(page!=null){
-            int first=page.total()==0?0:offset+1,last=offset+page.entries().size();
-            int cx=layout.x()+162+(layout.contentWidth()-162-88)/2;
-            g.drawCenteredString(font,Component.literal(first+"–"+last+" / "+page.total()),cx,layout.footerY()+6,StudioUi.MUTED);
-        }
-        g.pose().popPose();
+        StudioUi.background(g,width,height);int px=mx,py=my;
+        mx=(int)(mx/layout.scale());my=(int)(my/layout.scale());var tips=new MediaReadoutTips(font,mx,my);
+        g.pose().pushPose();try{
+            g.pose().scale(layout.scale(),layout.scale(),1);
+            int x=layout.x(),w=layout.contentWidth();
+            StudioUi.frame(g,x-6,6,w+12,layout.height()-12);
+            StudioUi.panel(g,x-3,27,w+6,100);StudioUi.panel(g,x-3,127,w+6,layout.statusY()-130);
+            StudioUi.centeredLabel(g,font,title,layout.width()/2,15,w-12,StudioUi.INK);tips.line(title,x+6,15,w-12);
+            Component center=catalogStatus;
+            if(center==null&&(debounce||requests.waiting()))center=tr("loading");
+            if(center==null&&page!=null&&page.entries().isEmpty())center=mode==Mode.ALL&&query.isBlank()?shared("library_empty"):tr("empty");
+            boolean populated=page!=null&&!page.entries().isEmpty();
+            if(center!=null&&!populated)statusLine(g,tips,center,layout.rowY(1)+5,catalogStatus==null?StudioUi.MUTED:StudioUi.RED);
+            if(confirmDelete!=null&&selected()!=null){
+                Component prompt=tr("delete_confirm",selected().name());
+                StudioUi.wrapLabel(g,font,prompt,x,layout.statusY(),w,3,StudioUi.COPPER);tips.wrap(prompt,x,layout.statusY(),w,3);
+            }else{
+                statusLine(g,tips,tr(enqueue?"queue_hint":"choose_hint"),layout.statusY(),StudioUi.MUTED);
+                Component detail=notice!=null?notice:center!=null&&populated?center:profile==null&&!contextLost?tr("profile_unavailable"):
+                    !commandsReady&&page!=null?(display.canSettings(minecraft.player)?shared("connecting"):shared("error.permission")):null;
+                statusLine(g,tips,detail,layout.statusY()+12,notice!=null||catalogStatus!=null&&populated?StudioUi.RED:StudioUi.MUTED);
+            }
+            if(page!=null){
+                int first=page.total()==0?0:offset+1,last=offset+page.entries().size();
+                int cx=x+162+(w-162-88)/2;
+                StudioUi.centeredLabel(g,font,Component.literal(first+"–"+last+" / "+page.total()),cx,layout.footerY()+6,Math.max(20,w-258),StudioUi.MUTED);
+            }
+            for(var widget:renderables)widget.render(g,mx,my,partial);
+        }finally{g.pose().popPose();}
+        if(!tips.render(g,px,py))StudioUi.renderClippedTooltip(g,font,children(),mx,my,px,py,layout.scale());
     }
     @Override public boolean mouseClicked(double x,double y,int b){return super.mouseClicked(x/layout.scale(),y/layout.scale(),b);}
     @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/layout.scale(),y/layout.scale(),b);}

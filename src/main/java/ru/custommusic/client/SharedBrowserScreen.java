@@ -11,8 +11,25 @@ public final class SharedBrowserScreen extends Screen {
  protected void init(){ui=UiViewport.fit(width,height,360,240,ClientUiConfig.scale());back=addRenderableWidget(StudioUi.button(Component.translatable("gui.back"),b->onClose()).bounds(uiW()-80,2,76,18).build());}
  public void tick(){RemoteBrowserClient.observe(computer,null);}
  private BrowserScreen browser(){var s=RemoteBrowserClient.session(computer.id);return s==null?null:s.browser;}
- public void render(GuiGraphics g,int mx,int my,float p){g.pose().pushPose();try{g.pose().scale(ui.scale(),ui.scale(),1);renderPanel(g,(int)ui.logical(mx),(int)ui.logical(my),p);}finally{g.pose().popPose();}}
- private void renderPanel(GuiGraphics g,int mx,int my,float p){StudioUi.background(g,uiW(),uiH());g.drawString(font,title,5,6,StudioUi.INK,false);var b=browser();if(b!=null){g.flush();g.pose().pushPose();g.pose().translate(0,24,0);g.pose().scale(uiW()/640f,(uiH()-24)/360f,1);b.render(g,(int)(mx*640d/uiW()),(int)((my-24)*360d/(uiH()-24)),p);g.flush();g.pose().popPose();}else g.drawCenteredString(font,Component.translatable("remote.custommusic."+RemoteBrowserClient.error(computer.id)),uiW()/2,uiH()/2,0xffccbc9c);for(var w:renderables)w.render(g,mx,my,p);}
+ public void render(GuiGraphics g,int mx,int my,float p){
+  g.pose().pushPose();try{g.pose().scale(ui.scale(),ui.scale(),1);renderPanel(g,(int)ui.logical(mx),(int)ui.logical(my),p);}finally{g.pose().popPose();}
+  StudioUi.renderClippedTooltip(g,font,children(),(int)ui.logical(mx),(int)ui.logical(my),mx,my,ui.scale());
+ }
+ private void renderPanel(GuiGraphics g,int mx,int my,float p){
+  StudioUi.background(g,uiW(),uiH());
+  g.fill(0,23,uiW(),24,StudioUi.OUTLINE);
+  StudioUi.label(g,font,title,5,7,uiW()-92,StudioUi.INK);
+  var b=browser();
+  if(b!=null){
+   g.flush();g.pose().pushPose();
+   try{g.pose().translate(0,24,0);g.pose().scale(uiW()/640f,(uiH()-24)/360f,1);b.render(g,(int)(mx*640d/uiW()),(int)((my-24)*360d/(uiH()-24)),p);g.flush();}
+   finally{g.pose().popPose();}
+  }else{
+   StudioUi.panel(g,8,28,uiW()-16,uiH()-36);
+   StudioUi.centeredLabel(g,font,Component.translatable("remote.custommusic."+RemoteBrowserClient.error(computer.id)),uiW()/2,uiH()/2,uiW()-30,StudioUi.AMBER);
+  }
+  for(var widget:renderables)widget.render(g,mx,my,p);
+ }
  private double x(double x){return x*640/uiW();}private double y(double y){return (y-24)*360/(uiH()-24);}
  public boolean mouseClicked(double x,double y,int b){x=ui.logical(x);y=ui.logical(y);if(y<24)return super.mouseClicked(x,y,b);setFocused(null);var web=browser();return web!=null&&web.mouseClicked(x(x),y(y),b);}
  public boolean mouseReleased(double x,double y,int b){x=ui.logical(x);y=ui.logical(y);var web=browser();return web!=null&&web.mouseReleased(x(x),y(y),b);}

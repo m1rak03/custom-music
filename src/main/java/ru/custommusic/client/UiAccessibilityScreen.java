@@ -55,18 +55,18 @@ final class UiAccessibilityScreen extends ScalableMenuScreen {
         draft.applied();closed=true;close.run();
     }
     private void lines(GuiGraphics g,Component text,int x,int y,int w,int max,int color){
-        var rows=font.split(text,w);
-        for(int i=0;i<Math.min(max,rows.size());i++)g.drawString(font,rows.get(i),x,y+i*font.lineHeight,color,false);
+        StudioUi.wrapLabel(g,font,text,x,y,w,max,color);
     }
     @Override protected void renderScaled(GuiGraphics g,int mx,int my,float p){
         int w=Math.min(460,viewWidth()-24),x=(viewWidth()-w)/2;
-        g.drawCenteredString(font,font.plainSubstrByWidth(title.getString(),w),viewWidth()/2,12,StudioUi.INK);
+        StudioUi.frame(g,x-8,5,w+16,viewHeight()-10);
+        StudioUi.centeredLabel(g,font,title,viewWidth()/2,12,w,StudioUi.INK);
         lines(g,tr("description"),x,29,w,3,StudioUi.MUTED);
-        g.drawString(font,tr("requested",draft.requested()),x,59,StudioUi.INK,false);
-        g.drawString(font,tr("effective",viewport().percent()),x,70,StudioUi.COPPER,false);
+        StudioUi.label(g,font,tr("requested",draft.requested()),x,59,w,StudioUi.INK);
+        StudioUi.label(g,font,tr("effective",viewport().percent()),x,70,w,StudioUi.COPPER);
         StudioUi.panel(g,x,113,w,34);
-        g.drawString(font,tr("sample"),x+6,120,StudioUi.INK,false);
-        g.drawString(font,tr("keyboard"),x+6,132,StudioUi.MUTED,false);
+        StudioUi.label(g,font,tr("sample"),x+6,120,w-12,StudioUi.INK);
+        StudioUi.label(g,font,tr("keyboard"),x+6,132,w-12,StudioUi.MUTED);
         lines(g,tr("fit_hint"),x,157,w,3,StudioUi.INK);
         lines(g,tr("coverage"),x,188,w,4,StudioUi.MUTED);
         if(failed||!ClientUiConfig.SPEC.isLoaded())lines(g,tr("save_error"),x,225,w,1,StudioUi.RED);

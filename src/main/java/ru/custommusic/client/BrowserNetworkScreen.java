@@ -30,7 +30,7 @@ public final class BrowserNetworkScreen extends Screen {
   initialTarget=origin;
  }
  private Component tr(String key,Object...args){return Component.translatable("browser.net."+key,args);}
- private EditBox field(int x,int y,int w,String key,String value){var box=new EditBox(font,x,y,w,18,tr(key));box.setMaxLength(255);box.setValue(value);form(box);return box;}
+ private EditBox field(int x,int y,int w,String key,String value){var box=new EditBox(font,x,y,w,18,tr(key));box.setMaxLength(255);box.setBordered(false);box.setTextColor(StudioUi.INK);box.setValue(value);form(box);return box;}
  private Button button(int x,int y,int w,Component text,Runnable run){return form(StudioUi.button(text,b->run.run()).bounds(x,y,w,18).build());}
  private <T extends AbstractWidget> T form(T widget){addRenderableWidget(widget);(buildingDns?dnsWidgets:proxyWidgets).add(widget);return widget;}
  private void showTab(boolean dns){dnsTab=dns;for(var widget:proxyWidgets){widget.visible=!dns;if(dns)widget.setFocused(false);}for(var widget:dnsWidgets){widget.visible=dns;if(!dns)widget.setFocused(false);}proxyTabButton.active=dns;dnsTabButton.active=!dns;setFocused(null);}
@@ -102,20 +102,42 @@ public final class BrowserNetworkScreen extends Screen {
   try{BrowserNetwork.get().probe(target.getValue()).thenAccept(value->minecraft.execute(()->{testing=false;if(closed)return;status=value.startsWith("error:")?tr("error",tr("cause."+value.substring(6))).getString():tr("result",value).getString();updateTestButtons();}));}
   catch(Exception ex){testing=false;updateTestButtons();status=tr("error","listener").getString();}
  }
- private void label(GuiGraphics g,String key,int x,int y){g.drawString(font,tr(key),left+x,top+y,0xffbdc1c6,false);}
- @Override public void render(GuiGraphics g,int mx,int my,float partial){
-  StudioUi.background(g,width,height);g.drawString(font,title,left+6,top,0xffe8eaed,false);
-  if(dnsTab){
-   label(g,"dns_servers",6,54);label(g,"dns_domain",6,90);
-   for(var widget:renderables)widget.render(g,mx,my,partial);
-   g.drawWordWrap(font,Component.literal(status),left+6,top+176,Math.min(334,width-20),0xff8ab4f8);
-   g.drawWordWrap(font,tr("dns_help"),left+6,top+246,Math.min(334,width-20),0xffbdc1c6);return;
+ private void label(GuiGraphics g,String key,int x,int y,int w){StudioUi.label(g,font,tr(key),left+x,top+y,w,StudioUi.MUTED);}
+ private void fieldFrames(GuiGraphics g){
+  for(var box:java.util.List.of(host,port,user,pass,connect,idle,target,dnsServers,dnsHost))if(box.visible){
+   int x=box.getX(),y=box.getY(),w=box.getWidth(),h=box.getHeight();
+   g.fill(x-2,y-2,x+w+2,y+h+2,box.isFocused()?StudioUi.FOCUS:StudioUi.OUTLINE);
+   g.fill(x-1,y-1,x+w+1,y+h+1,StudioUi.INSET);
   }
-  label(g,"host",6,66);label(g,"port",236,66);label(g,"user",6,102);label(g,"pass",174,102);
-  label(g,"connect",6,138);label(g,"idle",174,138);label(g,"target",6,174);
+ }
+ private void help(GuiGraphics g,Component text,int x,int y,int w,int maxLines,int color,int mx,int my){
+  if(maxLines<1)return;
+  StudioUi.wrapLabel(g,font,text,x,y,w,maxLines,color);
+  if(font.split(text,w).size()>maxLines&&mx>=x&&mx<x+w&&my>=y&&my<y+maxLines*10)g.renderTooltip(font,text,mx,my);
+ }
+ @Override public void render(GuiGraphics g,int mx,int my,float partial){
+  StudioUi.background(g,width,height);
+  // Native form stays separate from the browser surface. Existing masked fields and apply/probe behavior are unchanged.
+  StudioUi.label(g,font,title,left+6,top,170,StudioUi.INK);
+  int contentWidth=Math.min(334,width-left-12);
+  StudioUi.panel(g,left+2,top+15,Math.min(344,width-left-4),dnsTab?143:221);
+  fieldFrames(g);
+  if(dnsTab){
+   label(g,"dns_servers",6,54,334);label(g,"dns_domain",6,90,220);
+   for(var widget:renderables)widget.render(g,mx,my,partial);
+   StudioUi.panel(g,left+2,top+166,Math.min(344,width-left-4),68);
+   help(g,Component.literal(status),left+6,top+176,contentWidth,5,StudioUi.COPPER,mx,my);
+   help(g,tr("dns_help"),left+6,top+246,contentWidth,Math.max(1,(height-top-256)/10),StudioUi.MUTED,mx,my);return;
+  }
+  label(g,"host",6,66,220);label(g,"port",236,66,98);label(g,"user",6,102,160);label(g,"pass",174,102,160);
+  label(g,"connect",6,138,160);label(g,"idle",174,138,160);label(g,"target",6,174,220);
   for(var widget:renderables)widget.render(g,mx,my,partial);
-  g.drawWordWrap(font,Component.literal(status),left+6,top+238,Math.min(334,width-20),0xff8ab4f8);
-  if(height>330){g.drawWordWrap(font,tr("route_help"),left+6,top+276,Math.min(334,width-20),0xffbdc1c6);g.drawWordWrap(font,tr("privacy"),left+6,top+320,Math.min(334,width-20),0xffbdc1c6);}
+  StudioUi.panel(g,left+2,top+236,Math.min(344,width-left-4),35);
+  help(g,Component.literal(status),left+6,top+240,contentWidth,3,StudioUi.COPPER,mx,my);
+  if(height>330){
+   help(g,tr("route_help"),left+6,top+276,contentWidth,4,StudioUi.MUTED,mx,my);
+   help(g,tr("privacy"),left+6,top+320,contentWidth,Math.max(1,(height-top-330)/10),StudioUi.MUTED,mx,my);
+  }
  }
  @Override public void onClose(){closed=true;user.setValue("");pass.setValue("");close.run();}
  @Override public boolean isPauseScreen(){return false;}

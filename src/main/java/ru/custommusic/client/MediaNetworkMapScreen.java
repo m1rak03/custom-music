@@ -370,13 +370,13 @@ public final class MediaNetworkMapScreen extends Screen {
     private static int color(MediaNetworkMapNetwork.Node n){
         return switch(n.status()){
             case READY,CONNECTED->cable(n)?StudioUi.MUTED:StudioUi.GREEN;
-            case OFF->0xff8794a0;
+            case OFF->StudioUi.MUTED;
             case NO_SOURCE,SELECT_SOURCE,PENDING->StudioUi.COPPER;
             case PERMISSION,TOO_LARGE->StudioUi.RED;
         };
     }
     private void text(GuiGraphics g,Component value,int x,int y,int width,int color){
-        g.drawString(font,font.plainSubstrByWidth(value.getString(),Math.max(1,width)),x,y,color,false);
+        StudioUi.label(g,font,value,x,y,width,color);
     }
     private static void line(GuiGraphics g,MediaNetworkMapLayout.Pixel from,MediaNetworkMapLayout.Pixel to,int color){
         int dx=to.x()-from.x(),dy=to.y()-from.y(),length=(int)Math.ceil(Math.hypot(dx,dy));
@@ -389,13 +389,13 @@ public final class MediaNetworkMapScreen extends Screen {
         for(var edge:snapshot.edges()){
             boolean chosen=edge.from()==selected||edge.to()==selected;
             boolean visible=highlighted.contains(edge.from())&&highlighted.contains(edge.to());
-            line(g,points.get(edge.from()),points.get(edge.to()),chosen?StudioUi.COPPER:visible?0xff8298ac:0xff41505e);
+            line(g,points.get(edge.from()),points.get(edge.to()),chosen?StudioUi.COPPER:visible?StudioUi.MUTED:StudioUi.OUTLINE);
         }
         for(int i=0;i<points.size();i++){
             var p=points.get(i);var n=snapshot.nodes().get(i);int r=cable(n)?2:4;
             if(i==selected)continue; // Selected marker drawn last even when projected coordinates overlap.
             if(i==0)g.fill(p.x()-r-2,p.y()-r-2,p.x()+r+3,p.y()+r+3,StudioUi.COPPER);
-            g.fill(p.x()-r,p.y()-r,p.x()+r+1,p.y()+r+1,highlighted.contains(i)?color(n):0xff58636e);
+            g.fill(p.x()-r,p.y()-r,p.x()+r+1,p.y()+r+1,highlighted.contains(i)?color(n):StudioUi.OUTLINE);
         }
         if(selected>=0){
             var p=points.get(selected);g.fill(p.x()-7,p.y()-7,p.x()+8,p.y()+8,StudioUi.COPPER);
@@ -408,15 +408,17 @@ public final class MediaNetworkMapScreen extends Screen {
         else if(snapshot!=null&&MediaNetworkMapViewState.expired(received,SharedPlayback.now()))request();
         var switchRoutes=controls.get("switch_routes");if(switchRoutes!=null)switchRoutes.active=current()&&computer.powered&&computer.allowed(Minecraft.getInstance().player)&&computer.canSettings(Minecraft.getInstance().player);
         var groups=controls.get("groups");if(groups!=null)groups.active=current()&&computer.powered&&computer.allowed(Minecraft.getInstance().player);
-        StudioUi.background(g,width,height);g.pose().pushPose();g.pose().scale(layout.scale(),layout.scale(),1);
+        if(layout==null)return;
+        g.fill(0,0,width,height,StudioUi.DARK);
         int mx=(int)(mouseX/layout.scale()),my=(int)(mouseY/layout.scale()),x=layout.x(),w=layout.content();
+        g.pose().pushPose();try{g.pose().scale(layout.scale(),layout.scale(),1);StudioUi.background(g,layout.width(),layout.height());
         if(showingLoad){
-            drawLoad(g,mx,my,partial);g.pose().popPose();return;
+            drawLoad(g,mx,my,partial);return;
         }
         text(g,diagnosing?diag("title"):title,x,7,w-(diagnosing?120:316),StudioUi.INK);
         boolean recent=alertFlags!=0&&alertsEnabled()&&SharedPlayback.now()-alertAt<12_000;
         text(g,recent?alertText():diagnosing?diag("scope"):tr("readonly"),x,18,w-(diagnosing?120:316),recent?StudioUi.COPPER:StudioUi.MUTED);
-        if(diagnosing){drawWizard(g,mx,my,partial);g.pose().popPose();return;}
+        if(diagnosing){drawWizard(g,mx,my,partial);return;}
         int top=layout.panelsTop(),bottom=layout.panelsBottom();
         StudioUi.panel(g,x,top,layout.graphWidth(),bottom-top);StudioUi.panel(g,layout.listX(),top,layout.listWidth(),bottom-top);
         text(g,tr("graph"),x+5,top+6,layout.graphWidth()-10,StudioUi.INK);
@@ -426,10 +428,10 @@ public final class MediaNetworkMapScreen extends Screen {
         Component message=status;
         if(message==null&&snapshot==null&&(queued||state.waiting()))message=tr("loading");
         if(message==null&&snapshot!=null&&snapshot.nodes().isEmpty())message=tr("empty");
-        if(message!=null)g.drawWordWrap(font,message,x+8,top+28,layout.graphWidth()-16,status==null?StudioUi.MUTED:StudioUi.RED);
-        if(snapshot!=null&&matches.isEmpty()&&!snapshot.nodes().isEmpty())g.drawWordWrap(font,tr("no_matches"),layout.listX()+5,top+28,layout.listWidth()-10,StudioUi.MUTED);
-        if(snapshot!=null)g.drawCenteredString(font,tr("page",matches.isEmpty()?0:page+1,matches.isEmpty()?0:MediaNetworkMapViewState.lastPage(matches.size(),MediaNetworkMapViewState.PAGE_SIZE)+1),
-            layout.listX()+layout.listWidth()/2,layout.paginationY()+5,StudioUi.MUTED);
+        if(message!=null)StudioUi.wrapLabel(g,font,message,x+8,top+28,layout.graphWidth()-16,4,status==null?StudioUi.MUTED:StudioUi.RED);
+        if(snapshot!=null&&matches.isEmpty()&&!snapshot.nodes().isEmpty())StudioUi.wrapLabel(g,font,tr("no_matches"),layout.listX()+5,top+28,layout.listWidth()-10,4,StudioUi.MUTED);
+        if(snapshot!=null)StudioUi.centeredLabel(g,font,tr("page",matches.isEmpty()?0:page+1,matches.isEmpty()?0:MediaNetworkMapViewState.lastPage(matches.size(),MediaNetworkMapViewState.PAGE_SIZE)+1),
+            layout.listX()+layout.listWidth()/2,layout.paginationY()+5,layout.listWidth()-88,StudioUi.MUTED);
         int dy=layout.detailsY();StudioUi.panel(g,x,dy,w,72);
         if(snapshot!=null&&selected>=0){
             var n=snapshot.nodes().get(selected);
@@ -443,7 +445,7 @@ public final class MediaNetworkMapScreen extends Screen {
             Component summary=snapshot.truncated()?tr("partial"):tr("count",snapshot.nodes().stream().filter(n->!cable(n)).count(),snapshot.edges().size());
             text(g,summary,x+94,layout.footerY()+6,w-304,StudioUi.MUTED);
         }
-        g.pose().popPose();
+        }finally{g.pose().popPose();StudioUi.renderClippedTooltip(g,font,children(),mx,my,mouseX,mouseY,layout.scale());}
     }
     private void drawLoad(GuiGraphics g,int mx,int my,float partial){
         int x=layout.x(),w=layout.content(),top=34,bottom=layout.footerY()-6;
@@ -480,8 +482,7 @@ public final class MediaNetworkMapScreen extends Screen {
         for(var widget:renderables)widget.render(g,mx,my,partial);
     }
     private void wrap(GuiGraphics g,Component message,int x,int y,int width,int color,int maxLines){
-        var lines=font.split(message,Math.max(1,width));
-        for(int i=0;i<Math.min(lines.size(),maxLines);i++)g.drawString(font,lines.get(i),x,y+i*9,color,false);
+        StudioUi.wrapLabel(g,font,message,x,y,width,maxLines,color);
     }
     private void drawWizard(GuiGraphics g,int mx,int my,float partial){
         var geometry=MediaDiagnosticsWizardState.Layout.fit(layout);

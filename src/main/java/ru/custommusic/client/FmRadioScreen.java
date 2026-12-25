@@ -12,7 +12,7 @@ import java.util.concurrent.*;
 
 /** A compact radio receiver UI. Frequencies are an interface scale, not advertised terrestrial frequencies. */
 public final class FmRadioScreen extends Screen {
-    private static final int W=300,H=255;
+    private static final int W=328,H=294;
     private static final int INK=StudioUi.INK, MUTED=StudioUi.MUTED, AMBER=StudioUi.COPPER, DARK=StudioUi.DARK;
     private final Screen parent;
     private final BlockPos pos;
@@ -48,22 +48,22 @@ public final class FmRadioScreen extends Screen {
     private Button button(int x,int y,int width,String name,Runnable action){return addRenderableWidget(new StudioUi.ActionButton(left+x,top+y,width,18,name,action));}
     public int stationCount(){return stations.size();}
     @Override protected void init(){
-        var viewport=UiViewport.fit(width,height,320,275,ru.custommusic.ClientUiConfig.scale());uiScale=viewport.scale();left=(viewport.width()-W)/2;top=(viewport.height()-H)/2;if(favorites==null)favorites=new RadioFavorites(minecraft.gameDirectory.toPath().resolve("config/custommusic/radio-favorites.json"));
+        var viewport=UiViewport.fit(width,height,348,314,ru.custommusic.ClientUiConfig.scale());uiScale=viewport.scale();left=(viewport.width()-W)/2;top=(viewport.height()-H)/2;if(favorites==null)favorites=new RadioFavorites(minecraft.gameDirectory.toPath().resolve("config/custommusic/radio-favorites.json"));
         button(12,10,42,ru.custommusic.Texts.tr("legacy.custommusic.m022"),this::onClose);
-        button(246,10,42,ru.custommusic.Texts.tr("legacy.custommusic.m057"),()->{if(selected>=0){String url=stations.get(selected).homepage();if(!LiveRadioStream.basicUrl(url))url="https://www.radio-browser.info/";BrowserScreenBridge.open(this,url);}});
-        star=button(59,10,26,"☆",()->{if(selected<0||selected>=stations.size())return;try{favorites.toggle(stations.get(selected));status=Component.translatable("radio.custommusic.saved").getString();if(onlyFavorites)load();}catch(java.io.IOException ex){status=Component.translatable("radio.custommusic.save_error").getString();}});star.setTooltip(Tooltip.create(Component.translatable("radio.custommusic.favorite")));button(215,10,26,"★",()->{onlyFavorites=true;load();minecraft.setScreen(new RadioFavoritesScreen(this,favorites));}).setTooltip(Tooltip.create(Component.translatable("radio.custommusic.favorites")));
-        previousPage=button(91,10,53,"◀ 96",()->changePage(-1));nextPage=button(149,10,53,"96 ▶",()->changePage(1));
+        button(W-54,10,42,ru.custommusic.Texts.tr("legacy.custommusic.m057"),()->{if(selected>=0){String url=stations.get(selected).homepage();if(!LiveRadioStream.basicUrl(url))url="https://www.radio-browser.info/";BrowserScreenBridge.open(this,url);}});
+        star=button(12,32,38,"☆",()->{if(selected<0||selected>=stations.size())return;try{favorites.toggle(stations.get(selected));status=Component.translatable("radio.custommusic.saved").getString();if(onlyFavorites)load();}catch(java.io.IOException ex){status=Component.translatable("radio.custommusic.save_error").getString();}});star.setTooltip(Tooltip.create(Component.translatable("radio.custommusic.favorite")));button(W-50,32,38,"★",()->{onlyFavorites=true;load();minecraft.setScreen(new RadioFavoritesScreen(this,favorites));}).setTooltip(Tooltip.create(Component.translatable("radio.custommusic.favorites")));
+        previousPage=button(72,32,80,"◀ 96",()->changePage(-1));nextPage=button(W-152,32,80,"96 ▶",()->changePage(1));previousPage.setTooltip(Tooltip.create(UiAccessibilityScreen.tr("previous")));nextPage.setTooltip(Tooltip.create(UiAccessibilityScreen.tr("next")));
         dial=addRenderableWidget(new Dial());
-        button(12,110,38,"|<",()->tune(Math.max(0,selected-1)));
-        play=button(54,110,78,ru.custommusic.Texts.tr("legacy.custommusic.m058"),()->control(0,0));
-        button(136,110,38,">|",()->tune(Math.min(stations.size()-1,selected+1)));
-        button(178,110,110,countryLabel(),this::chooseCountry).setTooltip(Tooltip.create(Component.translatable("radio.custommusic.country_tip")));
-        button(178,135,110,genreLabel(),this::chooseGenre).setTooltip(Tooltip.create(Component.translatable("radio.custommusic.genre_tip")));
-        retry=button(12,135,160,Component.translatable("radio.custommusic.retry").getString(),this::retryStation);
+        button(12,143,38,"|<",()->tune(Math.max(0,selected-1)));
+        play=button(54,143,122,ru.custommusic.Texts.tr("legacy.custommusic.m058"),()->control(0,0));
+        button(180,143,38,">|",()->tune(Math.min(stations.size()-1,selected+1)));
+        button(12,168,146,countryLabel(),this::chooseCountry).setTooltip(Tooltip.create(Component.translatable("radio.custommusic.country_tip")));
+        button(170,168,146,genreLabel(),this::chooseGenre).setTooltip(Tooltip.create(Component.translatable("radio.custommusic.genre_tip")));
+        retry=button(222,143,94,Component.translatable("radio.custommusic.retry").getString(),this::retryStation);
         retry.setTooltip(Tooltip.create(Component.translatable("radio.custommusic.retry_help")));
-        search=addRenderableWidget(new EditBox(font,left+12,top+156,210,18,Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m061"))));
+        if(search!=null)query=search.getValue();search=addRenderableWidget(new EditBox(font,left+12,top+193,224,18,Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m061"))));
         search.setMaxLength(100);search.setValue(query);search.setHint(Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m062")));
-        button(228,156,60,ru.custommusic.Texts.tr("legacy.custommusic.m063"),()->{query=search.getValue();page=0;load();});
+        button(240,193,76,ru.custommusic.Texts.tr("legacy.custommusic.m063"),()->{query=search.getValue();page=0;load();});
         volume=addRenderableWidget(new MixSlider(false));bass=addRenderableWidget(new MixSlider(true));
         if(stations.isEmpty()&&pending==null)load();
     }
@@ -123,7 +123,7 @@ public final class FmRadioScreen extends Screen {
 
     private final class Dial extends AbstractSliderButton {
         private boolean dragging;private long lastTune;
-        Dial(){super(left+12,top+69,276,31,Component.empty(),0);refresh();setTooltip(Tooltip.create(Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m070"))));}
+        Dial(){super(left+12,top+98,W-24,31,Component.empty(),0);refresh();setTooltip(Tooltip.create(Component.literal(ru.custommusic.Texts.tr("legacy.custommusic.m070"))));}
         void refresh(){if(!dragging){value=selected<0?0:selected/(double)Math.max(1,stations.size()-1);updateMessage();}}
         @Override protected void updateMessage(){
             int frequency=selected<0?RadioStations.MIN_FREQUENCY:RadioStations.frequency(selected,stations.size());
@@ -152,7 +152,7 @@ public final class FmRadioScreen extends Screen {
         private final boolean bass;
         private boolean dragging;
         private int sent;
-        MixSlider(boolean bass){super(left+(bass?156:12),top+226,132,18,Component.empty(),0);this.bass=bass;sync();setTooltip(Tooltip.create(Component.literal(bass?ru.custommusic.Texts.tr("legacy.custommusic.m071"):ru.custommusic.Texts.tr("legacy.custommusic.m072"))));}
+        MixSlider(boolean bass){super(left+(bass?170:12),top+262,146,18,Component.empty(),0);this.bass=bass;sync();setTooltip(Tooltip.create(Component.literal(bass?ru.custommusic.Texts.tr("legacy.custommusic.m071"):ru.custommusic.Texts.tr("legacy.custommusic.m072"))));}
         int amount(){return bass?(int)Math.round(value*24)-12:(int)Math.round(value*100);}
         @Override protected void updateMessage(){setMessage(Component.literal(bass?ru.custommusic.Texts.tr("legacy.custommusic.m073")+(amount()>0?"+":"")+amount()+ru.custommusic.Texts.tr("legacy.custommusic.m074"):ru.custommusic.Texts.tr("legacy.custommusic.m075")+amount()+"%"));}
         @Override protected void applyValue(){int v=amount();if(v!=sent){sent=v;control(bass?6:5,v);}}
@@ -162,18 +162,30 @@ public final class FmRadioScreen extends Screen {
         void sync(){MusicEntity e=entity();if(e==null||dragging||isFocused())return;value=bass?(e.bassDb+12)/24.0:e.volumePercent/100.0;sent=amount();updateMessage();}
     }
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
-        StudioUi.background(g,width,height);g.pose().pushPose();g.pose().scale(uiScale,uiScale,1);mx=(int)(mx/uiScale);my=(int)(my/uiScale);
-        StudioUi.frame(g,left,top,W,H);StudioUi.panel(g,left+7,top+33,W-14,71);
-        MusicEntity e=entity();String name=selected>=0?stations.get(selected).name():(e==null?ru.custommusic.Texts.tr("legacy.custommusic.m076"):e.radioName);
-        if(name==null||name.isBlank())name=ru.custommusic.Texts.tr("legacy.custommusic.m076");
-        g.drawCenteredString(font,font.plainSubstrByWidth(name,258),left+W/2,top+40,INK);
-        int frequency=selected<0?(e==null?875:e.radioFrequency):RadioStations.frequency(selected,stations.size());
-        g.drawCenteredString(font,String.format(java.util.Locale.ROOT,"%.1f",frequency/10.0)+Component.translatable("radio.custommusic.virtual_dial").getString(),left+W/2,top+54,StudioUi.COPPER);
-        String details=selected>=0?stations.get(selected).country()+"  ·  "+stations.get(selected).tags():ru.custommusic.Texts.tr("legacy.custommusic.m078");
-        g.drawString(font,font.plainSubstrByWidth(details,276),left+12,top+185,MUTED,false);
-        String streamStatus=e!=null&&!e.radioUrl.isBlank()?LiveRadioStream.status(e.radioUrl):"";
-        String shownStatus=streamStatus.isEmpty()?status:streamStatus;
-        g.drawString(font,font.plainSubstrByWidth(shownStatus,276),left+12,top+204,StudioUi.MUTED,false);
-        for(var widget:renderables)widget.render(g,mx,my,partial);g.pose().popPose();
+        StudioUi.background(g,width,height);int px=mx,py=my;
+        mx=(int)(mx/uiScale);my=(int)(my/uiScale);
+        var tips=new MediaReadoutTips(font,mx,my);
+        g.pose().pushPose();
+        try{
+            g.pose().scale(uiScale,uiScale,1);
+            StudioUi.frame(g,left,top,W,H);
+            StudioUi.centeredLabel(g,font,title,left+W/2,top+15,W-120,INK);tips.line(title,left+60,top+15,W-120);
+            StudioUi.panel(g,left+7,top+55,W-14,81);
+            StudioUi.panel(g,left+7,top+216,W-14,38);
+            MusicEntity e=entity();String name=selected>=0?stations.get(selected).name():(e==null?ru.custommusic.Texts.tr("legacy.custommusic.m076"):e.radioName);
+            if(name==null||name.isBlank())name=ru.custommusic.Texts.tr("legacy.custommusic.m076");
+            Component station=Component.literal(name);
+            StudioUi.centeredLabel(g,font,station,left+W/2,top+64,W-28,INK);tips.line(station,left+14,top+64,W-28);
+            int frequency=selected<0?(e==null?875:e.radioFrequency):RadioStations.frequency(selected,stations.size());
+            StudioUi.centeredLabel(g,font,Component.literal(String.format(Locale.ROOT,"%.1f",frequency/10.0)).append(Component.translatable("radio.custommusic.virtual_dial")),left+W/2,top+80,W-28,StudioUi.COPPER);
+            String details=selected>=0?stations.get(selected).country()+"  ·  "+stations.get(selected).tags():ru.custommusic.Texts.tr("legacy.custommusic.m078");
+            Component detail=Component.literal(details);
+            StudioUi.label(g,font,detail,left+12,top+222,W-24,MUTED);tips.line(detail,left+12,top+222,W-24);
+            String streamStatus=e!=null&&!e.radioUrl.isBlank()?LiveRadioStream.status(e.radioUrl):"";
+            Component shown=Component.literal(streamStatus.isEmpty()?status:streamStatus);
+            StudioUi.label(g,font,shown,left+12,top+238,W-24,MUTED);tips.line(shown,left+12,top+238,W-24);
+            for(var widget:renderables)widget.render(g,mx,my,partial);
+        }finally{g.pose().popPose();}
+        if(!tips.render(g,px,py))StudioUi.renderClippedTooltip(g,font,children(),mx,my,px,py,uiScale);
     }
 }

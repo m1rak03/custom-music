@@ -88,7 +88,7 @@ public final class VirtualSwitchScreen extends Screen {
     }
     @Override protected void init(){
         boolean first=session==null;if(first)session=new MediaNetworkMapViewState(scope());
-        layout=MediaNetworkMapViewState.Layout.fit(width,height);rebuild();
+        layout=MediaNetworkMapViewState.Layout.fit(width,height,ru.custommusic.ClientUiConfig.scale());rebuild();
         if(!current())lose();else if(first)refresh();
     }
     private Button button(Component label,int x,int y,int w,int h,boolean active,Runnable action){
@@ -137,31 +137,31 @@ public final class VirtualSwitchScreen extends Screen {
     }
     private void card(GuiGraphics g,Component heading,Component value,int x,int y,int w,int border){
         StudioUi.panel(g,x,y,w,53);g.fill(x+1,y+1,x+4,y+52,border);
-        g.drawString(font,heading,x+10,y+8,StudioUi.MUTED,false);
-        g.drawWordWrap(font,value,x+10,y+24,w-20,StudioUi.INK);
+        StudioUi.label(g,font,heading,x+10,y+8,w-20,StudioUi.MUTED);
+        StudioUi.wrapLabel(g,font,value,x+10,y+24,w-20,3,StudioUi.INK);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
-        tick();StudioUi.background(g,width,height);g.pose().pushPose();g.pose().scale(layout.scale(),layout.scale(),1);
-        mx=(int)(mx/layout.scale());my=(int)(my/layout.scale());
+        tick();if(layout==null)return;g.fill(0,0,width,height,StudioUi.DARK);int px=mx,py=my;
+        mx=(int)(mx/layout.scale());my=(int)(my/layout.scale());g.pose().pushPose();try{g.pose().scale(layout.scale(),layout.scale(),1);StudioUi.background(g,layout.width(),layout.height());
         int x=layout.x(),w=layout.content(),top=layout.panelsTop();
-        g.drawString(font,title,x,10,StudioUi.INK,false);
-        g.drawWordWrap(font,tr(selectedMode==Mode.PRIORITIES?"priority_scope":selectedMode==Mode.BACKUP?"backup_scope":selectedMode==Mode.CLEAR_BACKUP?"clear_scope":"scope"),x,27,w,StudioUi.MUTED);
+        StudioUi.label(g,font,title,x,10,w,StudioUi.INK);
+        StudioUi.wrapLabel(g,font,tr(selectedMode==Mode.PRIORITIES?"priority_scope":selectedMode==Mode.BACKUP?"backup_scope":selectedMode==Mode.CLEAR_BACKUP?"clear_scope":"scope"),x,27,w,2,StudioUi.MUTED);
         StudioUi.panel(g,x,top,w,layout.footerY()-top-10);
         if(live(reply)){
             switch(reply.stage()){
                 case RECEIVER,SOURCE->{
-                    g.drawString(font,tr(reply.stage()==Stage.RECEIVER?"receiver_prompt":"source_prompt"),x+8,top+9,StudioUi.INK,false);
-                    if(reply.stage()==Stage.SOURCE)g.drawString(font,font.plainSubstrByWidth(label(node(reply.receiver())).getString(),w-16),x+8,top+23,StudioUi.MUTED,false);
-                    if(listed().isEmpty())g.drawWordWrap(font,tr("empty"),x+12,top+40,w-24,StudioUi.MUTED);
+                    StudioUi.label(g,font,tr(reply.stage()==Stage.RECEIVER?"receiver_prompt":"source_prompt"),x+8,top+9,w-16,StudioUi.INK);
+                    if(reply.stage()==Stage.SOURCE)StudioUi.label(g,font,label(node(reply.receiver())),x+8,top+23,w-16,StudioUi.MUTED);
+                    if(listed().isEmpty())StudioUi.wrapLabel(g,font,tr("empty"),x+12,top+40,w-24,4,StudioUi.MUTED);
                     var pageText=Component.translatable("groups.custommusic.page",page+1,MediaNetworkMapViewState.lastPage(listed().size(),ROWS)+1);
-                    StudioUi.centered(g,font,pageText.getString(),x+w/2,top+231,StudioUi.MUTED);
+                    StudioUi.centeredLabel(g,font,pageText,x+w/2,top+231,w-108,StudioUi.MUTED);
                 }
                 case PREVIEW->{
-                    g.drawString(font,tr("preview"),x+8,top+9,StudioUi.INK,false);
+                    StudioUi.label(g,font,tr("preview"),x+8,top+9,w-16,StudioUi.INK);
                     card(g,tr("receiver"),label(node(reply.receiver())),x+8,top+26,w-16,StudioUi.COPPER);
                     if(reply.mode()==Mode.PRIORITIES){
-                        if(reply.ranks().isEmpty())g.drawString(font,tr("empty"),x+14,top+92,StudioUi.MUTED,false);
-                        for(int i=0;i<reply.ranks().size();i++)g.drawString(font,font.plainSubstrByWidth((i+1)+". "+label(node(reply.ranks().get(i))).getString(),w-28),x+14,top+92+i*26,StudioUi.INK,false);
+                        if(reply.ranks().isEmpty())StudioUi.label(g,font,tr("empty"),x+14,top+92,w-28,StudioUi.MUTED);
+                        for(int i=0;i<reply.ranks().size();i++)StudioUi.label(g,font,Component.literal((i+1)+". ").append(label(node(reply.ranks().get(i)))),x+14,top+92+i*26,w-28,StudioUi.INK);
                         break;
                     }
                     card(g,tr(reply.mode()==Mode.PRIMARY?"previous":"previous_backup"),label(node(reply.previous())),x+8,top+87,w-16,StudioUi.MUTED);
@@ -171,12 +171,11 @@ public final class VirtualSwitchScreen extends Screen {
             }
         }
         Component status=notice;if(status==null&&(queued!=null||flow.waiting()))status=tr("loading");
-        if(status!=null)g.drawWordWrap(font,status,x+12,top+24,w-24,notice==null?StudioUi.MUTED:StudioUi.INK);
+        if(status!=null)StudioUi.wrapLabel(g,font,status,x+12,top+24,w-24,3,notice==null?StudioUi.MUTED:StudioUi.INK);
         for(var widget:renderables)widget.render(g,mx,my,partial);
-        for(var widget:children())if(widget instanceof Button b&&b.isMouseOver(mx,my)&&font.width(b.getMessage())>b.getWidth()-8){g.renderTooltip(font,b.getMessage(),mx,my);break;}
-        g.pose().popPose();
+        }finally{g.pose().popPose();StudioUi.renderClippedTooltip(g,font,children(),mx,my,px,py,layout.scale());}
     }
-    @Override public boolean mouseClicked(double x,double y,int b){return super.mouseClicked(x/layout.scale(),y/layout.scale(),b);}
+    @Override public boolean mouseClicked(double x,double y,int b){if(layout==null)return false;boolean handled=super.mouseClicked(x/layout.scale(),y/layout.scale(),b);if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return handled;}
     @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/layout.scale(),y/layout.scale(),b);}
     @Override public void mouseMoved(double x,double y){super.mouseMoved(x/layout.scale(),y/layout.scale());}
     @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){return super.mouseDragged(x/layout.scale(),y/layout.scale(),b,dx/layout.scale(),dy/layout.scale());}

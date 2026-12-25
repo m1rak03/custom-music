@@ -27,7 +27,7 @@ final class DesktopShortcutScreen extends ScalableMenuScreen {
   if(performanceError!=null)explanation=explanation.copy().append("\n").append(performanceError);
   performance.setTooltip(Tooltip.create(explanation));
  }
- private Component tr(String k){return Component.translatable("desktop.custommusic."+k);}private Button button(int x,int y,int bw,Component title,Runnable run){return addRenderableWidget(StudioUi.button(title,b->run.run()).bounds(left+x,top+y,bw,20).build());}
+ private Component tr(String k){return Component.translatable("desktop.custommusic."+k);}private Button button(int x,int y,int bw,Component title,Runnable run){var widget=addRenderableWidget(StudioUi.button(title,b->run.run()).bounds(left+x,top+y,bw,20).build());widget.setTooltip(Tooltip.create(title));return widget;}
  protected void init(){fitViewport(460,282);w=Math.min(510,viewWidth()-12);h=Math.min(270,viewHeight()-12);left=(viewWidth()-w)/2;top=(viewHeight()-h)/2;performanceWidth=Math.min(125,Math.max(60,(w-60)/3));lookWidth=Math.min(108,Math.max(54,(w-60)/3));performance=addRenderableWidget(StudioUi.button(perf("fps_off"),b->togglePerformance()).bounds(left+w-36-performanceWidth,top+3,performanceWidth,20).build());refreshPerformance();var look=DesktopAppearanceScreen.tr("button");button(w-40-performanceWidth-lookWidth,2,lookWidth,look,appearance).setTooltip(Tooltip.create(look));int list=Math.min(155,w/3),ex=list+20,ew=w-ex-12;var rows=profile.rows();int count=Math.max(1,(h-89)/23);page=Math.min(page,Math.max(0,(rows.size()-1)/count));for(int n=0;n<count&&page*count+n<rows.size();n++){int index=page*count+n;button(10,35+n*23,list-6,Component.literal(rows.get(index).label()),()->{selected=index;kind=APPS.indexOf(rows.get(index).app());rebuildKeepingFocus();});}
   var chosen=selected>=0&&selected<rows.size()?rows.get(selected):null;if(kind<0)kind=0;
   name=addRenderableWidget(new EditBox(font,left+ex,top+58,ew,18,tr("name")));name.setMaxLength(32);name.setValue(chosen==null?"":chosen.name());name.setHint(tr("name"));
@@ -40,6 +40,19 @@ final class DesktopShortcutScreen extends ScalableMenuScreen {
   button(ex,h-48,35,Component.literal("↑"),()->{if(selected>=0){selected=profile.move(selected,-1);profile.save();rebuildKeepingFocus();}});button(ex+39,h-48,35,Component.literal("↓"),()->{if(selected>=0){selected=profile.move(selected,1);profile.save();rebuildKeepingFocus();}});button(ex+78,h-48,ew-78,tr("remove"),()->{profile.remove(selected);profile.save();selected=-1;rebuildKeepingFocus();});
   button(10,h-24,list-6,tr("reset"),()->{profile.defaults();profile.save();selected=-1;page=0;rebuildKeepingFocus();});button(ex,h-24,ew,Component.translatable("gui.done"),this::onClose);
  }
- protected void renderScaled(GuiGraphics g,int mx,int my,float p){StudioUi.background(g,viewWidth(),viewHeight());DesktopUi.panel(g,left,top,w,h,DesktopUi.SURFACE);g.drawString(font,font.plainSubstrByWidth((error.isEmpty()?title:tr(error)).getString(),Math.max(1,w-56-performanceWidth-lookWidth)),left+12,top+12,error.isEmpty()?DesktopUi.INK:0xffb44141,false);int ex=Math.min(155,w/3)+20;g.drawString(font,tr("name"),left+ex,top+48,DesktopUi.MUTED,false);g.drawString(font,tr("icon"),left+ex,top+86,DesktopUi.MUTED,false);g.drawString(font,tr("url"),left+ex,top+124,DesktopUi.MUTED,false);for(var widget:renderables)widget.render(g,mx,my,p);try{var id=net.minecraft.resources.ResourceLocation.tryParse(icon.getValue());if(id!=null)g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id)),left+w-32,top+10);}catch(RuntimeException ignored){}}
+ protected void renderScaled(GuiGraphics g,int mx,int my,float p){
+  StudioUi.background(g,viewWidth(),viewHeight());DesktopUi.panel(g,left,top,w,h,DesktopUi.SURFACE);
+  int ex=Math.min(155,w/3)+20;
+  g.fill(left+4,top+4,left+w-4,top+24,0xffe5d5c1);
+  g.fill(left+4,top+24,left+w-4,top+25,DesktopUi.COPPER);
+  DesktopUi.panel(g,left+6,top+29,ex-12,h-106,0xfff2e8db);
+  g.fill(left+ex-7,top+29,left+ex-6,top+h-29,0xffb99876);
+  StudioUi.label(g,font,error.isEmpty()?title:tr(error),left+12,top+12,Math.max(1,w-56-performanceWidth-lookWidth),error.isEmpty()?DesktopUi.INK:0xff974042);
+  StudioUi.label(g,font,tr("name"),left+ex,top+48,w-ex-12,DesktopUi.COPPER);
+  StudioUi.label(g,font,tr("icon"),left+ex,top+86,w-ex-12,DesktopUi.COPPER);
+  StudioUi.label(g,font,tr("url"),left+ex,top+124,w-ex-12,DesktopUi.COPPER);
+  for(var widget:renderables)widget.render(g,mx,my,p);
+  try{var id=net.minecraft.resources.ResourceLocation.tryParse(icon.getValue());if(id!=null)g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id)),left+w-32,top+10);}catch(RuntimeException ignored){}
+ }
  public void onClose(){close.run();}public boolean isPauseScreen(){return false;}
 }

@@ -37,21 +37,27 @@ public final class StructureLocatorScreen extends ScalableControlMenuScreen<Stru
  }
  @Override protected void containerTick(){super.containerTick();ticks++;if(due>=0&&ticks>=due)send(Op.BROWSE,"");else if(waiting&&LocatorScan.replyExpired(pending==Op.BROWSE,ticks-sentAt))send(Op.BROWSE,"");}
  @Override public boolean keyPressed(int key,int scan,int mods){if(search!=null&&search.isFocused()&&key!=org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE&&search.keyPressed(key,scan,mods))return true;if(search!=null&&search.isFocused()&&minecraft.options.keyInventory.matches(key,scan))return true;return super.keyPressed(key,scan,mods);}
- @Override protected void renderBg(GuiGraphics g,float delta,int x,int y){StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);}
+ @Override protected void renderBg(GuiGraphics g,float delta,int x,int y){
+  StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);
+  StudioUi.panel(g,leftPos+4,topPos+20,imageWidth-8,42);
+  int footer=68+rowH()*ROWS;
+  StudioUi.panel(g,leftPos+4,topPos+64,imageWidth-8,footer-64);
+  StudioUi.panel(g,leftPos+4,topPos+footer,imageWidth-8,imageHeight-footer-4);
+ }
  @Override protected void renderLabels(GuiGraphics g,int mx,int my){
-  g.drawString(font,font.plainSubstrByWidth(title.getString(),imageWidth-40),8,6,StudioUi.INK,false);
+  StudioUi.label(g,font,title,8,6,imageWidth-40,StudioUi.INK);
   if(state==null)return;int py=68+rowH()*ROWS;
-  g.drawCenteredString(font,(page+1)+"/"+state.pages(),49,py+4,StudioUi.MUTED);
+  StudioUi.centeredLabel(g,font,Component.literal((page+1)+"/"+state.pages()),49,py+4,38,StudioUi.MUTED);
   String key=switch(state.status()){case SCANNING->"scanning";case WAIT->"wait";case MISS->"miss";default->null;};
   if(key==null&&state.rows().isEmpty())key="empty";int y=py+20;
-  if(key!=null){var mark=tr(key);g.drawString(font,font.plainSubstrByWidth(mark.getString(),imageWidth-16),8,y,StudioUi.COPPER,false);y+=11;}
+  if(key!=null){var mark=tr(key);StudioUi.label(g,font,mark,8,y,imageWidth-16,StudioUi.COPPER);y+=11;}
   var t=state.target();if(t==null)return;var pos=t.pos();String prefix;
   if(minecraft.player.level().dimension().location().toString().equals(t.dim())){
    double dx=pos.getX()+.5-minecraft.player.getX(),dz=pos.getZ()+.5-minecraft.player.getZ();
    prefix=LocatorScan.arrow(dx,dz,minecraft.player.getYRot())+" "+Math.round(Math.hypot(dx,dz))+" m";
   }else prefix=tr("travel",StructureLocatorService.dimName(t.dim())).getString();
   if(state.status()==Status.MISS||state.status()==Status.WAIT||state.status()==Status.SCANNING)return; // do not present a previous waypoint as a result of a new scan
-  g.drawString(font,font.plainSubstrByWidth(prefix+" · XYZ "+pos.getX()+" "+pos.getY()+" "+pos.getZ(),imageWidth-16),8,y,StudioUi.GREEN,false);
-  if(y+18<imageHeight)g.drawString(font,font.plainSubstrByWidth(t.structure(),imageWidth-16),8,y+10,StudioUi.MUTED,false);
+  StudioUi.label(g,font,Component.literal(prefix+" · XYZ "+pos.getX()+" "+pos.getY()+" "+pos.getZ()),8,y,imageWidth-16,StudioUi.GREEN);
+  if(y+18<imageHeight)StudioUi.label(g,font,Component.literal(t.structure()),8,y+10,imageWidth-16,StudioUi.MUTED);
  }
 }

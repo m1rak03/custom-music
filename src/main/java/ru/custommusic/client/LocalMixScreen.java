@@ -26,15 +26,18 @@ final class LocalMixScreen extends ScalableMenuScreen {
     }
     private String dim(){return minecraft.level.dimension().location().toString();}
     private Button button(int xx,int yy,int ww,Component text,Runnable action){
-        return addRenderableWidget(StudioUi.button(text,b->{if(current()){action.run();refresh();}}).bounds(x+xx,y+yy,ww,18).build());
+        return addRenderableWidget(StudioUi.button(text,b->{if(current()){action.run();refresh();}}).bounds(x+xx,y+yy,ww,18).tooltip(Tooltip.create(text)).build());
     }
     private void slider(int yy,Component label,int value,int min,int max,IntConsumer change){
         var s=new AbstractSliderButton(x,y+yy,w,18,label,(value-min)/(double)(max-min)){
             int selected(){return min+(int)Math.round(this.value*(max-min));}
-            @Override protected void updateMessage(){setMessage(label.copy().append(": "+selected()+(max==100?"%":"")));}
+            @Override protected void updateMessage(){setMessage(label.copy().append(": "+selected()+(max==100?"%":"")));setTooltip(Tooltip.create(getMessage()));}
             @Override protected void applyValue(){if(current())change.accept(selected());}
+            @Override public void renderWidget(GuiGraphics g,int mouseX,int mouseY,float partial){
+                StudioUi.slider(g,getX(),getY(),getWidth(),getHeight(),value,getMessage().getString(),isFocused(),StudioUi.COPPER);
+            }
         };
-        s.setMessage(label.copy().append(": "+value+(max==100?"%":"")));addRenderableWidget(s);
+        s.setMessage(label.copy().append(": "+value+(max==100?"%":"")));s.setTooltip(Tooltip.create(s.getMessage()));addRenderableWidget(s);
     }
     @Override protected void init(){fitViewport(332,190);
         if(!current())return;
@@ -66,8 +69,8 @@ final class LocalMixScreen extends ScalableMenuScreen {
     @Override public void tick(){if(!current()){minecraft.setScreen(null);return;}refresh();}
     @Override public boolean isPauseScreen(){return false;}
     @Override protected void renderScaled(GuiGraphics g,int mx,int my,float dt){
-        StudioUi.background(g,viewWidth(),viewHeight());g.drawCenteredString(font,title,viewWidth()/2,y+2,StudioUi.INK);
+        StudioUi.background(g,viewWidth(),viewHeight());StudioUi.frame(g,x-6,y-6,w+12,163);StudioUi.centeredLabel(g,font,title,viewWidth()/2,y+2,w,StudioUi.INK);
         for(var widget:renderables)widget.render(g,mx,my,dt);
-        if(!LocalPlaybackGain.saved())g.drawCenteredString(font,tr("unsaved"),viewWidth()/2,y+143,StudioUi.COPPER);
+        if(!LocalPlaybackGain.saved())StudioUi.centeredLabel(g,font,tr("unsaved"),viewWidth()/2,y+143,w,StudioUi.AMBER);
     }
 }

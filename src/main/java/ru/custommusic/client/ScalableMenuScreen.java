@@ -33,10 +33,10 @@ abstract class ScalableMenuScreen extends Screen {
         g.pose().pushPose();
         try {
             g.pose().scale(viewport.scale(),viewport.scale(),1);
-            renderScaled(g,(int)viewport.logical(x),(int)viewport.logical(y),partial);
+            renderScaled(g,(int)Math.floor(viewport.logical(x)),(int)Math.floor(viewport.logical(y)),partial);
         } finally {g.pose().popPose();}
-        int mx=(int)viewport.logical(x),my=(int)viewport.logical(y);
-        for(var c:children())if(c instanceof net.minecraft.client.gui.components.Button b&&b.visible&&(b.isMouseOver(mx,my)||b.isFocused())&&font.width(b.getMessage())>b.getWidth()-6){g.renderTooltip(font,b.getMessage(),x,y);break;}
+        int mx=(int)Math.floor(viewport.logical(x)),my=(int)Math.floor(viewport.logical(y));
+        StudioUi.renderClippedTooltip(g,font,children(),mx,my,x,y,viewport.scale());
     }
     @Override public boolean mouseClicked(double x,double y,int b){
         boolean handled=super.mouseClicked(viewport.logical(x),viewport.logical(y),b);

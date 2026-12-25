@@ -58,18 +58,17 @@ final class SettingsBackupScreen extends ScalableMenuScreen {
     private void confirm(SettingsBackupController.Preview ticket){notice=controller.confirm(ticket);rebuild(true);}
     private void cancelPreview(){controller.cancel();notice=null;rebuild(false);}
     private void lines(GuiGraphics g,Component message,int y,int max,int color){
-        var rows=font.split(message,layout.width());
-        for(int n=0;n<Math.min(max,rows.size());n++)g.drawString(font,rows.get(n),layout.x(),y+n*font.lineHeight,color,false);
+        StudioUi.wrapLabel(g,font,message,layout.x(),y,layout.width(),max,color);
     }
     private void field(GuiGraphics g,Component message,int x,int y,int w,int color){
-        g.drawString(font,font.plainSubstrByWidth(message.getString(),w),x,y,color,false);
+        StudioUi.label(g,font,message,x,y,w,color);
     }
     private static Component status(SettingsBackupStore.ReadResult file){
         return tr("file_"+file.state().name().toLowerCase(Locale.ROOT));
     }
     @Override protected void renderScaled(GuiGraphics g,int mx,int my,float p){
         int x=layout.x(),w=layout.width();
-        g.drawCenteredString(font,title,viewWidth()/2,10,StudioUi.INK);
+        StudioUi.centeredLabel(g,font,title,viewWidth()/2,10,w,StudioUi.INK);
         lines(g,tr("scope"),28,3,StudioUi.MUTED);
         lines(g,tr("location"),62,2,StudioUi.MUTED);
         field(g,tr("backup_state",status(backup).getString()),x,86,w,StudioUi.INK);
@@ -77,9 +76,10 @@ final class SettingsBackupScreen extends ScalableMenuScreen {
         var ticket=controller.preview();
         var before=ticket==null?current:ticket.current();
         var target=ticket==null?null:ticket.target();
+        StudioUi.panel(g,x-5,139,w+10,124);
         field(g,tr("stored_values"),x,145,layout.labelWidth(),StudioUi.MUTED);
-        g.drawCenteredString(font,tr("current"),layout.currentX(),145,StudioUi.MUTED);
-        g.drawCenteredString(font,tr("target"),layout.targetX(),145,StudioUi.MUTED);
+        StudioUi.centeredLabel(g,font,tr("current"),layout.currentX(),145,61,StudioUi.MUTED);
+        StudioUi.centeredLabel(g,font,tr("target"),layout.targetX(),145,61,StudioUi.MUTED);
         int[] old=before==null?null:before.values(),next=target==null?null:target.values();
         for(int i=0;i<ROWS.length;i++){
             int y=layout.row(i);
@@ -87,8 +87,8 @@ final class SettingsBackupScreen extends ScalableMenuScreen {
             field(g,tr(ROWS[i]),x,y,layout.labelWidth(),StudioUi.INK);
             String currentValue=old==null?"—":Integer.toString(old[i])+(i==0?"%":"");
             String targetValue=next==null?"—":Integer.toString(next[i])+(i==0?"%":"");
-            g.drawCenteredString(font,currentValue,layout.currentX(),y,StudioUi.INK);
-            g.drawCenteredString(font,targetValue,layout.targetX(),y,next!=null&&old[i]!=next[i]?StudioUi.COPPER:StudioUi.MUTED);
+            StudioUi.centeredLabel(g,font,Component.literal(currentValue),layout.currentX(),y,61,StudioUi.INK);
+            StudioUi.centeredLabel(g,font,Component.literal(targetValue),layout.targetX(),y,61,next!=null&&old[i]!=next[i]?StudioUi.COPPER:StudioUi.MUTED);
         }
         if(ticket!=null){
             Component question=switch(ticket.action()){
@@ -96,10 +96,10 @@ final class SettingsBackupScreen extends ScalableMenuScreen {
                 case RESTORE->tr("confirm_restore");
                 case UNDO->tr("confirm_undo");
             };
-            lines(g,question,259,4,StudioUi.COPPER);
-        }else if(current==null)lines(g,tr("result_unavailable"),259,4,StudioUi.RED);
+            lines(g,question,266,4,StudioUi.COPPER);
+        }else if(current==null)lines(g,tr("result_unavailable"),266,4,StudioUi.RED);
         else if(notice!=null&&notice!=Result.PREVIEW)
-            lines(g,tr("result_"+notice.name().toLowerCase(Locale.ROOT)),259,5,
+            lines(g,tr("result_"+notice.name().toLowerCase(Locale.ROOT)),266,5,
                 notice==Result.BACKED_UP||notice==Result.RESTORED||notice==Result.NO_CHANGE?StudioUi.GREEN:StudioUi.RED);
         for(var widget:renderables)widget.render(g,mx,my,p);
     }

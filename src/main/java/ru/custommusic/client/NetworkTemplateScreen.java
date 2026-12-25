@@ -58,7 +58,7 @@ final class NetworkTemplateScreen extends Screen {
     @Override protected void init(){
         boolean first=session==null;
         if(first)session=new MediaNetworkMapViewState(scope());
-        layout=MediaNetworkMapViewState.Layout.fit(width,height);rebuild(focusKey());
+        layout=MediaNetworkMapViewState.Layout.fit(width,height,ru.custommusic.ClientUiConfig.scale());rebuild(focusKey());
         if(!current())lose();else if(first)request();
     }
     private void lose(){
@@ -156,16 +156,16 @@ final class NetworkTemplateScreen extends Screen {
         }
         var focused=widgets.get(focus);if(focused!=null&&focused.active)setFocused(focused);
     }
-    private void text(GuiGraphics g,Component c,int x,int y,int max,int color){g.drawString(font,font.plainSubstrByWidth(c.getString(),Math.max(1,max)),x,y,color,false);}
+    private void text(GuiGraphics g,Component c,int x,int y,int max,int color){StudioUi.label(g,font,c,x,y,max,color);}
     private void lines(GuiGraphics g,Component c,int x,int y,int w,int max,int color){
-        if(c==null)return;var lines=font.split(c,w);
-        for(int i=0;i<Math.min(max,lines.size());i++)g.drawString(font,lines.get(i),x,y+9*i,color,false);
+        if(c!=null)StudioUi.wrapLabel(g,font,c,x,y,w,max,color);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         tick();if(layout==null)return;
-        StudioUi.background(g,width,height);g.pose().pushPose();
+        g.fill(0,0,width,height,StudioUi.DARK);int px=mx,pyMouse=my;
+        mx=(int)(mx/layout.scale());my=(int)(my/layout.scale());g.pose().pushPose();
         try{
-            g.pose().scale(layout.scale(),layout.scale(),1);mx=(int)(mx/layout.scale());my=(int)(my/layout.scale());
+            g.pose().scale(layout.scale(),layout.scale(),1);StudioUi.background(g,layout.width(),layout.height());
             int x=layout.x(),w=layout.content(),height=layout.height();
             text(g,title,x,8,w,StudioUi.INK);
             lines(g,tr("scope"),x,25,w,3,StudioUi.MUTED);
@@ -196,18 +196,15 @@ final class NetworkTemplateScreen extends Screen {
                     text(g,tr("before",values(row.current().settings()).getString()),x+5,y+15,w-10,StudioUi.MUTED);
                     text(g,tr("target",values(row.target()).getString()),x+5,y+26,w-10,StudioUi.COPPER);
                 }
-                g.drawCenteredString(font,tr("page",previewPage+1,pages(view.rows().size(),rows)+1),x+w/2,height-83,StudioUi.MUTED);
+                StudioUi.centeredLabel(g,font,tr("page",previewPage+1,pages(view.rows().size(),rows)+1),x+w/2,height-83,w-108,StudioUi.MUTED);
             }
             var message=notice;
             if(message==null&&(queued!=null||session.waiting()))message=tr(waitingAction?"working":"loading");
             if(message!=null)lines(g,message,x,view==null?height-43:height-28,w,2,StudioUi.COPPER);
             for(var widget:renderables)widget.render(g,mx,my,partial);
-            for(var widget:widgets.values())if(widget instanceof Button&&widget.isMouseOver(mx,my)&&font.width(widget.getMessage())>widget.getWidth()-6){
-                g.renderTooltip(font,widget.getMessage(),mx,my);break;
-            }
-        }finally{g.pose().popPose();}
+        }finally{g.pose().popPose();StudioUi.renderClippedTooltip(g,font,children(),mx,my,px,pyMouse,layout.scale());}
     }
-    @Override public boolean mouseClicked(double x,double y,int b){return layout!=null&&super.mouseClicked(x/layout.scale(),y/layout.scale(),b);}
+    @Override public boolean mouseClicked(double x,double y,int b){if(layout==null)return false;boolean handled=super.mouseClicked(x/layout.scale(),y/layout.scale(),b);if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return handled;}
     @Override public boolean mouseReleased(double x,double y,int b){return layout!=null&&super.mouseReleased(x/layout.scale(),y/layout.scale(),b);}
     @Override public void mouseMoved(double x,double y){if(layout!=null)super.mouseMoved(x/layout.scale(),y/layout.scale());}
     @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){return layout!=null&&super.mouseDragged(x/layout.scale(),y/layout.scale(),b,dx/layout.scale(),dy/layout.scale());}

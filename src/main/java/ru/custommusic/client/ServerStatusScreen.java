@@ -53,7 +53,7 @@ final class ServerStatusScreen extends Screen {
     }
     @Override protected void init(){
         boolean first=state==null;if(first)state=new MediaNetworkMapViewState(scope());
-        layout=MediaNetworkMapViewState.Layout.fit(width,height);int x=layout.x(),w=layout.content(),fy=layout.footerY();
+        layout=MediaNetworkMapViewState.Layout.fit(width,height,ru.custommusic.ClientUiConfig.scale());int x=layout.x(),w=layout.content(),fy=layout.footerY();
         refresh=addRenderableWidget(StudioUi.button(map("refresh"),b->request()).bounds(x,fy,125,20).build());
         addRenderableWidget(StudioUi.button(Component.translatable("gui.back"),b->onClose()).bounds(x+w-125,fy,125,20).build());
         if(!current())lose();else if(first)request();buttons();
@@ -84,30 +84,30 @@ final class ServerStatusScreen extends Screen {
     }
     private static Component time(long micros){return micros<0?tr("unknown"):Component.literal(String.format(Locale.ROOT,"%.3f ms",micros/1000.0));}
     private void row(GuiGraphics g,String key,Component value,int y,int width,int x,int color){
-        g.drawWordWrap(font,tr(key),x+12,y,width/2-18,StudioUi.MUTED);
-        g.drawWordWrap(font,value,x+width/2,y,width/2-14,color);
+        StudioUi.panel(g,x+6,y-5,width-12,30);StudioUi.label(g,font,tr(key),x+13,y+3,width/2-21,StudioUi.MUTED);
+        StudioUi.wrapLabel(g,font,value,x+width/2,y,width/2-14,2,color);
     }
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partial){
         // A callback can precede the next client tick. Never draw stale status.
         tick();if(layout==null)return;
-        StudioUi.background(g,width,height);
-        g.pose().pushPose();g.pose().scale(layout.scale(),layout.scale(),1);
+        g.fill(0,0,width,height,StudioUi.DARK);
         int x=layout.x(),w=layout.content(),mx=(int)(mouseX/layout.scale()),my=(int)(mouseY/layout.scale());
-        g.drawString(font,title,x,10,StudioUi.INK,false);
-        g.drawWordWrap(font,tr("scope"),x,26,w,StudioUi.MUTED);
+        g.pose().pushPose();try{g.pose().scale(layout.scale(),layout.scale(),1);StudioUi.background(g,layout.width(),layout.height());
+        StudioUi.label(g,font,title,x,10,w,StudioUi.INK);
+        StudioUi.wrapLabel(g,font,tr("scope"),x,26,w,3,StudioUi.MUTED);
         StudioUi.panel(g,x,60,w,230);
         var value=reading;
         row(g,"ticks",value==null||value.processedTicks()<0?tr("unknown"):Component.literal(Integer.toString(value.processedTicks())),76,w,x,StudioUi.INK);
         row(g,"average",value==null?tr("unknown"):time(value.averageMicros()),112,w,x,value!=null&&value.overBudget()?StudioUi.RED:StudioUi.INK);
         row(g,"budget",value==null?tr("unknown"):time(value.budgetMicros()),148,w,x,StudioUi.INK);
         row(g,"mode",value==null?tr("unknown"):tr(value.mode().name().toLowerCase(Locale.ROOT)),184,w,x,StudioUi.INK);
-        if(value!=null&&value.overBudget())g.drawWordWrap(font,tr("over_budget"),x+12,220,w-24,StudioUi.COPPER);
-        if(message!=null)g.drawWordWrap(font,message,x+12,244,w-24,StudioUi.MUTED);
-        g.drawWordWrap(font,tr("limits"),x,300,w,StudioUi.MUTED);
+        if(value!=null&&value.overBudget())StudioUi.wrapLabel(g,font,tr("over_budget"),x+12,220,w-24,2,StudioUi.AMBER);
+        if(message!=null)StudioUi.wrapLabel(g,font,message,x+12,244,w-24,4,StudioUi.MUTED);
+        StudioUi.wrapLabel(g,font,tr("limits"),x,300,w,6,StudioUi.MUTED);
         for(var widget:renderables)widget.render(g,mx,my,partial);
-        g.pose().popPose();
+        }finally{g.pose().popPose();StudioUi.renderClippedTooltip(g,font,children(),mx,my,mouseX,mouseY,layout.scale());}
     }
-    @Override public boolean mouseClicked(double x,double y,int b){return super.mouseClicked(x/layout.scale(),y/layout.scale(),b);}
+    @Override public boolean mouseClicked(double x,double y,int b){if(layout==null)return false;boolean handled=super.mouseClicked(x/layout.scale(),y/layout.scale(),b);if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return handled;}
     @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/layout.scale(),y/layout.scale(),b);}
     @Override public void mouseMoved(double x,double y){super.mouseMoved(x/layout.scale(),y/layout.scale());}
     @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){return super.mouseDragged(x/layout.scale(),y/layout.scale(),b,dx/layout.scale(),dy/layout.scale());}
