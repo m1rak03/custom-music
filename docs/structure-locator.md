@@ -1,5 +1,5 @@
 # Structure locator (development)
-Craft the handheld locator **only at the engineer’s table**, after the matrix and radio-parts research: one compass, receiver, chassis and display matrix. An item tooltip describes the controls. Both hands work.
+Craft the handheld locator **only at the engineer’s table**, after the matrix and radio-parts research: one compass, RF module, chassis, display matrix, direction sensor and navigation board (the alpha.5 component recipe). The earlier development recipe used a receiver instead; current costs are defined by the [shipped recipe JSON](../src/main/resources/data/custommusic/recipe/structure_locator.json). An item tooltip describes the controls. Both hands work.
 
 1. Use the instrument, choose a dimension tab and browse or type part of a registry ID (e.g. `village`). Further tabs include mod dimensions by registered name.
 2. Select a row to scan. The default list uses the selected dimension’s biome source and the actual structure registry, including datapack/mod entries. An exact namespaced registry ID can also be requested for nonstandard placement outside its declared biome set.

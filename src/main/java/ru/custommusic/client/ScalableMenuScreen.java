@@ -15,6 +15,18 @@ abstract class ScalableMenuScreen extends Screen {
     protected final UiViewport viewport(){return viewport;}
     protected final int viewWidth(){return viewport.width();}
     protected final int viewHeight(){return viewport.height();}
+    /** A refreshed read-only list may preserve a unique visible control, never a row index. */
+    protected final void rebuildKeepingFocus(){
+        var old=getFocused() instanceof net.minecraft.client.gui.components.AbstractWidget w?w:null;
+        // A literal row may represent a different device with the same displayed name.
+        // Never restore its focus by presentation text alone. Only native translated
+        // controls can be restored across an asynchronous rebuild.
+        String label=old!=null&&old.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents?old.getMessage().getString():null;
+        int x=old==null?0:old.getX(),y=old==null?0:old.getY();
+        rebuildWidgets();if(label==null)return;
+        var matches=children().stream().filter(c->c instanceof net.minecraft.client.gui.components.AbstractWidget w&&w.visible&&w.active&&w.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents&&w.getX()==x&&w.getY()==y&&w.getMessage().getString().equals(label)).toList();
+        if(matches.size()==1)setFocused(matches.getFirst());
+    }
     protected abstract void renderScaled(GuiGraphics g,int x,int y,float partial);
     @Override public final void render(GuiGraphics g,int x,int y,float partial){
         StudioUi.background(g,width,height);
@@ -23,6 +35,8 @@ abstract class ScalableMenuScreen extends Screen {
             g.pose().scale(viewport.scale(),viewport.scale(),1);
             renderScaled(g,(int)viewport.logical(x),(int)viewport.logical(y),partial);
         } finally {g.pose().popPose();}
+        int mx=(int)viewport.logical(x),my=(int)viewport.logical(y);
+        for(var c:children())if(c instanceof net.minecraft.client.gui.components.Button b&&b.visible&&(b.isMouseOver(mx,my)||b.isFocused())&&font.width(b.getMessage())>b.getWidth()-6){g.renderTooltip(font,b.getMessage(),x,y);break;}
     }
     @Override public boolean mouseClicked(double x,double y,int b){
         boolean handled=super.mouseClicked(viewport.logical(x),viewport.logical(y),b);

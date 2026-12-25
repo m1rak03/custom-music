@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 import ru.custommusic.PortableLaptopMenu;
 
 /** Self-contained local workstation, never grants a position-bound desktop or media-network lease. */
-public final class PortableLaptopScreen extends AbstractContainerScreen<PortableLaptopMenu> {
+public final class PortableLaptopScreen extends ScalableControlMenuScreen<PortableLaptopMenu> {
     private int page,offset; private String folder="",selected="",confirm="",status="",draft="",savedDraft="";
     private EditBox note,name;
     private List<VirtualDrive.Entry> files=List.of();
@@ -116,5 +116,4 @@ public final class PortableLaptopScreen extends AbstractContainerScreen<Portable
             if(!status.isEmpty())row(g,tr(status).getString(),10,209,274,StudioUi.COPPER);
         }
     }
-    @Override public void render(GuiGraphics g,int mx,int my,float partial){super.render(g,mx,my,partial);renderTooltip(g,mx,my);}
 }

@@ -7,6 +7,10 @@ record ControlPanelGeometry(float scale,int left,int top) {
    var v=UiViewport.fit(w,h,pw,ph,percent);
    return new ControlPanelGeometry(v.scale(),(v.width()-pw)/2,(v.height()-ph)/2);
  }
+ /** Explicit opt-in for mod-owned inventory layouts whose vanilla slot coordinates are transformed together with input. */
+ static ControlPanelGeometry fitNative(int w,int h,int pw,int ph,int percent){
+   return fit(w,h,pw,ph,percent,false);
+ }
  double logical(double pixel){return pixel/scale;}
  static int keyboardRow(int current,int visible,int step){
    if(visible<1)return -1;

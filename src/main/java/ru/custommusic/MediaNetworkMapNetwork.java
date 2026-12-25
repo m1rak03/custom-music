@@ -165,6 +165,21 @@ public final class MediaNetworkMapNetwork {
         return new Snapshot(pos,request.device,request.menuId,request.nonce,result.truncated(),nodes,edges);
     }
 
+    /** Listener-side read-only visible topology, without pretending a recipient has the host's menu.
+     * Same bounded projection/ACL as the current map. No positions from it are sent to the listener.
+     */
+    static Set<BlockPos> announcementVisible(ServerPlayer player,ComputerEntity anchor){
+        if(player==null||anchor==null||player.isFakePlayer()||player.isSpectator()||!player.isAlive()||player.serverLevel()!=anchor.getLevel()||anchor.isRemoved()||!anchor.powered||!anchor.canView(player))return Set.of();
+        var level=player.serverLevel();var pos=anchor.getBlockPos();
+        if(!level.hasChunkAt(pos)||level.getBlockEntity(pos)!=anchor||!level.mayInteract(player,pos)||
+          ru.custommusic.compat.MovingAudio.worldPosition(level,player.position()).distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(level,pos))>64)return Set.of();
+        var seen=new HashMap<BlockPos,Visible>();
+        var graph=MediaTopologyQuery.collect(pos,p->{var v=visible(player,pos,p);if(v==null)return null;seen.put(p,v);return v.graph;},MediaNetworkMapNetwork::neighbours,ORDER,MAX_NODES,MAX_EDGES);
+        long cables=graph.nodes().stream().filter(p->seen.get(p).kind==Kind.CABLE).count();
+        if(graph.truncated()||cables>AudioNetworkConfig.CABLES.get()||graph.nodes().size()-cables>AudioNetworkConfig.DEVICES.get())return Set.of();
+        return Set.copyOf(graph.nodes());
+    }
+
     /** Local power and a confirmed, visible destination are affirmative diagnostics. All other
      * statuses are derived solely from the visible projection, never a cached absent/omitted route.
      * A hidden, unloaded or out-of-scope destination is indistinguishable from an absent one.

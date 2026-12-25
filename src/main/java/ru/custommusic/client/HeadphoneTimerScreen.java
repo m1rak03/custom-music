@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /** Local-only settings for the headset worn when opened. No packets or item edits. */
-final class HeadphoneTimerScreen extends Screen {
+final class HeadphoneTimerScreen extends ScalableMenuScreen {
     private final Screen parent;
     private final HeadphoneSleepTimer.Scope expected;
     private EditBox minutes;
@@ -23,10 +23,10 @@ final class HeadphoneTimerScreen extends Screen {
         long seconds=HeadphonesClient.secondsLeft();
         return seconds==0?tr("off"):tr("remaining",String.format(Locale.ROOT,"%d:%02d",seconds/60,seconds%60));
     }
-    private int w(){return Math.min(300,width-16);}
-    private int y(){return Math.max(34,(height-130)/2+7);}
-    @Override protected void init() {
-        int w=w(),x=(width-w)/2,y=y(),gap=4,s=(w-2*gap)/3;
+    private int w(){return Math.min(300,viewWidth()-16);}
+    private int y(){return Math.max(34,(viewHeight()-130)/2+7);}
+    @Override protected void init() {fitViewport(320,190);
+        int w=w(),x=(viewWidth()-w)/2,y=y(),gap=4,s=(w-2*gap)/3;
         int[] values={15,30,60};
         for(int i=0;i<values.length;i++){
             int n=values[i];
@@ -50,11 +50,11 @@ final class HeadphoneTimerScreen extends Screen {
         cancel.active=current&&HeadphonesClient.secondsLeft()>0; wake.active=current&&HeadphonesClient.asleep();
     }
     @Override public void tick(){if(!current()){minecraft.setScreen(null);return;}update();}
-    @Override public void render(GuiGraphics g,int mx,int my,float pt){
-        StudioUi.background(g,width,height);
-        g.drawCenteredString(font,title,width/2,9,StudioUi.INK);
-        g.drawCenteredString(font,status(),width/2,y(),StudioUi.GREEN);
-        g.drawCenteredString(font,tr("custom"),width/2,y()+38,StudioUi.MUTED);update();
+    @Override protected void renderScaled(GuiGraphics g,int mx,int my,float pt){
+        StudioUi.background(g,viewWidth(),viewHeight());
+        g.drawCenteredString(font,title,viewWidth()/2,9,StudioUi.INK);
+        g.drawCenteredString(font,status(),viewWidth()/2,y(),StudioUi.GREEN);
+        g.drawCenteredString(font,tr("custom"),viewWidth()/2,y()+38,StudioUi.MUTED);update();
         for(var widget:renderables)widget.render(g,mx,my,pt);
     }
     @Override public void onClose(){minecraft.setScreen(current()?parent:null);}

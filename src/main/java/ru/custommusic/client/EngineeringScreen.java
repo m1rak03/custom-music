@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import java.util.*;
 
-public class EngineeringScreen extends AbstractContainerScreen<EngineeringMenu> {
+public class EngineeringScreen extends ScalableNativeInventoryScreen<EngineeringMenu> {
     private EditBox search;
     private Button assemble, previous, next,researchButton,applySkin,restoreSkin;
     private final List<Button> rows=new ArrayList<>();
@@ -103,7 +103,7 @@ public class EngineeringScreen extends AbstractContainerScreen<EngineeringMenu> 
     }
     @Override protected void containerTick(){super.containerTick();if(menu.takeResearchEntry()&&minecraft.screen==this&&minecraft.player!=null&&minecraft.player.containerMenu==menu&&menu.stillValid(minecraft.player)){openResearch();return;}if(research!=null)research.tick();refresh();}
     @Override public void removed(){if(research!=null){research.close();research=null;presented=null;}super.removed();}
-    @Override public boolean keyPressed(int key,int scan,int modifiers){if(search!=null&&search.isFocused()&&key!=256){return search.keyPressed(key,scan,modifiers)||search.canConsumeInput();}return super.keyPressed(key,scan,modifiers);}
+    @Override public boolean keyPressed(int key,int scan,int modifiers){if(search!=null&&search.isFocused()&&key!=256&&key!=org.lwjgl.glfw.GLFW.GLFW_KEY_TAB){return search.keyPressed(key,scan,modifiers)||search.canConsumeInput();}return super.keyPressed(key,scan,modifiers);}
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my){
         StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);StudioUi.panel(g,leftPos+119,topPos+44,183,90);
         EngineeringRecipe r=displayed();
@@ -121,13 +121,13 @@ public class EngineeringScreen extends AbstractContainerScreen<EngineeringMenu> 
         if(r!=null&&locked(gate(r)))g.drawString(font,font.plainSubstrByWidth(ResearchLabels.tr("recipe_locked_short").getString(),62),8,160,StudioUi.RED,false);
         else if(r!=null&&!menu.ready())g.drawString(font,tr("missing"),8,160,StudioUi.RED,false);
     }
-    @Override public void render(GuiGraphics g,int mx,int my,float partial){
-        if(research!=null&&research.snapshot()!=presented)refresh();
-        super.render(g,mx,my,partial);renderTooltip(g,mx,my);EngineeringRecipe r=displayed();if(r==null)return;
-        if(isHovering(125,48,16,16,mx,my))g.renderTooltip(font,r.result(),mx,my);
+    @Override protected void beforePanelRender(){if(research!=null&&research.snapshot()!=presented)refresh();}
+    @Override protected void panelTooltips(GuiGraphics g,int mx,int my,int sx,int sy){
+        super.panelTooltips(g,mx,my,sx,sy);EngineeringRecipe r=displayed();if(r==null)return;
+        if(isHovering(125,48,16,16,mx,my))g.renderTooltip(font,r.result(),sx,sy);
         for(int i=0;i<r.materials().size();i++)if(isHovering(125+(i%3)*58,76+(i/3)*27,54,18,mx,my)){
             var part=r.materials().get(i);var options=part.ingredient().getItems();List<Component> lines=new ArrayList<>();for(ItemStack item:options)if(lines.size()<6)lines.add(item.getHoverName());
-            lines.add(Component.translatable("engineering.custommusic.required",part.count(),menu.owned(part)).withStyle(menu.owned(part)>=part.count()?net.minecraft.ChatFormatting.GREEN:net.minecraft.ChatFormatting.RED));g.renderComponentTooltip(font,lines,mx,my);
+            lines.add(Component.translatable("engineering.custommusic.required",part.count(),menu.owned(part)).withStyle(menu.owned(part)>=part.count()?net.minecraft.ChatFormatting.GREEN:net.minecraft.ChatFormatting.RED));g.renderComponentTooltip(font,lines,sx,sy);
         }
     }
 }

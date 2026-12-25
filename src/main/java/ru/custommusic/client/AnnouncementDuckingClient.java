@@ -47,8 +47,9 @@ public final class AnnouncementDuckingClient {
  static boolean activeFor(ComputerMenu menu){var a=inspect(Minecraft.getInstance());return a!=null&&a.menu==menu&&a.released==Long.MIN_VALUE;}
  static float gain(SpeakerEntity speaker,UUID voiceSource,boolean personal){
   if(personal||speaker==null)return 1f;var mc=Minecraft.getInstance();var a=inspect(mc);
-  if(a==null||a.source.equals(voiceSource)||speaker.getLevel()!=mc.level||speaker.isRemoved()||!speaker.enabled||!mc.level.hasChunkAt(speaker.getBlockPos())||mc.level.getBlockEntity(speaker.getBlockPos())!=speaker||!speaker.voiceGeneration().equals(a.members.get(speaker)))return 1f;
-  return a.env.gain(mc.level.getGameTime());
+  float local=1f;
+  if(a!=null&&!a.source.equals(voiceSource)&&speaker.getLevel()==mc.level&&!speaker.isRemoved()&&speaker.enabled&&mc.level.hasChunkAt(speaker.getBlockPos())&&mc.level.getBlockEntity(speaker.getBlockPos())==speaker&&speaker.voiceGeneration().equals(a.members.get(speaker)))local=a.env.gain(mc.level.getGameTime());
+  return Math.min(local,AnnouncementAudienceClient.gain(speaker,voiceSource,false));
  }
  @SubscribeEvent public static void tick(ClientTickEvent.Post e){inspect(Minecraft.getInstance());}
  @SubscribeEvent public static void unload(LevelEvent.Unload e){if(e.getLevel() instanceof net.minecraft.client.multiplayer.ClientLevel)SCOPE.unload(e.getLevel(),AnnouncementDuckingClient::reset);}

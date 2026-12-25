@@ -17,7 +17,8 @@ public final class StructureLocatorItem extends Item {
  static UUID ensure(ItemStack s){var existing=device(s);if(existing!=null)return existing;var id=UUID.randomUUID();var t=s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();t.putUUID(KEY,id);s.set(DataComponents.CUSTOM_DATA,CustomData.of(t));return id;}
  @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
   var held=player.getItemInHand(hand);
-  if(player instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator()){
+  if(player instanceof ServerPlayer p){
+   if(!p.isAlive()||p.isSpectator()||p.hasDisconnected()||p.isFakePlayer())return InteractionResultHolder.fail(held);
    var device=ensure(held);var token=UUID.randomUUID();p.getInventory().setChanged();
    p.openMenu(new SimpleMenuProvider((id,inv,who)->new StructureLocatorMenu(id,inv,hand,device,token),getDescription()),b->{b.writeEnum(hand);b.writeUUID(device);b.writeUUID(token);});
   }

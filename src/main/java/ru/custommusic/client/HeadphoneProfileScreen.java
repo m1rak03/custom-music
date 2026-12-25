@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /** Save/apply settings only; no playback, file chooser, headset pairing or server actions. */
-final class HeadphoneProfileScreen extends Screen {
+final class HeadphoneProfileScreen extends ScalableMenuScreen {
     enum Action { NONE, REPLACE, DELETE }
     private final Screen parent;
     private final HeadphoneSleepTimer.Scope expected;
@@ -26,12 +26,12 @@ final class HeadphoneProfileScreen extends Screen {
     private boolean current(){return expected!=null&&expected.equals(HeadphonesClient.scope());}
     private List<HeadphoneProfiles.Entry> rows(){return book==null?List.of():book.rows();}
     private HeadphoneProfiles.Entry selected(){return row>=0&&row<rows().size()?rows().get(row):null;}
-    private int w(){return Math.min(320,width-16);}
-    private int y(){return Math.max(24,(height-132)/2);}
+    private int w(){return Math.min(320,viewWidth()-16);}
+    private int y(){return Math.max(24,(viewHeight()-132)/2);}
     private Button button(Component label,int x,int y,int w,Runnable action){return addRenderableWidget(StudioUi.button(label,b->{if(current())action.run();}).bounds(x,y,w,18).build());}
-    @Override protected void init(){
+    @Override protected void init(){fitViewport(336,190);
         book=current()?HeadphonesClient.profiles():null;
-        int w=w(),x=(width-w)/2,y=y(),half=(w-4)/2,third=(w-8)/3;
+        int w=w(),x=(viewWidth()-w)/2,y=y(),half=(w-4)/2,third=(w-8)/3;
         String text=name==null?"":name.getValue();
         name=addRenderableWidget(new EditBox(font,x,y+17,w-half-4,18,tr("name")));
         name.setMaxLength(64);name.setHint(tr("name"));name.setValue(text);
@@ -69,9 +69,9 @@ final class HeadphoneProfileScreen extends Screen {
         pending=Action.NONE;update();
     }
     @Override public void tick(){if(!current()){minecraft.setScreen(null);return;}update();}
-    private void centered(GuiGraphics g,String text,int y,int width,int color){g.drawCenteredString(font,Component.literal(font.plainSubstrByWidth(text,width)),this.width/2,y,color);}
-    @Override public void render(GuiGraphics g,int mx,int my,float pt){
-        StudioUi.background(g,width,height);int y=y(),w=w();
+    private void centered(GuiGraphics g,String text,int y,int maxWidth,int color){g.drawCenteredString(font,Component.literal(font.plainSubstrByWidth(text,maxWidth)),viewWidth()/2,y,color);}
+    @Override protected void renderScaled(GuiGraphics g,int mx,int my,float pt){
+        StudioUi.background(g,viewWidth(),viewHeight());int y=y(),w=w();
         centered(g,title.getString(),6,w,StudioUi.INK);
         centered(g,tr("current",HeadphonesClient.volume,HeadphonesClient.bass).getString(),y+2,w,StudioUi.MUTED);
         var e=selected();

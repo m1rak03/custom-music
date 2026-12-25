@@ -28,7 +28,7 @@ public final class PortableLaptopMenu extends AbstractContainerMenu {
             var s=p.getItemInHand(hand);var v=PortableLaptopItem.state(s);
             return s.is(CustomMusic.LAPTOP.get())&&(v==null&&!PortableLaptopItem.hasState(s)||v!=null&&id.equals(v.id())&&v.mayUse(p.getUUID()));
         }
-        if(!(p instanceof ServerPlayer)||p.getItemInHand(hand)!=held)return false;
+        if(!(p instanceof ServerPlayer server)||server.hasDisconnected()||p.getItemInHand(hand)!=held)return false;
         var v=PortableLaptopItem.state(held);return v!=null&&id.equals(v.id())&&v.mayUse(p.getUUID());
     }
     private void refresh(){

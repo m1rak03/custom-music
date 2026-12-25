@@ -28,7 +28,8 @@ public final class PortableLaptopItem extends Item {
     }
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
         ItemStack held=player.getItemInHand(hand);
-        if(player instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator()){
+        if(player instanceof ServerPlayer p){
+            if(!p.isAlive()||p.isSpectator()||p.hasDisconnected())return InteractionResultHolder.fail(held);
             var existing=state(held);
             if(existing==null){
                 if(hasState(held))return InteractionResultHolder.fail(held); // malformed never silently reassigned

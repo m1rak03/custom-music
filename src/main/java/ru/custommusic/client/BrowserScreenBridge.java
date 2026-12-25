@@ -12,7 +12,7 @@ public final class BrowserScreenBridge {
         String initial;
         try { initial = normalize(url); }
         catch (IllegalArgumentException ex) { initial = HOME; }
-        Minecraft.getInstance().setScreen(new BrowserScreen(parent, initial));
+        Minecraft.getInstance().setScreen(new AccessibleBrowserScreen(parent, initial));
     }
     // Dotted hosts and localhost followed by a numeric port are bare HTTP(S)
     // authorities, not explicit URI schemes. Do not reinterpret javascript:123.

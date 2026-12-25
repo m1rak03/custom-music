@@ -337,6 +337,7 @@ public final class BrowserScreen extends Screen {
     @Override public boolean keyPressed(int key, int scan, int modifiers) {
         if(networkScreen!=null)return networkScreen.keyPressed(key,scan,modifiers);
         if(presentation){if(key!=GLFW.GLFW_KEY_ESCAPE&&!VideoSessions.mayControl(this))return false;if(key==GLFW.GLFW_KEY_ESCAPE){onClose();return true;}if(key==GLFW.GLFW_KEY_F11){minecraft.getWindow().toggleFullScreen();return true;}if(browser!=null){call("sendKeyPress",new Class<?>[]{int.class,long.class,int.class},key,(long)scan,modifiers);return true;}}
+        if(!presentation&&key==GLFW.GLFW_KEY_F6){focusBrowser(false);setFocused(address);address.setFocused(true);return true;}
         if (key == GLFW.GLFW_KEY_ESCAPE) { if(panel!=Panel.NONE)panel=Panel.NONE;else onClose(); return true; }
         if((modifiers & GLFW.GLFW_MOD_CONTROL)!=0){
             if(key==GLFW.GLFW_KEY_T){openTab(BrowserScreenBridge.HOME);return true;}if(key==GLFW.GLFW_KEY_W){closeTab(selected);return true;}

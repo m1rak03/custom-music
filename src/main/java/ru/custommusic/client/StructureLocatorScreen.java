@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;import net.minecraft.client.gui.GuiGraphic
 import net.minecraft.network.chat.Component;import net.minecraft.world.entity.player.*;
 import ru.custommusic.*;import ru.custommusic.StructureLocatorNetwork.*;import static ru.custommusic.StructureLocatorNetwork.ROWS;
 /** Paged server catalogue; opaque per-menu session, no world/chunk lookup on the client. */
-public final class StructureLocatorScreen extends AbstractContainerScreen<StructureLocatorMenu>{
+public final class StructureLocatorScreen extends ScalableControlMenuScreen<StructureLocatorMenu>{
  private EditBox search;private Reply state;private String dim="",query="";private int dimPage,page,ticks,due=-1,sentAt;private long seq;private boolean waiting,wasInit;private Op pending;
  public StructureLocatorScreen(StructureLocatorMenu m,Inventory inv,Component title){super(m,inv,title);}
  private static Component tr(String k,Object...v){return Component.translatable("locator.custommusic."+k,v);}
@@ -14,7 +14,7 @@ public final class StructureLocatorScreen extends AbstractContainerScreen<Struct
  private void send(Op op,String key){if(minecraft==null||minecraft.player==null||minecraft.player.containerMenu!=menu)return;
   seq++;sentAt=ticks;waiting=true;pending=op;due=-1;
   StructureLocatorNetwork.send(new Request(menu.containerId,menu.token,seq,op,dim,query,dimPage,page,key));rebuild();}
- @Override protected void init(){imageWidth=Math.max(150,Math.min(410,width-8));imageHeight=Math.max(158,Math.min(252,height-6));super.init();rebuild();if(!wasInit){wasInit=true;send(Op.BROWSE,"");}}
+ @Override protected void init(){var v=UiViewport.fit(width,height,300,252,ru.custommusic.ClientUiConfig.scale());imageWidth=Math.max(300,Math.min(410,v.width()-8));imageHeight=Math.max(240,Math.min(252,v.height()-6));super.init();rebuild();if(!wasInit){wasInit=true;send(Op.BROWSE,"");}}
  private int rowH(){return Math.clamp((imageHeight-128)/ROWS,12,22);}
  private Button button(Component text,int x,int y,int w,int h,boolean enabled,Runnable run){var b=StudioUi.button(text,v->run.run()).bounds(leftPos+x,topPos+y,w,h).tooltip(Tooltip.create(text)).build();b.active=enabled;return addRenderableWidget(b);}
  private void rebuild(){
@@ -54,5 +54,4 @@ public final class StructureLocatorScreen extends AbstractContainerScreen<Struct
   g.drawString(font,font.plainSubstrByWidth(prefix+" · XYZ "+pos.getX()+" "+pos.getY()+" "+pos.getZ(),imageWidth-16),8,y,StudioUi.GREEN,false);
   if(y+18<imageHeight)g.drawString(font,font.plainSubstrByWidth(t.structure(),imageWidth-16),8,y+10,StudioUi.MUTED,false);
  }
- @Override public void render(GuiGraphics g,int mx,int my,float delta){super.render(g,mx,my,delta);renderTooltip(g,mx,my);}
 }

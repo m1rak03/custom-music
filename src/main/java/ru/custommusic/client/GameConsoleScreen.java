@@ -8,11 +8,11 @@ import org.lwjgl.glfw.GLFW;
 import ru.custommusic.*;
 import ru.custommusic.console.*;
 /** Server-driven preview of the same pixels seen on the TV. No local simulation or record writes. */
-public final class GameConsoleScreen extends AbstractContainerScreen<GameConsoleMenu>{
+public final class GameConsoleScreen extends ScalableControlMenuScreen<GameConsoleMenu>{
  private int sequence,ticks;
  private final Button[] games=new Button[3],stages=new Button[3];
  private Button launcher,connect,disconnect,reset,revoke;
- private boolean resetArmed;
+ private boolean resetArmed,menuFocus;
  public GameConsoleScreen(GameConsoleMenu menu,Inventory inv,Component title){super(menu,inv,title);imageWidth=282;imageHeight=224;}
  private static Component tr(String k,Object... args){return Component.translatable("console.custommusic."+k,args);}
  private void action(int n){if(minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,n);}
@@ -33,10 +33,24 @@ public final class GameConsoleScreen extends AbstractContainerScreen<GameConsole
   super.containerTick();update();
   if(++ticks%2!=0||minecraft.screen!=this||!minecraft.isWindowActive()||!menu.stillValid(minecraft.player))return;
   var c=menu.console();if(c==null||c.menuFrame()==null||c.gameId()<0||menu.guest()&&!c.guestConnected())return;
-  int mask=(key(GLFW.GLFW_KEY_LEFT,GLFW.GLFW_KEY_A)?ConsoleGame.LEFT:0)|(key(GLFW.GLFW_KEY_RIGHT,GLFW.GLFW_KEY_D)?ConsoleGame.RIGHT:0)|
+  int mask=menuFocus?0:((key(GLFW.GLFW_KEY_LEFT,GLFW.GLFW_KEY_A)?ConsoleGame.LEFT:0)|(key(GLFW.GLFW_KEY_RIGHT,GLFW.GLFW_KEY_D)?ConsoleGame.RIGHT:0)|
    (key(GLFW.GLFW_KEY_UP,GLFW.GLFW_KEY_W)?ConsoleGame.UP:0)|(key(GLFW.GLFW_KEY_DOWN,GLFW.GLFW_KEY_S)?ConsoleGame.DOWN:0)|
-   (key(GLFW.GLFW_KEY_SPACE,GLFW.GLFW_KEY_Z)?ConsoleGame.A:0)|(key(GLFW.GLFW_KEY_X,GLFW.GLFW_KEY_LEFT_SHIFT)?ConsoleGame.B:0);
+   (key(GLFW.GLFW_KEY_SPACE,GLFW.GLFW_KEY_Z)?ConsoleGame.A:0)|(key(GLFW.GLFW_KEY_X,GLFW.GLFW_KEY_LEFT_SHIFT)?ConsoleGame.B:0));
   GameConsoleNetwork.send(menu,sequence++,mask);
+ }
+ /** Tab deliberately enters menu navigation; F6 or a click on the game preview returns to gameplay.
+  * Gameplay keys must never act on an accidentally focused launch/reset button. */
+ private boolean gameActive(){var c=menu.console();return c!=null&&c.menuFrame()!=null&&c.gameId()>=0;}
+ @Override public boolean keyPressed(int key,int scan,int mods){
+  if(key==GLFW.GLFW_KEY_F6){menuFocus=!menuFocus;setFocused(null);return true;}
+  if(key==GLFW.GLFW_KEY_TAB){menuFocus=true;return super.keyPressed(key,scan,mods);}
+  if(gameActive()&&!menuFocus&&switch(key){case GLFW.GLFW_KEY_LEFT,GLFW.GLFW_KEY_RIGHT,GLFW.GLFW_KEY_UP,GLFW.GLFW_KEY_DOWN,
+      GLFW.GLFW_KEY_A,GLFW.GLFW_KEY_D,GLFW.GLFW_KEY_W,GLFW.GLFW_KEY_S,GLFW.GLFW_KEY_SPACE,GLFW.GLFW_KEY_Z,GLFW.GLFW_KEY_X,GLFW.GLFW_KEY_LEFT_SHIFT->true;default->false;})return true;
+  return super.keyPressed(key,scan,mods);
+ }
+ @Override protected boolean panelMouseClicked(double x,double y,int b){
+  if(b==0&&gameActive()&&x>=leftPos+77&&x<leftPos+205&&y>=topPos+70&&y<topPos+142){menuFocus=false;setFocused(null);return true;}
+  return super.panelMouseClicked(x,y,b);
  }
  private void update(){
   if(connect==null)return;var c=menu.console();boolean live=c!=null&&c.menuFrame()!=null;int game=live?c.gameId():-1;
@@ -75,8 +89,7 @@ public final class GameConsoleScreen extends AbstractContainerScreen<GameConsole
   }else g.drawCenteredString(font,tr("signal"),imageWidth/2,146,StudioUi.MUTED);
   var controls=c.gameId()==2?(c.guestConnected()?Component.translatable(menu.guest()?"console.dual.guest_controls":"console.dual.owner_controls"):Component.translatable("console.workshop.controls")):
    c.gameId()==1?Component.translatable("console.runner.controls"):tr("controls");
-  g.drawCenteredString(font,font.plainSubstrByWidth(controls.getString(),266),imageWidth/2,211,StudioUi.MUTED);
+  g.drawCenteredString(font,font.plainSubstrByWidth((menuFocus?"[F6 ▷] ":"[Tab ▣] ")+controls.getString(),266),imageWidth/2,211,StudioUi.MUTED);
   if(c.gameId()==2&&c.guestConnected())g.drawString(font,Component.literal(menu.guest()?"P2":"P1"),245,8,StudioUi.GREEN,false);
  }
- @Override public void render(GuiGraphics g,int mx,int my,float p){super.render(g,mx,my,p);renderTooltip(g,mx,my);}
 }

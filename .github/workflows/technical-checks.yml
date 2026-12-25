@@ -8,7 +8,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}
+  # Keep the one explicitly marked stable push independent of duplicate PR checks.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ (github.event_name == 'push' && github.ref == 'refs/heads/dot/technical-network-stabilization' && contains(github.event.head_commit.message, '[prepare-stable-artifact]')) && 'stable-artifact' || 'checks' }}
   cancel-in-progress: true
 jobs:
   build-and-test:
@@ -31,6 +32,7 @@ jobs:
           git lfs fsck
           python -B -m unittest discover -s tools -p 'test_pack_browser.py' -v
           python -B -m unittest discover -s tools -p 'test_mod_version.py' -v
+          python -B -m unittest discover -s tools -p 'test_prepare_stable_artifact.py' -v
           python -B tools/check_translations.py
       - name: Check recipe balance and asset recipe ownership
         shell: bash
@@ -44,6 +46,7 @@ jobs:
           python -B -m unittest discover -s tools -p 'test_equipment_panels.py' -v
           python -B -m unittest discover -s tools -p 'test_item_refresh.py' -v
           python -B -m unittest discover -s tools -p 'test_portable_lifecycle_safety.py' -v
+          python -B -m unittest discover -s tools -p 'test_ui_accessibility_coverage.py' -v
       - name: Check console authorization and local mixing contracts
         shell: bash
         run: |
@@ -59,6 +62,24 @@ jobs:
       - name: Dedicated server regression tests
         timeout-minutes: 25
         run: bash ./gradlew --no-daemon --console=plain -I gradle/dedicated-server-tests.init.gradle -x downloadAssets -PpythonExe=python3 -PclassAudit -PcustommusicRunDir="$RUNNER_TEMP/custommusic-gametest" runGameTestServer
+      # Public repository: an artifact is downloadable before a Release exists.
+      # Only the release coordinator adds this marker after the owner's conditions are met.
+      - name: Prepare explicitly authorized stable 1.0.0 artifact
+        id: stable-release
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/dot/technical-network-stabilization' && contains(github.event.head_commit.message, '[prepare-stable-artifact]') }}
+        shell: bash
+        run: |
+          python -B tools/prepare_stable_artifact.py prepare --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output "$RUNNER_TEMP/custommusic-stable"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Upload exact verified stable JAR and checksums
+        if: ${{ success() && steps.stable-release.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: CustomMusic-1.0.0-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/custommusic-stable/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -4,6 +4,17 @@
 
 В архивных документах указаны пути и результаты для соответствующих версий мода.
 
+## Начните здесь: ветка 1.0
+
+**Стабильная 1.0.0 не опубликована.** Следующие страницы описывают проверенный alpha.5, а руководства ниже сохраняют информацию о прежних версиях и этапах.
+
+- [Экскурсия по 1.0: устройства, управление, рецепты, галерея исходных ресурсов](guides/START-1.0.ru.md)
+- [English overview](../README.en.md)
+- [Игровые приставки и подключение геймпадов](game-consoles.ru.md) · [Relay Runner](games/relay-runner.ru.md) · [Relay Workshop](relay-workshop.ru.md)
+- [Локатор структур](structure-locator.md) · [Тонкие кабели](thin-cables.md) · [Скин наушников by Autsvig](headphone-cosmetics.md)
+- [Политика разработки и выпуска](guides/RELEASE-PROCESS.md) · [Технический CI alpha.5](https://github.com/m1rak03/custom-music/actions/runs/51770702188)
+
+
 ## Руководства
 
 - [DJ, избранное радио и личные наушники 1.21](guides/AUDIO-EXTRAS.md)

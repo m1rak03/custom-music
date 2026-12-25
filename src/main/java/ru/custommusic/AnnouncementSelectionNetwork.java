@@ -12,16 +12,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-/** Chooses existing routes for only the initiating player's temporary listening mix. No transfer or playback calls. */
+/** Chooses existing routes for private or explicitly shared temporary listening mixes. No transfer or playback calls. */
 public final class AnnouncementSelectionNetwork {
  private AnnouncementSelectionNetwork(){}
- public static final int QUERY=0,PREVIEW=1,CONFIRM=2,STOP=3;
- public static final int PICK=0,REVIEW=1,ACTIVE=2,DENIED=3,ENDED=4;
+ public static final int QUERY=0,PREVIEW=1,CONFIRM=2,STOP=3,CONFIRM_SHARED=4;
+ public static final int PICK=0,REVIEW=1,ACTIVE=2,DENIED=3,ENDED=4,SHARED=5;
  public static final int MAX_SOURCES=16;
  public static Consumer<Reply> client=r->{};
  public record Request(BlockPos pos,UUID device,int menuId,long nonce,long token,int op,int mask,int source) implements CustomPacketPayload {
   public Request{pos=Objects.requireNonNull(pos).immutable();Objects.requireNonNull(device);
-   if(menuId<0||op<0||op>STOP||mask<0||mask>65535||source< -1||source>=MAX_SOURCES
+   if(menuId<0||op<0||op>CONFIRM_SHARED||mask<0||mask>65535||source< -1||source>=MAX_SOURCES
      ||op==QUERY&&token!=0||op!=QUERY&&token==0||op!=PREVIEW&&(mask!=0||source!=-1)||op==PREVIEW&&(mask==0||source<0))throw new IllegalArgumentException("Invalid selector request");}
   public static final Type<Request> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath(CustomMusic.ID,"announcement_select"));
   public static final StreamCodec<RegistryFriendlyByteBuf,Request> CODEC=StreamCodec.of((b,s)->{
@@ -32,16 +32,16 @@ public final class AnnouncementSelectionNetwork {
  public record Point(int x,int y,int z,int kind){
   public Point{if(Math.abs((long)x)>64||Math.abs((long)y)>64||Math.abs((long)z)>64||kind<0||kind>3)throw new IllegalArgumentException("Invalid relative point");}
  }
- public record Reply(BlockPos pos,UUID device,int menuId,long nonce,long token,int phase,int mask,int selected,int excluded,List<String> groups,List<Point> sources,List<Point> speakers) implements CustomPacketPayload {
+ public record Reply(BlockPos pos,UUID device,int menuId,long nonce,long token,int phase,int mask,int selected,int excluded,int listeners,List<String> groups,List<Point> sources,List<Point> speakers) implements CustomPacketPayload {
   public Reply{pos=Objects.requireNonNull(pos).immutable();Objects.requireNonNull(device);groups=List.copyOf(groups);sources=List.copyOf(sources);speakers=List.copyOf(speakers);
-   if(menuId<0||token==0||phase<0||phase>ENDED||mask<0||mask>65535||selected< -1||selected>=sources.size()||excluded<0||excluded>256||groups.size()>16||sources.size()>MAX_SOURCES||speakers.size()>32||phase==REVIEW&&(selected<0||mask==0||speakers.isEmpty()))throw new IllegalArgumentException("Invalid selector result");
+   if(menuId<0||token==0||phase<0||phase>SHARED||mask<0||mask>65535||selected< -1||selected>=sources.size()||excluded<0||excluded>256||listeners<0||listeners>AnnouncementAudienceNetwork.MAX_LISTENERS||phase!=SHARED&&listeners!=0||groups.size()>16||sources.size()>MAX_SOURCES||speakers.size()>32||phase==REVIEW&&(selected<0||mask==0||speakers.isEmpty()))throw new IllegalArgumentException("Invalid selector result");
    for(String g:groups)NamedOutputGroups.name(g);
   }
   public static final Type<Reply> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath(CustomMusic.ID,"announcement_selection"));
   public static final StreamCodec<RegistryFriendlyByteBuf,Reply> CODEC=StreamCodec.of((b,s)->{
-   anchor(b,s.pos,s.device,s.menuId,s.nonce,s.token);b.writeByte(s.phase);b.writeVarInt(s.mask);b.writeByte(s.selected);b.writeVarInt(s.excluded);
+   anchor(b,s.pos,s.device,s.menuId,s.nonce,s.token);b.writeByte(s.phase);b.writeVarInt(s.mask);b.writeByte(s.selected);b.writeVarInt(s.excluded);b.writeVarInt(s.listeners);
    b.writeVarInt(s.groups.size());for(var g:s.groups)b.writeUtf(g,32);points(b,s.sources);points(b,s.speakers);
-  },b->{var p=b.readBlockPos();var id=b.readUUID();int menu=b.readVarInt();long nonce=b.readLong(),token=b.readLong();int phase=b.readUnsignedByte(),mask=b.readVarInt(),source=b.readByte(),excluded=b.readVarInt();int n=count(b,16);var names=new ArrayList<String>(n);for(int i=0;i<n;i++)names.add(b.readUtf(32));return new Reply(p,id,menu,nonce,token,phase,mask,source,excluded,names,points(b,MAX_SOURCES),points(b,32));});
+  },b->{var p=b.readBlockPos();var id=b.readUUID();int menu=b.readVarInt();long nonce=b.readLong(),token=b.readLong();int phase=b.readUnsignedByte(),mask=b.readVarInt(),source=b.readByte(),excluded=b.readVarInt(),listeners=b.readVarInt();int n=count(b,16);var names=new ArrayList<String>(n);for(int i=0;i<n;i++)names.add(b.readUtf(32));return new Reply(p,id,menu,nonce,token,phase,mask,source,excluded,listeners,names,points(b,MAX_SOURCES),points(b,32));});
   public Type<? extends CustomPacketPayload> type(){return TYPE;}
  }
  private static void anchor(RegistryFriendlyByteBuf b,BlockPos pos,UUID id,int m,long nonce,long token){b.writeBlockPos(pos);b.writeUUID(id);b.writeVarInt(m);b.writeLong(nonce);b.writeLong(token);}
@@ -57,7 +57,7 @@ public final class AnnouncementSelectionNetwork {
  }
  private static final Map<Object,Long> LAST=new WeakHashMap<>();
  public static void register(RegisterPayloadHandlersEvent event){
-  var net=event.registrar("1");net.playToClient(Reply.TYPE,Reply.CODEC,(r,ctx)->ctx.enqueueWork(()->client.accept(r)));
+  var net=event.registrar("2");net.playToClient(Reply.TYPE,Reply.CODEC,(r,ctx)->ctx.enqueueWork(()->client.accept(r)));
   net.playToServer(Request.TYPE,Request.CODEC,(r,ctx)->{if(!(ctx.player() instanceof ServerPlayer p))return;var menu=p.containerMenu;var connection=p.connection;var level=p.serverLevel();
    ctx.enqueueWork(()->{if(connection==null||p.connection!=connection||p.containerMenu!=menu||p.serverLevel()!=level||p.server.getPlayerList().getPlayer(p.getUUID())!=p)return;
     long now=SharedPlayback.now();Long prev=LAST.get(connection);if(prev!=null&&now>=prev&&now-prev<300)return;LAST.put(connection,now);
@@ -104,13 +104,13 @@ public final class AnnouncementSelectionNetwork {
   long token;do{token=ThreadLocalRandom.current().nextLong();}while(token==0||token==r.token);
   c.menu.announcementSelector=new Session(c,token,p.serverLevel().getGameTime(),preview);
   int index=preview==null?-1:c.sources.indexOf(preview.source);
-  return new Reply(r.pos,r.device,r.menuId,r.nonce,token,phase,preview==null?0:preview.mask,index,preview==null?0:preview.selection.excluded(),
+  return new Reply(r.pos,r.device,r.menuId,r.nonce,token,phase,preview==null?0:preview.mask,index,preview==null?0:preview.selection.excluded(),phase==SHARED?Math.max(0,AnnouncementAudienceNetwork.listeners(p)):0,
    c.ledger.groups().stream().map(NamedOutputGroups.Group::name).toList(),c.sources.stream().map(Source::point).toList(),
    preview==null?List.of():preview.instances.stream().map(s->relative(r.pos,s.getBlockPos(),3)).toList());
  }
  public static Reply apply(ServerPlayer p,Request r){
   var c=capture(p,r);if(c==null)return null;var m=c.menu;var old=m.announcementSelector;m.announcementSelector=null;
-  if(r.op==QUERY)return publish(p,r,c,AnnouncementDuckingNetwork.activeScoped(p,m)?ACTIVE:PICK,null);
+  if(r.op==QUERY){boolean local=AnnouncementDuckingNetwork.activeScoped(p,m);return publish(p,r,c,local?(AnnouncementAudienceNetwork.listeners(p)>=0?SHARED:ACTIVE):PICK,null);}
   long tick=p.serverLevel().getGameTime();
   if(old==null||old.token!=r.token||old.ctx.menu!=m||old.ctx.anchor!=c.anchor||old.ctx.power!=c.power||tick<old.tick||tick-old.tick>600)return publish(p,r,c,DENIED,null);
   if(r.op==STOP){AnnouncementDuckingNetwork.stopScoped(p,m);return publish(p,r,c,ENDED,null);}
@@ -123,6 +123,10 @@ public final class AnnouncementSelectionNetwork {
   var prev=old.preview;if(prev==null||!prev.equals(project(p,c,prev.mask,prev.index,prev.source)))return publish(p,r,c,DENIED,null);
   var ledger=c.ledger;
   boolean active=AnnouncementDuckingNetwork.startScoped(p,m,c.anchor,prev.source.binding,prev.selection.speakers(),()->ledger.equals(NamedOutputGroupStore.read(p)));
+  if(r.op==CONFIRM_SHARED&&active){
+   if(AnnouncementAudienceNetwork.open(p,m))return publish(p,r,c,SHARED,null);
+   AnnouncementDuckingNetwork.stopScoped(p,m);return publish(p,r,c,DENIED,null);
+  }
   return publish(p,r,c,active?ACTIVE:DENIED,null);
  }
 }

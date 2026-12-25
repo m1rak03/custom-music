@@ -39,7 +39,7 @@ public final class AnnouncementDuckingNetwork {
   public Type<? extends CustomPacketPayload> type(){return TYPE;}
  }
  public static BiConsumer<Player,State> client=(p,r)->{};
- public static void register(RegisterPayloadHandlersEvent e){e.registrar("1").playToClient(State.TYPE,State.CODEC,(r,c)->c.enqueueWork(()->client.accept(c.player(),r)));}
+ public static void register(RegisterPayloadHandlersEvent e){AnnouncementAudienceNetwork.register(e);e.registrar("1").playToClient(State.TYPE,State.CODEC,(r,c)->c.enqueueWork(()->client.accept(c.player(),r)));}
  private record Lease(ComputerMenu menu,ComputerEntity anchor,UUID device,UUID anchorOwner,Object anchorEpoch,MediaRouteBinding source,
                       Object sourceEpoch,List<NamedOutputGroups.Member> members,List<SpeakerEntity> outputs,BooleanSupplier selection,UUID token,long start){}
  private static final Map<ServerPlayer,Lease> ACTIVE=new IdentityHashMap<>();
@@ -49,7 +49,7 @@ public final class AnnouncementDuckingNetwork {
    !a.isRemoved()&&p.serverLevel().hasChunkAt(m.pos)&&p.serverLevel().getBlockEntity(m.pos)==a&&m.computer()==a&&a.powered&&m.stillValid(p)&&m.canControl(p)&&m.canSettings(p)&&
    (a.owner==null||a.owner.equals(p.getUUID()))&&p.serverLevel().mayInteract(p,m.pos);
  }
- private record Seen(MultimediaEndpoint source,Object epoch,List<SpeakerEntity> outputs){}
+ private record Seen(MultimediaEndpoint source,Object epoch,List<SpeakerEntity> outputs,Set<SpeakerEntity> routed){}
  private static Seen inspect(ServerPlayer p,ComputerMenu m,ComputerEntity anchor,MediaRouteBinding source,List<NamedOutputGroups.Member> members){
   if(!usable(p,m,anchor)||source==null||!source.valid()||!source.ownerKnown()||members.size()>MAX_OUTPUTS)return null;
   var level=p.serverLevel();var domain=MediaNetworks.switchingDomain(level,m.pos);
@@ -64,7 +64,7 @@ public final class AnnouncementDuckingNetwork {
   if(e instanceof ComputerEntity c&&c.presenting&&c.canView(p))epoch=c.presentationGeneration();
   else if(e instanceof DisplayEntity d&&!d.isCinemaMirror()&&d.sharedVideo.configured()&&SharedVideoNetwork.canWatch(p,d)&&ServerStorageNetwork.asset(d.sharedVideo.url())==null&&d.sharedVideo.mode()==SharedPlayback.PLAYING&&!d.sharedVideo.muted())epoch=d.sharedVideo.session();
   else return null;
-  String dim=level.dimension().location().toString();var outputs=new ArrayList<SpeakerEntity>();boolean routed=false;var seen=new HashSet<BlockPos>();var ids=new HashSet<UUID>();
+  String dim=level.dimension().location().toString();var outputs=new ArrayList<SpeakerEntity>();var routed=Collections.newSetFromMap(new IdentityHashMap<SpeakerEntity,Boolean>());var seen=new HashSet<BlockPos>();var ids=new HashSet<UUID>();
   for(var member:members){if(member==null||member.kind()!=NamedOutputGroups.Kind.SPEAKER||!dim.equals(member.dimension()))return null;
    var pos=BlockPos.of(member.pos());if(!seen.add(pos)||!ids.add(member.id())||!visible.contains(pos)||!domain.contains(pos)||!level.hasChunkAt(pos)||!level.mayInteract(p,pos)||
      !(level.getBlockEntity(pos) instanceof SpeakerEntity s)||s.getLevel()!=level||s.isRemoved()||!s.enabled||!s.equipment().emits()||s.volumePercent<=0||!s.placedOutputId().equals(member.id())||
@@ -77,10 +77,10 @@ public final class AnnouncementDuckingNetwork {
      binding=PriorityOrder.first(s.priorities,rank->rank.valid()&&domain.contains(rank.pos())&&level.hasChunkAt(rank.pos())&&level.getBlockEntity(rank.pos()) instanceof MultimediaEndpoint candidate&&
         candidate.isPowered()&&(!(candidate instanceof DisplayEntity d)||d.canSourceSharedAudio())&&rank.matches(level,candidate,rank.author()));
     }
-    if(binding!=null&&binding.matches(level,e,binding.author())&&(s.usingPriority||s.usingBackup||s.preferredMedia==null||s.preferredMedia.equals(e.deviceId())))routed=true;
+    if(binding!=null&&binding.matches(level,e,binding.author())&&(s.usingPriority||s.usingBackup||s.preferredMedia==null||s.preferredMedia.equals(e.deviceId())))routed.add(s);
    }
   }
-  return (routed||members.isEmpty())?new Seen(e,epoch,List.copyOf(outputs)):null;
+  return (!routed.isEmpty()||members.isEmpty())?new Seen(e,epoch,List.copyOf(outputs),Set.copyOf(routed)):null;
  }
  /** Read-only preview; never creates or refreshes a lease. */
  public static Object sourceEpoch(ServerPlayer p,ComputerMenu m,ComputerEntity a,MediaRouteBinding source){
@@ -100,12 +100,12 @@ public final class AnnouncementDuckingNetwork {
   long tick=p.serverLevel().getGameTime();var last=LAST.get(p);if(last!=null&&tick>=last&&tick-last<10)return false;
   for(var member:exact)if(member==null)return false;
   var members=List.copyOf(exact);var seen=inspect(p,m,a,source,members);if(seen==null)return false;
-  LAST.put(p,tick);stopScoped(p,m);var lease=new Lease(m,a,a.id,a.owner,a.groupPowerEpoch(),source,seen.epoch,members,seen.outputs,validSelection,UUID.randomUUID(),tick);ACTIVE.put(p,lease);
+  LAST.put(p,tick);AnnouncementAudienceNetwork.leave(p);stopScoped(p,m);var lease=new Lease(m,a,a.id,a.owner,a.groupPowerEpoch(),source,seen.epoch,members,seen.outputs,validSelection,UUID.randomUUID(),tick);ACTIVE.put(p,lease);
   send(p,new State(m.pos,a.id,m.containerId,lease.token,source.id(),seen.outputs.stream().map(s->new Output(s.getBlockPos(),s.voiceGeneration())).toList(),MAX_TICKS));return true;
  }
  private static void send(ServerPlayer p,State s){if(p.connection!=null&&p.server.getPlayerList().getPlayer(p.getUUID())==p)PacketDistributor.sendToPlayer(p,s);}
  public static void stopScoped(ServerPlayer p,ComputerMenu m){var lease=ACTIVE.get(p);if(lease!=null&&lease.menu==m){
-  ACTIVE.remove(p);send(p,new State(m.pos,lease.device,m.containerId,lease.token,null,List.of(),0));}}
+  ACTIVE.remove(p);AnnouncementAudienceNetwork.hostEnded(p);send(p,new State(m.pos,lease.device,m.containerId,lease.token,null,List.of(),0));}}
  public static boolean activeScoped(ServerPlayer p,ComputerMenu m){
   var lease=ACTIVE.get(p);if(lease==null||lease.menu!=m)return false;long elapsed=p.serverLevel().getGameTime()-lease.start;
   var a=lease.anchor;var seen=elapsed>=0&&elapsed<MAX_TICKS&&a.id.equals(lease.device)&&Objects.equals(a.owner,lease.anchorOwner)&&a.groupPowerEpoch()==lease.anchorEpoch&&
@@ -113,7 +113,26 @@ public final class AnnouncementDuckingNetwork {
   if(seen!=null&&Objects.equals(seen.epoch,lease.sourceEpoch)&&seen.outputs.equals(lease.outputs))return true;
   stopScoped(p,m);return false;
  }
+ /** Server-only snapshot for an explicitly shared announcement. Ownerless/borrowed endpoints cannot publish. */
+ record AudienceOutput(SpeakerEntity entity,NamedOutputGroups.Member member,UUID generation,boolean routed,
+                       BlockPos mediaPos,UUID mediaId,String mediaState,BlockPos audioSource,String audioState,
+                       MediaRouteBinding remembered,MediaRouteBinding backup,List<MediaRouteBinding> priorities,boolean usingBackup,boolean usingPriority) {
+  AudienceOutput{priorities=List.copyOf(priorities);}
+ }
+ record AudienceScope(UUID lease,net.minecraft.server.level.ServerLevel level,ComputerMenu menu,ComputerEntity anchor,
+                      MediaRouteBinding source,MultimediaEndpoint endpoint,Object epoch,List<AudienceOutput> outputs){
+  AudienceScope{outputs=List.copyOf(outputs);}
+ }
+ record AudienceView(AudienceScope scope,int remaining){}
+ static AudienceView audienceView(ServerPlayer host,ComputerMenu menu){
+  var l=ACTIVE.get(host);if(l==null||l.menu!=menu||!activeScoped(host,menu)||!host.getUUID().equals(l.anchor.owner)||!host.getUUID().equals(l.source.sourceOwner()))return null;
+  var seen=inspect(host,menu,l.anchor,l.source,l.members);if(seen==null||!Objects.equals(seen.epoch,l.sourceEpoch)||!seen.outputs.equals(l.outputs))return null;
+  var outputs=new ArrayList<AudienceOutput>();for(int i=0;i<l.members.size();i++){var speaker=seen.outputs.get(i);outputs.add(new AudienceOutput(speaker,l.members.get(i),speaker.voiceGeneration(),seen.routed.contains(speaker),speaker.mediaComputer,speaker.mediaComputerId,speaker.mediaState,speaker.source,speaker.networkState,speaker.rememberedRoute,speaker.backupRoute,speaker.priorities,speaker.usingBackup,speaker.usingPriority));}
+  long remaining=MAX_TICKS-(host.serverLevel().getGameTime()-l.start);if(remaining<=0||remaining>MAX_TICKS)return null;
+  return new AudienceView(new AudienceScope(l.token,host.serverLevel(),menu,l.anchor,l.source,seen.source,seen.epoch,outputs),(int)remaining);
+ }
+ static boolean personalActive(ServerPlayer p){var l=ACTIVE.get(p);return l!=null&&activeScoped(p,l.menu);}
  @SubscribeEvent public static void tick(PlayerTickEvent.Post e){if(e.getEntity() instanceof ServerPlayer p){var row=ACTIVE.get(p);if(row!=null)activeScoped(p,row.menu);}}
- @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){ACTIVE.remove(p);LAST.remove(p);}}
+ @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){ACTIVE.remove(p);AnnouncementAudienceNetwork.hostEnded(p);LAST.remove(p);}}
  @SubscribeEvent public static void stopped(ServerStoppedEvent e){ACTIVE.clear();LAST.clear();}
 }

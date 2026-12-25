@@ -46,7 +46,7 @@ final class StationLinks {
     }
     static boolean bindAdjacent(ServerPlayer player,ComputerMonitorEntity m){
         if(!reach(player,m)||!m.canConfigure(player))return false;
-        if(tower(m)!=null){ProgressionService.assembledStation(player,tower(m),m);return true;}
+        var existing=tower(m);if(existing!=null){existing.checkStationAvailability();ProgressionService.assembledStation(player,existing,m);return true;}
         var list=new ArrayList<ComputerEntity>();
         for(Direction side:Direction.values()){
             if(loaded(m.getLevel(),m.getBlockPos().relative(side)) instanceof ComputerEntity c&&oriented(c,m)&&reach(player,c)
@@ -56,7 +56,7 @@ final class StationLinks {
         var c=list.getFirst();
         c.stopStation();
         c.stationPeer=new StationBinding(m.id(),m.getBlockPos().asLong());c.stationEpoch=new Object();
-        m.setPeer(new StationBinding(c.id,c.getBlockPos().asLong()));c.sync();ProgressionService.assembledStation(player,c,m);return true;
+        m.setPeer(new StationBinding(c.id,c.getBlockPos().asLong()));c.checkStationAvailability();c.sync();ProgressionService.assembledStation(player,c,m);return true;
     }
     static void detach(ComputerEntity c){
         var m=monitor(c);if(m!=null)m.setPeer(null);

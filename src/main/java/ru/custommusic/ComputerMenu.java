@@ -8,6 +8,7 @@ public final class ComputerMenu extends AbstractContainerMenu {
  private final net.minecraft.world.level.Level origin;
  private final Object stationEpoch;
  private final StationBinding stationPeer;
+ private final ComputerMonitorEntity openedMonitor;
  private final boolean station;
  NamedOutputGroupNetwork.Session outputGroupSession;
  AnnouncementSelectionNetwork.Session announcementSelector;
@@ -16,10 +17,10 @@ public final class ComputerMenu extends AbstractContainerMenu {
  public final BlockPos pos;private final Player owner;
  public ComputerMenu(int id,Inventory inv,BlockPos pos){super(CustomMusic.COMPUTER_MENU.get(),id);this.pos=pos.immutable();owner=inv.player;origin=owner.level();
  var entity=origin.hasChunkAt(pos)?origin.getBlockEntity(pos):null;
- if(entity instanceof ComputerEntity e){expected=e.id;station=e.isTower();stationPeer=e.stationPeer;stationEpoch=e.stationEpoch;}
- else{station=false;stationEpoch=null;stationPeer=null;}}
+ if(entity instanceof ComputerEntity e){expected=e.id;station=e.isTower();stationPeer=e.stationPeer;stationEpoch=e.stationEpoch;openedMonitor=station&&!origin.isClientSide?StationLinks.monitor(e):null;}
+ else{station=false;stationEpoch=null;stationPeer=null;openedMonitor=null;}}
  public ComputerEntity computer(){return owner.level()==origin&&origin.hasChunkAt(pos)&&origin.getBlockEntity(pos) instanceof ComputerEntity c&&!c.isRemoved()
-    &&(expected==null?origin.isClientSide:expected.equals(c.id))&&(!station||c.stationReady()&&(origin.isClientSide?java.util.Objects.equals(stationPeer,c.stationPeer):stationEpoch==c.stationEpoch))?c:null;}
+    &&(expected==null?origin.isClientSide:expected.equals(c.id))&&(!station||c.stationReady()&&(origin.isClientSide?java.util.Objects.equals(stationPeer,c.stationPeer):stationEpoch==c.stationEpoch&&openedMonitor!=null&&StationLinks.monitor(c)==openedMonitor))?c:null;}
  public boolean stillValid(Player p){return p==owner&&p.level()==origin&&!p.isSpectator()&&p.isAlive()&&computer()!=null&&computer().canView(p)&&ru.custommusic.compat.MovingAudio.worldPosition(p.level(),p.position()).distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(p.level(),pos))<=64&&(!station||stationReach(p));}
  private boolean stationReach(Player p){var m=StationLinks.monitor(computer());return m!=null&&ru.custommusic.compat.MovingAudio.worldPosition(p.level(),p.position()).distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(p.level(),m.getBlockPos()))<=64&&p.level().mayInteract(p,m.getBlockPos());}
  public boolean canControl(Player p){return !p.level().isClientSide&&stillValid(p)&&computer().allowed(p);}

@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import ru.custommusic.ScheduleControllerMenu;
 
-public final class ScheduleControllerScreen extends AbstractContainerScreen<ScheduleControllerMenu> {
+public final class ScheduleControllerScreen extends ScalableControlMenuScreen<ScheduleControllerMenu> {
     private final Button[] buttons=new Button[13];
     public ScheduleControllerScreen(ScheduleControllerMenu m,Inventory inv,Component t){super(m,inv,t);imageWidth=262;imageHeight=208;}
     private static Component tr(String id){return Component.translatable(id);}
@@ -41,5 +41,4 @@ public final class ScheduleControllerScreen extends AbstractContainerScreen<Sche
         int result=menu.value(5);
         if(result!=0)row(g,tr(result==2?"pocketremote.custommusic.unavailable":"schedule.custommusic.applied"),187,result==2?StudioUi.COPPER:StudioUi.GREEN);
     }
-    @Override public void render(GuiGraphics g,int x,int y,float p){super.render(g,x,y,p);renderTooltip(g,x,y);}
 }

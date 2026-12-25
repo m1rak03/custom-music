@@ -15,6 +15,9 @@ public final class GameConsoleEntity extends BlockEntity {
  private BlockPos displayPos;
  private ConsoleRecords records=new ConsoleRecords();
  private GameConsoleMenu active,guestMenu;
+ // Runtime generation changes whenever persistent data or placement lifecycle is reset.
+ private Object menuEpoch=new Object();
+ public Object menuEpoch(){return menuEpoch;}
  private UUID guestPlayer,guestPad;
  private ConsoleInput guestInput;
  private boolean clientGuest;
@@ -25,7 +28,7 @@ public final class GameConsoleEntity extends BlockEntity {
  public GameConsoleEntity(BlockPos p,BlockState s){super(CustomMusic.GAME_CONSOLE_ENTITY.get(),p,s);}
  public UUID id(){return id;}
  public boolean owns(ServerPlayer p){return p!=null&&owner!=null&&owner.equals(p.getUUID())&&p.serverLevel()==level&&p.isAlive()&&!p.isSpectator()&&!p.hasDisconnected()&&level.mayInteract(p,worldPosition)&&!isRemoved();}
- public void placed(UUID player){id=UUID.randomUUID();owner=player;displayId=null;displayPos=null;guestPlayer=null;guestPad=null;records=new ConsoleRecords();sync();}
+ public void placed(UUID player){release();menuEpoch=new Object();id=UUID.randomUUID();owner=player;displayId=null;displayPos=null;guestPlayer=null;guestPad=null;records=new ConsoleRecords();sync();}
  private ConsoleDisplayPort display(){
   return level!=null&&displayPos!=null&&level.hasChunkAt(displayPos)&&level.getBlockEntity(displayPos) instanceof ConsoleDisplayPort d&&displayId!=null&&displayId.equals(d.consoleDisplayId())&&!d.consoleBlock().isRemoved()?d:null;
  }
@@ -107,7 +110,7 @@ public final class GameConsoleEntity extends BlockEntity {
   if(active==null)return;leaveGuest(guestMenu);var d=display();if(d!=null)d.releaseConsole(this);
   active=null;input=null;game=null;frame=null;gameId=-1;sync();
  }
- @Override public void setRemoved(){if(level instanceof ServerLevel)release();super.setRemoved();}
+ @Override public void setRemoved(){if(level instanceof ServerLevel){release();menuEpoch=new Object();}super.setRemoved();}
  public ConsoleFrame displayFrame(ConsoleDisplayPort display){
   return frame!=null&&display!=null&&displayId!=null&&displayId.equals(display.consoleDisplayId())&&display.consoleBlock().getBlockPos().equals(displayPos)?frame:null;
  }
@@ -126,6 +129,7 @@ public final class GameConsoleEntity extends BlockEntity {
   t.putIntArray("Records",records.save());if(guestPlayer!=null&&guestPad!=null){t.putUUID("GuestPlayer",guestPlayer);t.putUUID("GuestPad",guestPad);}
  }
  @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider p){
+  if(level instanceof ServerLevel){release();menuEpoch=new Object();}
   super.loadAdditional(t,p);id=t.hasUUID("Id")?t.getUUID("Id"):UUID.randomUUID();owner=t.hasUUID("Owner")?t.getUUID("Owner"):null;
   displayId=t.hasUUID("Display")?t.getUUID("Display"):null;displayPos=displayId!=null&&t.contains("DisplayPos",Tag.TAG_LONG)?BlockPos.of(t.getLong("DisplayPos")):null;
   records=ConsoleRecords.load(t.getIntArray("Records"));guestPlayer=t.hasUUID("GuestPlayer")?t.getUUID("GuestPlayer"):null;guestPad=t.hasUUID("GuestPad")?t.getUUID("GuestPad"):null;

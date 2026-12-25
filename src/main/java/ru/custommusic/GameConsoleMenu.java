@@ -6,6 +6,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import ru.custommusic.console.ConsoleMenuScope;
 public final class GameConsoleMenu extends AbstractContainerMenu {
  private final Player player;
  public final BlockPos position;
@@ -13,15 +15,21 @@ public final class GameConsoleMenu extends AbstractContainerMenu {
  private final InteractionHand hand;
  private final boolean guest;
  private final ItemStack initial;
+ private final ConsoleMenuScope scope;
  private long lastButton=Long.MIN_VALUE;
  public GameConsoleMenu(int id,Inventory inv,BlockPos pos,UUID console,UUID pad,UUID nonce,InteractionHand hand,boolean guest){
   super(CustomMusic.GAME_CONSOLE_MENU.get(),id);player=inv.player;position=pos.immutable();this.console=console;this.pad=pad;this.nonce=nonce;this.hand=hand;this.guest=guest;initial=player.getItemInHand(hand);
+  var level=player.level();var opened=lookup(level);scope=new ConsoleMenuScope(level,opened,opened==null?null:opened.menuEpoch(),level.isClientSide);
  }
  public boolean guest(){return guest;}
  public UUID pad(){return pad;}public UUID nonce(){return nonce;}
  public ServerPlayer actor(){return (ServerPlayer)player;}
+ private GameConsoleEntity lookup(Level level){
+  return level.hasChunkAt(position)&&level.getBlockEntity(position) instanceof GameConsoleEntity c&&console.equals(c.id())&&!c.isRemoved()&&c.getLevel()==level?c:null;
+ }
  public GameConsoleEntity console(){
-  return player.level().hasChunkAt(position)&&player.level().getBlockEntity(position) instanceof GameConsoleEntity c&&console.equals(c.id())&&!c.isRemoved()?c:null;
+  var world=player.level();if(world!=scope.origin())return null;
+  var current=lookup(world);return scope.accepts(world,current,current==null?null:current.menuEpoch())?current:null;
  }
  @Override public boolean stillValid(Player p){
   if(p!=player||!p.isAlive()||p.isSpectator()||p.distanceToSqr(position.getCenter())>64||console()==null)return false;

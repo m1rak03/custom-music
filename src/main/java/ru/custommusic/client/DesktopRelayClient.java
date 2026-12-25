@@ -121,6 +121,11 @@ public final class DesktopRelayClient {
         return !display.hasSharedVideo()&&display.enabled&&display.presentedApp>=0&&viewer!=null&&viewer.stream!=null&&!viewer.stream.closed.get()&&viewer.texture!=null&&clock()-viewer.updated<3000?viewer.texture.getId():0;
     }
 
+    /** Ratio of the exact frame that was already uploaded, not today's configured dimensions. */
+    static double textureAspect(DisplayEntity display,int id){
+        var viewer=display.computerId==null?null:viewers.get(display.computerId);
+        return id>0&&viewer!=null&&viewer.texture!=null&&viewer.texture.getId()==id?viewer.texture.aspect():16d/9;
+    }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event){
         var mc=Minecraft.getInstance();
         if(mc.level==null||mc.player==null||world!=null&&!world.equals(mc.level.dimension().location().toString())){clear();return;}

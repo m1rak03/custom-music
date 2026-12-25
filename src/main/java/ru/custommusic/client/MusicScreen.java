@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /** Compact transport, recording studio and internet library, sharing one visual language. */
-public class MusicScreen extends AbstractContainerScreen<MusicMenu> {
+public class MusicScreen extends ScalableNativeInventoryScreen<MusicMenu> {
     private EditBox input;
     private Button pause,upload,choose,searchButton;
     private MixerSlider volumeSlider,bassSlider;
@@ -234,35 +234,37 @@ public class MusicScreen extends AbstractContainerScreen<MusicMenu> {
             g.drawString(font,font.plainSubstrByWidth(status(),207),21,138,StudioUi.MUTED,false);
         }
     }
-    @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partial) {
+    @Override protected void renderPanel(GuiGraphics g,int mouseX,int mouseY,float partial) {
         if(internet) {
             renderBackground(g,mouseX,mouseY,partial);renderBg(g,partial,mouseX,mouseY);
             for(var widget:renderables)widget.render(g,mouseX,mouseY,partial);
             g.pose().pushPose();g.pose().translate(leftPos,topPos,0);renderLabels(g,mouseX,mouseY);g.pose().popPose();return;
         }
-        super.render(g,mouseX,mouseY,partial);renderTooltip(g,mouseX,mouseY);
+        super.renderPanel(g,mouseX,mouseY,partial);
     }
+    @Override protected void panelTooltips(GuiGraphics g,int mx,int my,int sx,int sy){if(!internet)super.panelTooltips(g,mx,my,sx,sy);}
     @Override public void removed(){saveInput();cancelRequest();super.removed();}
-    @Override public boolean mouseClicked(double x,double y,int button) {
-        if(!internet)return super.mouseClicked(x,y,button);
+    @Override protected boolean panelMouseClicked(double x,double y,int button) {
+        if(!internet)return super.panelMouseClicked(x,y,button);
         for(var child:children())if(child.mouseClicked(x,y,button)){setFocused(child);setDragging(true);return true;}
         return true;
     }
-    @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy) {
-        if(!internet)return super.mouseDragged(x,y,button,dx,dy);
+    @Override protected boolean panelMouseDragged(double x,double y,int button,double dx,double dy) {
+        if(!internet)return super.panelMouseDragged(x,y,button,dx,dy);
         return getFocused()!=null&&getFocused().mouseDragged(x,y,button,dx,dy);
     }
-    @Override public boolean mouseReleased(double x,double y,int button) {
-        if(!internet)return super.mouseReleased(x,y,button);
+    @Override protected boolean panelMouseReleased(double x,double y,int button) {
+        if(!internet)return super.panelMouseReleased(x,y,button);
         setDragging(false);return getFocused()!=null&&getFocused().mouseReleased(x,y,button);
     }
     @Override public boolean keyPressed(int key,int scan,int modifiers) {
         if(internet) {
             if(key==256){onClose();return true;}
-            if(key==257||key==335){search();return true;}
+            if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_TAB)return super.keyPressed(key,scan,modifiers);
+            if((key==257||key==335)&&input!=null&&input.isFocused()&&searchButton!=null&&searchButton.active){search();return true;}
             return getFocused()!=null&&getFocused().keyPressed(key,scan,modifiers);
         }
-        if(input!=null&&input.isFocused()&&key!=256)return input.keyPressed(key,scan,modifiers)||true;
+        if(input!=null&&input.isFocused()&&key!=256&&key!=org.lwjgl.glfw.GLFW.GLFW_KEY_TAB)return input.keyPressed(key,scan,modifiers)||true;
         return super.keyPressed(key,scan,modifiers);
     }
 }

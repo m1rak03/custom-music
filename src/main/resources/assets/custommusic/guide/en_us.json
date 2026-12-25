@@ -199,5 +199,10 @@
     "id": "wireless_storage_panel",
     "title": "Physical controls: wireless and storage",
     "text": "Use empty-hand clicks on the front panel. The transmitter’s left/right buttons change actual range by 16 blocks (clamped 1–128); the center toggles the existing 60-second pairing permission. The teal range strip represents eight range steps, and the red/green lamp means pairing closed/open. It does not show playback. On the receiver the left button checks link status, center opens discovery, and the right button unpairs only with Shift. Red means no binding, yellow a remembered link without a current loaded signal, and green an actual in-range wireless graph edge, not audible content. Storage’s left status button shows group capacity and committed available file totals, not active transfers or unavailable entries. Its red/yellow/green lamp means unavailable catalog / ready empty block / ready block containing committed files. Ordinary clicks open the existing storage GUI. No status control starts media or deletes files."
+  },
+  {
+    "id": "native_accessibility",
+    "title": "Accessible controls and native inventory scaling",
+    "text": "Open desktop settings or Ctrl+F10 and adjust CustomMusic interface scale. Applies to mod-owned native screens, including engineering/writer/player inventories, laptop, console, locator and desktop windows. Layouts shrink to fit; the Minecraft global GUI scale and external page content are not changed. The displayed item slots and their mouse, drag and release coordinates use the same transform. On the desktop press F6 or Tab to select visible controls; Shift+Tab returns, Enter activates the current control, and F6 returns to typing/gameplay. In a console, Tab focuses menu controls and F6 (or the preview) returns to gameplay, preventing keyboard game controls from also pressing GUI buttons. In web controls F6 returns keyboard focus to the mod-owned address control."
   }
 ]

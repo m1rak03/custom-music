@@ -52,7 +52,7 @@ public final class StructureLocatorService{
   m.offered=slice(all,m.page,ROWS);m.offeredDim=m.selectedDim;
   return new Reply(m.containerId,m.token,m.sequence,status,m.selectedDim,slice(dims,m.dimPage,DIM_PAGE),m.dimPage,dimsCount,m.offered,m.page,count,remembered(p,m.device));
  }
- private static boolean valid(ServerPlayer p,StructureLocatorMenu m){return !p.isFakePlayer()&&p.containerMenu==m&&m.stillValid(p);}
+ private static boolean valid(ServerPlayer p,StructureLocatorMenu m){return !p.isFakePlayer()&&!p.hasDisconnected()&&p.containerMenu==m&&m.stillValid(p);}
  public static Reply handle(ServerPlayer p,Request r){
   if(!(p.containerMenu instanceof StructureLocatorMenu m)||!valid(p,m)||m.containerId!=r.menu()||!m.token.equals(r.token())||r.seq()<=m.sequence)return null;
   int tick=p.server.getTickCount();var queue=JOBS.computeIfAbsent(p.server,k->new ArrayDeque<>());
@@ -96,7 +96,7 @@ public final class StructureLocatorService{
   double dx=t.pos().getX()+.5-p.getX(),dz=t.pos().getZ()+.5-p.getZ();
   return Component.literal(LocatorScan.arrow(dx,dz,p.getYRot())+"  "+t.structure()+"  ·  "+Math.round(Math.hypot(dx,dz))+" m  ·  XYZ "+t.pos().getX()+" "+t.pos().getY()+" "+t.pos().getZ());
  }
- @SubscribeEvent public static void guideTick(PlayerTickEvent.Post e){if(e.getEntity() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator()&&p.tickCount%10==0){
+ @SubscribeEvent public static void guideTick(PlayerTickEvent.Post e){if(e.getEntity() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator()&&!p.hasDisconnected()&&!p.isFakePlayer()&&p.tickCount%10==0){
   for(var hand:InteractionHand.values()){var t=remembered(p,StructureLocatorItem.device(p.getItemInHand(hand)));if(t!=null){p.displayClientMessage(guide(p,t),true);break;}}
  }}
  @SubscribeEvent public static void leave(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){var queue=JOBS.get(p.server);if(queue!=null)queue.removeIf(t->t.player==p);LAST_SCAN.remove(p);LAST_BROWSE.remove(p);}}

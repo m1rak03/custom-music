@@ -15,8 +15,9 @@ import ru.custommusic.*;
 @GameTestHolder(CustomMusic.ID) @PrefixGameTestTemplate(false)
 public final class PortableLaptopGameTests {
     private static final class Participant extends ServerPlayer {
+        boolean disconnected;
         Participant(ServerLevel l){super(l.getServer(),l,new GameProfile(UUID.randomUUID(),"laptopTester"),ClientInformation.createDefault());}
-        @Override public boolean hasDisconnected(){return false;}
+        @Override public boolean hasDisconnected(){return disconnected;}
         @Override public void displayClientMessage(Component message,boolean overlay){}
         @Override public OptionalInt openMenu(MenuProvider provider,Consumer<RegistryFriendlyByteBuf> writer){
             containerMenu=provider.createMenu(61,getInventory(),this);return OptionalInt.of(61);
@@ -41,5 +42,18 @@ public final class PortableLaptopGameTests {
         var reopened=(PortableLaptopMenu)p.containerMenu;p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
         h.assertTrue(!reopened.stillValid(p)&&!reopened.clickMenuButton(p,0),"Dropping item invalidates active session");
         h.succeed();
+    }
+    @GameTest(template="test_empty")
+    public static void disconnectedHeldUserCannotMutateOrClaimLaptop(GameTestHelper h){
+        var l=h.getLevel();var p=new Participant(l);p.setPos(h.absolutePos(new BlockPos(1,1,1)).getCenter());
+        var laptop=new ItemStack(CustomMusic.LAPTOP.get());p.setItemInHand(InteractionHand.MAIN_HAND,laptop);CustomMusic.LAPTOP.get().use(l,p,InteractionHand.MAIN_HAND);
+        var menu=(PortableLaptopMenu)p.containerMenu;var old=PortableLaptopItem.state(laptop);
+        p.disconnected=true;
+        h.assertTrue(!menu.stillValid(p)&&!menu.clickMenuButton(p,0)&&old.equals(PortableLaptopItem.state(laptop)),"Disconnect before logout invalidates held menu without changing power");
+        var unclaimed=new ItemStack(CustomMusic.LAPTOP.get());p.setItemInHand(InteractionHand.MAIN_HAND,unclaimed);
+        h.assertTrue(!CustomMusic.LAPTOP.get().use(l,p,InteractionHand.MAIN_HAND).getResult().consumesAction()&&PortableLaptopItem.state(unclaimed)==null,"Disconnected actor cannot claim new item");
+        var other=new Participant(l);other.setPos(p.position());other.setItemInHand(InteractionHand.MAIN_HAND,unclaimed);
+        CustomMusic.LAPTOP.get().use(l,other,InteractionHand.MAIN_HAND);
+        h.assertTrue(PortableLaptopItem.state(unclaimed).owner().equals(other.getUUID()),"New live player may use the untouched item");h.succeed();
     }
 }

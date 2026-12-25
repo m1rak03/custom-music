@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import ru.custommusic.*;
 
 /** Quiet zones are independent of equipment. Opening the desk explicitly requires a nearby DJ controller. */
-final class LocalMixScreen extends Screen {
+final class LocalMixScreen extends ScalableMenuScreen {
     private final LocalMixState model;
     private final SpeakerMenu origin;
     private final SpeakerEntity desk;
@@ -40,9 +40,9 @@ final class LocalMixScreen extends Screen {
         };
         s.setMessage(label.copy().append(": "+value+(max==100?"%":"")));addRenderableWidget(s);
     }
-    @Override protected void init(){
+    @Override protected void init(){fitViewport(332,190);
         if(!current())return;
-        w=Math.min(width-12,320);x=(width-w)/2;y=Math.max(2,(height-153)/2);
+        w=Math.min(viewWidth()-12,320);x=(viewWidth()-w)/2;y=Math.max(2,(viewHeight()-153)/2);
         if(desk==null){
             enabled=button(0,16,w/2-2,title,()->{model.enabled=!model.enabled;LocalPlaybackGain.changed(model);});
             phones=button(w/2+2,16,w-w/2-2,tr("phones"),()->{model.headphones=!model.headphones;LocalPlaybackGain.changed(model);});
@@ -97,9 +97,9 @@ final class LocalMixScreen extends Screen {
     }
     @Override public void tick(){if(!current()){minecraft.setScreen(null);return;}refresh();}
     @Override public boolean isPauseScreen(){return false;}
-    @Override public void render(GuiGraphics g,int mx,int my,float dt){
-        StudioUi.background(g,width,height);g.drawCenteredString(font,title,width/2,y+2,StudioUi.INK);
+    @Override protected void renderScaled(GuiGraphics g,int mx,int my,float dt){
+        StudioUi.background(g,viewWidth(),viewHeight());g.drawCenteredString(font,title,viewWidth()/2,y+2,StudioUi.INK);
         for(var widget:renderables)widget.render(g,mx,my,dt);
-        if(!LocalPlaybackGain.saved())g.drawCenteredString(font,tr("unsaved"),width/2,y+143,StudioUi.COPPER);
+        if(!LocalPlaybackGain.saved())g.drawCenteredString(font,tr("unsaved"),viewWidth()/2,y+143,StudioUi.COPPER);
     }
 }

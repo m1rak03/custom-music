@@ -141,7 +141,7 @@ final class MediaSearchScreen extends Screen {
         var box=addRenderableWidget(new EditBox(font,x,y,width,18,label));box.setMaxLength(max);box.setValue(value);box.setHint(label);return box;
     }
     @Override protected void init(){
-        scale=Math.min(1f,Math.min(Math.max(1,width)/620f,Math.max(1,height)/430f));w=Math.max(620,Math.round(width/scale));h=Math.max(430,Math.round(height/scale));
+        var viewport=UiViewport.fit(width,height,620,430,ClientUiConfig.scale());scale=viewport.scale();w=viewport.width();h=viewport.height();
         String q=search==null?"":search.getValue(),n=name==null?"":name.getValue(),r=rule==null?"":rule.getValue(),t=tagEntry==null?"":tagEntry.getValue();
         search=field(tr("search"),10,42,w-220,UnifiedMediaSearch.MAX_SEARCH,q);search.setResponder(input->queue(0));
         types=button(tr("kind_all"),w-204,42,96,()->{kind=kind==null?Kind.VIDEO:kind==Kind.VIDEO?Kind.AUDIO:null;queue(0);});
@@ -203,9 +203,10 @@ final class MediaSearchScreen extends Screen {
         Component status=localStatus!=null?localStatus:!personal()?col("profile_unavailable"):tr("hint");line(g,status,10,h-23,w-120,StudioUi.MUTED);
         for(var part:renderables)part.render(g,(int)(mx/scale),(int)(my/scale),dt);g.pose().popPose();
     }
-    @Override public boolean mouseClicked(double x,double y,int b){return super.mouseClicked(x/scale,y/scale,b);}
+    @Override public boolean mouseClicked(double x,double y,int b){boolean ok=super.mouseClicked(x/scale,y/scale,b);if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return ok;}
     @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/scale,y/scale,b);}
     @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){return super.mouseDragged(x/scale,y/scale,b,dx/scale,dy/scale);}
+    @Override public boolean mouseScrolled(double x,double y,double dx,double dy){return super.mouseScrolled(x/scale,y/scale,dx,dy);}
     @Override public void mouseMoved(double x,double y){super.mouseMoved(x/scale,y/scale);}
     @Override public void onClose(){closed=true;invalidate();desktop.closeMediaSearch(this);}
     @Override public boolean isPauseScreen(){return false;}

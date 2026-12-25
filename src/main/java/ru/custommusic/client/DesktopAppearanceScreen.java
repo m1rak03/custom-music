@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Local themes and a real pinned-taskbar editor, with live color sample and explicit reset. */
-final class DesktopAppearanceScreen extends Screen {
+final class DesktopAppearanceScreen extends ScalableMenuScreen {
     private final DesktopAppearance appearance;
     private final int computerTheme;
     private final Runnable close;
@@ -30,16 +30,16 @@ final class DesktopAppearanceScreen extends Screen {
     private void themeStep(int step){
         var values=DesktopAppearance.Theme.values();
         appearance.theme(values[Math.floorMod(appearance.theme().ordinal()+step,values.length)]);
-        rebuildWidgets();
+        rebuildKeepingFocus();
     }
 
     private void reveal(RecentApplications.App app){
-        page=Math.max(0,appearance.choices().indexOf(app)/Math.max(1,pageSize));rebuildWidgets();
+        page=Math.max(0,appearance.choices().indexOf(app)/Math.max(1,pageSize));rebuildKeepingFocus();
     }
 
-    @Override protected void init(){
-        panelWidth=Math.min(390,width-16);panelHeight=Math.min(284,height-12);
-        left=(width-panelWidth)/2;top=(height-panelHeight)/2;
+    @Override protected void init(){fitViewport(390,284);
+        panelWidth=Math.min(390,viewWidth()-16);panelHeight=Math.min(284,viewHeight()-12);
+        left=(viewWidth()-panelWidth)/2;top=(viewHeight()-panelHeight)/2;
         int content=panelWidth-24;
         button(left+12,top+30,20,Component.literal("‹"),()->themeStep(-1));
         int themeWidth=content-76;
@@ -58,14 +58,14 @@ final class DesktopAppearanceScreen extends Screen {
             button(controlsX+toggleWidth+28,y,20,Component.literal("↓"),()->{appearance.move(app,1);reveal(app);}).active=pinned>=0&&pinned<appearance.pins().size()-1;
         }
         int half=(content-4)/2;
-        button(left+12,top+panelHeight-50,half,Component.literal("←"),()->{page--;rebuildWidgets();}).active=page>0;
-        button(left+16+half,top+panelHeight-50,content-half-4,Component.literal("→"),()->{page++;rebuildWidgets();}).active=page<last;
-        button(left+12,top+panelHeight-26,half,tr("reset"),()->{appearance.reset();page=0;rebuildWidgets();});
+        button(left+12,top+panelHeight-50,half,Component.literal("←"),()->{page--;rebuildKeepingFocus();}).active=page>0;
+        button(left+16+half,top+panelHeight-50,content-half-4,Component.literal("→"),()->{page++;rebuildKeepingFocus();}).active=page<last;
+        button(left+12,top+panelHeight-26,half,tr("reset"),()->{appearance.reset();page=0;rebuildKeepingFocus();});
         button(left+16+half,top+panelHeight-26,content-half-4,Component.translatable("gui.done"),this::onClose);
     }
 
-    @Override public void render(GuiGraphics g,int mx,int my,float partial){
-        StudioUi.background(g,width,height);DesktopUi.panel(g,left,top,panelWidth,panelHeight,DesktopUi.SURFACE);
+    @Override protected void renderScaled(GuiGraphics g,int mx,int my,float partial){
+        StudioUi.background(g,viewWidth(),viewHeight());DesktopUi.panel(g,left,top,panelWidth,panelHeight,DesktopUi.SURFACE);
         Component header=appearance.hasError()?tr("storage_error"):appearance.sessionOnly()?tr("session_only"):title;
         g.drawString(font,font.plainSubstrByWidth(header.getString(),panelWidth-24),left+12,top+10,appearance.hasError()?0xff974042:DesktopUi.INK,false);
         g.drawString(font,tr("theme"),left+12,top+21,DesktopUi.MUTED,false);
@@ -82,7 +82,7 @@ final class DesktopAppearanceScreen extends Screen {
             if(appearance.pins().contains(app))label="• "+label;
             g.drawString(font,font.plainSubstrByWidth(label,Math.max(1,available)),left+12,top+74+i*24,DesktopUi.INK,false);
         }
-        super.render(g,mx,my,partial);
+        for(var widget:renderables)widget.render(g,mx,my,partial);
     }
     @Override public void onClose(){close.run();}
     @Override public boolean isPauseScreen(){return false;}

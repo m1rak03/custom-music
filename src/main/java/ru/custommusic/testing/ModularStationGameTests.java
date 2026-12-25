@@ -40,6 +40,24 @@ public final class ModularStationGameTests {
         h.assertTrue(replaced.bind(r.p),"Explicit repair");
         h.succeed();
     }
+    @GameTest(template="test_empty",batch="station_chunk_lifecycle")
+    public static void temporarilyUnavailableMonitorCannotReactivateAnOldTowerMenu(GameTestHelper h){
+        var r=place(h);h.assertTrue(r.monitor.bind(r.p),"Exact station paired");
+        var old=(ComputerMenu)r.c.createMenu(15,r.p.getInventory(),r.p);r.p.containerMenu=old;
+        h.assertTrue(old.clickMenuButton(r.p,0)&&r.c.isPowered(),"Powered active menu before peer becomes unavailable");
+        // Mark the real BlockEntity unavailable without permanently detaching placement IDs.
+        // This is the ordinary removed flag checked by StationLinks.loaded, not a forced chunk load.
+        r.monitor.setRemoved();
+        h.assertTrue(!r.c.stationReady()&&!r.c.isPowered()&&!old.stillValid(r.p),"Unavailable peer cannot serve an active station");
+        net.minecraft.world.level.block.entity.BlockEntityTicker<ComputerEntity> ticker=CustomMusic.COMPUTER_TOWER.get().getTicker(r.l,r.c.getBlockState(),CustomMusic.COMPUTER_ENTITY.get());
+        ticker.tick(r.l,r.t,r.c.getBlockState(),r.c);
+        h.assertTrue(!r.c.powered,"Actual tower ticker powers down while peer is unavailable");
+        r.monitor.clearRemoved();
+        h.assertTrue(r.monitor.station()==r.c&&r.c.stationReady()&&!r.c.powered,"Reciprocal physical pair may become available again, without auto boot");
+        h.assertTrue(!old.stillValid(r.p)&&!old.clickMenuButton(r.p,0),"Old tower menu must not revive after transient loss");
+        var fresh=(ComputerMenu)r.c.createMenu(16,r.p.getInventory(),r.p);r.p.containerMenu=fresh;
+        h.assertTrue(fresh.stillValid(r.p)&&fresh.clickMenuButton(r.p,0)&&r.c.powered,"Fresh explicitly opened session may boot restored station");h.succeed();
+    }
     @GameTest(template="test_empty")
     public static void newlyPlacedTowerNeverResumesCopiedLivePresentation(GameTestHelper h){
         var r=place(h);

@@ -8,9 +8,12 @@ import ru.custommusic.*;
 @net.neoforged.neoforge.gametest.GameTestHolder(CustomMusic.ID)
 @net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
 public final class StructureLocatorGameTests{
- private static ServerPlayer actor(ServerLevel l,BlockPos pos){var p=new ServerPlayer(l.getServer(),l,new GameProfile(UUID.randomUUID(),"LocatorTest"),ClientInformation.createDefault()){
-  @Override public boolean hasDisconnected(){return false;}@Override public void displayClientMessage(Component c,boolean o){}
- };p.setPos(pos.getCenter());return p;}
+ private static final class Participant extends ServerPlayer {
+  boolean disconnected;
+  Participant(ServerLevel l){super(l.getServer(),l,new GameProfile(UUID.randomUUID(),"LocatorTest"),ClientInformation.createDefault());}
+  @Override public boolean hasDisconnected(){return disconnected;}@Override public void displayClientMessage(Component c,boolean o){}
+ }
+ private static Participant actor(ServerLevel l,BlockPos pos){var p=new Participant(l);p.setPos(pos.getCenter());return p;}
  @GameTest(template="test_empty",batch="structure_locator_probe") public static void onlyLoadedActualStartsCanReturnCoordinates(GameTestHelper h){
   var l=h.getLevel();var at=h.absolutePos(new BlockPos(2,1,2));var p=actor(l,at);int cx=at.getX()>>4,cz=at.getZ()>>4;
   var chunk=l.getChunkSource().getChunkNow(cx,cz);h.assertTrue(chunk!=null,"only use already-loaded fixture chunk");
@@ -72,6 +75,24 @@ public final class StructureLocatorGameTests{
   var invalid=new StructureLocatorNetwork.Request(menu.containerId,token,2,StructureLocatorNetwork.Op.SCAN,dim,"minecraft:desert_pyramid",0,0,"minecraft:stronghold");
   h.assertTrue(StructureLocatorService.handle(p,invalid)==null,"Unoffered source cannot initiate a scan");
   p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);h.assertTrue(!menu.stillValid(p)&&StructureLocatorService.handle(p,new StructureLocatorNetwork.Request(menu.containerId,token,3,StructureLocatorNetwork.Op.SCAN,dim,"minecraft:desert_pyramid",0,0,"minecraft:desert_pyramid"))==null,"Swapping the held instrument invalidates the menu");
+  h.succeed();
+ }
+ @GameTest(template="test_empty",batch="structure_locator_disconnect")
+ public static void disconnectedMenuCannotClearWaypointOrAuthorizeAnotherPlayer(GameTestHelper h){
+  var l=h.getLevel();var p=actor(l,h.absolutePos(new BlockPos(2,1,2)));var item=new ItemStack(CustomMusic.STRUCTURE_LOCATOR.get());p.setItemInHand(InteractionHand.MAIN_HAND,item);
+  var device=UUID.randomUUID();var cd=new net.minecraft.nbt.CompoundTag();cd.putUUID("CustomMusicLocatorId",device);item.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(cd));
+  var token=UUID.randomUUID();var m=new StructureLocatorMenu(117,p.getInventory(),InteractionHand.MAIN_HAND,device,token);p.containerMenu=m;
+  String dim=l.dimension().location().toString(),key="minecraft:desert_pyramid";var previous=p.blockPosition().west(16);var saved=new net.minecraft.nbt.CompoundTag();
+  saved.putUUID("Device",device);saved.putString("Dimension",dim);saved.putString("Structure",key);saved.putLong("Position",previous.asLong());p.getPersistentData().put("CustomMusicStructureWaypoint",saved);
+  var browse=StructureLocatorService.handle(p,new StructureLocatorNetwork.Request(m.containerId,token,1,StructureLocatorNetwork.Op.BROWSE,dim,key,0,0,""));
+  h.assertTrue(browse!=null&&browse.target()!=null,"Live operator sees own waypoint");
+  var other=actor(l,p.blockPosition());other.setItemInHand(InteractionHand.MAIN_HAND,item.copy());var secondToken=UUID.randomUUID();
+  var m2=new StructureLocatorMenu(117,other.getInventory(),InteractionHand.MAIN_HAND,device,secondToken);other.containerMenu=m2;
+  h.assertTrue(StructureLocatorService.handle(other,new StructureLocatorNetwork.Request(m2.containerId,token,1,StructureLocatorNetwork.Op.BROWSE,dim,key,0,0,""))==null,"Copied device and menu number do not authorize another player’s token");
+  var second=StructureLocatorService.handle(other,new StructureLocatorNetwork.Request(m2.containerId,secondToken,1,StructureLocatorNetwork.Op.BROWSE,dim,key,0,0,""));
+  h.assertTrue(second!=null&&second.target()==null,"Other player's own fresh menu cannot see operator's waypoint");
+  p.disconnected=true;
+  h.assertTrue(!m.stillValid(p)&&StructureLocatorService.handle(p,new StructureLocatorNetwork.Request(m.containerId,token,2,StructureLocatorNetwork.Op.CLEAR,dim,key,0,0,""))==null&&p.getPersistentData().getCompound("CustomMusicStructureWaypoint").equals(saved),"Disconnected actor awaiting logout cannot clear persisted waypoint");
   h.succeed();
  }
 }

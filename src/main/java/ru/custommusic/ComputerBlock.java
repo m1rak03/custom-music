@@ -30,7 +30,7 @@ public final class ComputerBlock extends BaseEntityBlock {
   return level.isClientSide?null:createTickerHelper(type,CustomMusic.COMPUTER_ENTITY.get(),ComputerBlock::tickPresentation);
  }
  private static void tickPresentation(Level level,BlockPos pos,BlockState state,ComputerEntity c){
-  if(c.isTower()&&c.powered&&!c.stationReady()){c.stopStation();return;}
+  if(!c.checkStationAvailability())return;
   if(c.powered&&c.presenting&&(c.presentationApp==DesktopPresentation.MUSIC||c.presentationApp==DesktopPresentation.DEVICES)&&level.getGameTime()%20==0)c.refresh();
  }
 

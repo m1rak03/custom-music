@@ -94,6 +94,47 @@ public final class GameConsoleGameTests {
    });
   });
  }
+ @GameTest(template="test_empty",batch="game_console_reload")
+ public static void liveEntityDataReloadNeverRetainsOldSession(GameTestHelper h){
+  var l=h.getLevel();var at=h.absolutePos(new BlockPos(1,1,1));var target=at.east();
+  l.setBlockAndUpdate(at,CustomMusic.EMBER_CONSOLE.get().defaultBlockState());l.setBlockAndUpdate(target,CustomMusic.DISPLAYS.get(DisplayType.MONITOR).get().defaultBlockState());
+  var c=(GameConsoleEntity)l.getBlockEntity(at);var d=(DisplayEntity)l.getBlockEntity(target);var owner=player(h,at.south());c.placed(owner.getUUID());d.owner=owner.getUUID();
+  h.assertTrue(pair(owner,at).consumesAction()&&pair(owner,target).consumesAction(),"Paired");var menu=open(h,owner);
+  h.assertTrue(menu.clickMenuButton(owner,0)&&d.consoleFrame()!=null,"Live console");var saved=c.saveWithoutMetadata(l.registryAccess());
+  c.loadWithComponents(saved,l.registryAccess());
+  h.assertTrue(d.consoleFrame()==null&&!d.claimedBy(c)&&!menu.stillValid(owner)&&!menu.input(owner,menu.nonce(),1,ConsoleGame.UP),"Applying persistent data to existing server entity releases old runtime lease, menu and nonce");
+  var fresh=open(h,owner);h.assertTrue(fresh.clickMenuButton(owner,0)&&d.consoleFrame()!=null,"Same persisted owner explicitly starts fresh");
+  fresh.removed(owner);h.succeed();
+ }
+ @GameTest(template="test_empty",batch="game_console_restart")
+ public static void restoredSameIdentityNeedsFreshOwnerAndGuestMenus(GameTestHelper h){
+  var l=h.getLevel();var at=h.absolutePos(new BlockPos(1,1,1));var target=at.east();
+  l.setBlockAndUpdate(at,CustomMusic.AURORA_CONSOLE.get().defaultBlockState());l.setBlockAndUpdate(target,CustomMusic.DISPLAYS.get(DisplayType.MONITOR).get().defaultBlockState());
+  var old=(GameConsoleEntity)l.getBlockEntity(at);var display=(DisplayEntity)l.getBlockEntity(target);var owner=player(h,at.south());var guest=player(h,at.south().east());
+  old.placed(owner.getUUID());display.owner=owner.getUUID();
+  h.assertTrue(pair(owner,at).consumesAction()&&pair(owner,target).consumesAction(),"Owner exact pad and monitor");
+  owner.setShiftKeyDown(true);guest.setShiftKeyDown(true);h.assertTrue(CustomMusic.CONSOLE_GAMEPAD.get().interactLivingEntity(owner.getMainHandItem(),owner,guest,HAND).consumesAction(),"Both authorize named guest");owner.setShiftKeyDown(false);guest.setShiftKeyDown(false);
+  var oldOwner=open(h,owner);h.assertTrue(oldOwner.clickMenuButton(owner,0),"First live lease");
+  h.runAfterDelay(5,()->{
+   h.assertTrue(oldOwner.clickMenuButton(owner,12),"Two-player game selected");var oldGuest=open(h,guest);
+   h.assertTrue(oldGuest.clickMenuButton(guest,0)&&old.guestConnected(),"Guest active before unload");
+   var saved=old.saveWithoutMetadata(l.registryAccess());
+   h.assertTrue(saved.hasUUID("GuestPlayer")&&saved.hasUUID("GuestPad")&&!saved.contains("Frame")&&!saved.contains("Game"),"Durable invitation and records, not live session");
+   l.removeBlock(at,false);l.setBlockAndUpdate(at,CustomMusic.AURORA_CONSOLE.get().defaultBlockState());
+   var restored=(GameConsoleEntity)l.getBlockEntity(at);restored.loadWithComponents(saved,l.registryAccess());
+   h.assertTrue(restored!=old&&restored.id().equals(old.id())&&restored.pairReady(owner)&&!restored.guestConnected()&&display.consoleFrame()==null,"New native entity with identical persisted UUID has no live lease");
+   h.assertTrue(!oldOwner.stillValid(owner)&&!oldOwner.clickMenuButton(owner,0),"Old owner's menu must never retarget the same saved console after replacement");
+   var freshOwner=open(h,owner);h.assertTrue(freshOwner.clickMenuButton(owner,0),"Owner may explicitly reopen legitimate saved pairing");
+   h.runAfterDelay(5,()->{
+    h.assertTrue(freshOwner.clickMenuButton(owner,12),"Fresh owner chooses valid two-player game");
+    h.assertTrue(!oldGuest.stillValid(guest)&&!oldGuest.clickMenuButton(guest,0)&&!oldGuest.input(guest,oldGuest.nonce(),1,ConsoleGame.LEFT),"Original guest token/menu cannot attach to restored console");
+    var stranger=player(h,at.south());stranger.setItemInHand(HAND,guest.getItemInHand(HAND).copy());
+    h.assertTrue(!CustomMusic.CONSOLE_GAMEPAD.get().use(l,stranger,HAND).getResult().consumesAction(),"Saved guest credential remains bound to named player");
+    var freshGuest=open(h,guest);h.assertTrue(freshGuest.clickMenuButton(guest,0)&&restored.guestConnected(),"Explicit new guest menu uses legitimate saved invitation");
+    freshGuest.removed(guest);freshOwner.removed(owner);h.assertTrue(display.consoleFrame()==null,"Fresh session releases normally");h.succeed();
+   });
+  });
+ }
  @GameTest(template="test_empty",batch="game_console")
  public static void modularMonitorAcceptsGameButKeepsStationPriority(GameTestHelper h){
   var l=h.getLevel();var at=h.absolutePos(new BlockPos(1,1,1));var target=at.east();var tower=target.east();

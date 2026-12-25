@@ -11,7 +11,7 @@ import ru.custommusic.PocketRemoteLink;
 import ru.custommusic.PocketRemoteMenu;
 
 /** Localized, bounded remote UI. Current state comes from authoritative menu data slots. */
-public final class PocketRemoteScreen extends AbstractContainerScreen<PocketRemoteMenu> {
+public final class PocketRemoteScreen extends ScalableControlMenuScreen<PocketRemoteMenu> {
     private Button control,down,up,unbind;
     public PocketRemoteScreen(PocketRemoteMenu menu,Inventory inventory,Component title){
         super(menu,inventory,title);imageWidth=232;imageHeight=148;
@@ -56,5 +56,4 @@ public final class PocketRemoteScreen extends AbstractContainerScreen<PocketRemo
         }
         if(ready&&menu.volume()>=0)g.drawCenteredString(font,tr("volume",menu.volume()),116,96,StudioUi.INK);
     }
-    @Override public void render(GuiGraphics g,int mx,int my,float partial){super.render(g,mx,my,partial);renderTooltip(g,mx,my);}
 }

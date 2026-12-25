@@ -45,7 +45,7 @@ final class PublicationSpaceScreen extends Screen {
  }
  private Button button(Component name,int x,int y,int width,Runnable run){return addRenderableWidget(StudioUi.button(name,b->run.run()).bounds(x,y,width,20).build());}
  @Override protected void init(){
-  scale=Math.min(1f,Math.min(width/440f,height/250f));w=(int)(width/scale);h=(int)(height/scale);
+  var viewport=UiViewport.fit(width,height,440,250,ClientUiConfig.scale());scale=viewport.scale();w=viewport.width();h=viewport.height();
   rows=Math.max(1,(h-158)/17);
   int half=(w-30)/2;
   refresh=button(tr("quota"),10,h-56,half,()->query(false));scan=button(tr("scan"),20+half,h-56,half,()->query(true));
@@ -82,8 +82,10 @@ final class PublicationSpaceScreen extends Screen {
   }
   for(var widget:renderables)widget.render(g,(int)(mx/scale),(int)(my/scale),dt);g.pose().popPose();
  }
- @Override public boolean mouseClicked(double x,double y,int b){return super.mouseClicked(x/scale,y/scale,b);}
+ @Override public boolean mouseClicked(double x,double y,int b){boolean ok=super.mouseClicked(x/scale,y/scale,b);if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return ok;}
  @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/scale,y/scale,b);}
+ @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){return super.mouseDragged(x/scale,y/scale,b,dx/scale,dy/scale);}
+ @Override public boolean mouseScrolled(double x,double y,double dx,double dy){return super.mouseScrolled(x/scale,y/scale,dx,dy);}
  @Override public void mouseMoved(double x,double y){super.mouseMoved(x/scale,y/scale);}
  @Override public void onClose(){invalidate();desktop.closeSpace(this);}
  @Override public boolean isPauseScreen(){return false;}

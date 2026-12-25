@@ -27,7 +27,7 @@ public final class StructureLocatorNetwork {
   public Type<? extends CustomPacketPayload> type(){return TYPE;}
  }
  public static BiConsumer<Player,Reply> client=(p,r)->{};
- public static void register(RegisterPayloadHandlersEvent e){var r=e.registrar("1");r.playToServer(Request.TYPE,Request.CODEC,(req,c)->c.enqueueWork(()->{if(c.player() instanceof ServerPlayer p&&p.server.getPlayerList().getPlayer(p.getUUID())==p){var page=StructureLocatorService.handle(p,req);if(page!=null)send(p,page);}}));r.playToClient(Reply.TYPE,Reply.CODEC,(reply,c)->c.enqueueWork(()->client.accept(c.player(),reply)));}
- static void send(ServerPlayer p,Reply r){if(p.connection!=null&&p.server.getPlayerList().getPlayer(p.getUUID())==p)PacketDistributor.sendToPlayer(p,r);}
+ public static void register(RegisterPayloadHandlersEvent e){var r=e.registrar("1");r.playToServer(Request.TYPE,Request.CODEC,(req,c)->c.enqueueWork(()->{if(c.player() instanceof ServerPlayer p&&!p.hasDisconnected()&&p.server.getPlayerList().getPlayer(p.getUUID())==p){var page=StructureLocatorService.handle(p,req);if(page!=null)send(p,page);}}));r.playToClient(Reply.TYPE,Reply.CODEC,(reply,c)->c.enqueueWork(()->client.accept(c.player(),reply)));}
+ static void send(ServerPlayer p,Reply r){if(p.connection!=null&&!p.hasDisconnected()&&p.server.getPlayerList().getPlayer(p.getUUID())==p)PacketDistributor.sendToPlayer(p,r);}
  public static void send(Request r){PacketDistributor.sendToServer(r);}
 }
