@@ -12,7 +12,7 @@ Minecraft **1.21.1** · NeoForge **21.1.262** · Java **21**
 [English README](README.en.md) · [Тур по 1.0.0](docs/guides/START-1.0.ru.md) · [Установка](#установка) · [Документация](docs/README.md) · [Все опубликованные версии](https://github.com/m1rak03/custom-music/releases)
 
 > [!IMPORTANT]
-> **Целевая стабильная версия — 1.0.0.** В этом руководстве собраны функции кандидата 1.0.0. Публикация подтверждается только появлением финального проверенного JAR в [GitHub Releases](https://github.com/m1rak03/custom-music/releases). Версия [1.30.2](https://github.com/m1rak03/custom-music/releases/tag/v1.30.2) относится к прежней линейке и не содержит всех описанных возможностей.
+> **Стабильная версия 1.0.0 опубликована.** [Скачать JAR](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar) · [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256) · [Описание релиза](https://github.com/m1rak03/custom-music/releases/tag/v1.0.0). Версия [1.30.2](https://github.com/m1rak03/custom-music/releases/tag/v1.30.2) относится к прежней линейке и не содержит всех описанных возможностей.
 
 ## Что можно построить
 
@@ -51,7 +51,7 @@ Minecraft **1.21.1** · NeoForge **21.1.262** · Java **21**
 ### CustomMusic 1.0.0
 
 1. Установите Minecraft **1.21.1**, NeoForge **21.1.262** и Java **21**.
-2. После публикации выберите **1.0.0** в [GitHub Releases](https://github.com/m1rak03/custom-music/releases) и скачайте JAR для Minecraft 1.21.1. Пока стабильной сборки нет в Releases, используйте только отдельно предоставленный разработчиком проверенный кандидат на тестовом мире.
+2. Скачайте [официальный JAR 1.0.0](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar) для Minecraft 1.21.1. Сверьте [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256): `02bb7b26c658086e9aa623d258e6761c6df8d1382711e3526c773b3de5a49ccf`.
 3. Поместите один и тот же JAR в папку `mods` каждого клиента и выделенного сервера. Уберите другие версии CustomMusic из этих папок. Не смешивайте версии клиента и сервера.
 4. На поддерживаемом **Windows x64** клиенте Chromium уже находится в JAR и автоматически извлекается при первом запуске. Отдельно устанавливать MCEF или Chrome не требуется. На выделенном сервере клиентский браузер не запускается.
 
@@ -63,12 +63,12 @@ Minecraft **1.21.1** · NeoForge **21.1.262** · Java **21**
 
 ## Сборка из исходников
 
-Нужны JDK 21, Git, Git LFS и Python **3.11+** с `lzma`. Используйте Gradle Wrapper, который уже входит в репозиторий. До публикации собирайте текущую ветку разработки. После публикации стабильной версии выберите её тег `v1.0.0` вместо ветки разработки, чтобы собрать исходники того же выпуска. Полный LFS-архив Chromium обязателен для сборки итогового JAR.
+Нужны JDK 21, Git, Git LFS и Python **3.11+** с `lzma`. Используйте Gradle Wrapper, который уже входит в репозиторий. Чтобы собрать исходники выпущенной версии 1.0.0, выберите тег `v1.0.0`, а не текущую ветку разработки. Полный LFS-архив Chromium обязателен для сборки итогового JAR.
 
 ```bash
 git clone https://github.com/m1rak03/custom-music.git
 cd custom-music
-git switch dot/technical-network-stabilization # разработка; после публикации: git checkout v1.0.0
+git checkout v1.0.0 # исходники опубликованного релиза
 git lfs pull
 git lfs fsck
 ./gradlew --no-daemon --console=plain -x downloadAssets -PpythonExe=python3 test build
@@ -88,11 +88,11 @@ python tools/check_mod_version.py
 
 | Статус | Подтверждение |
 | --- | --- |
-| ✅ Сборка кандидата | Компиляция, unit tests и JAR проверены; [текущие технические проверки](https://github.com/m1rak03/custom-music/actions/workflows/technical-checks.yml). |
+| ✅ Сборка релиза | Компиляция, unit tests, упаковка и проверка JAR успешны в [CI 1.0.0](https://github.com/m1rak03/custom-music/actions/runs/51775801716). |
 | ✅ Экономика и ресурсы | 99 рецептов, 394 расчёта стоимости, пять волн исследования с Create и без него, проверки переводов и исходных текстур. |
-| ⚠️ Серверные регрессии | Для публикации требуется зелёный полный CI именно финального JAR 1.0.0. Результаты последнего кандидата и контрольная сумма указываются в записи релиза, а не наследуются от прежней alpha. |
+| ✅ Серверные регрессии | 204/204 GameTests на точной проверенной сборке 1.0.0. Реальные FPS/TPS не измерены. |
 | ⚠️ Ручная проверка клиента | Геометрические, серверные и синтетические проверки не заменяют реальный игровой кадр с GPU, ручную проверку Windows x64 Chromium или испытание двумя настоящими клиентами. |
-| ⏳ Публикация 1.0.0 | Статус и доступность финального файла проверяйте в [Releases](https://github.com/m1rak03/custom-music/releases). |
+| ✅ Публикация 1.0.0 | [Релиз](https://github.com/m1rak03/custom-music/releases/tag/v1.0.0) · [JAR](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar) · [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256). |
 
 Само наличие веб-браузера или FM-шкалы не обещает воспроизведение любого сайта. Мод не обходит DRM, авторизацию или ограничения источников; радио — виртуальное интернет-радио, не приём эфирного FM/AM. Встроенный клиентский Chromium предназначен только для Windows x64, а выделенные серверы не зависят от его DLL. Используйте только свои, разрешённые к воспроизведению и распространению медиа. Общие устройства могут быть совместными; личные коллекции/публикации и ограниченные действия имеют свои проверки доступа, это не универсальная система защиты территории.
 
