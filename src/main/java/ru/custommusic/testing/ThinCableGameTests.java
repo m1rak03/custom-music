@@ -9,18 +9,34 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.world.level.ClipContext;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import ru.custommusic.*;
 import ru.custommusic.network.*;
 
 @net.neoforged.neoforge.gametest.GameTestHolder(CustomMusic.ID)
 @net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
 public final class ThinCableGameTests {
-    private static FakePlayer actor(GameTestHelper h,BlockPos start,boolean media,boolean creative,int count) {
-        var p=new FakePlayer(h.getLevel(),new GameProfile(UUID.randomUUID(),"CablePullTest"));
+    private static final class CableActor extends FakePlayer {
+        String feedback="";
+        CableActor(net.minecraft.server.level.ServerLevel level) {
+            super(level,new GameProfile(UUID.randomUUID(),"CablePullTest"));
+        }
+        @Override public void displayClientMessage(Component message,boolean actionBar) {
+            feedback=message.getContents() instanceof TranslatableContents t
+                ? t.getKey() + " " + java.util.Arrays.toString(t.getArgs()) : message.getString();
+        }
+    }
+    private static CableActor actor(GameTestHelper h,BlockPos start,boolean media,boolean creative,int count) {
+        var p=new CableActor(h.getLevel());
         p.getAbilities().mayBuild=true;p.getAbilities().instabuild=creative;
         p.setPos(start.getX()+1.5,start.getY()+.125,start.getZ()+2.75);
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(media?CustomMusic.MEDIA_CABLE_ITEM.get():CustomMusic.AUDIO_CABLE_ITEM.get(),count));
@@ -29,6 +45,21 @@ public final class ThinCableGameTests {
     private static void press(FakePlayer p,BlockPos support,Direction face){
         var target=support.getCenter().add(Vec3.atLowerCornerOf(face.getNormal()).scale(.499));
         p.lookAt(EntityAnchorArgument.Anchor.EYES,target);p.tickCount+=4;CablePull.press(p);
+    }
+    /** Drive the actual pick and key press. FakePlayer normally discards feedback. */
+    private static void assertPress(GameTestHelper h,CableActor p,BlockPos support,Direction face,String expected) {
+        var target=support.getCenter().add(Vec3.atLowerCornerOf(face.getNormal()).scale(.499));
+        p.lookAt(EntityAnchorArgument.Anchor.EYES,target);
+        var picked=p.pick(Math.min(16,p.blockInteractionRange()),1,false);
+        h.assertTrue(picked instanceof BlockHitResult hit&&hit.getType()==HitResult.Type.BLOCK
+            &&hit.getBlockPos().equals(support)&&hit.getDirection()==face,
+            "Fixture pick expected "+support+" "+face+"; got "+picked.getType()+" at "+picked.getLocation()
+                +(picked instanceof BlockHitResult actual?" block="+actual.getBlockPos()+" side="+actual.getDirection():"")
+                +" eye="+p.getEyePosition()+" reach="+p.blockInteractionRange());
+        p.feedback="";p.tickCount+=4;CablePull.press(p);
+        h.assertTrue(p.feedback.startsWith("cablepull.custommusic."+expected+" "),
+            "Server expected "+expected+"; got "+p.feedback+"; support="+support+" eye="+p.getEyePosition()
+                +" reach="+p.blockInteractionRange());
     }
     private static void floor(GameTestHelper h,BlockPos start){
         for(int i=0;i<3;i++){h.getLevel().setBlockAndUpdate(start.east(i).below(),Blocks.STONE.defaultBlockState());h.getLevel().removeBlock(start.east(i),false);}
@@ -74,19 +105,47 @@ public final class ThinCableGameTests {
             else {AudioNetworks.flush(level);var s=(SpeakerEntity)level.getBlockEntity(start.east(3));h.assertTrue(start.west().equals(s.source),"Audio graph discovers source across pull");}
         }h.succeed();
     }
+    /** Observe the real collider before the actual second placement event. */
+    public static final class SelfSightProbe {
+        private final CableActor actor;private final BlockPos first;
+        boolean blockedByFirst;
+        SelfSightProbe(CableActor actor,BlockPos first){this.actor=actor;this.first=first;}
+        @SubscribeEvent public void onUse(PlayerInteractEvent.RightClickBlock e){
+            if(e.getEntity()!=actor||!e.getPos().equals(first)||e.getFace()!=Direction.EAST)return;
+            var ray=actor.serverLevel().clip(new ClipContext(actor.getEyePosition(),first.east().getCenter(),
+                ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,actor));
+            blockedByFirst=ray.getType()==HitResult.Type.BLOCK&&ray.getBlockPos().equals(first);
+        }
+    }
     @GameTest(template="test_empty",batch="r3_thin")
     public static void confirmedCablePullCannotBeBlockedByItsOwnFirstSegment(GameTestHelper h){
-        var level=h.getLevel();var start=h.absolutePos(new BlockPos(2,2,2));
+        // test_empty is 5×5×5. Keep both paths, supports and player within its region.
+        var level=h.getLevel();var start=h.absolutePos(new BlockPos(1,2,1));
         for(boolean media:new boolean[]{false,true}){
-            var at=media?start.south(3):start;floor(h,at);
+            var at=media?start.south(2):start;floor(h,at);
             var actor=actor(h,at,media,false,4);
             // Eye ray is collinear with the middle of all three 1/16th cable centres.
             // Before placing, no collider is on the line. The first placed segment
             // alone would block the normal ray to positions two and three.
-            actor.setPos(at.getX()-.95,at.getY()+.5-actor.getEyeHeight(),at.getZ()+.5);
-            select(actor,at);
+            actor.setPos(at.getX()-.65,at.getY()+.5-actor.getEyeHeight(),at.getZ()+.5);
+            var eye=actor.getEyePosition();
+            h.assertTrue(Math.abs(eye.y-(at.getY()+.5))<1e-6&&Math.abs(eye.z-(at.getZ()+.5))<1e-6,
+                "Fixture must put the actual eye on the cable-centre ray: "+eye+" at="+at);
+            for(int i=0;i<3;i++){
+                var cell=at.east(i);
+                var ray=level.clip(new ClipContext(eye,cell.getCenter(),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,actor));
+                h.assertTrue(ray.getType()==HitResult.Type.MISS,"Fixture sight before placing must be clear: cell="+cell
+                    +" obstruction="+ray.getBlockPos()+" state="+level.getBlockState(ray.getBlockPos()));
+            }
+            assertPress(h,actor,at.below(),Direction.UP,"start");
+            assertPress(h,actor,at.east(2).below(),Direction.UP,"preview");
             h.assertTrue(level.getBlockState(at).isAir()&&actor.getMainHandItem().getCount()==4,"Preview remains side effect free");
-            press(actor,at.east(2).below(),Direction.UP);
+            var probe=new SelfSightProbe(actor,at);
+            NeoForge.EVENT_BUS.register(probe);
+            try{assertPress(h,actor,at.east(2).below(),Direction.UP,"result");}
+            finally{NeoForge.EVENT_BUS.unregister(probe);}
+            h.assertTrue(actor.feedback.equals("cablepull.custommusic.result [3, 3]"),"Server must confirm exactly three placements: "+actor.feedback);
+            h.assertTrue(probe.blockedByFirst,"Unmodified vanilla COLLIDER ray to the second cell must hit the first actual placed cable");
             var block=media?CustomMusic.MEDIA_CABLE.get():CustomMusic.AUDIO_CABLE.get();
             for(int i=0;i<3;i++)h.assertTrue(level.getBlockState(at.east(i)).is(block),"Previously laid segment cannot obstruct later confirmed cell "+i);
             h.assertTrue(actor.getMainHandItem().getCount()==1,"Exactly three cable items consumed");
