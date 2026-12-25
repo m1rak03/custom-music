@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.server.level.*;
@@ -41,7 +41,7 @@ public final class HeadphoneCosmeticGameTests{
   var headphones=new ItemStack(CustomMusic.HEADPHONES.get());var kit=new ItemStack(CustomMusic.HEADPHONE_FINISH.get(),2);m.parts.setItem(0,headphones);p.getInventory().setItem(4,kit.copy());
   h.assertTrue(!m.clickMenuButton(p,EngineeringMenu.APPLY_SHOWER_SKIN),"Never consume general inventory to modify a headset");
   m.parts.setItem(1,kit);
-  var b=io.netty.buffer.Unpooled.buffer();try{var packet=new ServerboundContainerButtonClickPacket(m.containerId,EngineeringMenu.APPLY_SHOWER_SKIN);ServerboundContainerButtonClickPacket.STREAM_CODEC.encode(b,packet);
+  var b=new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());try{var packet=new ServerboundContainerButtonClickPacket(m.containerId,EngineeringMenu.APPLY_SHOWER_SKIN);ServerboundContainerButtonClickPacket.STREAM_CODEC.encode(b,packet);
    var decoded=ServerboundContainerButtonClickPacket.STREAM_CODEC.decode(b);h.assertTrue(decoded.containerId()==m.containerId&&decoded.buttonId()==EngineeringMenu.APPLY_SHOWER_SKIN,"Signed button round-trips the actual native packet codec");
   }finally{b.release();}
   var other=new Actor(l);other.setPos(pos.getCenter());other.containerMenu=m;h.assertTrue(!m.clickMenuButton(other,EngineeringMenu.APPLY_SHOWER_SKIN),"Different player cannot change this menu");
