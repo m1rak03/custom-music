@@ -50,8 +50,8 @@ public class MusicEntity extends BlockEntity implements Container, MenuProvider 
     }
     private static boolean validPresetSlot(int slot){return slot>=0&&slot<RadioPresets.COUNT;}
     public enum PanelResult {
-        GUI,DENIED,UNCHANGED,VOLUME,POWER,PRESET_SAVED,PRESET_RECALLED,ANTENNA,NO_STATION,EMPTY_PRESET,INVALID_PRESET;
-        public boolean changed(){return this==VOLUME||this==POWER||this==PRESET_SAVED||this==PRESET_RECALLED||this==ANTENNA;}
+        GUI,DENIED,UNCHANGED,VOLUME,POWER,PRESET_SAVED,PRESET_RECALLED,ANTENNA,TUNED,NO_STATION,EMPTY_PRESET,INVALID_PRESET;
+        public boolean changed(){return this==VOLUME||this==POWER||this==PRESET_SAVED||this==PRESET_RECALLED||this==ANTENNA||this==TUNED;}
     }
 
     public MusicEntity(BlockPos pos, BlockState state) { super(CustomMusic.ENTITY.get(), pos, state); }
@@ -86,13 +86,26 @@ public class MusicEntity extends BlockEntity implements Container, MenuProvider 
             }
             case PRESET_SAVE -> saveRadioPreset(hit.slot());
             case PRESET_RECALL -> recallRadioPreset(hit.slot());
-            case PRESET_PREVIOUS -> recallRadioPreset(RadioPresets.next(radioPresets,radioSelectedPreset(),radioFrequency,-1));
-            case PRESET_NEXT -> recallRadioPreset(RadioPresets.next(radioPresets,radioSelectedPreset(),radioFrequency,1));
+            case PRESET_PREVIOUS -> turnRadioKnob(-1);
+            case PRESET_NEXT -> turnRadioKnob(1);
             case DIAL -> {
                 if(hit.frequency()<875||hit.frequency()>1080)yield PanelResult.DENIED;
-                yield recallRadioPreset(RadioPresets.nearest(radioPresets,hit.frequency()));
+                yield recallOrTune(RadioPresets.nearest(radioPresets,hit.frequency()),hit.frequency());
             }
         };
+    }
+    private PanelResult turnRadioKnob(int direction) {
+        return recallOrTune(RadioPresets.next(radioPresets,radioSelectedPreset(),radioFrequency,direction),
+                Math.clamp(radioFrequency+direction,RadioPresets.MIN_FREQUENCY,RadioPresets.MAX_FREQUENCY));
+    }
+    private PanelResult recallOrTune(int slot,int frequency){
+        if(slot>=0)return recallRadioPreset(slot);
+        // An unprogrammed dial still works. Never relabel an active station or start
+        // a stream just because someone moved the physical needle.
+        if(liveRadio())return PanelResult.EMPTY_PRESET;
+        if(radioFrequency==frequency)return PanelResult.UNCHANGED;
+        radioFrequency=frequency;panelMetadataChanged();
+        return PanelResult.TUNED;
     }
     private PanelResult saveRadioPreset(int slot){
         if(!validPresetSlot(slot))return PanelResult.DENIED;

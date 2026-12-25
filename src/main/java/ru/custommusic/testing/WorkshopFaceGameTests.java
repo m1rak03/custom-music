@@ -57,6 +57,8 @@ public final class WorkshopFaceGameTests {
  @GameTest(template="test_empty",batch="physical_workshop")
  public static void writerReportsOnlyDiscStateNeverStartsWritesOrConsumes(GameTestHelper h){
    var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));var a=new Actor(l);
+   // A vanilla off-hand torch must not open the GUI instead of using an empty main hand.
+   a.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
    for(var f:List.of(Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST)){
      l.removeBlock(p,false);var st=CustomMusic.WRITER.get().defaultBlockState().setValue(MusicBlock.FACING,f);l.setBlockAndUpdate(p,st);near(a,p,f);
      var e=(MusicEntity)l.getBlockEntity(p);var point=key(p,f,WorkshopGeometry.Key.INSPECT);int n=a.opens;
@@ -77,6 +79,8 @@ public final class WorkshopFaceGameTests {
  @GameTest(template="test_empty",batch="physical_workshop")
  public static void playerControlsAreOneWayAndIdleTrayNeverAutoplays(GameTestHelper h){
    var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));var a=new Actor(l);
+   // A vanilla off-hand torch must not open the GUI instead of using an empty main hand.
+   a.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
    for(var f:List.of(Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST)){
      l.removeBlock(p,false);var st=CustomMusic.PLAYER.get().defaultBlockState().setValue(MusicBlock.FACING,f);l.setBlockAndUpdate(p,st);near(a,p,f);
      var e=(MusicEntity)l.getBlockEntity(p);var disc=new ItemStack(CustomMusic.DISC.get());var absentId=UUID.randomUUID().toString();DiscData.write(disc,absentId,"",1500);e.setItem(1,disc);h.assertTrue(absentId.equals(DiscData.id(disc)),"Valid recorded metadata without any audio file");

@@ -20,9 +20,12 @@ public class DisplayEntity extends BlockEntity implements MenuProvider,Multimedi
   return level!=null&&consoleId!=null&&consolePos!=null&&level.hasChunkAt(consolePos)&&level.getBlockEntity(consolePos) instanceof GameConsoleEntity c&&consoleId.equals(c.id())&&!c.isRemoved()?c:null;
  }
  public boolean claimedBy(GameConsoleEntity c){return console()==c;}
+ @Override public boolean canClaimConsole(GameConsoleEntity c){
+  if(!(level instanceof net.minecraft.server.level.ServerLevel)||c==null||c.getLevel()!=level||hasSharedVideo()||presentedApp>=0||!enabled||cinemaNotice.phase(this)!=0)return false;
+  var previous=console();return previous==null||previous==c;
+ }
  public boolean claimConsole(GameConsoleEntity c){
-  if(!(level instanceof net.minecraft.server.level.ServerLevel)||c==null||c.getLevel()!=level||hasSharedVideo()||presentedApp>=0||!enabled)return false;
-  var previous=console();if(previous!=null&&previous!=c)return false;
+  if(!canClaimConsole(c))return false;
   consoleId=c.id();consolePos=c.getBlockPos().immutable();sync();return true;
  }
  public void releaseConsole(GameConsoleEntity c){

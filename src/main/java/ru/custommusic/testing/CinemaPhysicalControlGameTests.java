@@ -30,7 +30,7 @@ public final class CinemaPhysicalControlGameTests{
  private static BlockHitResult hit(BlockPos p,Direction d,CinemaPhysicalGeometry.Point q){return new BlockHitResult(new Vec3(p.getX()+q.x(),p.getY()+q.y(),p.getZ()+q.z()),d,p,false);}
  @GameTest(template="test_empty",batch="physical_optics")
  public static void zoomRingRotatesWithRealLensForEveryMountAndFacing(GameTestHelper h){
-   var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));var a=new Actor(l);
+   var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));var a=new Actor(l);a.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD));
    for(var mount:AttachFace.values())for(var d:List.of(Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST)){
      l.removeBlock(p,false);var st=CustomMusic.PROJECTOR.get().defaultBlockState().setValue(ProjectorBlock.MOUNT,mount).setValue(ProjectorBlock.FACING,d);l.setBlockAndUpdate(p,st);near(a,p,d);
      var e=(ProjectorEntity)l.getBlockEntity(p);var f=CinemaPhysicalGeometry.Facing.valueOf(d.name());var point=hit(p,d,CinemaPhysicalGeometry.front(f,11,9.5,1));

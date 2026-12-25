@@ -1,10 +1,36 @@
 {
   "variants": {
-    "armed=false": {
-      "model": "custommusic:block/schedule_controller"
+    "armed=false,facing=south": {
+      "model": "custommusic:block/schedule_controller",
+      "y": 0
     },
-    "armed=true": {
-      "model": "custommusic:block/schedule_controller_on"
+    "armed=true,facing=south": {
+      "model": "custommusic:block/schedule_controller_on",
+      "y": 0
+    },
+    "armed=false,facing=west": {
+      "model": "custommusic:block/schedule_controller",
+      "y": 90
+    },
+    "armed=true,facing=west": {
+      "model": "custommusic:block/schedule_controller_on",
+      "y": 90
+    },
+    "armed=false,facing=north": {
+      "model": "custommusic:block/schedule_controller",
+      "y": 180
+    },
+    "armed=true,facing=north": {
+      "model": "custommusic:block/schedule_controller_on",
+      "y": 180
+    },
+    "armed=false,facing=east": {
+      "model": "custommusic:block/schedule_controller",
+      "y": 270
+    },
+    "armed=true,facing=east": {
+      "model": "custommusic:block/schedule_controller_on",
+      "y": 270
     }
   }
 }

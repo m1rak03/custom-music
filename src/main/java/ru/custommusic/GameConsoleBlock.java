@@ -14,10 +14,11 @@ import net.minecraft.world.phys.shapes.*;
 
 public final class GameConsoleBlock extends BaseEntityBlock {
  public static final DirectionProperty FACING=BlockStateProperties.HORIZONTAL_FACING;
+ public static final BooleanProperty LIT=BlockStateProperties.LIT;
  private final boolean tower;
- public GameConsoleBlock(boolean tower,Properties p){super(p);this.tower=tower;registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH));}
+ public GameConsoleBlock(boolean tower,Properties p){super(p);this.tower=tower;registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(LIT,false));}
  protected MapCodec<? extends BaseEntityBlock> codec(){return simpleCodec(p->new GameConsoleBlock(tower,p));}
- protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState>b){b.add(FACING);}
+ protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState>b){b.add(FACING,LIT);}
  public BlockState getStateForPlacement(BlockPlaceContext c){return defaultBlockState().setValue(FACING,c.getHorizontalDirection().getOpposite());}
  protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
  protected BlockState mirror(BlockState s,Mirror m){return rotate(s,m.getRotation(s.getValue(FACING)));}
@@ -25,6 +26,12 @@ public final class GameConsoleBlock extends BaseEntityBlock {
  protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
   boolean z=s.getValue(FACING).getAxis()==Direction.Axis.Z;
   return tower?(z?Block.box(6,0,4,10,13,12):Block.box(4,0,6,12,13,10)):(z?Block.box(2,0,4,14,4,12):Block.box(4,0,2,12,4,14));
+ }
+ /** A console with no controller should tell the player the first physical step. */
+ @Override protected net.minecraft.world.InteractionResult useWithoutItem(BlockState s,Level l,BlockPos pos,Player actor,net.minecraft.world.phys.BlockHitResult hit){
+  if(!actor.getMainHandItem().isEmpty()||!actor.getOffhandItem().isEmpty())return net.minecraft.world.InteractionResult.PASS;
+  if(!l.isClientSide)actor.displayClientMessage(net.minecraft.network.chat.Component.translatable("console.custommusic.setup_pad"),true);
+  return net.minecraft.world.InteractionResult.sidedSuccess(l.isClientSide);
  }
  public BlockEntity newBlockEntity(BlockPos p,BlockState s){return new GameConsoleEntity(p,s);}
  public void setPlacedBy(Level l,BlockPos p,BlockState s,LivingEntity actor,ItemStack stack){super.setPlacedBy(l,p,s,actor,stack);

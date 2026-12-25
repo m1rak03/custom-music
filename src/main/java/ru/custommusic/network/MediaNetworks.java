@@ -208,6 +208,18 @@ public final class MediaNetworks {
   speaker.rememberedRoute=binding;if(rememberedChanged)speaker.setChanged();
   MultimediaEndpoint alternate=usablePair(binding,speaker.backupRoute)?backup(l,all,speaker.backupRoute,speaker.backupRoute.author()):null;
   selected=fallback(l,state,speaker.getBlockPos(),speaker.fallback,speaker.usingBackup?speaker.mediaComputerId:null,binding,speaker.backupRoute,selected,alternate);
+  // Shared cinema PCM originates at the projector, not at its computer. Keep the
+  // exact automatic computer binding for cable repair and switch only the active
+  // output while a single permitted projector of THAT computer plays. Never
+  // replace a manual selection, priority list, backup or missing source.
+  if(selected instanceof ComputerEntity pc&&binding!=null&&!binding.explicit()&&!speaker.mediaPreferred
+      &&speaker.preferredMedia==null&&speaker.priorities.isEmpty()&&speaker.backupRoute==null){
+   ProjectorEntity movie=null;
+   for(var e:permitted)if(e instanceof ProjectorEntity p&&p.playingFor(pc)){
+    if(movie!=null){movie=null;break;}movie=p;
+   }
+   if(movie!=null)selected=movie;
+  }
   String status=selected!=null?"connected":component.overflow()?"too_large":binding!=null||speaker.preferredMedia!=null||speaker.mediaPreferred?"no_source":all.size()>1?"select_source":"no_source";
   applySpeakerRoute(speaker,selected,status,selected!=null&&selected==alternate);
  }

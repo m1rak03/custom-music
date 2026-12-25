@@ -270,7 +270,9 @@ def validate(recipes, stages):
     # Every old and new exact recipe reachable with/without optional Create;
     # neither old computer recipe nor its component alternative is available in station-only branches.
     require(all(sum(row)==len(recipes)-3-(0 if i else len(ALTS)) for i,row in enumerate(waves)), f'changed engineering coverage: {waves}')
-    for create in (False,True): progression(recipes, stages, create, modern_only=True)
+    for create in (False,True):
+        active=progression(recipes, stages, create, modern_only=True)
+        require(sum(active)==sum(waves[int(create)])-2, 'exactly the two historical standalone PC recipes are unavailable')
     # Preserve the explicit wood tag (oak is just one of many valid planks) and both beginner alternatives.
     require((('#minecraft:planks',),4) in recipes['engineering_table'].parts, 'table needs four tagged planks')
     require(set(recipes['guide_book'].parts)=={((MC+'book',),1), ((MC+'red_dye',MC+'redstone'),1)}, 'guide alternatives')
@@ -312,7 +314,7 @@ def main():
     if args.ledger:
         print(json.dumps(costs, sort_keys=True, indent=2))
     else:
-        print(f'PASS: {len(recipes)} IDs; Create absent/present waves {waves}; 30 milestones; '
+        print(f'PASS: {len(recipes)} saved recipe IDs (98 player-facing with Create, 96 without); historical Create absent/present waves {waves}; 30 milestones; '
               f'{sum(map(len,costs.values()))} exact first-unit and marginal bills.')
 
 

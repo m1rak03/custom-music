@@ -15,9 +15,17 @@ public final class ComputerMenu extends AbstractContainerMenu {
  VirtualSwitchNetwork.Session virtualSwitchSession;
  NetworkTemplateNetwork.Session templateSession;
  public final BlockPos pos;private final Player owner;
- public ComputerMenu(int id,Inventory inv,BlockPos pos){super(CustomMusic.COMPUTER_MENU.get(),id);this.pos=pos.immutable();owner=inv.player;origin=owner.level();
+ public static ComputerMenu readOpening(int id,Inventory inv,net.minecraft.network.RegistryFriendlyByteBuf buf){
+  var p=buf.readBlockPos();
+  if(!buf.isReadable())return new ComputerMenu(id,inv,p); // existing standalone PC or older opening data
+  var tower=buf.readUUID();var screen=new StationBinding(buf.readUUID(),buf.readBlockPos().asLong());
+  return new ComputerMenu(id,inv,p,tower,screen);
+ }
+ public ComputerMenu(int id,Inventory inv,BlockPos pos){this(id,inv,pos,null,null);}
+ private ComputerMenu(int id,Inventory inv,BlockPos pos,java.util.UUID openingTower,StationBinding openingScreen){super(CustomMusic.COMPUTER_MENU.get(),id);this.pos=pos.immutable();owner=inv.player;origin=owner.level();
  var entity=origin.hasChunkAt(pos)?origin.getBlockEntity(pos):null;
- if(entity instanceof ComputerEntity e){expected=e.id;station=e.isTower();stationPeer=e.stationPeer;stationEpoch=e.stationEpoch;openedMonitor=station&&!origin.isClientSide?StationLinks.monitor(e):null;}
+ if(origin.isClientSide&&openingTower!=null){expected=openingTower;station=true;stationPeer=openingScreen;stationEpoch=null;openedMonitor=null;}
+ else if(entity instanceof ComputerEntity e){expected=e.id;station=e.isTower();stationPeer=e.stationPeer;stationEpoch=e.stationEpoch;openedMonitor=station&&!origin.isClientSide?StationLinks.monitor(e):null;}
  else{station=false;stationEpoch=null;stationPeer=null;openedMonitor=null;}}
  public ComputerEntity computer(){return owner.level()==origin&&origin.hasChunkAt(pos)&&origin.getBlockEntity(pos) instanceof ComputerEntity c&&!c.isRemoved()
     &&(expected==null?origin.isClientSide:expected.equals(c.id))&&(!station||c.stationReady()&&(origin.isClientSide?java.util.Objects.equals(stationPeer,c.stationPeer):stationEpoch==c.stationEpoch&&openedMonitor!=null&&StationLinks.monitor(c)==openedMonitor))?c:null;}

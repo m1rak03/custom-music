@@ -33,7 +33,7 @@ public final class CinemaControllerBlock extends BaseEntityBlock {
  public void setPlacedBy(Level l,BlockPos p,BlockState s,LivingEntity actor,ItemStack stack){super.setPlacedBy(l,p,s,actor,stack);if(!l.isClientSide&&l.getBlockEntity(p) instanceof CinemaControllerEntity c){c.id=java.util.UUID.randomUUID();if(actor instanceof Player player)c.owner=player.getUUID();c.scenes=new CinemaSceneBank();c.resetLightTransition();c.sync();}}
  protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos p,Player actor,BlockHitResult hit){var action=PhysicalPanelControls.cinemaHit(s,p,hit,actor.isShiftKeyDown());
   if(action==PhysicalPanelLayout.Action.INVALID)return InteractionResult.FAIL;
-  if(!actor.getMainHandItem().isEmpty()||!actor.getOffhandItem().isEmpty())action=PhysicalPanelLayout.Action.GUI;
+  if(!ExteriorControlHand.canOperate(actor,s))action=PhysicalPanelLayout.Action.GUI;
   if(actor instanceof ServerPlayer player&&l.getBlockEntity(p) instanceof CinemaControllerEntity c){
    if(action!=PhysicalPanelLayout.Action.GUI){if(!PhysicalPanelControls.actualClick(player,p,hit)||!PhysicalPanelControls.cinema(player,c,s,action,actor.isShiftKeyDown()))return InteractionResult.FAIL;}
    else player.openMenu(c,p);

@@ -174,8 +174,15 @@ class RadioPanelLayoutTest {
                 assertEquals(expect, hit(f,u,v,false), f+" "+u+","+v);
                 assertEquals(expectSneak, hit(f,u,v,true), f+" shift "+u+","+v);
                 Action topExpected = u >= 24 && u < 30 && v >= 24 && v < 30 ? Action.ANTENNA : Action.GUI;
-                action(topExpected, topHit(f,u,v,false));
-                action(Action.GUI, topHit(f,u,v,true));
+                int slot = -1;
+                for (int i=0;i<4;i++) if (u>=3+7*i && u<9+7*i && v>=3 && v<9) slot=i;
+                if (slot>=0) {
+                    assertEquals(new Hit(Action.PRESET_RECALL,slot,-1),topHit(f,u,v,false));
+                    assertEquals(new Hit(Action.PRESET_SAVE,slot,-1),topHit(f,u,v,true));
+                } else {
+                    action(topExpected, topHit(f,u,v,false));
+                    action(Action.GUI, topHit(f,u,v,true));
+                }
             }
         }
     }

@@ -36,6 +36,68 @@ public final class GameConsoleGameTests {
   CustomMusic.CONSOLE_GAMEPAD.get().use(h.getLevel(),p,HAND);h.assertTrue(p.containerMenu instanceof GameConsoleMenu,"Held paired pad opens gameplay menu");
   return (GameConsoleMenu)p.containerMenu;
  }
+
+ // Unlike the older direct-useOn fixtures, let NeoForge decide whether the held pad
+ // or the target block's own GUI handles an ordinary, non-sneaking right click.
+ private static InteractionResult click(Participant p,BlockPos target){
+  return p.gameMode.useItemOn(p,p.serverLevel(),p.getItemInHand(HAND),HAND,new BlockHitResult(target.getCenter(),Direction.UP,target,false));
+ }
+ private static void ordinarySetup(GameTestHelper h,GameConsoleBlock block,boolean modular){
+  var l=h.getLevel();var at=h.absolutePos(new BlockPos(1,1,1));var target=at.east();var owner=player(h,at.south());
+  l.setBlockAndUpdate(at,block.defaultBlockState());block.setPlacedBy(l,at,l.getBlockState(at),owner,ItemStack.EMPTY);
+  net.minecraft.world.level.block.Block display=modular?CustomMusic.COMPUTER_MONITOR.get():CustomMusic.DISPLAYS.get(DisplayType.SMALL).get();
+  l.setBlockAndUpdate(target,display.defaultBlockState());display.setPlacedBy(l,target,l.getBlockState(target),owner,ItemStack.EMPTY);
+  var port=(ConsoleDisplayPort)l.getBlockEntity(target);var c=(GameConsoleEntity)l.getBlockEntity(at);
+  owner.setShiftKeyDown(false);
+  h.assertTrue(click(owner,at).consumesAction()&&!(owner.containerMenu instanceof GameConsoleMenu),"Plain click pairs the pad first, without opening an empty game");
+  h.assertTrue(click(owner,target).consumesAction()&&owner.containerMenu instanceof GameConsoleMenu,"Plain click on the screen opens the game library, not the display settings");
+  var menu=(GameConsoleMenu)owner.containerMenu;
+  h.assertTrue(port.claimedBy(c)&&port.consoleFrame()!=null&&c.gameId()<0&&l.getBlockState(at).getValue(GameConsoleBlock.LIT),"Console has actually taken the display with signal pixels");
+  h.assertTrue(menu.clickMenuButton(owner,10)&&c.gameId()==0,"Signal Rally starts without a second Connect click");
+  var first=port.consoleFrame().bytes();
+  h.assertTrue(menu.input(owner,menu.nonce(),0,ConsoleGame.UP|ConsoleGame.RIGHT),"Held pad controls the running game");
+  h.runAfterDelay(5,()->{
+   h.assertTrue(!Arrays.equals(first,port.consoleFrame().bytes())&&c.elapsed()>0,"Input changes the real game frame on the selected screen");
+   menu.removed(owner);c.tick();h.assertTrue(port.consoleFrame()==null&&!l.getBlockState(at).getValue(GameConsoleBlock.LIT),"Closing releases only the console signal and turns off its lamp");
+   var other=player(h,at.south());h.assertTrue(!click(other,at).consumesAction()&&!(other.containerMenu instanceof GameConsoleMenu),"Another player cannot pair to the private console by normal click");
+   h.succeed();
+  });
+ }
+ @GameTest(template="test_empty",batch="game_console")
+ public static void auroraOrdinaryPadClicksReachPhysicalTV(GameTestHelper h){ordinarySetup(h,CustomMusic.AURORA_CONSOLE.get(),false);}
+ @GameTest(template="test_empty",batch="game_console")
+ public static void emberOrdinaryPadClicksReachModularMonitor(GameTestHelper h){ordinarySetup(h,CustomMusic.EMBER_CONSOLE.get(),true);}
+
+ private static void occupiedDisplayNeverDestroysOtherWorkingConsoleBinding(GameTestHelper h,boolean modularTarget){
+  var l=h.getLevel();var a=h.absolutePos(new BlockPos(1,1,1));var b=a.south();
+  var first=a.east();var second=b.east();
+  l.setBlockAndUpdate(a,CustomMusic.AURORA_CONSOLE.get().defaultBlockState());l.setBlockAndUpdate(b,CustomMusic.EMBER_CONSOLE.get().defaultBlockState());
+  net.minecraft.world.level.block.Block target=modularTarget?CustomMusic.COMPUTER_MONITOR.get():CustomMusic.DISPLAYS.get(DisplayType.SMALL).get();
+  net.minecraft.world.level.block.Block initial=modularTarget?CustomMusic.DISPLAYS.get(DisplayType.SMALL).get():CustomMusic.COMPUTER_MONITOR.get();
+  l.setBlockAndUpdate(first,target.defaultBlockState());l.setBlockAndUpdate(second,initial.defaultBlockState());
+  var p=player(h,a.west());var q=player(h,b.west());
+  var ca=(GameConsoleEntity)l.getBlockEntity(a);var cb=(GameConsoleEntity)l.getBlockEntity(b);
+  var d=(ConsoleDisplayPort)l.getBlockEntity(first);var m=(ConsoleDisplayPort)l.getBlockEntity(second);
+  ca.placed(p.getUUID());cb.placed(q.getUUID());
+  // The target is deliberately unowned, so both actors can configure it. Its
+  // exclusive runtime console lease, not a denied owner permission, must protect it.
+  h.assertTrue(d.consoleReady(p)&&d.consoleReady(q),"Both may use the free target");
+  h.assertTrue(pair(p,a).consumesAction()&&pair(p,first).consumesAction(),"A pairs target screen");
+  h.assertTrue(pair(q,b).consumesAction()&&pair(q,second).consumesAction(),"B pairs second screen");
+  var am=open(h,p);var bm=open(h,q);
+  h.assertTrue(am.clickMenuButton(p,0)&&bm.clickMenuButton(q,0)&&d.claimedBy(ca)&&m.claimedBy(cb),"Both owners have working signals");
+  h.assertTrue(cb.bind(q,m)&&bm.stillValid(q)&&m.consoleFrame()!=null,"Explicitly rebinding same screen is idempotent");
+  h.assertTrue(!click(q,first).consumesAction(),"B cannot bind A's in-use screen");
+  h.assertTrue(q.containerMenu==bm&&bm.stillValid(q)&&d.claimedBy(ca)&&m.claimedBy(cb)&&m.consoleFrame()!=null,"Rejected bind leaves B's old menu and screen untouched");
+  am.removed(p);
+  h.assertTrue(click(q,first).consumesAction()&&q.containerMenu instanceof GameConsoleMenu&&q.containerMenu!=bm,"A releases: B can explicitly bind now");
+  h.assertTrue(d.claimedBy(cb)&&d.consoleFrame()!=null&&m.consoleFrame()==null&&!m.claimedBy(cb),"B now claims free target and releases previous screen");
+  ((GameConsoleMenu)q.containerMenu).removed(q);h.succeed();
+ }
+ @GameTest(template="test_empty",batch="game_console")
+ public static void occupiedTvNeverDestroysOtherWorkingConsoleBinding(GameTestHelper h){occupiedDisplayNeverDestroysOtherWorkingConsoleBinding(h,false);}
+ @GameTest(template="test_empty",batch="game_console")
+ public static void occupiedModularMonitorNeverDestroysOtherWorkingConsoleBinding(GameTestHelper h){occupiedDisplayNeverDestroysOtherWorkingConsoleBinding(h,true);}
  @GameTest(template="test_empty",batch="game_console")
  public static void gamepadAndDisplayPairingAndLease(GameTestHelper h){
   var l=h.getLevel();var at=h.absolutePos(new BlockPos(1,1,1));

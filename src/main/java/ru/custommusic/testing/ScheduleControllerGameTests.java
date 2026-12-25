@@ -15,7 +15,9 @@ import ru.custommusic.*;
 public final class ScheduleControllerGameTests {
     private static final class Participant extends ServerPlayer {
         Participant(ServerLevel l){super(l.getServer(),l,new GameProfile(UUID.randomUUID(),"clockTester"),ClientInformation.createDefault());}
+        int timeNotices;
         @Override public boolean hasDisconnected(){return false;}
+        @Override public void displayClientMessage(net.minecraft.network.chat.Component text,boolean overlay){if(overlay)timeNotices++;}
     }
     private record Rig(ServerLevel l,BlockPos c,BlockPos t,Participant actor,ScheduleControllerEntity clock,ScheduleControllerMenu menu,SpeakerEntity speaker){}
     private static Rig setup(GameTestHelper h){
@@ -38,6 +40,33 @@ public final class ScheduleControllerGameTests {
             try{if(list.getPlayer(r.actor.getUUID())!=r.actor)throw new AssertionError("No online actor");test.run();}
             finally{map.remove(r.actor.getUUID(),r.actor);}
         }catch(ReflectiveOperationException e){throw new AssertionError("Player registry fixture unavailable",e);}
+    }
+    @GameTest(template="test_empty")
+    public static void scheduleCabinetRaysAndPublicSwitchFollowRealSettingsInFourFacings(GameTestHelper h){
+        var r=setup(h);var p=r.c;var actor=r.actor;var l=r.l;
+        withLookup(r,()->{
+            h.assertTrue(r.menu.clickMenuButton(actor,0),"Bind an actual target before using the arm switch");
+            for(var dir:net.minecraft.core.Direction.Plane.HORIZONTAL){
+                l.setBlockAndUpdate(p,l.getBlockState(p).setValue(ScheduleControllerBlock.FACING,dir));
+                var s=l.getBlockState(p);
+                var f=SchedulePanelGeometry.Facing.valueOf(dir.name());var pos=SchedulePanelGeometry.world(f,4,13);
+                double x=p.getX()+pos.x()/16,z=p.getZ()+pos.z()/16;
+                var shape=s.getShape(l,p);
+                var hit=shape.clip(new net.minecraft.world.phys.Vec3(x,p.getY()+1,z),new net.minecraft.world.phys.Vec3(x,p.getY(),z),p);
+                int before=r.clock.saveWithoutMetadata(l.registryAccess()).getInt("DayTick");
+                h.assertTrue(hit!=null&&hit.getDirection()==net.minecraft.core.Direction.UP&&Math.abs(hit.getLocation().y-p.getY()-6.5/16)<.0001,"Real raised time detent selected "+dir);
+                int notices=actor.timeNotices;s.useWithoutItem(l,actor,hit);
+                h.assertTrue(actor.timeNotices==notices+1,"Only the configuring actor receives the time readout");
+                h.assertTrue(r.clock.saveWithoutMetadata(l.registryAccess()).getInt("DayTick")==Math.floorMod(before+100,24000),"Click adjusted the stored trigger, not just a displayed angle "+dir);
+                pos=SchedulePanelGeometry.world(f,8,13);x=p.getX()+pos.x()/16;z=p.getZ()+pos.z()/16;
+                hit=shape.clip(new net.minecraft.world.phys.Vec3(x,p.getY()+1,z),new net.minecraft.world.phys.Vec3(x,p.getY(),z),p);
+                h.assertTrue(hit!=null,"Arm switch outline "+dir);s.useWithoutItem(l,actor,hit);
+                h.assertTrue(l.getBlockState(p).getValue(ScheduleControllerBlock.ARMED),"Authorized lever armed the schedule "+dir);
+                l.getBlockState(p).useWithoutItem(l,actor,hit);
+                h.assertTrue(!l.getBlockState(p).getValue(ScheduleControllerBlock.ARMED),"Lever returns after disarm "+dir);
+                h.assertTrue(r.clock.getUpdateTag(l.registryAccess()).isEmpty(),"No private trigger, link or owner is broadcast");
+            }
+        });h.succeed();
     }
     @GameTest(template="test_empty")
     public static void executesExactTickAndDoesNotReplayOnReload(GameTestHelper h){

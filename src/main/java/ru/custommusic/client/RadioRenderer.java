@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
+import ru.custommusic.ExteriorPanelSpace;
 import ru.custommusic.MusicBlock;
 import ru.custommusic.MusicEntity;
 import ru.custommusic.RadioPanelLayout;
@@ -39,18 +40,13 @@ public final class RadioRenderer implements BlockEntityRenderer<MusicEntity> {
         if(!entity.radio()){renderWorkshop(entity,partialTick,poses,buffers,light,overlay);return;}
         var level = entity.getLevel();
         Direction facing = entity.getBlockState().getValue(MusicBlock.FACING);
-        var front = entity.getBlockPos().relative(facing);
-        var above = entity.getBlockPos().above();
-        // Never force-load a neighbour or project moving metal into another solid block.
-        var frontState = level.hasChunkAt(front) ? level.getBlockState(front) : null;
-        boolean drawFront = frontState != null && !frontState.canOcclude()
-                && frontState.getCollisionShape(level, front).isEmpty();
-        boolean drawAntenna = level.hasChunkAt(above) && level.isEmptyBlock(above);
+        boolean drawFront = ExteriorPanelSpace.visible(level,entity.getBlockPos(),facing);
+        boolean drawTop = ExteriorPanelSpace.visible(level,entity.getBlockPos(),Direction.UP);
         double ticks = (double) level.getGameTime() + Math.clamp(partialTick, 0, 1);
         var state = motion.computeIfAbsent(entity, ignored -> new RadioRenderMotion()).update(ticks,
                 entity.volumePercent, entity.radioFrequency, entity.playing, entity.radioAntennaExtended(),
                 entity.radioPresetMask(), entity.radioSelectedPreset());
-        if (!drawFront && !drawAntenna) return;
+        if (!drawFront && !drawTop) return;
 
         poses.pushPose();
         try {
@@ -73,7 +69,10 @@ public final class RadioRenderer implements BlockEntityRenderer<MusicEntity> {
                 power(mesh, state);
                 for (int i = 0; i < RadioPanelLayout.PRESETS.size(); i++) preset(mesh, i, state);
             }
-            if (drawAntenna) antenna(mesh, state.antenna());
+            if (drawTop) {
+                antenna(mesh, state.antenna());
+                for (int i=0;i<RadioPanelLayout.TOP_PRESETS.size();i++) topPreset(mesh,i,state);
+            }
         } finally {
             poses.popPose();
         }
@@ -88,8 +87,8 @@ public final class RadioRenderer implements BlockEntityRenderer<MusicEntity> {
     private void renderWorkshop(MusicEntity e,float partial,PoseStack ps,MultiBufferSource buffers,int light,int overlay){
         boolean writer=e.writer();
         if(!writer&&!e.getBlockState().is(ru.custommusic.CustomMusic.PLAYER.get()))return;
-        var level=e.getLevel();var facing=e.getBlockState().getValue(MusicBlock.FACING);var front=e.getBlockPos().relative(facing);
-        if(!level.hasChunkAt(front)||!level.getBlockState(front).getCollisionShape(level,front).isEmpty())return;
+        var level=e.getLevel();var facing=e.getBlockState().getValue(MusicBlock.FACING);
+        if(!ExteriorPanelSpace.visible(level,e.getBlockPos(),facing))return;
         var selected=e.getItem(writer?0:Math.clamp(e.selected,0,e.getContainerSize()-1));
         var state=workshopMotion.computeIfAbsent(e,k->new ru.custommusic.WorkshopGeometry.Motion()).update(
             (double)level.getGameTime()+Math.clamp(partial,0,1f),!selected.isEmpty(),!writer&&e.playing,e.volumePercent,e.selected);
@@ -186,6 +185,24 @@ public final class RadioRenderer implements BlockEntityRenderer<MusicEntity> {
 
     private static void preset(Mesh mesh,int index,RadioRenderMotion.Frame state){
         pieces(mesh,RadioFaceStyle.preset(index,state.key(index),state.occupied(index),state.selected()==index));
+    }
+
+    private static void topPreset(Mesh mesh,int slot,RadioRenderMotion.Frame state) {
+        var r=RadioPanelLayout.TOP_PRESETS.get(slot);
+        // Same NORTH-local projection as the server. Full-cube ray hits the cabinet top
+        // under a low key; all four facings rotate in the outer pose.
+        var a=RadioPanelLayout.top(RadioPanelLayout.Facing.NORTH,r.x1(),r.y0(),0);
+        var b=RadioPanelLayout.top(RadioPanelLayout.Facing.NORTH,r.x0(),r.y1(),0);
+        float x=(float)a.x()-.5f,z=(float)a.z()-.5f,X=(float)b.x()-.5f,Z=(float)b.z()-.5f;
+        float h=(float)(1.041-.023*state.key(slot));
+        mesh.box(x,1.001f,z,X,1.008f,Z,RadioFaceStyle.WELL);
+        mesh.box(x+.011f,1.008f,z+.016f,X-.011f,h,Z-.016f,
+                state.selected()==slot?RadioFaceStyle.KEY_ACTIVE:state.occupied(slot)?RadioFaceStyle.KEY_SAVED:RadioFaceStyle.KEY_EMPTY);
+        // Raised index notches count from one to four even when seen edge-on.
+        for(int i=0;i<=slot;i++){
+            float m=(x+X)*.5f+(i-slot*.5f)*.024f;
+            mesh.box(m-.004f,h,z+.04f,m+.004f,h+.002f,Z-.04f,RadioFaceStyle.IVORY);
+        }
     }
 
     private static void antenna(Mesh mesh, double extension) {

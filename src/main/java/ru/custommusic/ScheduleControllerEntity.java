@@ -19,6 +19,16 @@ public final class ScheduleControllerEntity extends BlockEntity implements MenuP
     private DailyEquipmentSchedule schedule=new DailyEquipmentSchedule();
     private boolean capMode;
     private int cap=40, result;
+    private static final int KNOB_EVENT=55;
+    // Never persisted or included in chunk data; only accumulates visual detents seen by this client.
+    private final SchedulePanelGeometry.Detent knob=new SchedulePanelGeometry.Detent();
+    public double visualKnobAngle(double time){return knob.angle(time);}
+    @Override public boolean triggerEvent(int id,int value){
+        if(id!=KNOB_EVENT)return super.triggerEvent(id,value);
+        if(value!=0&&value!=1)return false;
+        if(level!=null&&level.isClientSide)knob.move(level.getGameTime(),value==0?-1:1);
+        return true;
+    }
     public ScheduleControllerEntity(BlockPos pos,BlockState state){super(CustomMusic.SCHEDULE_ENTITY.get(),pos,state);}
     void placed(UUID uuid){
         owner=uuid;target=null;schedule=new DailyEquipmentSchedule();capMode=false;cap=40;result=0;update();
@@ -56,7 +66,9 @@ public final class ScheduleControllerEntity extends BlockEntity implements MenuP
             case 2->{var e=resolve(p,target);if(e==null||capMode&&PocketRemoteControl.volume(e)<0)return false;schedule.arm();}
             case 3->schedule.disarm();
             case 4,5,6,7,8,9->{int step=switch(button){case 4->-1000;case 5->1000;case 6->-100;case 7->100;case 8->-1;default->1;};
-                schedule.setTick(Math.floorMod(schedule.tick()+step,24000));}
+                schedule.setTick(Math.floorMod(schedule.tick()+step,24000));
+                // No time, target, identity or saved setting sent to nearby bystanders.
+                level.blockEvent(worldPosition,getBlockState().getBlock(),KNOB_EVENT,step<0?0:1);}
             case 10->{capMode=!capMode;schedule.disarm();}
             case 11,12->{cap=Math.clamp(cap+(button==11?-10:10),0,100);schedule.disarm();}
             default->{return false;}

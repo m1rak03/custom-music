@@ -21,7 +21,7 @@ final class EquipmentPanelAccess {
     }
     static EquipmentPanelLayout.Action action(EquipmentPanelLayout.Kind kind,BlockState state,BlockPos pos,Player p,BlockHitResult hit){
         if(hit==null||hit.getDirection()==null||hit.getLocation()==null||!pos.equals(hit.getBlockPos())||hit.isInside()||hit.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK)return EquipmentPanelLayout.Action.INVALID;
-        if(!p.getMainHandItem().isEmpty())return EquipmentPanelLayout.Action.GUI;
+        if(!ExteriorControlHand.canOperate(p,state))return EquipmentPanelLayout.Action.GUI;
         var v=hit.getLocation();
         return EquipmentPanelLayout.hit(kind,
             EquipmentPanelLayout.Facing.valueOf(state.getValue(WirelessBlock.FACING).name()),

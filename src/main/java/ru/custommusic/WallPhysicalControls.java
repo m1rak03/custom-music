@@ -26,7 +26,7 @@ public final class WallPhysicalControls {
   var v=h.getLocation();return key(d,F.valueOf(f.name()),h.getDirection().name(),v.x-pos.getX(),v.y-pos.getY(),v.z-pos.getZ());
  }
  public static boolean use(Level l,BlockState captured,BlockPos pos,Player p,BlockHitResult hit){
-  if(!p.getMainHandItem().isEmpty()||!p.getOffhandItem().isEmpty()||identify(captured,pos,hit)==null)return false;
+  if(!p.getMainHandItem().isEmpty()||identify(captured,pos,hit)==null)return false;
   if(l instanceof ServerLevel s&&p instanceof ServerPlayer sp){var e=l.getBlockEntity(pos);var result=interact(s,captured,e,pos,sp,hit);
    switch(result){
     case GRID_ON->tell(sp,"grid_on");case GRID_OFF->tell(sp,"grid_off");case LINKED->tell(sp,"linked");
@@ -38,7 +38,7 @@ public final class WallPhysicalControls {
  }
  private static void tell(ServerPlayer p,String key){p.displayClientMessage(Component.translatable("wallcontrol.custommusic."+key),true);}
  public static Result interact(ServerLevel l,BlockState captured,BlockEntity expected,BlockPos pos,ServerPlayer p,BlockHitResult hit){
-  K k=identify(captured,pos,hit);if(k==null||p==null||!p.getMainHandItem().isEmpty()||!p.getOffhandItem().isEmpty())return Result.GUI;
+  K k=identify(captured,pos,hit);if(k==null||p==null||!p.getMainHandItem().isEmpty())return Result.GUI;
   var chunk=l.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
   if(chunk==null||expected==null||expected.isRemoved()||expected.getLevel()!=l||chunk.getBlockState(pos)!=captured||
      chunk.getBlockEntity(pos,LevelChunk.EntityCreationType.CHECK)!=expected||p.level()!=l||!p.isAlive()||p.isSpectator()||

@@ -1,0 +1,6 @@
+{
+  "parent": "custommusic:block/aurora_console",
+  "textures": {
+    "led": "custommusic:block/aurora_console_body"
+  }
+}

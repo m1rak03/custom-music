@@ -10,6 +10,8 @@ public interface ConsoleDisplayPort {
  UUID consoleDisplayId();
  boolean consoleReady(ServerPlayer player);
  boolean consoleView(Player player);
+ /** Side-effect-free check; use before replacing a console's current display binding. */
+ boolean canClaimConsole(GameConsoleEntity console);
  boolean claimConsole(GameConsoleEntity console);
  boolean claimedBy(GameConsoleEntity console);
  void releaseConsole(GameConsoleEntity console);

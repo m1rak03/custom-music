@@ -11,18 +11,19 @@ final class CableGeometry {
     private CableGeometry() {}
     private static final VoxelShape[] SHAPES = new VoxelShape[64];
     private static final Direction[] DIRECTIONS = Direction.values();
+    private static final double L=7.5,H=8.5;
     static {
-        VoxelShape hub = Block.box(6.5,6.5,6.5,9.5,9.5,9.5);
+        VoxelShape hub = Block.box(L,L,L,H,H,H);
         for (int mask=0; mask<64; mask++) {
             VoxelShape shape=hub;
             for (Direction d : DIRECTIONS) if ((mask & (1<<d.ordinal()))!=0)
                 shape=Shapes.or(shape,switch(d) {
-                    case DOWN  -> Block.box(7,0,7,9,6.5,9);
-                    case UP    -> Block.box(7,9.5,7,9,16,9);
-                    case NORTH -> Block.box(7,7,0,9,9,6.5);
-                    case SOUTH -> Block.box(7,7,9.5,9,9,16);
-                    case WEST  -> Block.box(0,7,7,6.5,9,9);
-                    case EAST  -> Block.box(9.5,7,7,16,9,9);
+                    case DOWN  -> Block.box(L,0,L,H,L,H);
+                    case UP    -> Block.box(L,H,L,H,16,H);
+                    case NORTH -> Block.box(L,L,0,H,H,L);
+                    case SOUTH -> Block.box(L,L,H,H,H,16);
+                    case WEST  -> Block.box(0,L,L,L,H,H);
+                    case EAST  -> Block.box(H,L,L,16,H,H);
                 });
             SHAPES[mask]=shape;
         }

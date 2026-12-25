@@ -41,14 +41,14 @@ public final class ThinCableGameTests {
         var level=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2));
         for(var block:new net.minecraft.world.level.block.Block[]{CustomMusic.AUDIO_CABLE.get(),CustomMusic.MEDIA_CABLE.get()}){
             var hub=block.defaultBlockState();var center=hub.getShape(level,p).bounds();
-            h.assertTrue(center.minX==6.5/16&&center.maxX==9.5/16&&center.getYsize()==3./16&&center.getZsize()==3./16,"3/16 hub");
+            h.assertTrue(center.minX==7.5/16&&center.maxX==8.5/16&&center.getYsize()==1./16&&center.getZsize()==1./16,"1/16 hub keeps straight cable runs seamless");
             for(Direction d:Direction.values()){
                 var shape=hub.setValue(AudioCableBlock.CONNECTIONS.get(d),true).getShape(level,p);
                 var n=Vec3.atLowerCornerOf(d.getNormal());var middle=p.getCenter().add(n.scale(.375));
                 Direction perpendicular=d.getAxis()==Direction.Axis.Y?Direction.EAST:Direction.UP;
                 var side=Vec3.atLowerCornerOf(perpendicular.getNormal());
                 var hit=shape.clip(middle.add(side.scale(.25)),middle.subtract(side.scale(.25)),p);
-                h.assertTrue(hit!=null&&Math.abs(hit.getLocation().distanceTo(middle)-1./16)<1e-6,"2/16 targetable arm "+d);
+                h.assertTrue(hit!=null&&Math.abs(hit.getLocation().distanceTo(middle)-.5/16)<1e-6,"1/16 targetable arm "+d);
             }
         }
         h.succeed();

@@ -117,9 +117,14 @@ public class EngineeringScreen extends ScalableNativeInventoryScreen<Engineering
         EngineeringRecipe r=displayed();if(r!=null){g.drawString(font,font.plainSubstrByWidth(recipeName(menu.selectedIndex()).getString(),150),145,51,StudioUi.INK,false);g.drawString(font,tr("materials"),125,65,StudioUi.MUTED,false);}
         if(filtered.isEmpty())g.drawWordWrap(font,Component.translatable("engineering.custommusic.empty"),12,70,96,StudioUi.MUTED);
         g.drawString(font,(page+1)+"/"+Math.max(1,(filtered.size()+4)/5),35,142,StudioUi.MUTED,false);
-        g.drawString(font,playerInventoryTitle,8,185,StudioUi.MUTED,false);
-        if(r!=null&&locked(gate(r)))g.drawString(font,font.plainSubstrByWidth(ResearchLabels.tr("recipe_locked_short").getString(),62),8,160,StudioUi.RED,false);
-        else if(r!=null&&!menu.ready())g.drawString(font,tr("missing"),8,160,StudioUi.RED,false);
+        wrapLabel(g,playerInventoryTitle,8,185,60,1,StudioUi.MUTED);
+        if(r!=null&&locked(gate(r)))wrapLabel(g,ResearchLabels.tr("recipe_locked_short"),8,160,60,2,StudioUi.RED);
+        else if(r!=null&&!menu.ready())wrapLabel(g,Component.translatable("engineering.custommusic.missing"),8,160,60,2,StudioUi.RED);
+    }
+    /** The inventory frame begins at x73. Labels in its left rail must not paint over actual slots. */
+    private void wrapLabel(GuiGraphics g,Component label,int x,int y,int width,int maxLines,int color){
+        var lines=font.split(label,width);
+        for(int i=0;i<Math.min(maxLines,lines.size());i++)g.drawString(font,lines.get(i),x,y+i*font.lineHeight,color,false);
     }
     @Override protected void beforePanelRender(){if(research!=null&&research.snapshot()!=presented)refresh();}
     @Override protected void panelTooltips(GuiGraphics g,int mx,int my,int sx,int sy){

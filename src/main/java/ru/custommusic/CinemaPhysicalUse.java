@@ -25,7 +25,7 @@ public final class CinemaPhysicalUse {
    if(chunk==null||chunk.getBlockState(pos)!=captured||chunk.getBlockEntity(pos,LevelChunk.EntityCreationType.CHECK)!=expected||
        expected.isRemoved()||expected.getLevel()!=l)return Result.DENIED;
    var f=CinemaPhysicalGeometry.Facing.valueOf(captured.getValue(ProjectorBlock.FACING).name());Vec3 q=h.getLocation();
-   if(!p.getMainHandItem().isEmpty()||!p.getOffhandItem().isEmpty()||!CinemaPhysicalGeometry.lens(f,h.getDirection().name(),q.x-pos.getX(),q.y-pos.getY(),q.z-pos.getZ()))return Result.PASS;
+   if(!p.getMainHandItem().isEmpty()||!CinemaPhysicalGeometry.lens(f,h.getDirection().name(),q.x-pos.getX(),q.y-pos.getY(),q.z-pos.getZ()))return Result.PASS;
    if(!direct(p,l,pos,q)||!expected.canView(p)||!expected.canSettings(p))return Result.DENIED;
    int n=CinemaPhysicalGeometry.zoom(expected.scale,p.isShiftKeyDown());if(n==expected.scale)return Result.UNCHANGED;
    expected.scale=n;expected.sync();return Result.CHANGED;

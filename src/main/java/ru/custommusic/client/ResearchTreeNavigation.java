@@ -14,7 +14,16 @@ final class ResearchTreeNavigation {
             if (id == null || id.isBlank() || level < 0 || level >= LEVELS) throw new IllegalArgumentException("Invalid research tree entry");
         }
     }
+    enum Pane { OUTSIDE, MILESTONES, DETAILS }
+    static final int LIST_X=8,LIST_W=145,DETAIL_X=159,DETAIL_W=217,PANEL_Y=77,PANEL_H=162;
     record Layout(float scale, int left, int top) {
+        Pane paneAt(double pixelX,double pixelY){
+            double x=pixelX/scale-left,y=pixelY/scale-top;
+            if(y<PANEL_Y||y>=PANEL_Y+PANEL_H)return Pane.OUTSIDE;
+            if(x>=LIST_X&&x<LIST_X+LIST_W)return Pane.MILESTONES;
+            if(x>=DETAIL_X&&x<DETAIL_X+DETAIL_W)return Pane.DETAILS;
+            return Pane.OUTSIDE;
+        }
         static Layout fit(int width, int height) {return fit(width,height,100);}
         static Layout fit(int width,int height,int percent) {
             float scale=UiViewport.fit(Math.max(1,width-8),Math.max(1,height-8),WIDTH,HEIGHT,percent).scale();

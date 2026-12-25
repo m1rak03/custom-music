@@ -20,7 +20,7 @@ public final class SpeakerFaceControls {
    var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
    if(chunk==null||chunk.getBlockState(pos)!=captured||!(captured.getBlock() instanceof SpeakerBlock)||
       chunk.getBlockEntity(pos,LevelChunk.EntityCreationType.CHECK)!=expected||expected.isRemoved()||expected.getLevel()!=level)return Result.DENIED;
-   if(!player.getMainHandItem().isEmpty()||!player.getOffhandItem().isEmpty())return Result.GUI;
+   if(!ExteriorControlHand.canOperate(player,captured))return Result.GUI;
    var facing=SpeakerFaceGeometry.Facing.valueOf(captured.getValue(SpeakerBlock.FACING).name());
    var c=SpeakerFaceGeometry.Cabinet.valueOf(expected.equipment().name());var loc=hit.getLocation();
    var h=SpeakerFaceGeometry.hit(c,facing,hit.getDirection().name(),loc.x-pos.getX(),loc.y-pos.getY(),loc.z-pos.getZ());

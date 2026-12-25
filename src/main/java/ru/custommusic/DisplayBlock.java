@@ -29,7 +29,7 @@ public final class DisplayBlock extends BaseEntityBlock {
  public void setPlacedBy(Level l,BlockPos p,BlockState s,LivingEntity actor,ItemStack stack){super.setPlacedBy(l,p,s,actor,stack);if(!l.isClientSide&&l.getBlockEntity(p) instanceof DisplayEntity e){e.id=java.util.UUID.randomUUID();e.owner=actor instanceof Player player?player.getUUID():null;e.resetPlacedMediaRoute();e.sync();}}
  protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos p,Player actor,BlockHitResult hit){var action=PhysicalPanelControls.displayHit(this,s,p,hit,actor.isShiftKeyDown());
   if(action==PhysicalPanelLayout.Action.INVALID)return InteractionResult.FAIL;
-  if(!actor.getMainHandItem().isEmpty()||!actor.getOffhandItem().isEmpty())action=PhysicalPanelLayout.Action.GUI;
+  if(!actor.getMainHandItem().isEmpty())action=PhysicalPanelLayout.Action.GUI;
   if(actor instanceof ServerPlayer player&&l.getBlockEntity(p) instanceof DisplayEntity e){
    if(action!=PhysicalPanelLayout.Action.GUI){if(!PhysicalPanelControls.actualClick(player,p,hit)||!PhysicalPanelControls.display(player,e,s,action,actor.isShiftKeyDown()))return InteractionResult.FAIL;}
    else player.openMenu(e,p);

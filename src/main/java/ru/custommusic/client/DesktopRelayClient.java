@@ -25,7 +25,7 @@ public final class DesktopRelayClient {
     private static final Map<UUID,Viewer> viewers=new HashMap<>();
     private static volatile UUID publishing;
     private static BlockPos publisherPos;
-    private static volatile Stream publisher;private static final VideoPcm publisherPcm=new VideoPcm();
+    private static volatile Stream publisher;private static volatile VideoPcm publisherPcm=new VideoPcm();
     private static long publishRequest,awaitingPresentationUntil;
     static boolean starting(){return publishing!=null && clock()<awaitingPresentationUntil;}
     private static volatile String broadcastStatus="off",problem="";
@@ -49,7 +49,9 @@ public final class DesktopRelayClient {
     public static void stop(){
         if(publishing!=null&&Minecraft.getInstance().getConnection()!=null)
             DesktopRelayNetwork.send(new DesktopRelayNetwork.Request(publishing,publisherPos,ZERO,BlockPos.ZERO,true,true));
-        if(publishing!=null)DesktopAudio.close(publishing);publisherPcm.reset();publishing=null;publisherPos=null;publishRequest=0;awaitingPresentationUntil=0;broadcastStatus="off";problem="";
+        if(publishing!=null)DesktopAudio.close(publishing);publishing=null;
+        var retiredPcm=publisherPcm;publisherPcm=new VideoPcm();retiredPcm.reset();
+        publisherPos=null;publishRequest=0;awaitingPresentationUntil=0;broadcastStatus="off";problem="";
         var old=publisher;publisher=null;if(old!=null)old.close();
     }
     private static void requestPublisher(){
@@ -110,8 +112,13 @@ public final class DesktopRelayClient {
     }
     public static void submit(DesktopFrameCodec.Frame frame){var stream=publisher;if(stream==null||stream.closed.get())return;stream.raw.set(new Raw(frame,clock()));stream.schedule();}
     public static void audio(int rate,byte[] pcm){
-        var stream=publisher;if(stream==null||stream.closed.get()||pcm.length<4||pcm.length>16384||pcm.length%4!=0||rate<8000||rate>96000)return;
-        publisherPcm.appendStereo(rate,-1,pcm);
+        // A selected local source feeds its own physically routed speakers even while
+        // the server relay is negotiating, disabled or unavailable. Transmission
+        // remains separately gated by the current authenticated stream.
+        var local=publisherPcm;var device=publishing;var stream=publisher;
+        if(device==null||pcm==null||pcm.length<4||pcm.length>16384||pcm.length%4!=0||rate<8000||rate>96000)return;
+        local.appendStereo(rate,-1,pcm);
+        if(stream==null||stream.closed.get()||stream!=publisher||local!=publisherPcm||!device.equals(stream.id))return;
         byte[] data=new byte[pcm.length+4];ByteBuffer.wrap(data).putInt(rate).put(pcm);
         var packet=new RelayPacket(RelayPacket.AUDIO,clock(),data);
         if(!stream.audio.offer(packet)){stream.audio.poll();stream.audio.offer(packet);}stream.schedule();

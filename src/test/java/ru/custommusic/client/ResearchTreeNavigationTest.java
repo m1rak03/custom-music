@@ -33,4 +33,14 @@ class ResearchTreeNavigationTest {
     @Test void smallAndLargeGuiLayoutsKeepLogicalPanelWithinViewport() {
         for(int[] size:new int[][]{{1920,1080},{640,360},{320,240},{176,112}}){var l=ResearchTreeNavigation.Layout.fit(size[0],size[1]);assertTrue(l.scale()>0&&l.scale()<=1);assertTrue(l.left()*l.scale()>=0);assertTrue(l.top()*l.scale()>=0);assertTrue((l.left()+ResearchTreeNavigation.WIDTH)*l.scale()<=size[0]+1e-3);assertTrue((l.top()+ResearchTreeNavigation.HEIGHT)*l.scale()<=size[1]+1e-3);}
     }
+    @Test void wheelUsesTheRenderedPaneAndNeverRoutesAcrossTheGapOrFooter(){
+        for(int[] size:new int[][]{{1920,1080},{854,480},{640,360},{427,240},{320,180},{176,112}})
+            for(int percent : new int[]{100,125,150,175,200}){
+                var layout=ResearchTreeNavigation.Layout.fit(size[0],size[1],percent);
+                for(int[] probe:new int[][]{{10,80,1},{150,237,1},{155,180,0},{160,118,2},{375,234,2},{100,249,0},{160,242,0},{382,90,0}}){
+                    double x=(layout.left()+probe[0])*layout.scale(),y=(layout.top()+probe[1])*layout.scale();
+                    assertEquals(ResearchTreeNavigation.Pane.values()[probe[2]],layout.paneAt(x,y));
+                }
+            }
+    }
 }

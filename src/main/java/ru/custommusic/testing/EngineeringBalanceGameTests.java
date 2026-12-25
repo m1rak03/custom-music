@@ -57,7 +57,6 @@ public final class EngineeringBalanceGameTests {
             medium_tv video 1 @chassis @display_matrix @receiver @circuit glass_pane*4
             membrane audio 2 paper*2 leather string
             memory_module computers 1 @circuit*2 redstone*3 lapis_lazuli iron_nugget*2
-            multimedia_computer computers 1 @chassis @memory_module*2 @circuit*2 @coil glass*2
             old_tv video 1 @chassis @circuit glass_pane*3 @coil redstone
             old_tv_channels video 1 @chassis @circuit glass_pane*3 @coil @receiver
             optical_fiber cables 4 glass*3 lapis_lazuli copper_ingot
@@ -162,7 +161,7 @@ public final class EngineeringBalanceGameTests {
             h.assertTrue(menu.parts.isEmpty() && player.getInventory().countItem(expected)==batch && player.getInventory().countItem(Items.DIRT)==7, "Exact debit and grant; unrelated stack intact: " + key);
             h.assertTrue(!menu.clickMenuButton(player,0) && player.getInventory().countItem(expected)==batch, "No free repeat for " + key);
         }
-        h.assertTrue(tested.equals(indices.keySet()) && tested.size()==(create ? 59 : 57) && outputs.size()==57, "All original and additional non-A3 prices exercised; independent 38-entry A3 fixture");
+        h.assertTrue(tested.equals(indices.keySet()) && tested.size()==(create ? 58 : 56) && outputs.size()==56, "All active non-A3 prices exercised; obsolete standalone recipe retained in static contract, not menu");
         for (String id : EngineeringComponents.IDS) outputs.add(item("@"+id));
         for (var holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             var result = holder.value().getResultItem(level.registryAccess());

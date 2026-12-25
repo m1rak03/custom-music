@@ -37,6 +37,7 @@ public final class PhysicalWirelessStorageGameTests {
     @GameTest(template="test_empty")
     public static void realTransmitterButtonsAndLampAcrossEveryFacing(GameTestHelper h){
         var l=h.getLevel();var b=h.absolutePos(new BlockPos(1,1,1));var p=new Participant(l);
+        p.setItemInHand(InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(CustomMusic.TRANSMITTER.get()));
         for(var f:List.of(Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST)){
             l.removeBlock(b,false);var state=CustomMusic.TRANSMITTER.get().defaultBlockState().setValue(WirelessBlock.FACING,f);
             l.setBlockAndUpdate(b,state);var tx=(WirelessEntity)l.getBlockEntity(b);near(p,b,f);int before=p.opens;
@@ -76,6 +77,7 @@ public final class PhysicalWirelessStorageGameTests {
     @GameTest(template="test_empty")
     public static void storageInspectionIsReadOnlyAndKeepsRealMenu(GameTestHelper h){
         var l=h.getLevel();var b=h.absolutePos(new BlockPos(1,1,1));var p=new Participant(l);
+        p.setItemInHand(InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(CustomMusic.STORAGE.get()));
         l.setBlockAndUpdate(b,CustomMusic.STORAGE.get().defaultBlockState().setValue(ServerStorageBlock.FACING,Direction.WEST));
         l.setBlockAndUpdate(b.east(),CustomMusic.STORAGE.get().defaultBlockState());
         var e=(ServerStorageEntity)l.getBlockEntity(b);var before=e.saveWithoutMetadata(l.registryAccess()).copy();

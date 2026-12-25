@@ -15,6 +15,14 @@ class RecipeBalanceTests(unittest.TestCase):
     def test_shipped_pack(self):
         b.validate(self.recipes, self.stages)
 
+    def test_retired_pc_recipes_are_not_required_for_survival_progression(self):
+        for create in (False,True):
+            historical=b.progression(self.recipes,self.stages,create)
+            effective=b.progression(self.recipes,self.stages,create,modern_only=True)
+            self.assertEqual(sum(historical)-sum(effective),2)
+            self.assertEqual(len(effective),5)
+            self.assertEqual(sum(effective),95 if create else 93)
+
     def test_all_route_bills_and_marginal_create_tradeoff(self):
         records = {(p,k): row for p,k,row in b.ledger(self.recipes)}
         self.assertEqual(len(records), 398)

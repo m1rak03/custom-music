@@ -25,7 +25,7 @@ public final class WallMarksRenderer implements BlockEntityRenderer<WebKeyboardE
   pose.pushPose();try{
    transform(pose,e.getBlockState().getValue(ProjectionScreenBlock.FACING));var v=b.getBuffer(RenderType.entityCutoutNoCull(PAPER));float r=(float)(7.68*span);
    for(float p:new float[]{.4f,4f,8f,12f,15.6f}){int color=p==8?0xffbe61:0x78eee3;
-    quad(pose,v,p-.04f,8-r,p+.04f,8+r,7.15f,false,color,light,overlay);quad(pose,v,8-r,p-.04f,8+r,p+.04f,7.15f,false,color,light,overlay);}
+    quad(pose,v,p-.04f,8-r,p+.04f,8+r,6.52f,false,color,light,overlay);quad(pose,v,8-r,p-.04f,8+r,p+.04f,6.52f,false,color,light,overlay);}
   }finally{pose.popPose();}
  }
  @Override public void render(WebKeyboardEntity k,float t,PoseStack pose,MultiBufferSource b,int light,int overlay){

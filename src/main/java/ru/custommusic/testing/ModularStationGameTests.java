@@ -11,8 +11,25 @@ import ru.custommusic.*;
 @GameTestHolder(CustomMusic.ID) @PrefixGameTestTemplate(false)
 public final class ModularStationGameTests {
     private static final class Participant extends ServerPlayer {
+        BlockPos receivedTower,receivedMonitor;
+        UUID receivedTowerId,receivedMonitorId;
+        ComputerMenu decodedOpening;
         Participant(ServerLevel l){super(l.getServer(),l,new GameProfile(UUID.randomUUID(),"towerTester"),ClientInformation.createDefault());}
         @Override public boolean hasDisconnected(){return false;}
+        @Override public void displayClientMessage(net.minecraft.network.chat.Component m,boolean overlay){}
+        @Override public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider provider,java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> writer){
+            // Exercise the actual block's extended opening-data writer, not an invented pair.
+            var buf=new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),serverLevel().registryAccess());
+            try{
+                writer.accept(buf);buf.markReaderIndex();
+                receivedTower=buf.readBlockPos();receivedTowerId=buf.readUUID();receivedMonitorId=buf.readUUID();receivedMonitor=buf.readBlockPos();
+                if(buf.isReadable())throw new IllegalStateException("Unexpected trailing workstation opening data");
+                buf.resetReaderIndex();decodedOpening=ComputerMenu.readOpening(31,getInventory(),buf);
+                if(buf.isReadable())throw new IllegalStateException("Opening decoder left data unread");
+            }finally{buf.release();}
+            containerMenu=provider.createMenu(31,getInventory(),this);
+            return java.util.OptionalInt.of(31);
+        }
     }
     private record Rig(ServerLevel l,BlockPos t,BlockPos m,Participant p,ComputerEntity c,ComputerMonitorEntity monitor){}
     private static Rig place(GameTestHelper h){
@@ -20,6 +37,21 @@ public final class ModularStationGameTests {
         var b=CustomMusic.COMPUTER_TOWER.get();l.setBlockAndUpdate(t,b.defaultBlockState());b.setPlacedBy(l,t,b.defaultBlockState(),p,ItemStack.EMPTY);
         var screen=CustomMusic.COMPUTER_MONITOR.get();l.setBlockAndUpdate(m,screen.defaultBlockState());screen.setPlacedBy(l,m,screen.defaultBlockState(),p,ItemStack.EMPTY);
         return new Rig(l,t,m,p,(ComputerEntity)l.getBlockEntity(t),(ComputerMonitorEntity)l.getBlockEntity(m));
+    }
+    @GameTest(template="test_empty")
+    public static void normalMonitorClickAssemblesAnUnusedSidewaysTowerAndOpensDesktop(GameTestHelper h){
+        var r=place(h);r.l.setBlockAndUpdate(r.t,r.c.getBlockState().setValue(ComputerBlock.FACING,Direction.EAST));
+        var hit=new net.minecraft.world.phys.BlockHitResult(r.m.getCenter(),Direction.NORTH,r.m,false);
+        var other=new Participant(r.l);other.setPos(r.p.position());
+        r.l.getBlockState(r.m).useWithoutItem(r.l,other,hit);
+        h.assertTrue(r.monitor.station()==null&&!(other.containerMenu instanceof ComputerMenu),"Ordinary use cannot claim someone else's components");
+        r.l.getBlockState(r.m).useWithoutItem(r.l,r.p,hit);
+        h.assertTrue(r.monitor.station()==r.c&&r.p.containerMenu instanceof ComputerMenu,"Single ordinary click assembles differently oriented peers and opens desktop");
+        h.assertTrue(r.t.equals(r.p.receivedTower)&&r.m.equals(r.p.receivedMonitor)&&r.c.id.equals(r.p.receivedTowerId)&&r.monitor.id().equals(r.p.receivedMonitorId),"Actual opening writer serialized both exact placement IDs and positions");
+        h.assertTrue(r.p.decodedOpening!=null&&r.p.decodedOpening.computer()==r.c&&r.p.decodedOpening.stillValid(r.p),"Extended packet roundtrips actual opening decoder on loaded world (client sync remains separate smoke)");
+        var menu=(ComputerMenu)r.p.containerMenu;
+        h.assertTrue(menu.clickMenuButton(r.p,0)&&r.c.powered&&r.monitor.getBlockState().getValue(ComputerMonitorBlock.ON),"Desktop powers tower and physical monitor");
+        r.l.removeBlock(r.m,false);h.assertTrue(!r.c.powered&&!menu.stillValid(r.p),"Removing monitor still revokes station and desktop");h.succeed();
     }
     @GameTest(template="test_empty")
     public static void towerNeedsExactPairedMonitorAndStopsOnRemoval(GameTestHelper h){

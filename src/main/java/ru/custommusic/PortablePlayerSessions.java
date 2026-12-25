@@ -75,7 +75,7 @@ public final class PortablePlayerSessions {
     }
     static boolean alive(ServerPlayer p){return p!=null&&!p.isFakePlayer()&&p.isAlive()&&!p.isSpectator()&&!p.hasDisconnected();}
     private static UUID disc(ItemStack s){
-        if(!s.is(CustomMusic.DISC.get())||s.getCount()!=1||!DiscData.published(s))return null;
+        if(!PortableMusicPlayerItem.publishedDisc(s))return null;
         String id=DiscData.id(s);return id.isEmpty()?null:UUID.fromString(id);
     }
     /** Dropping/losing either item stops playback. A duplicate same-ID player cannot extend a lease. */
@@ -111,10 +111,22 @@ public final class PortablePlayerSessions {
     public static void use(ServerPlayer p,InteractionHand hand){
         var held=p.getItemInHand(hand);
         if(!alive(p)||p.server.getPlayerList().getPlayer(p.getUUID())!=p||!held.is(CustomMusic.PORTABLE_MUSIC_PLAYER.get())||held.getCount()!=1)return;
-        var b=BOOKS.computeIfAbsent(p.server,Book::new);var existing=b.sources.get(p.getUUID());
-        if(existing!=null){remove(p.server,b,existing);message(p,"stopped");return;}
+        var previous=BOOKS.get(p.server);
+        var existing=previous==null?null:previous.sources.get(p.getUUID());
         var other=p.getItemInHand(hand==InteractionHand.MAIN_HAND?InteractionHand.OFF_HAND:InteractionHand.MAIN_HAND);
-        UUID asset=disc(other);if(asset==null){message(p,"need_disc");return;}
+        UUID asset=disc(other);
+        switch(PortablePlayerPolicy.action(existing!=null,asset!=null)){
+            case STOP_SHARED -> {remove(p.server,previous,existing);message(p,"stopped");return;}
+            // Local playback is not a server session. Assign identity only; no media, paths or track metadata.
+            case PRIVATE_PANEL -> {
+                if(PortableMusicPlayerItem.id(held)==null){
+                    PortableMusicPlayerItem.ensure(held);p.inventoryMenu.broadcastChanges();
+                }
+                return;
+            }
+            default -> {}
+        }
+        var b=BOOKS.computeIfAbsent(p.server,Book::new);
         if(p.getCooldowns().isOnCooldown(held.getItem())||b.sources.size()>=PortablePlayerPolicy.MAX_SOURCES){message(p,"busy");return;}
         var svc=ServerMediaLibrary.service(p.server);var item=svc==null?null:svc.audioItem(asset);
         if(item==null||!item.owner().equals(p.getUUID())||item.durationMs()<1){message(p,"invalid");return;}

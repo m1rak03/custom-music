@@ -36,7 +36,7 @@ public final class GameConsoleEntity extends BlockEntity {
   return owns(p)&&d!=null&&d.consoleBlock().getLevel()==level&&d.consoleReady(p)&&level.mayInteract(p,d.consoleBlock().getBlockPos())
    &&worldPosition.distSqr(d.consoleBlock().getBlockPos())<=LINK_LIMIT;
  }
- public boolean pairReady(ServerPlayer p){return ready(p,display());}
+ public boolean pairReady(ServerPlayer p){var d=display();return ready(p,d)&&d.canClaimConsole(this);}
  public boolean guestAuthorized(ServerPlayer p,UUID pad){
   return p!=null&&pad!=null&&guestPlayer!=null&&guestPlayer.equals(p.getUUID())&&pad.equals(guestPad)&&p.serverLevel()==level&&
    p.isAlive()&&!p.isSpectator()&&!p.hasDisconnected()&&p.distanceToSqr(worldPosition.getCenter())<=64&&level.mayInteract(p,worldPosition)&&!isRemoved();
@@ -67,14 +67,16 @@ public final class GameConsoleEntity extends BlockEntity {
  }
  public boolean guestConnected(){return level!=null&&level.isClientSide?clientGuest:guestMenu!=null;}
  public boolean bind(ServerPlayer p,ConsoleDisplayPort d){
-  if(!ready(p,d)||p.distanceToSqr(d.consoleBlock().getBlockPos().getCenter())>64)return false;
+  // An explicit attempt to switch to an occupied screen must not tear down the old lease.
+  if(!ready(p,d)||p.distanceToSqr(d.consoleBlock().getBlockPos().getCenter())>64||!d.canClaimConsole(this))return false;
+  if(d.consoleDisplayId().equals(displayId)&&d.consoleBlock().getBlockPos().equals(displayPos))return true;
   release();displayId=d.consoleDisplayId();displayPos=d.consoleBlock().getBlockPos().immutable();sync();return true;
  }
  public boolean start(GameConsoleMenu menu,ServerPlayer p){
   var d=display();
   if(menu.guest()||!menu.stillValid(p)||!ready(p,d)||active!=null&&active!=menu||!d.claimConsole(this))return false;
   if(active==menu)return true;
-  active=menu;input=new ConsoleInput(menu.pad(),menu.nonce());game=null;gameId=-1;frame=new ConsoleFrame();signal();sync();return true;
+  active=menu;input=new ConsoleInput(menu.pad(),menu.nonce());game=null;gameId=-1;frame=new ConsoleFrame();signal();updateLamp();sync();return true;
  }
  public boolean input(GameConsoleMenu menu,UUID pad,UUID nonce,int seq,int mask,long tick){
   if(active==menu&&input!=null)return input.accept(pad,nonce,seq,tick,mask);
@@ -97,8 +99,15 @@ public final class GameConsoleEntity extends BlockEntity {
  private void signal(){
   frame.clear(0);for(int i=0;i<8;i++){frame.rect(i*8,6,8,24,24+i);frame.rect(i*8,0,8,6,i*3);}
  }
+ private void updateLamp(){
+  if(!(level instanceof ServerLevel)||isRemoved())return;
+  var state=getBlockState();
+  if(state.hasProperty(GameConsoleBlock.LIT)&&state.getValue(GameConsoleBlock.LIT)!=(active!=null)&&level.getBlockEntity(worldPosition)==this)
+   level.setBlock(worldPosition,state.setValue(GameConsoleBlock.LIT,active!=null),3);
+ }
  public void tick(){
-  if(!(level instanceof ServerLevel server)||active==null)return;
+  if(!(level instanceof ServerLevel server))return;
+  if(active==null){if(getBlockState().getValue(GameConsoleBlock.LIT))updateLamp();return;}
   var p=active.actor();var d=display();
   if(p.containerMenu!=active||!active.stillValid(p)||!ready(p,d)||!d.claimedBy(this)){release();return;}
   if(guestMenu!=null){var g=guestMenu.actor();if(g.containerMenu!=guestMenu||!guestMenu.stillValid(g))leaveGuest(guestMenu);}

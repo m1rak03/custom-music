@@ -26,7 +26,7 @@ public final class WorkshopControls {
    var chunk=l.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
    if(chunk==null||chunk.getBlockState(pos)!=captured||chunk.getBlockEntity(pos,LevelChunk.EntityCreationType.CHECK)!=expected||
       expected.getLevel()!=l||expected.isRemoved()||!(captured.is(CustomMusic.WRITER.get())||captured.is(CustomMusic.PLAYER.get())))return Result.DENIED;
-   if(!p.getMainHandItem().isEmpty()||!p.getOffhandItem().isEmpty())return Result.GUI;
+   if(!ExteriorControlHand.canOperate(p,captured))return Result.GUI;
    var device=expected.writer()?WorkshopGeometry.Device.WRITER:WorkshopGeometry.Device.PLAYER;
    var f=WorkshopGeometry.Facing.valueOf(captured.getValue(MusicBlock.FACING).name());
    var q=h.getLocation();var key=WorkshopGeometry.key(device,f,h.getDirection().name(),q.x-pos.getX(),q.y-pos.getY(),q.z-pos.getZ());

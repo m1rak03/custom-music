@@ -67,7 +67,7 @@ public class MusicBlock extends BaseEntityBlock {
         if(!actual.is(CustomMusic.RADIO.get())||actual.getValue(FACING)!=state.getValue(FACING)
                 ||!(level.getBlockEntity(pos) instanceof MusicEntity radio)||radio.isRemoved()||radio.getLevel()!=level||!radio.radio()||!radio.stillValid(player))
             return MusicEntity.PanelResult.DENIED;
-        if(!player.getMainHandItem().isEmpty())return MusicEntity.PanelResult.GUI;
+        if(!ExteriorControlHand.canOperate(player,actual))return MusicEntity.PanelResult.GUI;
         if(hit==null||hit.getType()!=HitResult.Type.BLOCK||!pos.equals(hit.getBlockPos())||hit.isInside()||hit.getDirection()==null||hit.getLocation()==null)return MusicEntity.PanelResult.DENIED;
         var location=hit.getLocation();
         var action=RadioPanelLayout.hit(RadioPanelLayout.Facing.valueOf(actual.getValue(FACING).name()),
@@ -112,6 +112,7 @@ public class MusicBlock extends BaseEntityBlock {
         String key="radio.panel.custommusic.";
         return switch(result){
             case VOLUME -> Component.translatable(key+"volume",e.volumePercent);
+            case TUNED -> Component.literal("FM "+e.radioFrequency/10+"."+e.radioFrequency%10+" MHz");
             case POWER -> Component.translatable(key+(e.playing?"playing":"paused"));
             case PRESET_SAVED -> Component.translatable(key+"preset_saved",e.radioSelectedPreset()+1);
             case PRESET_RECALLED -> Component.translatable(key+"preset_selected",e.radioSelectedPreset()+1);

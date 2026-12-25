@@ -22,7 +22,7 @@ public final class ComputerMonitorEntity extends BlockEntity implements ConsoleD
         var c=station();boolean on=c!=null&&c.powered||consoleFrame()!=null;
         if(getBlockState().getValue(ComputerMonitorBlock.ON)!=on)level.setBlock(worldPosition,getBlockState().setValue(ComputerMonitorBlock.ON,on),3);
     }
-    public boolean bind(ServerPlayer p){return StationLinks.bindAdjacent(p,this);}
+    public boolean bind(ServerPlayer p){return StationLinks.bindAdjacent(p,this,true);}
     public ComputerEntity station(){return StationLinks.tower(this);}
     @Override public BlockEntity consoleBlock(){return this;}
     @Override public UUID consoleDisplayId(){return id;}
@@ -38,8 +38,12 @@ public final class ComputerMonitorEntity extends BlockEntity implements ConsoleD
     }
     private void updateConsolePort(){if(level!=null&&!level.isClientSide)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
     @Override public boolean claimedBy(GameConsoleEntity c){return c!=null&&linkedConsole()==c;}
+    @Override public boolean canClaimConsole(GameConsoleEntity c){
+        if(level==null||level.isClientSide||c==null||c.getLevel()!=level||!freeForConsole())return false;
+        var previous=linkedConsole();return previous==null||previous==c;
+    }
     @Override public boolean claimConsole(GameConsoleEntity c){
-        if(level==null||level.isClientSide||c==null||c.getLevel()!=level||!freeForConsole()||!consoleLease.claim(c.id(),c.getBlockPos().asLong(),linkedConsole()!=null))return false;
+        if(!canClaimConsole(c)||!consoleLease.claim(c.id(),c.getBlockPos().asLong(),linkedConsole()!=null))return false;
         updateConsolePort();return true;
     }
     @Override public void releaseConsole(GameConsoleEntity c){

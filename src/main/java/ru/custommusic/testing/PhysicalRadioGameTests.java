@@ -135,6 +135,60 @@ public final class PhysicalRadioGameTests {
   h.succeed();
  }
 
+
+ @GameTest(template="test_empty",batch="physical_radio")
+ public static void frontLeadDoesNotCullCabinetControls(GameTestHelper h){
+  var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,2,2));var actor=new Actor(l);
+  for(var f:FACINGS){
+   var r=placeRadio(l,p,f);var n=p.relative(f);near(actor,p,f);
+   l.setBlockAndUpdate(n,CustomMusic.AUDIO_CABLE.get().defaultBlockState().setValue(AudioCableBlock.CONNECTIONS.get(f.getOpposite()),true));
+   h.assertTrue(ExteriorPanelSpace.visible(l,p,f),"Front cable leaves the rest of the panel visible "+f);
+   // Tap the volume knob away from the cable's footprint using a world ray, not a constructed hit.
+   var target=front(p,f,5.5,15).getLocation();
+   var normal=Vec3.atLowerCornerOf(f.getNormal());
+   var ray=l.clip(new net.minecraft.world.level.ClipContext(target.add(normal.scale(1.8)),target.subtract(normal.scale(.1)),net.minecraft.world.level.ClipContext.Block.OUTLINE,net.minecraft.world.level.ClipContext.Fluid.NONE,actor));
+   h.assertTrue(ray.getBlockPos().equals(p)&&ray.getDirection()==f,"Adjacent lead does not steal this physical hit "+f);
+   r.action(5,50);physical(h,actor,ray);h.assertTrue(r.volumePercent==45,"Actual world ray turns the knob behind cable "+f);
+   l.setBlockAndUpdate(n,Blocks.STONE.defaultBlockState());
+   h.assertTrue(!ExteriorPanelSpace.visible(l,p,f),"Opaque full stone still hides the panel "+f);
+   l.removeBlock(n,false);l.removeBlock(p,false);
+  }
+  h.succeed();
+ }
+ @GameTest(template="test_empty",batch="physical_radio")
+ public static void adjustFreshlyPlacedRadioWithoutSwitchingTheCreativeHotbar(GameTestHelper h){
+  var l=h.getLevel();var pos=h.absolutePos(new BlockPos(2,1,2));var actor=new Actor(l);
+  actor.getAbilities().instabuild=true;
+  actor.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(CustomMusic.RADIO_ITEM.get(),4));
+  for(var dir:FACINGS){
+   var radio=placeRadio(l,pos,dir);near(actor,pos,dir);
+   radio.action(5,50);physical(h,actor,front(pos,dir,5.5,15));
+   h.assertTrue(radio.volumePercent==45&&actor.getMainHandItem().getCount()==4,"Matching block in main hand turns knob without consuming/placing "+dir);
+   actor.setShiftKeyDown(true);
+   h.assertTrue(!ExteriorControlHand.canOperate(actor,radio.getBlockState()),"Sneak-with-block is reserved for normal placement");
+   actor.setShiftKeyDown(false);l.removeBlock(pos,false);
+  }h.succeed();
+ }
+ @GameTest(template="test_empty",batch="physical_radio")
+ public static void freshTunerAndRaisedTopButtonsWorkFromAllFourSides(GameTestHelper h){
+  var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));var actor=new Actor(l);
+  for(var f:FACINGS){
+   l.removeBlock(p,false);var r=placeRadio(l,p,f);near(actor,p,f);
+   var old=Transport.of(r);physical(h,actor,front(p,f,27,16));
+   h.assertTrue(r.radioFrequency==876&&r.getUpdateTag(l.registryAccess()).getInt("radioFrequency")==876,"Fresh knob updates tracked frequency "+f);
+   physical(h,actor,front(p,f,16,7));
+   h.assertTrue(r.radioFrequency==978&&!r.playing&&r.radioUrl.isEmpty()&&r.revision==old.revision(),"Clicking the glass moves the needle without inventing a station "+f);
+   // One installed station, two independently addressed buttons. Hit via the stock full-cube ray shape.
+   r.tuneRadio(A_URL,A_NAME,910);r.action(7,0);actor.setShiftKeyDown(true);
+   double u=13/32d,d=5/32d;
+   var top=switch(f){case NORTH->point(p,Direction.UP,1-u,1,d);case EAST->point(p,Direction.UP,1-d,1,1-u);
+      case SOUTH->point(p,Direction.UP,u,1,1-d);case WEST->point(p,Direction.UP,d,1,u);default->throw new AssertionError();};
+   physical(h,actor,top);actor.setShiftKeyDown(false);
+   r.tuneRadio(B_URL,B_NAME,1010);r.action(7,0);physical(h,actor,top);
+   h.assertTrue(r.radioFrequency==910&&r.radioSelectedPreset()==1&&!r.playing,"Top key recalls actual saved source and stays depressed "+f);
+  }
+  h.succeed();
+ }
  private static void store(GameTestHelper h,Actor actor,MusicEntity radio,int slot,String url,String name,int frequency){
   radio.tuneRadio(url,name,frequency);radio.action(7,0); // Server metadata only, no client playback.
   var transport=Transport.of(radio);actor.setShiftKeyDown(true);physical(h,actor,preset(radio.getBlockPos(),radio.getBlockState().getValue(MusicBlock.FACING),slot));actor.setShiftKeyDown(false);

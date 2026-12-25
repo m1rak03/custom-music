@@ -41,6 +41,9 @@ public final class RadioPanelLayout {
     public static final Rect DIAL = new Rect(3, 4, 29, 10);
     public static final List<Rect> PRESETS = List.of(new Rect(3, 21, 9, 26),
             new Rect(10, 21, 16, 26), new Rect(17, 21, 23, 26), new Rect(24, 21, 30, 26));
+    /** Low memory keys along the top-front rim, clear of the telescoping antenna. */
+    public static final List<Rect> TOP_PRESETS = List.of(new Rect(3,3,9,9), new Rect(10,3,16,9),
+            new Rect(17,3,23,9), new Rect(24,3,30,9));
     /** Top back-right corner, in front-view u and front-to-back depth pixels. */
     public static final Rect ANTENNA = new Rect(24, 24, 30, 30);
 
@@ -59,7 +62,11 @@ public final class RadioPanelLayout {
         if (facing == null || face == null || !onFace(face, x, y, z)) return INVALID;
         double u = u(facing, x, z) * PIXELS;
         if (face == Face.UP) {
-            return !sneak && ANTENNA.contains(u, depth(facing, x, z) * PIXELS)
+            double d=depth(facing,x,z)*PIXELS;
+            for (int i=0;i<TOP_PRESETS.size();i++)
+                if (TOP_PRESETS.get(i).contains(u,d))
+                    return new Hit(sneak ? Action.PRESET_SAVE : Action.PRESET_RECALL,i,-1);
+            return !sneak && ANTENNA.contains(u, d)
                     ? action(Action.ANTENNA) : GUI;
         }
         if (!face.name().equals(facing.name())) return GUI;

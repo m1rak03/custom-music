@@ -3,13 +3,13 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: ['dot/technical-network-stabilization', 'dot/cossano-player-1.0.0']
+    branches: ['dot/technical-network-stabilization', 'dot/cossano-player-1.0.0', 'dot/user-qa-repair-1.0.0']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   # Keep explicitly marked artifact pushes independent of duplicate PR checks.
-  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ (github.event_name == 'push' && github.ref == 'refs/heads/dot/technical-network-stabilization' && contains(github.event.head_commit.message, '[prepare-stable-artifact]')) && 'stable-artifact' || (github.event_name == 'push' && github.ref == 'refs/heads/dot/cossano-player-1.0.0' && contains(github.event.head_commit.message, '[prepare-cossano-candidate]')) && 'cossano-candidate' || 'checks' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ (github.event_name == 'push' && github.ref == 'refs/heads/dot/technical-network-stabilization' && contains(github.event.head_commit.message, '[prepare-stable-artifact]')) && 'stable-artifact' || (github.event_name == 'push' && github.ref == 'refs/heads/dot/cossano-player-1.0.0' && contains(github.event.head_commit.message, '[prepare-cossano-candidate]')) && 'cossano-candidate' || (github.event_name == 'push' && github.ref == 'refs/heads/dot/user-qa-repair-1.0.0' && contains(github.event.head_commit.message, '[prepare-user-qa-candidate]')) && 'user-qa-candidate' || 'checks' }}
   cancel-in-progress: true
 jobs:
   build-and-test:
@@ -46,6 +46,9 @@ jobs:
           python -B -m unittest discover -s tools -p 'test_equipment_panels.py' -v
           python -B -m unittest discover -s tools -p 'test_item_refresh.py' -v
           python -B -m unittest discover -s tools -p 'test_portable_player_assets.py' -v
+          python -B -m unittest discover -s tools -p 'test_engineering_research_layout.py' -v
+          python -B -m unittest discover -s tools -p 'test_physical_face_clearance.py' -v
+          python -B -m unittest discover -s tools -p 'test_schedule_panel_art.py' -v
           python -B -m unittest discover -s tools -p 'test_portable_lifecycle_safety.py' -v
           python -B -m unittest discover -s tools -p 'test_ui_accessibility_coverage.py' -v
       - name: Check console authorization and local mixing contracts
@@ -54,6 +57,10 @@ jobs:
           python -B scripts/test_console_contracts.py
           python -B scripts/test_console_dual_contracts.py
           python -B scripts/test_console_monitor_contracts.py
+          python -B scripts/test_console_world_entry.py
+          python -B scripts/test_projector_auto_route.py
+          python -B scripts/test_projector_field_regressions.py
+          node scripts/test_pc_local_video.mjs
           python -B scripts/test_local_mix_contracts.py
           node scripts/test_local_mix_dom_gain.mjs
       - name: Build and run unit tests (no live stream probe)
@@ -95,6 +102,23 @@ jobs:
         with:
           name: CustomMusic-Cossano-candidate-1.0.0-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/custommusic-cossano-candidate/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      # Manual-test repair candidate only. Never publish or replace a Release/tag.
+      - name: Prepare checked real-client repair candidate JAR
+        id: user-qa-candidate
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/dot/user-qa-repair-1.0.0' && contains(github.event.head_commit.message, '[prepare-user-qa-candidate]') }}
+        shell: bash
+        run: |
+          python -B tools/prepare_stable_artifact.py prepare --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output "$RUNNER_TEMP/custommusic-user-qa-candidate"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Upload checked repair test JAR (not a release)
+        if: ${{ success() && steps.user-qa-candidate.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: CustomMusic-user-QA-candidate-1.0.0-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/custommusic-user-qa-candidate/
           if-no-files-found: error
           retention-days: 7
           compression-level: 0

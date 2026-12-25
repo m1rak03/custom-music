@@ -21,10 +21,17 @@ public final class PortableMusicPlayerItem extends Item {
         var tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
         return tag.hasUUID(DEVICE)?tag.getUUID(DEVICE):null;
     }
+    public static boolean publishedDisc(ItemStack stack){
+        return stack.is(CustomMusic.DISC.get())&&stack.getCount()==1&&DiscData.published(stack)&&!DiscData.id(stack).isEmpty();
+    }
     static UUID ensure(ItemStack stack){
         UUID id=id(stack);if(id!=null)return id;
         var tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
         id=UUID.randomUUID();tag.putUUID(DEVICE,id);stack.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));return id;
+    }
+    @Override public void inventoryTick(ItemStack stack,Level level,net.minecraft.world.entity.Entity holder,int slot,boolean selected){
+        super.inventoryTick(stack,level,holder,slot,selected);
+        if(!level.isClientSide&&holder instanceof ServerPlayer&&stack.getCount()==1)ensure(stack);
     }
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player p,InteractionHand hand){
         var stack=p.getItemInHand(hand);

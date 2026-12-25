@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
+import ru.custommusic.ExteriorPanelSpace;
 import ru.custommusic.SpeakerBlock;
 import ru.custommusic.SpeakerEntity;
 import ru.custommusic.SpeakerFaceGeometry;
@@ -25,8 +26,7 @@ public final class SpeakerControlsRenderer implements BlockEntityRenderer<Speake
  @Override public void render(SpeakerEntity e,float partial,PoseStack ps,MultiBufferSource buffers,int light,int overlay){
    if(e.isRemoved()||e.getLevel()==null||!(e.getBlockState().getBlock() instanceof SpeakerBlock)){motion.remove(e);return;}
    var facing=e.getBlockState().getValue(SpeakerBlock.FACING);var c=SpeakerFaceGeometry.Cabinet.valueOf(e.equipment().name());
-   if(c.plane()==0){var front=e.getBlockPos().relative(facing);var l=e.getLevel();
-     if(!l.hasChunkAt(front)||!l.getBlockState(front).getCollisionShape(l,front).isEmpty())return;}
+   if(c.plane()==0&&!ExteriorPanelSpace.visible(e.getLevel(),e.getBlockPos(),facing))return;
    var frame=motion.computeIfAbsent(e,k->new SpeakerFaceGeometry.Motion()).update((double)e.getLevel().getGameTime()+Math.clamp(partial,0,1.0f),
      new SpeakerFaceGeometry.Values(e.enabled,e.volumePercent,e.bassDb));
    var mesh=new RadioRenderer.Mesh(ps,buffers.getBuffer(RenderType.entityCutoutNoCull(SURFACE)),light,overlay);

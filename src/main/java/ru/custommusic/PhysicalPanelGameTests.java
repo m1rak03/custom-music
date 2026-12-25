@@ -29,6 +29,7 @@ public final class PhysicalPanelGameTests {
  }
  @GameTest(template="test_empty",batch="physical_panel_cinema_facing") public static void physicalCinemaKnobsActuallyReachFourOrientedModels(GameTestHelper h){
   var l=h.getLevel();var at=h.absolutePos(new BlockPos(2,1,2));var block=CustomMusic.CINEMA.get();var p=new Actor(l,at);
+  p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new net.minecraft.world.item.ItemStack(Items.TORCH));
   for(var f:Direction.Plane.HORIZONTAL){l.setBlockAndUpdate(at,block.defaultBlockState().setValue(CinemaControllerBlock.FACING,f));var c=(CinemaControllerEntity)l.getBlockEntity(at);c.owner=p.getUUID();c.showLight=3;c.setIdleLevel(8);c.applyLight();
    var s=l.getBlockState(at);var show=topHit(l,at,f,SHOW.u(),SHOW.v());h.assertTrue(show!=null&&PhysicalPanelControls.cinemaHit(s,at,show,false)==Action.SHOW,"Actual selected top show knob "+f);
    block.useWithoutItem(s,l,at,p,show);h.assertTrue(c.showLight==4&&c.idleLight==8,"Real oriented click only adjusts show preset");
@@ -50,7 +51,7 @@ public final class PhysicalPanelGameTests {
   h.assertTrue(!c.running&&c.programPhase()==0&&c.target()==null,"No play, schedule or source mutation");h.succeed();
  }
  @GameTest(template="test_empty",batch="physical_panel_all_displays") public static void eachCabinetActualButtonHitsAndMenuFallback(GameTestHelper h){
-  var l=h.getLevel();var at=h.absolutePos(new BlockPos(2,1,2));var actor=new Actor(l,at);
+  var l=h.getLevel();var at=h.absolutePos(new BlockPos(2,1,2));var actor=new Actor(l,at);actor.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD));
   for(var type:DisplayType.values())for(var f:Direction.Plane.HORIZONTAL){
    var block=CustomMusic.DISPLAYS.get(type).get();l.setBlockAndUpdate(at,block.defaultBlockState().setValue(DisplayBlock.FACING,f));var d=(DisplayEntity)l.getBlockEntity(at);d.owner=actor.getUUID();d.enabled=true;d.brightness=80;d.aspect=0;
    d.sharedVideo.source("storage:"+UUID.randomUUID(),0);UUID session=d.sharedVideo.session();long rev=d.sharedVideo.revision();var s=l.getBlockState(at);

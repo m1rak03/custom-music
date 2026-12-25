@@ -35,9 +35,12 @@ public class EngineeringMenu extends AbstractContainerMenu {
     @Deprecated
     public static final int[] COUNTS={2,2,1,1,1,1};
     public static Item[] ingredients(){return new Item[]{CustomMusic.COIL.get(),CustomMusic.CIRCUIT.get(),CustomMusic.MEMBRANE.get(),CustomMusic.ANTENNA.get(),CustomMusic.CHASSIS.get(),CustomMusic.RECEIVER.get()};}
+    /** Old saves and the legacy recipe data remain readable, but no new all-in-one PC is manufactured by this table. */
+    private static boolean activeRecipe(EngineeringRecipe recipe){return !recipe.result().is(CustomMusic.COMPUTER_ITEM.get());}
     public EngineeringMenu(int id,Inventory inv,BlockPos pos){
         super(CustomMusic.ENGINEERING_MENU.get(),id);this.inv=inv;this.pos=pos.immutable();this.menuLevel=inv.player.level();
         recipes=inv.player.level().getRecipeManager().getAllRecipesFor(CustomMusic.ENGINEERING_TYPE.get()).stream()
+            .filter(h->activeRecipe(h.value()))
             .sorted(Comparator.comparing((RecipeHolder<EngineeringRecipe> h)->!h.id().equals(ResourceLocation.fromNamespaceAndPath(CustomMusic.ID,"radio"))).thenComparing(h->h.id().toString())).toList();
         addDataSlot(selection);
         for(int i=0;i<6;i++)addSlot(new Slot(parts,i,90+i*22,137));
@@ -52,7 +55,7 @@ public class EngineeringMenu extends AbstractContainerMenu {
         // result. Do not craft through stale menu indexes; reopen the menu.
         var original=recipes.get(i);var current=menuLevel.getRecipeManager().byKey(original.id());
         if(current.isEmpty()||!(current.get().value() instanceof EngineeringRecipe r))return null;
-        return r==original.value()?r:null;
+        return r==original.value()&&activeRecipe(r)?r:null;
     }
     public List<ItemStack> resources(){List<ItemStack> stacks=new ArrayList<>();for(int i=0;i<6;i++)stacks.add(parts.getItem(i));for(int i=0;i<36;i++)stacks.add(inv.getItem(i));return stacks;}
     public int owned(EngineeringRecipe.Part part){return resources().stream().filter(part.ingredient()::test).mapToInt(ItemStack::getCount).sum();}
@@ -75,7 +78,7 @@ public class EngineeringMenu extends AbstractContainerMenu {
         if(button>0){int index=button-1;if(resolve(index)==null)return false;selection.set(index);broadcastChanges();return true;}
         if(button!=0)return false;
         EngineeringRecipe recipe=selected();if(recipe==null)return false;
-        ItemStack result=recipe.result().copy();if(result.isEmpty())return false;
+        ItemStack result=recipe.result().copy();if(result.isEmpty()||result.is(CustomMusic.COMPUTER_ITEM.get()))return false;
         String output=ProgressionService.itemId(result);
         // Cooperative discovery observes actual held items and this valid menu;
         // this is not forged craft credit and does not consume any material.
