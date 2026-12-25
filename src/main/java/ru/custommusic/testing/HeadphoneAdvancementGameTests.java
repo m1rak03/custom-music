@@ -15,6 +15,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.*;
 import ru.custommusic.CustomMusic;
+import ru.custommusic.HeadphoneAdvancement;
 
 /** Native equipment, actual vanilla advancement state and NeoForge event dispatch. */
 @GameTestHolder(CustomMusic.ID)
@@ -35,7 +36,9 @@ public final class HeadphoneAdvancementGameTests{
  private static void changed(Actor p,EquipmentSlot slot,ItemStack before,ItemStack after){
   NeoForge.EVENT_BUS.post(new LivingEquipmentChangeEvent(p,slot,before,after));
  }
- private static void login(Actor p){NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));}
+ // The synthetic GameTest actor has no network connection. Exercise the production
+ // login hook without dispatching a login to unrelated installed mods (e.g. Curios).
+ private static void login(Actor p){HeadphoneAdvancement.login(new PlayerEvent.PlayerLoggedInEvent(p));}
 
  @GameTest(template="test_empty",batch="headphone_advancement")
  public static void actualEquipAwardsOnceNotPossessionOrOtherSlots(GameTestHelper h){
