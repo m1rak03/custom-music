@@ -25,7 +25,6 @@ public final class RadioRenderer implements BlockEntityRenderer<MusicEntity> {
     private static final ResourceLocation SURFACE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/white_concrete.png");
     private static final int PLATE = 0x33271d, DARK = 0x211e1a, RIM = 0x74502d;
     private static final int STEEL = 0x77736a, BRASS = 0xc49b50, IVORY = 0xf2dda3;
-    private static final int KEY_EMPTY = 0x50443a, KEY_SAVED = 0x9f8052, KEY_ACTIVE = 0xd3ad63;
     private static final float PIXEL = 1f / 32f;
     // Weak entity identity: no position-keyed state surviving chunk/world replacement.
     private final Map<MusicEntity, RadioRenderMotion> motion = new WeakHashMap<>();
@@ -66,9 +65,11 @@ public final class RadioRenderer implements BlockEntityRenderer<MusicEntity> {
             // Don't change global GL state or flush other renderers' buffers.
             var mesh = new Mesh(poses, buffers.getBuffer(RenderType.entityCutoutNoCull(SURFACE)), light, overlay);
             if (drawFront) {
-                dial(mesh, state.tuning());
-                knob(mesh, RadioPanelLayout.VOLUME, state.volume());
-                knob(mesh, RadioPanelLayout.TUNING, state.tuning());
+                pieces(mesh, RadioFaceStyle.fixed());
+                pieces(mesh, RadioFaceStyle.header(entity.radioFrequency));
+                pieces(mesh, RadioFaceStyle.dial(state.tuning()));
+                knob(mesh, RadioPanelLayout.VOLUME, state.volume(), false);
+                knob(mesh, RadioPanelLayout.TUNING, state.tuning(), true);
                 power(mesh, state);
                 for (int i = 0; i < RadioPanelLayout.PRESETS.size(); i++) preset(mesh, i, state);
             }
@@ -134,71 +135,57 @@ public final class RadioRenderer implements BlockEntityRenderer<MusicEntity> {
         }finally{ps.popPose();}
     }
 
-    private static void dial(Mesh mesh, double tuning) {
-        Rect rail = RadioPanelLayout.DIAL;
-        double lo = RadioPanelLayout.dialPixel(875), hi = RadioPanelLayout.dialPixel(1080);
-        double x = lo + (hi - lo) * tuning;
-        // Contrasting dark needle border behind the narrow warm highlight on the existing scale.
-        frontBox(mesh, x-.38, rail.y0()+.3, x+.38, rail.y1()-.3, .001f, .012f, DARK);
-        frontBox(mesh, x-.17, rail.y0()+.65, x+.17, rail.y1()-.65, .012f, .016f, IVORY);
-        frontBox(mesh, x-.65, rail.y1()-.72, x+.65, rail.y1()-.22, .010f, .017f, BRASS);
+    private static void pieces(Mesh mesh, java.util.List<RadioFaceStyle.Piece> pieces) {
+        for (var p : pieces) {
+            if (p.front() == p.back()) frontFace(mesh, p.x0(), p.y0(), p.x1(), p.y1(), p.front(), p.color());
+            else frontBox(mesh, p.x0(), p.y0(), p.x1(), p.y1(), p.back(), p.front(), p.color());
+        }
     }
 
-    private static void knob(Mesh mesh, Rect rect, double value) {
-        // Opaque mounting plate masks the original flat knob illustration, without replacing the texture.
-        frontBox(mesh, rect.x0(), rect.y0(), rect.x1(), rect.y1(), .001f, .004f, PLATE);
-        var point = RadioPanelLayout.front(RadioPanelLayout.Facing.NORTH, cx(rect), cy(rect), 0);
-        float radius = (float) Math.min(rect.x1()-rect.x0(), rect.y1()-rect.y0()) * .46f * PIXEL;
-        PoseStack poses = mesh.poses;
-        poses.pushPose();
-        try {
-            poses.translate(point.x()-.5, point.y(), point.z()-.5);
-            mesh.disc(radius, .004f, .013f, RIM, PLATE, false);
-            poses.mulPose(Axis.ZP.rotationDegrees((float) (-135 + 270 * value)));
-            mesh.disc(radius*.84f, .013f, .040f, STEEL, DARK, true);
-            // This raised index and fluted side facets rotate with the actual knob body.
-            mesh.box(-radius*.085f, radius*.18f, -.046f, radius*.085f, radius*.71f, -.0405f, IVORY);
-            mesh.box(-radius*.18f, -radius*.18f, -.043f, radius*.18f, radius*.18f, -.0405f, RIM);
-        } finally { poses.popPose(); }
-    }
-
-    private static void power(Mesh mesh, RadioRenderMotion.Frame state) {
-        Rect rect = RadioPanelLayout.POWER;
-        frontBox(mesh, rect.x0(), rect.y0(), rect.x1(), rect.y1(), .001f, .008f, PLATE);
-        var point = RadioPanelLayout.front(RadioPanelLayout.Facing.NORTH, cx(rect), cy(rect), 0);
-        float w = (float) ((rect.x1()-rect.x0())*.42*PIXEL);
-        float h = (float) ((rect.y1()-rect.y0())*.40*PIXEL);
+    private static void knob(Mesh mesh, Rect rect, double value, boolean tuning) {
+        // Original full-cube hit regions are unchanged; the old painted controls are hidden.
+        frontBox(mesh, rect.x0(), rect.y0(), rect.x1(), rect.y1(), .001f, .004f, RadioFaceStyle.WELL);
+        var point=RadioPanelLayout.front(RadioPanelLayout.Facing.NORTH,cx(rect),cy(rect),0);
+        float radius=(float)Math.min(rect.x1()-rect.x0(),rect.y1()-rect.y0())*.46f*PIXEL;
         mesh.poses.pushPose();
         try {
-            mesh.poses.translate(point.x()-.5, point.y(), point.z()-.5);
-            // Pivot forward of the block plane: neither end clips into the old front texture.
-            mesh.poses.translate(0, 0, -.024);
-            mesh.poses.mulPose(Axis.XP.rotationDegrees((float) (-13 + 26 * state.rocker())));
-            mesh.box(-w, -h, -.010f, w, h, .006f, STEEL);
-            mesh.box(-w*.54f, h*.37f, -.013f, w*.54f, h*.70f, -.0105f,
-                    state.playing() ? BRASS : DARK); // requested playback, not actual RF/decoder status
+            mesh.poses.translate(point.x()-.5,point.y(),point.z()-.5);
+            // Recessed graphite gasket and concentric brushed-metal bevel.
+            mesh.disc(radius,.004f,.010f,RadioFaceStyle.DARK,RadioFaceStyle.PANEL,false);
+            mesh.disc(radius*.94f,.010f,.016f,RadioFaceStyle.COPPER,RadioFaceStyle.DARK,false);
+            mesh.disc(radius*.86f,.016f,.020f,RadioFaceStyle.STEEL,RadioFaceStyle.COPPER,false);
+            mesh.poses.mulPose(Axis.ZP.rotationDegrees((float)(-135+270*value)));
+            int cap=tuning?RadioFaceStyle.COPPER:RadioFaceStyle.PANEL;
+            mesh.disc(radius*.79f,.020f,.038f,cap,RadioFaceStyle.DARK,true);
+            mesh.disc(radius*.62f,.038f,.041f,tuning?RadioFaceStyle.GOLD:RadioFaceStyle.KEY_EMPTY,cap,false);
+            // Engraved radial index and raised contrasting center rivet are on the moving cap.
+            mesh.box(-radius*.08f,radius*.18f,-.046f,radius*.08f,radius*.68f,-.0415f,tuning?RadioFaceStyle.DARK:RadioFaceStyle.IVORY);
+            mesh.disc(radius*.14f,.041f,.045f,tuning?RadioFaceStyle.DARK:RadioFaceStyle.COPPER,RadioFaceStyle.PANEL,false);
         } finally { mesh.poses.popPose(); }
     }
 
-    private static void preset(Mesh mesh, int index, RadioRenderMotion.Frame state) {
-        Rect rect = RadioPanelLayout.PRESETS.get(index);
-        frontBox(mesh, rect.x0(), rect.y0(), rect.x1(), rect.y1(), .001f, .006f, DARK);
-        // Raised, numbered keys are physically depressed only by the committed selected slot.
-        float height = (float) (.036 - .019 * state.key(index));
-        int color = state.selected() == index ? KEY_ACTIVE : state.occupied(index) ? KEY_SAVED : KEY_EMPTY;
-        frontBox(mesh, rect.x0()+.28, rect.y0()+.28, rect.x1()-.28, rect.y1()-.28, .006f, height, RIM);
-        frontBox(mesh, rect.x0()+.51, rect.y0()+.50, rect.x1()-.51, rect.y1()-.50, height, height+.004f, color);
-        // Repeat engraved marks (1–4) for spatial recognition without relying on colour alone.
-        double center = cx(rect) - index*.43;
-        for (int n = 0; n <= index; n++) {
-            double x = center+n*.86;
-            frontBox(mesh, x-.15, cy(rect)-.55, x+.15, cy(rect)+.65, height+.004f, height+.005f, DARK);
-        }
-        if (state.occupied(index)) {
-            // Raised occupancy stud is also a shape cue when colour perception is limited.
-            frontBox(mesh, rect.x0()+.65, rect.y0()+.66, rect.x0()+1.15, rect.y0()+1.16,
-                    height+.004f, height+.008f, state.selected() == index ? IVORY : BRASS);
-        }
+    private static void power(Mesh mesh, RadioRenderMotion.Frame state) {
+        Rect rect=RadioPanelLayout.POWER;
+        frontBox(mesh,rect.x0(),rect.y0(),rect.x1(),rect.y1(),.001f,.006f,RadioFaceStyle.WELL);
+        frontBox(mesh,rect.x0()+.23,rect.y0()+.22,rect.x1()-.23,rect.y1()-.22,.006f,.009f,RadioFaceStyle.COPPER);
+        var point=RadioPanelLayout.front(RadioPanelLayout.Facing.NORTH,cx(rect),cy(rect),0);
+        float w=(float)((rect.x1()-rect.x0())*.40*PIXEL),h=(float)((rect.y1()-rect.y0())*.39*PIXEL);
+        mesh.poses.pushPose();
+        try{
+            mesh.poses.translate(point.x()-.5,point.y(),point.z()-.5);
+            mesh.poses.translate(0,0,-.024);
+            mesh.poses.mulPose(Axis.XP.rotationDegrees((float)(-13+26*state.rocker())));
+            // Recessed bevel under a dark rocker; the inset bar is the real commanded on/off state.
+            mesh.box(-w,-h,-.010f,w,h,.006f,RadioFaceStyle.STEEL);
+            mesh.box(-w*.86f,-h*.85f,-.014f,w*.86f,h*.85f,-.010f,RadioFaceStyle.PANEL);
+            mesh.box(-w*.55f,h*.29f,-.017f,w*.55f,h*.55f,-.0145f,
+                state.playing()?RadioFaceStyle.TEAL:RadioFaceStyle.WELL);
+            mesh.box(-w*.24f,-h*.50f,-.016f,w*.24f,-h*.31f,-.014f,RadioFaceStyle.IVORY);
+        }finally{mesh.poses.popPose();}
+    }
+
+    private static void preset(Mesh mesh,int index,RadioRenderMotion.Frame state){
+        pieces(mesh,RadioFaceStyle.preset(index,state.key(index),state.occupied(index),state.selected()==index));
     }
 
     private static void antenna(Mesh mesh, double extension) {
@@ -234,6 +221,12 @@ public final class RadioRenderer implements BlockEntityRenderer<MusicEntity> {
                  (float)(a.x()-.5), (float)a.y(), (float)(a.z()-.5), color);
     }
 
+    private static void frontFace(Mesh mesh,double x0,double y0,double x1,double y1,float depth,int color) {
+        var a=RadioPanelLayout.front(RadioPanelLayout.Facing.NORTH,x0,y0,depth);
+        var b=RadioPanelLayout.front(RadioPanelLayout.Facing.NORTH,x1,y1,depth);
+        mesh.frontFace((float)(b.x()-.5),(float)b.y(),(float)(b.z()-.5),(float)(a.x()-.5),(float)a.y(),color);
+    }
+
     /** Standard buffered opaque geometry, no texture/shader state outside the render type. */
     static final class Mesh {
         final PoseStack poses;
@@ -251,6 +244,11 @@ public final class RadioRenderer implements BlockEntityRenderer<MusicEntity> {
             quad(x1,y0,z0, x1,y1,z0, x1,y1,z1, x1,y0,z1, 1,0,0,side);
             quad(x0,y0,z1, x0,y0,z0, x1,y0,z0, x1,y0,z1, 0,-1,0,bottom);
             quad(x0,y1,z0, x0,y1,z1, x1,y1,z1, x1,y1,z0, 0,1,0,color);
+        }
+
+        // A single native quad per horizontal glyph stroke, no extra cuboid side faces.
+        void frontFace(float x,float y,float z,float X,float Y,int color) {
+            quad(x,y,z,x,Y,z,X,Y,z,X,y,z,0,0,-1,color);
         }
 
         // 12-sided cap and alternating side facets are deliberately blocky and inexpensive.
