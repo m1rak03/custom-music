@@ -62,7 +62,12 @@ public final class WorkshopFaceGameTests {
      var e=(MusicEntity)l.getBlockEntity(p);var point=key(p,f,WorkshopGeometry.Key.INSPECT);int n=a.opens;
      h.assertTrue(WorkshopControls.interact(l,st,p,a,e,point)==WorkshopControls.Result.EMPTY,"Empty writer state");
      e.setItem(0,new ItemStack(CustomMusic.DISC.get()));h.assertTrue(WorkshopControls.interact(l,st,p,a,e,point)==WorkshopControls.Result.BLANK,"Blank writer disc");
-     var recorded=new ItemStack(CustomMusic.DISC.get());DiscData.write(recorded,"synthetic-metadata-only","",1000);e.setItem(0,recorded);
+     var invalid=new ItemStack(CustomMusic.DISC.get());DiscData.write(invalid,"synthetic-metadata-only","",1000);e.setItem(0,invalid);
+     var invalidSaved=e.saveWithoutMetadata(l.registryAccess());
+     h.assertTrue(WorkshopControls.interact(l,st,p,a,e,point)==WorkshopControls.Result.BLANK&&invalidSaved.equals(e.saveWithoutMetadata(l.registryAccess())),"Malformed metadata is not a recorded disc and inspection remains read-only");
+     var recorded=new ItemStack(CustomMusic.DISC.get());var recordedId=UUID.randomUUID().toString();
+     DiscData.write(recorded,recordedId,"",1000);e.setItem(0,recorded);
+     h.assertTrue(recordedId.equals(DiscData.id(recorded)),"Fixture uses a valid ID but has no media file or source");
      var saved=e.saveWithoutMetadata(l.registryAccess());st.useWithoutItem(l,a,point);
      h.assertTrue(WorkshopControls.interact(l,st,p,a,e,point)==WorkshopControls.Result.RECORDED&&a.opens==n&&saved.equals(e.saveWithoutMetadata(l.registryAccess())),"Status inspection does not mutate any book, item, media, upload or playback field");
      st.useWithoutItem(l,a,hit(p,f,WorkshopGeometry.front(WorkshopGeometry.Facing.valueOf(f.name()),1,1)));
@@ -74,7 +79,7 @@ public final class WorkshopFaceGameTests {
    var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));var a=new Actor(l);
    for(var f:List.of(Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST)){
      l.removeBlock(p,false);var st=CustomMusic.PLAYER.get().defaultBlockState().setValue(MusicBlock.FACING,f);l.setBlockAndUpdate(p,st);near(a,p,f);
-     var e=(MusicEntity)l.getBlockEntity(p);var disc=new ItemStack(CustomMusic.DISC.get());DiscData.write(disc,"synthetic-absent-file","",1500);e.setItem(1,disc);
+     var e=(MusicEntity)l.getBlockEntity(p);var disc=new ItemStack(CustomMusic.DISC.get());var absentId=UUID.randomUUID().toString();DiscData.write(disc,absentId,"",1500);e.setItem(1,disc);h.assertTrue(absentId.equals(DiscData.id(disc)),"Valid recorded metadata without any audio file");
      e.selected=0;e.playing=false;e.volumePercent=40;int opens=a.opens;
      var slot=key(p,f,WorkshopGeometry.Key.SLOT);a.setShiftKeyDown(false);st.useWithoutItem(l,a,slot);
      h.assertTrue(e.selected==1&&!e.playing&&e.offsetMs==0&&e.getItem(1)==disc,"Selecting a recorded slot never starts it");
