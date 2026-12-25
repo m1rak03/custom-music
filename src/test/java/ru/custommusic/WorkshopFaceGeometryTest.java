@@ -17,7 +17,7 @@ final class WorkshopFaceGeometryTest {
  @Test void notebookClaspChangesCoverAndPagesOnlyOpenResearchWhenExposed(){
    for(boolean open:new boolean[]{false,true}){
      assertEquals(WorkshopGeometry.Table.COVER,WorkshopGeometry.table(open,"UP",12.5/16.,1,5.75/16.));
-     assertEquals(open?WorkshopGeometry.Table.RESEARCH:WorkshopGeometry.Table.COVER,WorkshopGeometry.table(open,"UP",10.5/16.,1,4.0/16.));
+     assertEquals(open?WorkshopGeometry.Table.NOTEBOOK:WorkshopGeometry.Table.COVER,WorkshopGeometry.table(open,"UP",10.5/16.,1,4.0/16.));
      assertEquals(WorkshopGeometry.Table.CRAFT,WorkshopGeometry.table(open,"NORTH",.5,.5,0));
      assertEquals(WorkshopGeometry.Table.CRAFT,WorkshopGeometry.table(open,"UP",.2,1,.8));
    }

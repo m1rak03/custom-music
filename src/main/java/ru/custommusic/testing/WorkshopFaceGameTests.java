@@ -18,17 +18,17 @@ import ru.custommusic.*;
 @PrefixGameTestTemplate(false)
 public final class WorkshopFaceGameTests {
  private static final class Actor extends FakePlayer{
-   int opens;boolean shortcut,repeat,spectator;BlockPos openedPos;
+   int opens,payloadBytes,remaining;boolean spectator;BlockPos openedPos;
    Actor(ServerLevel l){super(l,new GameProfile(UUID.randomUUID(),"workshopFace"));}
    @Override public boolean isSpectator(){return spectator;}
    @Override public OptionalInt openMenu(MenuProvider provider,Consumer<RegistryFriendlyByteBuf> writer){
-     int id=17+(++opens);containerMenu=provider.createMenu(id,getInventory(),this);shortcut=repeat=false;
+     int id=17+(++opens);containerMenu=provider.createMenu(id,getInventory(),this);payloadBytes=remaining=-1;openedPos=null;
      if(writer!=null){
        var buf=new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),serverLevel().registryAccess());
-       try{writer.accept(buf);
+       try{writer.accept(buf);payloadBytes=buf.readableBytes();
          if(containerMenu instanceof EngineeringMenu){
            var decoded=EngineeringMenu.readOpening(id,getInventory(),buf);openedPos=decoded.pos;
-           shortcut=decoded.takeResearchEntry();repeat=decoded.takeResearchEntry();
+           remaining=buf.readableBytes();
          }else if(buf.isReadable())openedPos=buf.readBlockPos();
        }finally{buf.release();}
      }return OptionalInt.of(id);
@@ -38,7 +38,7 @@ public final class WorkshopFaceGameTests {
  private static BlockHitResult hit(BlockPos p,Direction f,WorkshopGeometry.Point q){return new BlockHitResult(new Vec3(p.getX()+q.x(),p.getY()+q.y(),p.getZ()+q.z()),f,p,false);}
  private static BlockHitResult key(BlockPos p,Direction d,WorkshopGeometry.Key k){return hit(p,d,WorkshopGeometry.front(WorkshopGeometry.Facing.valueOf(d.name()),k.u(),k.y()));}
  @GameTest(template="test_empty",batch="physical_workshop")
- public static void engineeringCoverAndPersonalResearchEntryAreNotCraftCommands(GameTestHelper h){
+ public static void engineeringCoverAndPagesOpenOrdinaryMenu(GameTestHelper h){
    var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));var a=new Actor(l);near(a,p,Direction.NORTH);
    var closed=CustomMusic.ENGINEERING.get().defaultBlockState();l.setBlockAndUpdate(p,closed);
    a.getInventory().setItem(1,new ItemStack(Items.IRON_INGOT,3));
@@ -46,11 +46,17 @@ public final class WorkshopFaceGameTests {
    var clasp=hit(p,Direction.UP,new WorkshopGeometry.Point(12.5/16.,1,5.75/16.));
    closed.useWithoutItem(l,a,pages);var open=l.getBlockState(p);
    h.assertTrue(open.getValue(EngineeringBlock.NOTEBOOK_OPEN)&&a.opens==0,"Physical cover opens without crafting or a GUI");
-   open.useWithoutItem(l,a,pages);h.assertTrue(a.opens==1&&a.shortcut&&!a.repeat&&p.equals(a.openedPos)&&a.containerMenu instanceof EngineeringMenu,"Real menu-open payload enters research once at this exact table");
-   h.assertTrue(a.getInventory().getItem(1).getCount()==3&&((EngineeringMenu)a.containerMenu).parts.isEmpty(),"Research shortcut consumes nothing");
+   open.useWithoutItem(l,a,pages);h.assertTrue(a.opens==1&&a.payloadBytes==Long.BYTES&&a.remaining==0&&p.equals(a.openedPos)&&a.containerMenu instanceof EngineeringMenu,"Open notebook pages enter the same ordinary crafting menu at this exact table");
+   h.assertTrue(a.getInventory().getItem(1).getCount()==3&&((EngineeringMenu)a.containerMenu).parts.isEmpty(),"Notebook pages consume nothing");
    open.useWithoutItem(l,a,clasp);h.assertTrue(!l.getBlockState(p).getValue(EngineeringBlock.NOTEBOOK_OPEN),"Clasp closes the physical cover");
    l.getBlockState(p).useWithoutItem(l,a,hit(p,Direction.UP,new WorkshopGeometry.Point(.2,1,.8)));
-   h.assertTrue(a.opens==2&&!a.shortcut&&a.containerMenu instanceof EngineeringMenu,"Other tabletop opens ordinary old crafting menu");
+   h.assertTrue(a.opens==2&&a.payloadBytes==Long.BYTES&&a.remaining==0&&a.containerMenu instanceof EngineeringMenu,"Other tabletop opens the identical position-only ordinary crafting menu");
+   var prior=new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),l.registryAccess());
+   try{
+     prior.writeBlockPos(p);prior.writeBoolean(true);
+     var decoded=EngineeringMenu.readOpening(42,a.getInventory(),prior);
+     h.assertTrue(decoded.pos.equals(p)&&prior.readableBytes()==0,"An obsolete one-byte notebook hint is tolerated as an ordinary table");
+   }finally{prior.release();}
    a.spectator=true;l.getBlockState(p).useWithoutItem(l,a,pages);h.assertTrue(!l.getBlockState(p).getValue(EngineeringBlock.NOTEBOOK_OPEN),"Spectator cannot move cover");
    h.succeed();
  }

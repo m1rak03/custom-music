@@ -61,14 +61,11 @@ public final class EngineeringMaterialsGameTests {
     private static ResourceLocation id(String key){return ResourceLocation.fromNamespaceAndPath(CustomMusic.ID,key);}
     private static Item item(String n){return BuiltInRegistries.ITEM.getOptional(n.startsWith("@")?id(n.substring(1)):ResourceLocation.withDefaultNamespace(n)).orElseThrow();}
     @GameTest(template="test_empty",batch="engineering_materials")
-    public static void realComponentRecipesDebitExactAndReuseOriginalResultGate(GameTestHelper h){
+    public static void realComponentRecipesDebitExactMaterialsAndOutputs(GameTestHelper h){
         var level=h.getLevel();var p=h.absolutePos(new BlockPos(1,1,1));
         level.setBlockAndUpdate(p,CustomMusic.ENGINEERING.get().defaultBlockState());
         var actor=new FakePlayer(level,new GameProfile(UUID.randomUUID(),"componentPrices"));actor.setPos(p.getCenter());
         var menu=new EngineeringMenu(1,actor.getInventory(),p);actor.containerMenu=menu;
-        final TechnologyProgression graph;
-        try { graph=TechnologyProgression.bundled(); }
-        catch (java.io.IOException e) { throw new IllegalStateException("Bundled engineering research graph must load",e); }
         var ids=new HashSet<String>();var outputs=new HashSet<String>();
         for(var row:PRICES.strip().split("\n")){
           var cells=row.trim().split(" +");var key=cells[0];ids.add(key);
@@ -78,7 +75,6 @@ public final class EngineeringMaterialsGameTests {
           h.assertTrue(i>=0&&menu.clickMenuButton(actor,i+1),"Actual registered recipe "+key);
           var recipe=menu.selected();
           h.assertTrue(recipe.result().is(expected)&&recipe.result().getCount()==amount&&recipe.category().equals(cells[1]),"Result/batch/category "+key);
-          h.assertTrue(graph.recipeGates().stream().anyMatch(g->g.resultId().equals(id(output).toString())),"Result gate "+output);
           actor.getInventory().clearContent();menu.parts.clearContent();
           h.assertTrue(recipe.materials().size()==cells.length-3,"Exact material count "+key);
           for(int n=3;n<cells.length;n++){

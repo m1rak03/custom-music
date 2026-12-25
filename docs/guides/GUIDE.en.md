@@ -22,7 +22,7 @@ Technical equipment is made exclusively at the Engineering Table. Categories, se
 
 Use a **normal crafting table** for the three starter items. For the Engineering Table, the top row is iron ingot / empty / iron ingot, the middle is plank / crafting table / plank, and the bottom is plank / empty / plank. A blank disc is iron ingot / redstone dust / iron ingot vertically in one column. The handbook is a shapeless recipe: book + either redstone dust or red dye. For your first listening setup, make the writer and player at the Engineering Table. Both use note blocks, not diamond jukeboxes.
 
-P2 adjusts all 51 bundled recipes, not existing items or machines. The five [research levels](PROGRESSION.md) are workshop, components, devices, systems and web wall. LEGACY skips research locks, not the new prices. With Create installed, optional bulk recipes at the Engineering Table make six coils from one copper block or four speaker membranes from one phantom membrane; the basic alternatives remain available without Create. See the [before/after catalog](RECIPE-BALANCE.md). The dedicated **CustomMusic · Multimedia** creative tab is in the top row and contains every mod item.
+The current candidate uses ordinary engineering recipes without research and level locks. Select a category or search, check the required materials, and craft. The actual recipe costs are unchanged. With Create installed, optional bulk recipes make six coils from one copper block or four speaker membranes from one phantom membrane; ordinary alternatives remain available without Create. See the [historical P2 price comparison](RECIPE-BALANCE.md). The dedicated **CustomMusic · Multimedia** creative tab hides the old all-in-one PC, which remains compatible with earlier saves.
 
 ## MP3 discs and player
 
@@ -56,9 +56,9 @@ Audio Amplifier and Audio Controller do not emit sound. Connect them to a group,
 
 EQ reserves headroom and uses a soft limiter. World-output gains are normalized using their summed volume/distance weights, protecting the mod's overlapping signals against overload. More overlapping speakers can therefore become quieter individually. Vanilla sounds, other mods and external device processing are outside this normalization.
 
-## Multimedia Computer
+## Computer desktop (stationary workstation)
 
-Craft it at the Engineering Table, Computers category: 1 chassis, 2 memory modules, 2 circuits, 1 coil and 2 glass blocks. The block has a monitor, tower, keyboard and stand. Right-click to open its desktop. The placing player owns it; owners and server operators can change settings and control playback.
+Craft a separate tower and workstation monitor at the Engineering Table. The normal tower costs one chassis, two memory modules, one circuit and one coil; the monitor costs one circuit and two glass blocks. Place them face-adjacent in either orientation. Right-click the monitor and switch on power. Shift-right-click repairs the pair. The old all-in-one PC remains compatible but is hidden from creative inventory and the engineering catalog.
 
 Connect it to an audio cable network or a receiver/transmitter bridge. It becomes a control hub, not another decoder or loudspeaker. Powering it off closes its apps and browser, while independent music devices keep playing.
 

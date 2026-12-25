@@ -46,7 +46,6 @@ public final class ComputerMonitorBlock extends BaseEntityBlock {
                 var c=m.station();
                 if(c==null&&StationLinks.bindAdjacent(player,m,false))c=m.station();
                 if(c!=null&&StationLinks.reach(player,c)&&c.canView(player)){
-                    ProgressionService.assembledStation(player,c,m);
                     // BE updates are batched; send the exact pair with the menu even on its first click.
                     var tower=c;player.openMenu(tower,buf->{buf.writeBlockPos(tower.getBlockPos());buf.writeUUID(tower.id);buf.writeUUID(m.id());buf.writeBlockPos(m.getBlockPos());});
                 }

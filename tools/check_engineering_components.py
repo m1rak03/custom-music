@@ -1,6 +1,6 @@
 """Audit the engineering extension and prove the legacy pack has not changed.
 Apply with --integrated once locator has been merged. Uses actual recipe assets,
-existing gate manifest and old P2 exact floor-price oracle, never registry stubs.
+material-only reachability and the exact legacy price oracle, never registry stubs.
 """
 import argparse,json,hashlib
 from collections import defaultdict,Counter
@@ -25,30 +25,15 @@ def audit(root=ROOT,integrated=False):
  old=CONTRACT['baselineSha256']
  for id,digest in old.items():b.require(hashlib.sha256(paths[id].read_bytes()).hexdigest()==digest,f'old recipe changed: {id}')
  legacy={k:b.parse(k,b.read(paths[k])) for k in old}
- baseline=b.read(root/'tools/engineering_components.json')['baselineStages']
- stages=b.read(data/'progression/stages.json')
- old_gates={g['resultId']:g for g in baseline['recipeGates']};current_gates={g['resultId']:g for g in stages['recipeGates']}
- b.require(len(stages['recipeGates'])==len(current_gates)<=128,'gate uniqueness/cap')
- b.require(all(current_gates.get(k)==v for k,v in old_gates.items()),'old gates altered')
- old_milestones={m['id']:m for m in baseline['milestones']};cur_milestones={m['id']:m for m in stages['milestones']}
- # R4 may append precisely one new station-assembly alternative per two legacy stages;
- # the legacy computer-discovery path and every original prerequisite stay intact.
- for k,v in old_milestones.items():
-  expected=json.loads(json.dumps(v));actual=cur_milestones.get(k)
-  if k in ('custommusic:computing','custommusic:wired_media'):
-   for group in expected['allOf']:
-    if {'kind':'ITEM_DISCOVERED','subjectId':CM+'multimedia_computer'} in group['anyOf']:
-     group['anyOf'].append({'kind':'STATION_ASSEMBLED','subjectId':CM+'computer_tower'})
-  b.require(actual==v or actual==expected,'old stage changed beyond approved station alternative: '+k)
- # Exact old bytes and old gates above stand independently of the validator's final integrated allowlist.
- # The shared full-pack validator also checks all legacy and new outputs at integration.
+ # Old recipe bytes are retained regardless of normal catalogue availability.
+ b.require(not (data/'progression/stages.json').exists(),'obsolete runtime research manifest still present')
  ext={k:extension(b.read(paths[k])) for k in NEW|ALTS.keys()}
  for k in NEW:
   b.require(ext[k].result==CM+k,'item ID mismatch '+k)
-  b.require(CM+k in current_gates,'unregistered gate '+k)
  for k,out in ALTS.items():
   b.require(ext[k].result==CM+out and ext[k].count==legacy[out].count and ext[k].group==legacy[out].group,'alternate changed outcome '+k)
  found_consumers=defaultdict(set)
+ active_consumers=defaultdict(set)
  recipes=dict(legacy)|ext
  extra=set(paths)-recipes.keys()
  # Integrated contracts include only known vanilla additions or an external ID explicitly present in previous recipe set.
@@ -60,11 +45,12 @@ def audit(root=ROOT,integrated=False):
   for a,n in r.parts:
    for item in a:
     if item.startswith(CM):b.require(item in results,f'unknown ingredient {item} in {k}')
-    if item in {CM+i for i in NEW}:found_consumers[item.removeprefix(CM)].add(k)
+    if item in {CM+i for i in NEW}:
+     found_consumers[item.removeprefix(CM)].add(k)
+     if r.result not in b.RETIRED_OUTPUTS:active_consumers[item.removeprefix(CM)].add(k)
  # Every component must reach a real old or new functional device; 3 pending locator pieces are checked by --integrated.
- terminals=set(ALTS.values())|set(CONTRACT['expectedConsumerRecipes'])
  dependents={i:set() for i in NEW}
- for i,consumers in found_consumers.items():
+ for i,consumers in active_consumers.items():
   for k in consumers:
    if k in NEW:dependents[i].add(k)
    else:dependents[i].add('device:'+recipes[k].result.removeprefix(CM))
@@ -83,29 +69,12 @@ def audit(root=ROOT,integrated=False):
  graph=defaultdict(set)
  for r in recipes.values():graph[r.result]|={i for a,n in r.parts for i in a if i in results}
  list(TopologicalSorter(graph).static_order())
- # Conservative acquisition: include all old/extended items; vanilla known/acquired externally.
+ # Conservative material acquisition without assuming possession of retired PC or knowledge.
+ # Keep a separate offline historical cost/reachability view for saved recipe compatibility.
  outcomes={}
  for create in (False,True):
-  available={r.result for r in recipes.values() if r.group in (b.SHAPED,b.SHAPELESS)}
-  learned=set();events={('TABLE_USED',CM+'engineering_table')};crafted=set();waves=[]
-  active={k:r for k,r in recipes.items() if r.group not in (b.SHAPED,b.SHAPELESS) and (create or k not in b.ALTS)}
-  while True:
-   events|={('ITEM_DISCOVERED',id) for id in available}
-   changed=True
-   while changed:
-    changed=False
-    for m in stages['milestones']:
-     if m['id'] not in learned and set(m['prerequisites'])<=learned and all(any((a['kind'],a['subjectId']) in events for a in c['anyOf']) for c in m['allOf']):
-      learned.add(m['id']);changed=True
-   ready={k for k,r in active.items() if k not in crafted and r.result in current_gates and set(current_gates[r.result]['requires'])<=learned and all(any(i in available or not i.startswith(CM) for i in a) for a,n in r.parts)}
-   if not ready:break
-   for k in ready:
-    # Alternatives can unlock at result's original tier but become craftable later, never earlier.
-    b.require(current_gates[active[k].result]['tier']<=len(waves),'later gate or bypass '+k)
-   crafted|=ready;available|={active[k].result for k in ready};waves.append(len(ready))
-   b.require(len(waves)<=12,'unexpectedly long progression')
-  b.require(crafted==active.keys(),f'blocked recipes: {set(active)-crafted}')
-  outcomes[str(create)]=waves
+  b.material_batches(recipes,create,include_retired=True)
+  outcomes[str(create)]=[len(batch) for batch in b.material_batches(recipes,create)]
  # Compute real costs for both Create routes. Old recipes stay stable; alternate costs explicit.
  costs={}
  for choose_create in (False,True):
@@ -131,7 +100,7 @@ def audit(root=ROOT,integrated=False):
   model=b.read(assets/'models/item'/(k+'.json'));b.require(model['textures']['layer0']==CM+'item/'+k,'model mismatch '+k)
   png=(assets/'textures/item'/(k+'.png')).read_bytes();b.require(png[:8]==b'\x89PNG\r\n\x1a\n' and png[16:24]==bytes([0,0,0,32,0,0,0,32]),'invalid icon '+k)
   for lang in (assets/'lang').glob('*.json'):b.require('item.custommusic.'+k in b.read(lang),'missing translation '+k)
- return {'materials':len(NEW),'legacy':len(old),'alternates':len(ALTS),'gates':len(current_gates),'waves':outcomes,'costs':costs,'consumers':{k:sorted(v) for k,v in found_consumers.items()}}
+ return {'materials':len(NEW),'legacy':len(old),'alternates':len(ALTS),'activeAlternates':sum(CM+out not in b.RETIRED_OUTPUTS for out in ALTS.values()),'materialBatches':outcomes,'costs':costs,'consumers':{k:sorted(v) for k,v in found_consumers.items()}}
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--integrated',action='store_true');p.add_argument('--ledger',action='store_true');args=p.parse_args()
  report=audit(integrated=args.integrated)

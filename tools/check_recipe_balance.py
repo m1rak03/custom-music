@@ -23,9 +23,9 @@ CONTRACT = json.loads((Path(__file__).resolve().parent / 'integrated_recipe_cont
 COMPONENT_ALTS = CONTRACT['componentAliases']
 OUTPUT_ALIASES = ALTS | COMPONENT_ALTS
 LEGACY_OUTPUTS = set(CONTRACT['oldSha256'])
-EXPECTED_GATES = len(CONTRACT['recipeGates'])
+RETIRED_OUTPUTS = frozenset({CM+'multimedia_computer'})
 
-# Stable recipe IDs / stations / categories from P1 68077b60ea8ebdddf7b1290947bac0db5f770467.
+# Stable recipe IDs, crafting stations and categories; old research levels are not part of this contract.
 # Changing these is a planned migration, not a cost adjustment. Task #41 adds the pocket_remote without changing P2 prices.
 CATALOGUE = {
     'computers': 'advanced_power_supply control_chipset graphics_processor memory_module multimedia_computer server_storage web_keyboard',
@@ -159,43 +159,39 @@ def order(graph):
         raise ValueError(f'dependency cycle: {e.args[1]}') from e
 
 
-def progression(recipes, stages, create, modern_only=False):
-    gates = {g['resultId']: g for g in stages['recipeGates']}
-    milestones = {m['id']: m for m in stages['milestones']}
-    eng = {k: r for k,r in recipes.items() if r.group not in (SHAPED, SHAPELESS) and (create or k not in ALTS)}
-    if modern_only:
-        eng = {k:r for k,r in eng.items() if r.result != CM+'multimedia_computer'}
-    require(len(stages['recipeGates']) == len(gates) == EXPECTED_GATES and gates == {g['resultId']:g for g in CONTRACT['recipeGates']}, 'gate set')
-    require(set(gates)-({CM+'multimedia_computer'} if modern_only else set())=={r.result for r in eng.values()}, 'gate/output coverage')
-    require(len(stages['milestones']) == len(milestones) == 30 and stages['schema']==1 and milestones == {m['id']:m for m in CONTRACT['milestones']}, 'milestone set')
-    pre = {k: set(m['prerequisites']) for k,m in milestones.items()}
-    require(all(p <= milestones.keys() for p in pre.values()), 'unknown milestone prerequisite')
-    milestone_order = order(pre)
-    # Ignoring item provenance or supplying all mod items initially would hide a softlock.
-    items = {r.result for r in recipes.values() if r.group in (SHAPED, SHAPELESS)}
-    require(all(all(all(x in EXTERNAL for x in a) for a,n in r.parts)
-                for r in recipes.values() if r.result in items), 'bootstrap requires mod items')
-    events = {('TABLE_USED', CM+'engineering_table')}
-    learned, made, waves = set(), set(), []
+def active_engineering(recipes, create, include_retired=False):
+    """Mirror the effective table: optional Create aliases depend on installed mods,
+    legacy standalone PC outputs never appear during ordinary play (by result, not ID).
+    The override is only for the offline compatibility ledger, not a runtime option.
+    """
+    return {k:r for k,r in recipes.items() if r.group not in (SHAPED, SHAPELESS)
+            and (create or k not in ALTS) and (include_retired or r.result not in RETIRED_OUTPUTS)}
+
+
+def material_batches(recipes, create, include_retired=False):
+    """Prove all table recipes can be obtained from actual ingredient dependencies.
+
+    Each batch is a conservative offline acquisition round, NOT an in-game tier
+    or prerequisite. Any affordable recipe is available immediately. Do not assume
+    the player has legacy PCs, unlocked knowledge, or arbitrary modded materials.
+    Quantities are verified separately by the exact whole/marginal cost ledger.
+    """
+    active = active_engineering(recipes, create, include_retired)
+    bootstrap = {k:r for k,r in recipes.items() if r.group in (SHAPED, SHAPELESS)}
+    require(all(all(all(i in EXTERNAL for i in opts) for opts,n in r.parts)
+                for r in bootstrap.values()), 'bootstrap requires unobtainable materials')
+    available = EXTERNAL | {r.result for r in bootstrap.values()}
+    made, batches = set(), []
     while True:
-        events.update(('ITEM_DISCOVERED', i) for i in items)
-        if modern_only and {CM+'computer_tower',CM+'computer_monitor'} <= items:
-            events.add(('STATION_ASSEMBLED', CM+'computer_tower'))
-        for k in milestone_order:
-            criteria = milestones[k]['allOf']
-            if pre[k] <= learned and all(any((t['kind'], t['subjectId']) in events for t in g['anyOf']) for g in criteria):
-                learned.add(k)
-        ready = {k for k,r in eng.items() if k not in made and set(gates[r.result]['requires']) <= learned
-                 and all(any(i in EXTERNAL or i in items for i in a) for a,n in r.parts)}
+        ready = {k for k,r in active.items() if k not in made
+                 and all(any(i in available for i in opts) for opts,n in r.parts)}
         if not ready:
             break
-        require(all((gates[eng[k].result]['tier']<=len(waves) if k in COMPONENT_ALTS else gates[eng[k].result]['tier']==len(waves)) for k in ready), f'wave/tier mismatch: {sorted(ready)}')
         made |= ready
-        waves.append(len(ready))
-        items.update(eng[k].result for k in ready)
-    require(made == eng.keys() and len(learned)==30 and len(waves)==5,
-            f'Create={create}: blocked recipes {sorted(eng.keys()-made)}, milestones {sorted(milestones.keys()-learned)}, waves {waves}')
-    return waves
+        available.update(active[k].result for k in ready)
+        batches.append(ready)
+    require(made == active.keys(), f'Create={create}: unobtainable materials in {sorted(active.keys()-made)}')
+    return batches
 
 
 def routes(recipes, selected):
@@ -247,7 +243,7 @@ def ledger(recipes):
                 'leaves': whole, 'surplus': spare, 'batches': batches}, 'marginal_per_unit_exact': {i: str(n) for i,n in cost.items()}}
 
 
-def validate(recipes, stages):
+def validate(recipes):
     require(set(recipes)==set(EXPECTED), f'changed catalogue: {sorted(set(recipes)^set(EXPECTED))}')
     outputs = {r.result for r in recipes.values()}
     graph = defaultdict(set)
@@ -266,13 +262,17 @@ def validate(recipes, stages):
                 if i in outputs:
                     graph[r.result].add(i)
     order(graph)  # all alternatives, including routes not selected in a particular bill
-    waves = [progression(recipes, stages, create) for create in (False, True)]
-    # Every old and new exact recipe reachable with/without optional Create;
-    # neither old computer recipe nor its component alternative is available in station-only branches.
-    require(all(sum(row)==len(recipes)-3-(0 if i else len(ALTS)) for i,row in enumerate(waves)), f'changed engineering coverage: {waves}')
+    require({k for k,r in recipes.items() if r.result in RETIRED_OUTPUTS}==
+            {'multimedia_computer','component_computer'}, 'retired standalone PC recipe set changed')
+    batches = []
     for create in (False,True):
-        active=progression(recipes, stages, create, modern_only=True)
-        require(sum(active)==sum(waves[int(create)])-2, 'exactly the two historical standalone PC recipes are unavailable')
+        historical=material_batches(recipes, create, include_retired=True)
+        active=material_batches(recipes, create)
+        require(sum(map(len,historical))==len(recipes)-3-(0 if create else len(ALTS)),
+                'changed historical engineering coverage')
+        require(sum(map(len,active))==sum(map(len,historical))-2,
+                'exactly the two historical standalone PC recipes are unavailable')
+        batches.append([len(batch) for batch in active])
     # Preserve the explicit wood tag (oak is just one of many valid planks) and both beginner alternatives.
     require((('#minecraft:planks',),4) in recipes['engineering_table'].parts, 'table needs four tagged planks')
     require(set(recipes['guide_book'].parts)=={((MC+'book',),1), ((MC+'red_dye',MC+'redstone'),1)}, 'guide alternatives')
@@ -298,23 +298,24 @@ def validate(recipes, stages):
             after = expand(substitute, recipe.result, False)[0]
             for rare in (MC+'diamond', MC+'nether_star', MC+'netherite_scrap'):
                 require(after.get(rare,0) >= before.get(rare,0), f'{name}: rare input bypass')
-    return waves
+    return batches
 
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('--data', type=Path, default=DATA, help='directory containing recipe/ and progression/')
+    cli.add_argument('--data', type=Path, default=DATA, help='directory containing recipe/')
     cli.add_argument('--ledger', action='store_true', help='emit first-unit and marginal bills as JSON instead of a summary')
     args = cli.parse_args()
     recipes = load_recipes(args.data/'recipe')
-    waves = validate(recipes, read(args.data/'progression/stages.json'))
+    require(not (args.data/'progression/stages.json').exists(), 'obsolete runtime research manifest still present')
+    batches = validate(recipes)
     costs = defaultdict(dict)
     for policy,k,row in ledger(recipes):
         costs[policy][k] = row
     if args.ledger:
         print(json.dumps(costs, sort_keys=True, indent=2))
     else:
-        print(f'PASS: {len(recipes)} saved recipe IDs (98 player-facing with Create, 96 without); historical Create absent/present waves {waves}; 30 milestones; '
+        print(f'PASS: {len(recipes)} saved recipe IDs (98 player-facing with Create, 96 without); all 93/95 active engineering recipes obtainable from materials (3 vanilla bootstrap recipes); '
               f'{sum(map(len,costs.values()))} exact first-unit and marginal bills.')
 
 

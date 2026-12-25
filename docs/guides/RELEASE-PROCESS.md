@@ -1,6 +1,8 @@
 # Новая линейка CustomMusic 1.0.0
 
-Стабильная **[1.0.0 опубликована](https://github.com/m1rak03/custom-music/releases/tag/v1.0.0)** на GitHub: [JAR](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar), [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256), [CI 204/204 GameTests](https://github.com/m1rak03/custom-music/actions/runs/51775801716). CurseForge и Modrinth не опубликованы. Исторические релизы, теги и ссылки (в том числе 1.30.2) сохраняются. Номер ветки и статус релиза — разные вещи: успешный CI сам по себе ничего не публикует.
+Исходная стабильная **[1.0.0 опубликована](https://github.com/m1rak03/custom-music/releases/tag/v1.0.0)** на GitHub: [JAR](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar), [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256), [CI 204/204 GameTests](https://github.com/m1rak03/custom-music/actions/runs/51775801716). CurseForge и Modrinth не опубликованы. Исторические релизы, теги и ссылки (в том числе 1.30.2) сохраняются. Номер ветки и статус релиза — разные вещи: успешный CI сам по себе ничего не публикует.
+
+Новая ветка исправлений пока не опубликована. Ссылка на JAR и контрольная сумма оригинального релиза не относятся к новому кандидату. Публикация только после отдельного подтверждения владельца.
 
 ## Сборки для проверки
 

@@ -21,11 +21,9 @@ public class EngineeringBlock extends Block {
               :WorkshopGeometry.Table.CRAFT;
             if(target!=WorkshopGeometry.Table.CRAFT&&!WorkshopControls.direct(server,serverLevel,pos,q))return InteractionResult.FAIL;
             if(target==WorkshopGeometry.Table.COVER){level.setBlock(pos,state.cycle(NOTEBOOK_OPEN),3);return InteractionResult.sidedSuccess(false);}
-            boolean research=target==WorkshopGeometry.Table.RESEARCH;
             var provider=new SimpleMenuProvider((id,inv,p)->new EngineeringMenu(id,inv,pos),Component.translatable("block.custommusic.engineering_table"));
-            if(research)server.openMenu(provider,data->{data.writeBlockPos(pos);data.writeBoolean(true);});
-            else server.openMenu(provider,pos); // preserve the ordinary legacy payload exactly
-            if(server.containerMenu instanceof EngineeringMenu menu&&menu.pos.equals(pos))ProgressionService.observeTable(server,menu);
+            // An open notebook's pages now lead to the same ordinary crafting menu.
+            server.openMenu(provider,pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

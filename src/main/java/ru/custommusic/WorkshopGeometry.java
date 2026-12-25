@@ -5,7 +5,7 @@ public final class WorkshopGeometry {
  private static final double EPS=1./4096;
  public enum Device{WRITER,PLAYER}
  public enum Facing{NORTH,EAST,SOUTH,WEST}
- public enum Table{CRAFT,COVER,RESEARCH}
+ public enum Table{CRAFT,COVER,NOTEBOOK}
  public enum Key{
    INSPECT(Device.WRITER,8,4),VOLUME(Device.PLAYER,3,3.8),PAUSE(Device.PLAYER,6.35,3.8),
    STOP(Device.PLAYER,9.65,3.8),SLOT(Device.PLAYER,13,3.8);
@@ -21,7 +21,7 @@ public final class WorkshopGeometry {
    x*=16;z*=16;
    if(x<8.5||x>14.1||z<2.1||z>6.4)return Table.CRAFT;
    if(!open||z>=5.3&&x>=11.5)return Table.COVER;
-   return Table.RESEARCH;
+   return Table.NOTEBOOK;
  }
  public static Point front(Facing f,double u,double y){
    double a=u/16,h=y/16;return switch(f){case NORTH->new Point(1-a,h,0);case EAST->new Point(1,h,1-a);case SOUTH->new Point(a,h,1);case WEST->new Point(0,h,a);};

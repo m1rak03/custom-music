@@ -23,7 +23,7 @@ final class WorkshopAssetsTest {
        for(var x:els){var lo=x.getAsJsonObject().getAsJsonArray("from");var hi=x.getAsJsonObject().getAsJsonArray("to");double mx=(lo.get(0).getAsDouble()+hi.get(0).getAsDouble())/32.;
          double mz=(lo.get(2).getAsDouble()+hi.get(2).getAsDouble())/32.;
          assertTrue(lo.get(1).getAsDouble()>=16&&hi.get(1).getAsDouble()<=16.5);
-         var hit=WorkshopGeometry.table(open,"UP",mx,1,mz);cover|=hit==WorkshopGeometry.Table.COVER;pages|=hit==WorkshopGeometry.Table.RESEARCH;}
+         var hit=WorkshopGeometry.table(open,"UP",mx,1,mz);cover|=hit==WorkshopGeometry.Table.COVER;pages|=hit==WorkshopGeometry.Table.NOTEBOOK;}
        assertTrue(cover);assertEquals(open,pages);
      }
    });

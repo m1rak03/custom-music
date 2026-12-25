@@ -38,15 +38,14 @@ class PortablePlayerResources(unittest.TestCase):
                                 'face UV samples transparent texels')
         self.assertTrue({'gui','ground','firstperson_righthand','thirdperson_righthand'} <= model['display'].keys())
 
-    def test_engineering_gate_recipe_and_stack_bound(self):
+    def test_engineering_material_recipe_and_stack_bound(self):
         path = balance.DATA / 'recipe' / (NAME + '.json')
         self.assertTrue(path.is_file(), 'engineering recipe is missing')
         recipe = balance.parse(NAME, balance.read(path))
         self.assertEqual((recipe.group,recipe.result,recipe.count), ('audio', ID, 1))
         ingredients = ('player','cm_battery_pack','membrane','coil','cm_controller_shell')
         self.assertEqual(recipe.parts, tuple((('custommusic:'+item,), 1) for item in ingredients))
-        gate, = (g for g in balance.read(balance.DATA/'progression/stages.json')['recipeGates'] if g['resultId']==ID)
-        self.assertEqual((gate['tier'],set(gate['requires'])), (2,{'custommusic:acoustics','custommusic:electronics'}))
+        self.assertIn(NAME,set().union(*balance.material_batches(balance.load_recipes(balance.DATA/'recipe'),False)))
         raw = balance.read(path)
         with self.assertRaisesRegex(ValueError,'stack'):
             balance.parse(NAME,{**raw,'result':{**raw['result'],'count':2}})

@@ -44,7 +44,6 @@ final class UiViewportTest {
     @Test void realExistingLayoutsUseThePreference(){
         assertEquals(2f,MediaQualityOptions.Layout.fit(1200,800,200).scale());
         assertEquals(1.5f,MediaLibraryViewState.Layout.fit(1200,800,150).scale());
-        assertEquals(2f,ResearchTreeNavigation.Layout.fit(1200,800,200).scale());
         assertEquals(1.5f,NamedOutputGroupViewState.Layout.fit(1200,800,150).scale());
         for(int[] size:new int[][]{{320,180},{480,320},{800,600},{1200,800}}){
             var groups=NamedOutputGroupViewState.Layout.fit(size[0],size[1],200);
@@ -54,8 +53,6 @@ final class UiViewportTest {
             assertTrue(library.rowY(7)+18<library.footerY());
             var quality=MediaQualityOptions.Layout.fit(size[0],size[1],175);
             assertTrue(quality.height()>=300&&quality.content()>=336);
-            var research=ResearchTreeNavigation.Layout.fit(size[0],size[1],175);
-            assertTrue((research.left()+ResearchTreeNavigation.WIDTH)*research.scale()<=size[0]+.01f);
         }
     }
     @Test void scalableListPagesLeaveFooterAndNeverOverlap(){

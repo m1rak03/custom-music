@@ -6,7 +6,7 @@
 
 ## Начните здесь: ветка 1.0
 
-**Стабильная версия 1.0.0 опубликована.** Следующие страницы описывают функции релиза. [Скачать JAR](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar) · [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256) · [Описание релиза](https://github.com/m1rak03/custom-music/releases/tag/v1.0.0). Руководства ниже сохраняют сведения о прежних версиях и этапах.
+**Опубликованная версия 1.0.0 остаётся доступной.** Ниже описывается текущая рабочая ветка с исправлениями: обычные инженерные рецепты без уровней и исследований. Эти изменения ещё не опубликованы; официальный файл и его контрольная сумма относятся к прежней сборке 1.0.0. [Скачать JAR](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar) · [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256) · [Описание релиза](https://github.com/m1rak03/custom-music/releases/tag/v1.0.0). Руководства ниже сохраняют сведения о прежних версиях и этапах.
 
 - [Экскурсия по 1.0: устройства, управление, рецепты, галерея исходных ресурсов](guides/START-1.0.ru.md)
 - [English overview](../README.en.md)
@@ -28,8 +28,8 @@
 - [Мастер диагностики сети / Media network diagnostic wizard (S3)](guides/MEDIA-NETWORK-DIAGNOSTICS.md)
 - [Телевизоры, мониторы и Media Cable — 1.13.0](guides/DISPLAYS.md)
 - [Инженерный стол и три стартовых крафта](guides/ENGINEERING.md)
-- [Баланс P2: пять уровней и точные изменения 51 рецепта](guides/RECIPE-BALANCE.md)
-- [Исследования и инженерная прогрессия / Engineering research (P1)](guides/PROGRESSION.md)
+- [Исторический баланс P2: точные изменения 51 рецепта](guides/RECIPE-BALANCE.md)
+- [Архив: прежние исследования P1, больше не требуются](guides/PROGRESSION.md)
 - [Аудиооборудование — 1.8.0](guides/EQUIPMENT.md)
 - [CustomMusic Multimedia — English user guide](guides/GUIDE.en.md)
 - [Интернет-музыка в версии 1.3.0](guides/INTERNET.md)

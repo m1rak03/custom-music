@@ -10,12 +10,12 @@ Build your own multimedia workshop in Minecraft: start with a record player, cra
 
 **Minecraft 1.21.1 · NeoForge 21.1.262 · Java 21**
 
-**Stable version 1.0.0 is published.** [Download the JAR](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar) · [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256) · [Release notes](https://github.com/m1rak03/custom-music/releases/tag/v1.0.0). [1.30.2](https://github.com/m1rak03/custom-music/releases/tag/v1.30.2) is an earlier release line and does not include every feature below.
+**The original version 1.0.0 remains published.** This page describes the current development candidate without research and level requirements. The candidate has not been published; the official release file and checksum refer only to the earlier 1.0.0 build. [Download the JAR](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar) · [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256) · [Release notes](https://github.com/m1rak03/custom-music/releases/tag/v1.0.0). [1.30.2](https://github.com/m1rak03/custom-music/releases/tag/v1.30.2) is an earlier release line and does not include every feature below.
 
 ## Feature tour
 
 - **Radio and sound:** click physical controls, use four device presets, adjust volume or toggle the decorative antenna; connect speakers, headphones and local listening zones. The dial is an internet-station selector, not actual terrestrial FM/AM reception.
-- **Engineering:** five progression levels, 30 research milestones, 30 newly crafted components, 99 recipes and 86 gated engineering results. Existing alpha.4 recipe files remain intact; optional recipes with new components are marked `[+]`. Create is optional.
+- **Engineering:** all ordinary recipes are available immediately, with six categories, search and material previews. No levels or prior research are required. The source tree retains 100 recipe IDs: 97 engineering and three vanilla crafting recipes. Two historical all-in-one PC recipes are hidden for compatibility. The active catalog has 93 engineering recipes without Create or 95 with it. Actual material costs remain, and Create is optional.
 - **Computers:** place one accessible tower next to a monitor in either orientation, use the monitor to assemble/open the desktop and switch on its power. Sneak-use repairs a broken link. Old standalone PCs still work in existing worlds but no longer appear in the creative inventory or the engineering-table recipes. A separately crafted portable laptop has its own local applications; not all stationary network functions are available on a laptop.
 - **Arcade:** independent Aurora and Ember consoles, a separately crafted gamepad and compatible screen. Play Signal Rally (racing), Relay Runner (platforming) or Relay Workshop (two-robot puzzle with a single-player fallback and server-implemented two-player input).
 - **Structure locator:** choose dimension and a vanilla/mod structure, scan already loaded terrain and follow coordinates/directional guidance. It does not generate chunks or predict unexplored terrain from the world seed.
@@ -33,7 +33,9 @@ Console idea credited to **Naygiger**; shower-head cosmetic headset idea credite
 
 ![Thirty engineering component sprites from the actual source tree, enlarged for inspection. Not an inventory screenshot.](docs/images/preview-1.0/components.png)
 
-## Install
+## Install the published release
+
+For testing candidate fixes, use the separately supplied checked JAR rather than the older published download below. Do not mix builds even if they use the same version number.
 
 1. Install Minecraft **1.21.1**, NeoForge **21.1.262**, and Java **21**.
 2. Download the [official 1.0.0 JAR](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar) for Minecraft 1.21.1 and check its [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256): `02bb7b26c658086e9aa623d258e6761c6df8d1382711e3526c773b3de5a49ccf`. Put the matching JAR in the server and every client's `mods` directory. Remove other CustomMusic versions.
@@ -58,7 +60,7 @@ python3 tools/check_mod_version.py
 
 Windows: run `.\gradlew.bat --no-daemon --console=plain -x downloadAssets -PpythonExe=python test build`, then `python tools/check_mod_version.py`. Output is in `build/libs/`. The sole source of the mod version is `modVersion` in `gradle.properties`.
 
-The published 1.0.0 build passed compilation, unit tests, JAR verification and 204/204 dedicated-server GameTests in its [exact CI run](https://github.com/m1rak03/custom-music/actions/runs/51775801716). Verify the [release checksum](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256). Static asset previews and server tests are not manual GPU/client, Windows Chromium, physical two-client or measured FPS/TPS validation; those limits remain separate.
+The following historical results apply only to the original published 1.0.0. The new candidate has separate verification. The published 1.0.0 build passed compilation, unit tests, JAR verification and 204/204 dedicated-server GameTests in its [exact CI run](https://github.com/m1rak03/custom-music/actions/runs/51775801716). Verify the [release checksum](https://github.com/m1rak03/custom-music/releases/download/v1.0.0/custommusic-1.21.1-1.0.0.jar.sha256). Static asset previews and server tests are not manual GPU/client, Windows Chromium, physical two-client or measured FPS/TPS validation; those limits remain separate.
 
 [Release procedure](docs/guides/RELEASE-PROCESS.md) · [Offline browser details](docs/guides/OFFLINE-BROWSER.md) · [English guide (earlier feature documentation)](docs/guides/GUIDE.en.md)
 

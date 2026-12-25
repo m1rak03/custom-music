@@ -1,5 +1,7 @@
-import json,pathlib,subprocess,unittest
+import json,pathlib,subprocess,sys,unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tools'))
+import check_recipe_balance as balance
 J=ROOT/'src/main/java/ru/custommusic'
 def text(p):return (J/p).read_text()
 class ConsoleContracts(unittest.TestCase):
@@ -69,15 +71,17 @@ class ConsoleContracts(unittest.TestCase):
    d=json.loads(locale.read_text())
    for key in keys:
     self.assertTrue(d.get(key,'').strip(),(locale,key))
- def test_three_separate_recipes_and_progression(self):
+ def test_three_separate_recipes_and_materials(self):
   data=ROOT/'src/main/resources/data/custommusic'
-  gates=json.loads((data/'progression/stages.json').read_text())['recipeGates']
+  recipes=balance.load_recipes(data/'recipe')
+  reachable=set().union(*balance.material_batches(recipes,False))
   for name in ('aurora_console','ember_console','console_gamepad'):
    r=json.loads((data/f'recipe/{name}.json').read_text())
    self.assertEqual('custommusic:'+name,r['result']['id'])
    self.assertEqual(1,r['result']['count'])
    self.assertNotIn('custommusic:console_gamepad',{v['ingredient'].get('item') for v in r['materials']})
-   self.assertTrue(any(g['resultId']==r['result']['id'] for g in gates))
+   self.assertIn(name,reachable)
+   self.assertEqual(balance.parse(name,r),recipes[name])
  def test_languages_and_art(self):
   assets=ROOT/'src/main/resources/assets/custommusic'
   names=['block.custommusic.aurora_console','block.custommusic.ember_console','item.custommusic.console_gamepad']

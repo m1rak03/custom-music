@@ -47,7 +47,6 @@ public final class ClientSetup {
         AnnouncementAudienceNetwork.clientMix=AnnouncementAudienceClient::receiveMix;
         StructureLocatorNetwork.client=StructureLocatorScreen::receive;
         NetworkTemplateNetwork.client=NetworkTemplateScreen::receive;
-        ProgressionNetwork.client=ResearchClient::receive;
         HeadphonesItem.open=()->net.minecraft.client.Minecraft.getInstance().setScreen(new HeadphonesScreen());
         GuideBookItem.open=()->net.minecraft.client.Minecraft.getInstance().setScreen(new GuideScreen());
     }

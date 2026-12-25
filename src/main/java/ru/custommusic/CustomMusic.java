@@ -127,7 +127,6 @@ public final class CustomMusic {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,LocalZoneConfig.SPEC,"custommusic-listening-zone-client.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON,MediaTransportConfig.SPEC,"custommusic-screen-stream.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,ru.custommusic.network.AudioNetworkConfig.SPEC,"custommusic-audio-network.toml");
-        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,ProgressionConfig.SPEC,"custommusic-progression.toml");
         bus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event)->{if(event.getConfig().getSpec()==ru.custommusic.network.AudioNetworkConfig.SPEC)ru.custommusic.network.AudioNetworks.reloadLimits();});
         TABS.register(bus); RECIPE_TYPES.register(bus); RECIPE_SERIALIZERS.register(bus); BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus);
         bus.addListener(WebWallNetwork::register);bus.addListener(Network::register);bus.addListener(ServerStorageNetwork::register);
@@ -141,7 +140,6 @@ public final class CustomMusic {
         bus.addListener(AnnouncementDuckingNetwork::register);
         bus.addListener(NetworkTemplateNetwork::register);
         bus.addListener(StructureLocatorNetwork::register);
-        bus.addListener(ProgressionNetwork::register);
         bus.addListener(RemoteBrowserNetwork::register);
         bus.addListener(DesktopRelayNetwork::register);
         bus.addListener(WirelessDiscoveryNetwork::register);

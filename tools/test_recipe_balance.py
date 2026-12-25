@@ -10,18 +10,25 @@ class RecipeBalanceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.recipes = b.load_recipes(b.DATA / 'recipe')
-        cls.stages = b.read(b.DATA / 'progression/stages.json')
 
     def test_shipped_pack(self):
-        b.validate(self.recipes, self.stages)
+        b.validate(self.recipes)
 
-    def test_retired_pc_recipes_are_not_required_for_survival_progression(self):
+    def test_only_retired_pc_outputs_are_hidden_and_all_active_recipes_reachable(self):
         for create in (False,True):
-            historical=b.progression(self.recipes,self.stages,create)
-            effective=b.progression(self.recipes,self.stages,create,modern_only=True)
-            self.assertEqual(sum(historical)-sum(effective),2)
-            self.assertEqual(len(effective),5)
-            self.assertEqual(sum(effective),95 if create else 93)
+            active=b.active_engineering(self.recipes,create)
+            self.assertEqual(len(active),95 if create else 93)
+            self.assertEqual({k for k,r in self.recipes.items() if r.result==b.CM+'multimedia_computer'}, {'multimedia_computer','component_computer'})
+            self.assertTrue(all(r.result!=b.CM+'multimedia_computer' for r in active.values()))
+            reachable=set().union(*b.material_batches(self.recipes,create))
+            self.assertEqual(reachable,set(active))
+            self.assertIn('computer_tower',reachable)
+            self.assertIn('computer_monitor',reachable)
+            self.assertIn('portable_laptop',reachable)
+
+    def test_material_catalogue_has_no_runtime_research_manifest(self):
+        self.assertFalse((b.DATA/'progression/stages.json').exists())
+        self.assertTrue({'milestones','recipeGates','oldMilestoneIds'}.isdisjoint(b.CONTRACT))
 
     def test_all_route_bills_and_marginal_create_tradeoff(self):
         records = {(p,k): row for p,k,row in b.ledger(self.recipes)}
@@ -42,42 +49,39 @@ class RecipeBalanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'stack'):
             b.parse('headphones', {**raw, 'result': {**raw['result'], 'count': 2}})
 
-    def test_schedule_controller_recipe_and_research(self):
+    def test_schedule_controller_recipe_and_materials(self):
         self.assertIn('schedule_controller', self.recipes, 'separate, craftable schedule device')
         controller = self.recipes['schedule_controller']
         self.assertEqual(controller.group, 'tools')
         self.assertEqual(controller.parts, (((b.MC+'clock',),1), ((b.CM+'chassis',),1), ((b.CM+'circuit',),2), ((b.CM+'receiver',),1)))
-        gate = next(g for g in self.stages['recipeGates'] if g['resultId']==b.CM+'schedule_controller')
-        self.assertEqual((gate['tier'], set(gate['requires'])), (2, {b.CM+x for x in ('radio_parts','electronics','chassis')}))
+        self.assertIn('schedule_controller',set().union(*b.material_batches(self.recipes,False)))
 
-    def test_pocket_remote_cost_single_item_and_gate(self):
+    def test_pocket_remote_cost_single_item_and_materials(self):
         raw = b.read(b.DATA / 'recipe/pocket_remote.json')
         remote = b.parse('pocket_remote', raw)
         self.assertEqual(remote.count, 1)
         self.assertEqual(remote.parts, (((b.CM+'receiver',),1), ((b.CM+'circuit',),1), ((b.MC+'iron_nugget',),2), ((b.MC+'stone_button',),3)))
         with self.assertRaisesRegex(ValueError, 'stack'):
             b.parse('pocket_remote', {**raw, 'result': {**raw['result'], 'count': 2}})
-        gate=next(g for g in self.stages['recipeGates'] if g['resultId']==b.CM+'pocket_remote')
-        self.assertEqual(gate['tier'],2)
-        self.assertIn(b.CM+'radio_parts',gate['requires'])
+        self.assertIn('pocket_remote',set().union(*b.material_batches(self.recipes,False)))
 
     def test_or_branch_does_not_mask_cycle_or_unknown(self):
         coil = self.recipes['coil']
         for ing in ['custommusic:coil', 'custommusic:not_in_p2', '#minecraft:not_a_tag']:
             bad = replace(coil, parts=(((b.MC+'string', ing), 1),))
             with self.subTest(ing=ing), self.assertRaises(ValueError):
-                b.validate({**self.recipes, 'coil': bad}, self.stages)
+                b.validate({**self.recipes, 'coil': bad})
 
     def test_lost_alternative_rejected(self):
         with self.assertRaises(ValueError):
-            b.validate({k: v for k, v in self.recipes.items() if k != 'create_membrane'}, self.stages)
+            b.validate({k: v for k, v in self.recipes.items() if k != 'create_membrane'})
 
-    def test_gate_cannot_unlock_its_own_evidence(self):
-        stages = {**self.stages, 'recipeGates': [
-            {**g, 'requires': ['custommusic:analog_radio']} if g['resultId']=='custommusic:radio' else g
-            for g in self.stages['recipeGates']]}
-        with self.assertRaises(ValueError):
-            b.validate(self.recipes, stages)
+    def test_hidden_pc_cannot_be_required_material_for_an_active_recipe(self):
+        # This mutant is acyclic and every material ID exists. A raw DAG check or
+        # granting old PC as starter stock would falsely accept it.
+        radio=replace(self.recipes['radio'],parts=(((b.CM+'multimedia_computer',),1),))
+        with self.assertRaisesRegex(ValueError,'unobtainable materials'):
+            b.validate({**self.recipes,'radio':radio})
 
     def test_fraction_and_shared_surplus(self):
         # Two copper coils needed by two branches together: round only after aggregation.

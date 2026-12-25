@@ -21,7 +21,7 @@ public final class GuideScreen extends ScalableMenuScreen {
     private EditBox search;
     private String query="";
     private int chapter,page,listPage,left,top,bookWidth,bookHeight,toc,bodyX,bodyWidth,rows,pageLines,tocStart;
-    private boolean settingsEntry,researchEntry;
+    private boolean settingsEntry;
     private final Runnable close;
     public GuideScreen(){this(null);}
     public GuideScreen(Runnable close){super(Component.translatable("item.custommusic.guide_book"));this.close=close;}
@@ -43,8 +43,7 @@ public final class GuideScreen extends ScalableMenuScreen {
         bookWidth=Math.min(650,viewWidth()-12);bookHeight=viewHeight()-18;left=(viewWidth()-bookWidth)/2;top=9;
         toc=Math.min(160,bookWidth/3);bodyX=left+toc+24;bodyWidth=bookWidth-toc-40;
         settingsEntry=close==null&&minecraft.screen==this;
-        researchEntry=settingsEntry&&minecraft.player!=null;
-        tocStart=researchEntry?100:settingsEntry?80:60;
+        tocStart=settingsEntry?80:60;
         rows=Math.max(1,(bookHeight-54-tocStart)/20);
         pageLines=Math.max(1,(bookHeight-87)/font.lineHeight);
         filter(query);layout();
@@ -71,8 +70,7 @@ public final class GuideScreen extends ScalableMenuScreen {
     private void rebuild(String focus){
         int cursor=search.getCursorPosition();
         clearWidgets();controls.clear();add("search",search);
-        if(researchEntry)button("research",ResearchLabels.tr("open"),left+12,top+51,toc-6,this::openResearch);
-        if(settingsEntry)button("access",UiAccessibilityScreen.tr("title"),left+12,top+(researchEntry?73:51),toc-6,this::openAccessibility);
+        if(settingsEntry)button("access",UiAccessibilityScreen.tr("title"),left+12,top+51,toc-6,this::openAccessibility);
         int last=Math.max(0,(filtered.size()-1)/rows);listPage=Math.clamp(listPage,0,last);
         for(int i=0;i<rows&&listPage*rows+i<filtered.size();i++){
             int n=filtered.get(listPage*rows+i);
@@ -101,9 +99,6 @@ public final class GuideScreen extends ScalableMenuScreen {
     }
     private void openAccessibility(){
         if(settingsEntry&&minecraft.screen==this)minecraft.setScreen(new UiAccessibilityScreen(()->minecraft.setScreen(this),minecraft::setScreen));
-    }
-    private void openResearch(){
-        if(researchEntry&&minecraft.screen==this&&minecraft.player!=null)minecraft.setScreen(new ResearchTreeScreen(this,minecraft.player.containerMenu,-1,null));
     }
     private void filter(String q){
         String needle=q.toLowerCase(Locale.ROOT);filtered=new ArrayList<>();
