@@ -1,0 +1,110 @@
+name: Publish verified CustomMusic 1.0.0
+on:
+  push:
+    branches: ['dot/publish-custommusic-1.0.0']
+permissions: {}
+concurrency:
+  group: publish-custommusic-1.0.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: ${{ github.repository == 'm1rak03/custom-music' && github.ref == 'refs/heads/dot/publish-custommusic-1.0.0' && contains(github.event.head_commit.message, '[publish-verified-custommusic-1.0.0]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Validate and publish only the exact verified artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=m1rak03/custom-music
+          tag=v1.0.0
+          main=96f65010db40e80136b7c9fd600927df1ee81f9b
+          build=ffe9fa719f31f30b23d1385cda44dad67349d0fd
+          tree=759d5778bc5c5402f083bc26e113369f884b168f
+          run=51775801716
+          artifact=17844169351
+          jar=custommusic-1.21.1-1.0.0.jar
+          work="$(mktemp -d)"
+          cd "$work"
+          test "$(gh api "repos/$repo/commits/main" --jq .sha)" = "$main"
+          test "$(gh api "repos/$repo/git/commits/$main" --jq .tree.sha)" = "$tree"
+          test "$(gh api "repos/$repo/git/commits/$build" --jq .tree.sha)" = "$tree"
+          gh api "repos/$repo/actions/runs/$run" > run.json
+          gh api "repos/$repo/actions/artifacts/$artifact" > artifact.json
+          python - <<'PY'
+          import json
+          r=json.load(open("run.json")); a=json.load(open("artifact.json"))
+          assert r["id"]==51775801716 and r["head_sha"]=="ffe9fa719f31f30b23d1385cda44dad67349d0fd" and r["conclusion"]=="success" and r["run_attempt"]==1
+          assert a["id"]==17844169351 and a["name"]=="CustomMusic-1.0.0-ffe9fa719f31f30b23d1385cda44dad67349d0fd-attempt-1" and not a["expired"]
+          assert a["size_in_bytes"]==96857711 and a["digest"]=="sha256:47ee4def984661dbb279ee2d546d3c6e81497be4643f6a01b01f69fa519d574c"
+          PY
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' -o artifact.zip "https://api.github.com/repos/$repo/actions/artifacts/$artifact/zip"
+          test "$(stat -c %s artifact.zip)" = 96857711
+          echo "47ee4def984661dbb279ee2d546d3c6e81497be4643f6a01b01f69fa519d574c  artifact.zip" | sha256sum -c -
+          python - <<'PY'
+          import zipfile,hashlib,pathlib,json,shutil
+          files={"custommusic-1.21.1-1.0.0.jar":(96856677,"02bb7b26c658086e9aa623d258e6761c6df8d1382711e3526c773b3de5a49ccf"),"custommusic-1.21.1-1.0.0.jar.sha256":(95,"b763a567c554b81d0f6c90e57586bc5d478ac9604e2866058afd06080b15fdd6"),"release-manifest.json":(473,"a8ca650872c83770a45c4af8d58984d2dcacd454261290659335f52c57a63535")}
+          with zipfile.ZipFile("artifact.zip") as z:
+              assert len(z.namelist())==3 and set(z.namelist())==set(files)
+              for name,(size,digest) in files.items():
+                  assert z.getinfo(name).file_size==size
+                  with z.open(name) as src, open(name,"xb") as dst: shutil.copyfileobj(src,dst)
+                  assert pathlib.Path(name).stat().st_size==size
+                  with open(name,"rb") as f: assert hashlib.file_digest(f,"sha256").hexdigest()==digest
+          with zipfile.ZipFile("custommusic-1.21.1-1.0.0.jar") as jar:
+              assert jar.testzip() is None
+          assert json.load(open("release-manifest.json"))=={"schema":1,"mod_id":"custommusic","version":"1.0.0","minecraft":"1.21.1","neoforge":"21.1.262","java":21,"build_commit":"ffe9fa719f31f30b23d1385cda44dad67349d0fd","build_tree":"759d5778bc5c5402f083bc26e113369f884b168f","workflow_run_id":"51775801716","workflow_run_attempt":"1","filename":"custommusic-1.21.1-1.0.0.jar","size_bytes":96856677,"sha256":"02bb7b26c658086e9aa623d258e6761c6df8d1382711e3526c773b3de5a49ccf"}
+          PY
+          # Fail closed on existing tags or releases, including drafts.
+          test -z "$(gh api "repos/$repo/git/matching-refs/tags/$tag" --jq '.[] | select(.ref == "refs/tags/v1.0.0") | .ref')"
+          test -z "$(gh api "repos/$repo/git/matching-refs/tags/1.0.0" --jq '.[] | select(.ref == "refs/tags/1.0.0") | .ref')"
+          test -z "$(gh api --paginate "repos/$repo/releases" --jq '.[] | select(.tag_name == "v1.0.0" or .tag_name == "1.0.0") | .id')"
+          test "$(gh api "repos/$repo/commits/main" --jq .sha)" = "$main"
+          cat > release-notes.md <<'NOTES'
+          # CustomMusic 1.0.0 — новый этап
+          
+          Большое мультимедийное обновление для Minecraft 1.21.1. Новая нумерация версии; история прежних релизов сохранена.
+          
+          ## Что нового
+          - **Интерактивные устройства:** обновлённое радио с физическими регуляторами, управление кинотеатром, проектором, экранами и светом; исправлены пропорции изображения и устаревшие кадры.
+          - **Сеть:** интерактивная карта, диагностика, группы, виртуальный коммутатор, шаблоны и восстановление маршрутов. Тонкие кабели и укладка линий.
+          - **Звук и видео:** зональные настройки громкости, эквалайзер, профили, субтитры, синхронизация экранов, добровольные общие объявления (J), организация медиатеки.
+          - **Техника:** стационарный компьютер с монитором и переносной ноутбук, приставки Aurora и Ember и отдельные контроллеры (идея Naygiger), оригинальные локальные мини-игры, косметический вариант наушников (Autsvig).
+          - **Прогрессия:** инженерный стол, 30 исследований, новые материалы, переработанные рецепты, локатор структур, масштабирование 15 меню.
+          - **Надёжность:** серверные проверки прав и состояния устройств, исправление зависших подключений, оптимизация поиска беспроводных соседей и ограничения нагрузки.
+          
+          ## Установка / Installation
+          Minecraft **1.21.1**, NeoForge **21.1.262**, Java **21**. Download the JAR below and place it in the client and server `mods` directory (same version on both). Перед обновлением сделайте резервную копию мира и конфигурации. Встроенный браузер рассчитан на Windows x64; другие платформы требуют отдельной клиентской проверки.
+          
+          ## Проверки
+          [Точная сборка и CI](https://github.com/m1rak03/custom-music/actions/runs/51775801716): **204/204 серверных GameTests**, сборка и проверка содержимого JAR успешны. Оптимизация проверена детерминированным тестом; реальные FPS/TPS, GPU-рендер и два физических клиента ещё требуют игрового тестирования. Никаких обещаний о полной совместимости всех сторонних модов. Превью в README показывают модели, не скриншоты игры.
+          
+          JAR: `custommusic-1.21.1-1.0.0.jar` (96 856 677 bytes).
+          SHA-256: `02bb7b26c658086e9aa623d258e6761c6df8d1382711e3526c773b3de5a49ccf`.
+          Контрольная сумма и manifest приложены отдельно. Следующий цикл — 1.0.1.
+          
+          NOTES
+          gh api -X POST "repos/$repo/git/refs" -f ref="refs/tags/$tag" -f sha="$main" --jq .object.sha | grep -Fx "$main"
+          test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$main"
+          gh release create "$tag" "$jar" "$jar.sha256" release-manifest.json --repo "$repo" --verify-tag --draft --title "CustomMusic 1.0.0 — Multimedia" --notes-file release-notes.md
+          # Verify the uploaded draft and exact assets before publication.
+          gh api --paginate "repos/$repo/releases" --jq '.[] | select(.tag_name == "v1.0.0")' > draft.json
+          python - <<'PY'
+          import json
+          r=json.load(open("draft.json"))
+          assert r["draft"] and not r["prerelease"] and r["tag_name"]=="v1.0.0"
+          expected={"custommusic-1.21.1-1.0.0.jar":(96856677,"02bb7b26c658086e9aa623d258e6761c6df8d1382711e3526c773b3de5a49ccf"),"custommusic-1.21.1-1.0.0.jar.sha256":(95,"b763a567c554b81d0f6c90e57586bc5d478ac9604e2866058afd06080b15fdd6"),"release-manifest.json":(473,"a8ca650872c83770a45c4af8d58984d2dcacd454261290659335f52c57a63535")}
+          assert len(r["assets"])==3 and set(a["name"] for a in r["assets"])==set(expected)
+          for a in r["assets"]:
+              size,digest=expected[a["name"]]
+              assert a["state"]=="uploaded" and a["size"]==size and a["digest"]=="sha256:"+digest
+          PY
+          test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$main"
+          test "$(gh api "repos/$repo/commits/main" --jq .sha)" = "$main"
+          gh release edit "$tag" --repo "$repo" --draft=false --latest
+          gh release view "$tag" --repo "$repo" --json tagName,url,isDraft,isPrerelease,assets
