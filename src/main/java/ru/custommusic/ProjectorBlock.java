@@ -29,8 +29,8 @@ public final class ProjectorBlock extends BaseEntityBlock {
  protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return cabinet(s);}
  protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
    var lens=switch(s.getValue(FACING)){
-     case NORTH->Block.box(9,6,1,13,10,3);case EAST->Block.box(13,6,9,15,10,13);
-     case SOUTH->Block.box(3,6,13,7,10,15);case WEST->Block.box(1,6,3,3,10,7);
+     case NORTH->Block.box(5,5,1,11,11,3);case EAST->Block.box(13,5,5,15,11,11);
+     case SOUTH->Block.box(5,5,13,11,11,15);case WEST->Block.box(1,5,5,3,11,11);
      default->Shapes.empty();};
    return Shapes.or(cabinet(s),lens);
  }

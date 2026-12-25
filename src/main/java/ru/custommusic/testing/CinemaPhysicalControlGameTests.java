@@ -33,12 +33,12 @@ public final class CinemaPhysicalControlGameTests{
    var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));var a=new Actor(l);a.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD));
    for(var mount:AttachFace.values())for(var d:List.of(Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST)){
      l.removeBlock(p,false);var st=CustomMusic.PROJECTOR.get().defaultBlockState().setValue(ProjectorBlock.MOUNT,mount).setValue(ProjectorBlock.FACING,d);l.setBlockAndUpdate(p,st);near(a,p,d);
-     var e=(ProjectorEntity)l.getBlockEntity(p);var f=CinemaPhysicalGeometry.Facing.valueOf(d.name());var point=hit(p,d,CinemaPhysicalGeometry.front(f,11,9.5,1));
+     var e=(ProjectorEntity)l.getBlockEntity(p);var f=CinemaPhysicalGeometry.Facing.valueOf(d.name());var point=hit(p,d,CinemaPhysicalGeometry.front(f,8,10.25,1));
      var normal=Vec3.atLowerCornerOf(d.getNormal());var actual=st.getShape(l,p).clip(point.getLocation().add(normal),point.getLocation().subtract(normal.scale(.25)),p);
      h.assertTrue(actual!=null&&actual.getDirection()==d&&actual.getLocation().distanceToSqr(point.getLocation())<.000001,"Optical ring is a real selectable surface "+mount+" "+d);
      a.opened=null;a.setShiftKeyDown(false);st.useWithoutItem(l,a,actual);h.assertTrue(e.scale==105&&a.opened==null,"Native click increments actual projector zoom");
      a.setShiftKeyDown(true);st.useWithoutItem(l,a,actual);h.assertTrue(e.scale==100&&!e.sharedVideo.configured(),"Shift reverses without activating a source");
-     a.setShiftKeyDown(false);st.useWithoutItem(l,a,hit(p,d,CinemaPhysicalGeometry.front(f,11,8,1)));
+     a.setShiftKeyDown(false);st.useWithoutItem(l,a,hit(p,d,CinemaPhysicalGeometry.front(f,8,8,1)));
      h.assertTrue(a.opened==e&&a.containerMenu instanceof ProjectorMenu,"Lens center opens same projector GUI");
      a.spectator=true;
      h.assertTrue(CinemaPhysicalUse.lens(l,p,st,e,a,actual)==CinemaPhysicalUse.Result.DENIED&&e.scale==100,"Spectator cannot write settings");

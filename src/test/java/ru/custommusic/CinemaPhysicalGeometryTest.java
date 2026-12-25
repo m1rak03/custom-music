@@ -6,13 +6,17 @@ final class CinemaPhysicalGeometryTest {
  @Test void twelveMountFacingsHaveRealRingAnOpenCenterAndSurroundingGui(){
    for(var f:CinemaPhysicalGeometry.Facing.values())for(var ignored:new String[]{"floor","wall","ceiling"}){
      for(double angle=0;angle<360;angle+=15){
-       var on=CinemaPhysicalGeometry.front(f,11+1.55*Math.cos(Math.toRadians(angle)),8+1.55*Math.sin(Math.toRadians(angle)),1);
+       var on=CinemaPhysicalGeometry.front(f,8+2.25*Math.cos(Math.toRadians(angle)),8+2.25*Math.sin(Math.toRadians(angle)),1);
        assertTrue(CinemaPhysicalGeometry.lens(f,f.name(),on.x(),on.y(),on.z()));
      }
-     var center=CinemaPhysicalGeometry.front(f,11,8,1);
+     var center=CinemaPhysicalGeometry.front(f,8,8,1);
      assertFalse(CinemaPhysicalGeometry.lens(f,f.name(),center.x(),center.y(),center.z()));
-     var wrong=CinemaPhysicalGeometry.front(f,11,9.5,2);
+     var wrong=CinemaPhysicalGeometry.front(f,8,10.25,2);
      assertFalse(CinemaPhysicalGeometry.lens(f,f.name(),wrong.x(),wrong.y(),wrong.z()));
+     var oldCorner=CinemaPhysicalGeometry.front(f,11,9.5,1);
+     assertFalse(CinemaPhysicalGeometry.lens(f,f.name(),oldCorner.x(),oldCorner.y(),oldCorner.z()));
+     var outside=CinemaPhysicalGeometry.front(f,5,5,1);
+     assertFalse(CinemaPhysicalGeometry.lens(f,f.name(),outside.x(),outside.y(),outside.z()));
      assertFalse(CinemaPhysicalGeometry.lens(f,"UP",.5,.5,.5));assertFalse(CinemaPhysicalGeometry.lens(f,f.name(),Double.NaN,.5,.5));
    }
  }

@@ -28,21 +28,21 @@ public final class ProjectorLensRenderer implements BlockEntityRenderer<Projecto
    try{
      ps.translate(.5,0,.5);ps.mulPose(Axis.YP.rotationDegrees(switch(e.getBlockState().getValue(ProjectorBlock.FACING)){
        case EAST->-90;case SOUTH->180;case WEST->90;default->0;}));
-     ps.scale(1/16f,1/16f,1/16f);ps.translate(3,8,-7.12);
+     ps.scale(1/16f,1/16f,1/16f);ps.translate(0,8,-7.12);
      var pose=ps.last();
      // Thin annulus leaves the original optical glass visible. Alternating flutes distinguish the ring from the body.
      for(int i=0;i<16;i++){
-       double a=i*Math.PI/8,c=(i+1)*Math.PI/8;int color=i%2==0?0x879497:0x5c6e73;
-       vertex(out,pose,a,1.90,light,overlay,color);vertex(out,pose,c,1.90,light,overlay,color);vertex(out,pose,c,.97,light,overlay,color);vertex(out,pose,a,.97,light,overlay,color);
+       double a=i*Math.PI/8,c=(i+1)*Math.PI/8;int color=i%2==0?0x8a8c83:0x5d625e;
+       vertex(out,pose,a,2.85,light,overlay,color);vertex(out,pose,c,2.85,light,overlay,color);vertex(out,pose,c,1.70,light,overlay,color);vertex(out,pose,a,1.70,light,overlay,color);
      }
      ps.translate(0,0,-.015);ps.mulPose(Axis.ZP.rotationDegrees((float)angle));pose=ps.last();
-     vertex(out,pose,1.46,1.78,light,overlay,0xf5bd77);vertex(out,pose,1.69,1.78,light,overlay,0xf5bd77);
-     vertex(out,pose,1.69,1.08,light,overlay,0xf5bd77);vertex(out,pose,1.46,1.08,light,overlay,0xf5bd77);
+     vertex(out,pose,1.46,2.69,light,overlay,0xf5bd77);vertex(out,pose,1.69,2.69,light,overlay,0xf5bd77);
+     vertex(out,pose,1.69,1.85,light,overlay,0xf5bd77);vertex(out,pose,1.46,1.85,light,overlay,0xf5bd77);
    }finally{ps.popPose();}
  }
  private static void vertex(VertexConsumer out,PoseStack.Pose pose,double theta,double radius,int light,int overlay,int color){
    float x=(float)(radius*Math.cos(theta)),y=(float)(radius*Math.sin(theta));
-   out.addVertex(pose,x,y,0).setColor((color>>16)&255,(color>>8)&255,color&255,255).setUv(.5f+x/4,.5f+y/4)
+   out.addVertex(pose,x,y,0).setColor((color>>16)&255,(color>>8)&255,color&255,255).setUv(.5f+x/6,.5f+y/6)
       .setOverlay(overlay).setLight(light).setNormal(pose,0,0,-1);
  }
 }

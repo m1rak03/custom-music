@@ -30,13 +30,36 @@ final class CinemaPhysicalAssetsTest {
      assertTrue(front&&back,n+" handles sit on the interaction planes");
    }
  }
- @Test void everyMountHasTheLensAtThePositionUsedByInputAndOverlay()throws Exception{
+ @Test void everyMountHasOneCentralOpticalFaceAtThePositionUsedByInputAndOverlay()throws Exception{
    for(String mount:List.of("floor","wall","ceiling")){
-     var els=json("models/block/cinema_projector_"+mount).getAsJsonArray("elements");
-     assertTrue(els.asList().stream().map(JsonElement::getAsJsonObject).anyMatch(el->{
-       var a=el.getAsJsonArray("from");var b=el.getAsJsonArray("to");return a.get(0).getAsInt()==9&&a.get(1).getAsInt()==6&&a.get(2).getAsInt()==1
-         &&b.get(0).getAsInt()==13&&b.get(1).getAsInt()==10&&b.get(2).getAsInt()==3;
-     }));
+     var model=json("models/block/cinema_projector_"+mount);
+     assertEquals("custommusic:block/projector_lens",model.getAsJsonObject("textures").get("lens").getAsString());
+     var optical=new ArrayList<JsonObject>();
+     for(var element:model.getAsJsonArray("elements")){
+       var el=element.getAsJsonObject();
+       for(var face:el.getAsJsonObject("faces").entrySet()){
+         if(!"#lens".equals(face.getValue().getAsJsonObject().get("texture").getAsString()))continue;
+         assertEquals("north",face.getKey(),mount+" only the forward face may show optical glass");
+         assertEquals("[0,0,16,16]",face.getValue().getAsJsonObject().getAsJsonArray("uv").toString());
+         optical.add(el);
+       }
+     }
+     assertEquals(1,optical.size(),mount+" exactly one objective");
+     assertEquals("[5,5,1]",optical.getFirst().getAsJsonArray("from").toString());
+     assertEquals("[11,11,3]",optical.getFirst().getAsJsonArray("to").toString());
+     var faces=optical.getFirst().getAsJsonObject("faces");
+     for(String side:List.of("east","west","south","up","down"))
+       assertEquals("#bracket",faces.getAsJsonObject(side).get("texture").getAsString());
+   }
+   var variants=json("blockstates/cinema_projector").getAsJsonObject("variants");
+   for(String mount:List.of("floor","wall","ceiling")){
+     int yaw=0;
+     for(String facing:List.of("north","east","south","west")){
+       var variant=variants.getAsJsonObject("face="+mount+",facing="+facing);
+       assertEquals("custommusic:block/cinema_projector_"+mount,variant.get("model").getAsString());
+       assertEquals(yaw,variant.has("y")?variant.get("y").getAsInt():0);
+       yaw+=90;
+     }
    }
  }
 }

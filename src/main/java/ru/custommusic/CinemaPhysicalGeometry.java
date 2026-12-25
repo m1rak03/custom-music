@@ -1,6 +1,6 @@
 package ru.custommusic;
 
-/** Native 16-pixel model geometry. Projector lens center is (11,8,1) for every shipped mount. */
+/** Native 16-pixel model geometry. Projector lens center is (8,8,1) for every shipped mount. */
 public final class CinemaPhysicalGeometry {
  public enum Facing {NORTH,EAST,SOUTH,WEST}
  public record Point(double x,double y,double z){}
@@ -17,8 +17,8 @@ public final class CinemaPhysicalGeometry {
    double d=switch(f){case NORTH->z;case EAST->1-x;case SOUTH->1-z;case WEST->x;};
    if(Math.abs(d-1/16.)>EPS)return false;
    double localX=16*switch(f){case NORTH->x;case EAST->z;case SOUTH->1-x;case WEST->1-z;};
-   double dx=localX-11,dy=y*16-8,r2=dx*dx+dy*dy;
-   return r2>=.9*.9&&r2<=1.96*1.96;
+   double dx=localX-8,dy=y*16-8,r2=dx*dx+dy*dy;
+   return r2>=1.65*1.65&&r2<=2.90*2.90;
  }
  public static boolean latch(String face,double x,double y,double z){
    if(face==null||!unit(x)||!unit(y)||!unit(z)||Math.abs(y*16-6.5)>1.30)return false;
