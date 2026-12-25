@@ -3,13 +3,13 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: ['dot/technical-network-stabilization', 'dot/cossano-player-1.0.0', 'dot/user-qa-repair-1.0.0', 'dot/engineering-simplified-1.0.0', 'dot/wired-decor-1.0.0']
+    branches: ['dot/technical-network-stabilization', 'dot/cossano-player-1.0.0', 'dot/user-qa-repair-1.0.0', 'dot/engineering-simplified-1.0.0', 'dot/wired-decor-1.0.0', 'dot/block-texture-refresh-1.0.0']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   # Keep explicitly marked artifact pushes independent of duplicate PR checks.
-  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ (github.event_name == 'push' && github.ref == 'refs/heads/dot/technical-network-stabilization' && contains(github.event.head_commit.message, '[prepare-stable-artifact]')) && 'stable-artifact' || (github.event_name == 'push' && github.ref == 'refs/heads/dot/cossano-player-1.0.0' && contains(github.event.head_commit.message, '[prepare-cossano-candidate]')) && 'cossano-candidate' || (github.event_name == 'push' && (github.ref == 'refs/heads/dot/user-qa-repair-1.0.0' || github.ref == 'refs/heads/dot/engineering-simplified-1.0.0' || github.ref == 'refs/heads/dot/wired-decor-1.0.0') && contains(github.event.head_commit.message, '[prepare-user-qa-candidate]')) && 'user-qa-candidate' || 'checks' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ (github.event_name == 'push' && github.ref == 'refs/heads/dot/technical-network-stabilization' && contains(github.event.head_commit.message, '[prepare-stable-artifact]')) && 'stable-artifact' || (github.event_name == 'push' && github.ref == 'refs/heads/dot/cossano-player-1.0.0' && contains(github.event.head_commit.message, '[prepare-cossano-candidate]')) && 'cossano-candidate' || (github.event_name == 'push' && (github.ref == 'refs/heads/dot/user-qa-repair-1.0.0' || github.ref == 'refs/heads/dot/engineering-simplified-1.0.0' || github.ref == 'refs/heads/dot/wired-decor-1.0.0' || github.ref == 'refs/heads/dot/block-texture-refresh-1.0.0') && contains(github.event.head_commit.message, '[prepare-user-qa-candidate]')) && 'user-qa-candidate' || 'checks' }}
   cancel-in-progress: true
 jobs:
   build-and-test:
@@ -110,7 +110,7 @@ jobs:
       # Manual-test repair candidate only. Never publish or replace a Release/tag.
       - name: Prepare checked real-client repair candidate JAR
         id: user-qa-candidate
-        if: ${{ success() && github.event_name == 'push' && (github.ref == 'refs/heads/dot/user-qa-repair-1.0.0' || github.ref == 'refs/heads/dot/engineering-simplified-1.0.0' || github.ref == 'refs/heads/dot/wired-decor-1.0.0') && contains(github.event.head_commit.message, '[prepare-user-qa-candidate]') }}
+        if: ${{ success() && github.event_name == 'push' && (github.ref == 'refs/heads/dot/user-qa-repair-1.0.0' || github.ref == 'refs/heads/dot/engineering-simplified-1.0.0' || github.ref == 'refs/heads/dot/wired-decor-1.0.0' || github.ref == 'refs/heads/dot/block-texture-refresh-1.0.0') && contains(github.event.head_commit.message, '[prepare-user-qa-candidate]') }}
         shell: bash
         run: |
           python -B tools/prepare_stable_artifact.py prepare --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output "$RUNNER_TEMP/custommusic-user-qa-candidate"

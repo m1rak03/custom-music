@@ -71,9 +71,9 @@
   ],
   "parent": "minecraft:block/block",
   "textures": {
-    "side": "custommusic:block/small_speaker_side",
+    "side": "custommusic:block/small_speaker_side_refined",
     "back": "custommusic:block/small_speaker_back",
-    "particle": "custommusic:block/small_speaker_side",
+    "particle": "custommusic:block/small_speaker_side_refined",
     "front": "custommusic:block/small_speaker_front",
     "top": "custommusic:block/small_speaker_top"
   }

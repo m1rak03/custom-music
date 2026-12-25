@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "custommusic:block/wood_side",
-    "cover": "custommusic:block/wood_side",
-    "brass": "custommusic:block/copper_side",
+    "particle": "custommusic:block/engineering_wood_side",
+    "cover": "custommusic:block/engineering_wood_side",
+    "brass": "custommusic:block/engineering_copper_side",
     "paper": "minecraft:block/bone_block_top",
     "ink": "minecraft:block/black_concrete"
   },
