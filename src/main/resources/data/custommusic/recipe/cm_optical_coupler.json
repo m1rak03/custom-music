@@ -1,0 +1,22 @@
+{
+  "type": "custommusic:engineering",
+  "category": "video",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:cm_lens_element"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:optical_fiber"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_optical_coupler",
+    "count": 1
+  }
+}

@@ -12,7 +12,7 @@ import java.util.*;
 
 public class EngineeringScreen extends AbstractContainerScreen<EngineeringMenu> {
     private EditBox search;
-    private Button assemble, previous, next,researchButton;
+    private Button assemble, previous, next,researchButton,applySkin,restoreSkin;
     private final List<Button> rows=new ArrayList<>();
     private String category="",query="";
     private ResearchClient research;
@@ -39,8 +39,18 @@ public class EngineeringScreen extends AbstractContainerScreen<EngineeringMenu> 
         previous=addRenderableWidget(new StudioUi.ActionButton(leftPos+8,topPos+137,24,18,"<",()->{page--;refresh();}));
         next=addRenderableWidget(new StudioUi.ActionButton(leftPos+60,topPos+137,24,18,">",()->{page++;refresh();}));
         assemble=addRenderableWidget(new StudioUi.ActionButton(leftPos+225,topPos+137,77,18,tr("craft"),()->{var r=displayed();if(r!=null&&menu.ready()&&!locked(gate(r))&&minecraft.gameMode!=null&&minecraft.player!=null&&minecraft.player.containerMenu==menu){minecraft.gameMode.handleInventoryButtonClick(menu.containerId,0);if(research!=null)research.refresh();}},true,false,()->false));
+        applySkin=skinButton(198,"apply",EngineeringMenu.APPLY_SHOWER_SKIN);
+        restoreSkin=skinButton(218,"restore",EngineeringMenu.RESTORE_STANDARD_SKIN);
         assemble.setTooltip(Tooltip.create(Component.translatable("engineering.custommusic.help")));
         refresh();
+    }
+    private Button skinButton(int y,String label,int id){
+        Component name=Component.translatable("cosmetic.custommusic."+label);
+        var button=addRenderableWidget(new StudioUi.ActionButton(leftPos+8,topPos+y,59,17,name.getString(),()->{
+            if(minecraft!=null&&minecraft.gameMode!=null&&minecraft.player!=null&&minecraft.player.containerMenu==menu&&menu.stillValid(minecraft.player))
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId,id);
+        }));
+        button.setTooltip(Tooltip.create(Component.translatable("cosmetic.custommusic.slots")));return button;
     }
     private void openResearch(){
         if(minecraft==null||minecraft.player==null||minecraft.player.containerMenu!=menu||!menu.stillValid(minecraft.player))return;
@@ -66,6 +76,12 @@ public class EngineeringScreen extends AbstractContainerScreen<EngineeringMenu> 
         if((snapshot!=null&&!snapshot.progressAvailable())||(gate!=null&&gate.status()==TechnologyProgression.GateStatus.PROGRESS_UNAVAILABLE))return ResearchLabels.tr("recipe_unavailable");
         return null;
     }
+    private Component recipeName(int index){
+        var holder=menu.recipes.get(index);
+        var name=holder.value().result().getHoverName();
+        return holder.id().getNamespace().equals(CustomMusic.ID)&&holder.id().getPath().startsWith("component_")
+            ?Component.literal("[+] ").append(name):name;
+    }
     private EngineeringRecipe displayed(){return filtered.contains(menu.selectedIndex())?menu.selected():null;}
     private void chooseVisible(){if(!filtered.isEmpty()&&!filtered.contains(menu.selectedIndex()))select(filtered.get(0));}
     private void select(int index){if(minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,index+1);}
@@ -78,13 +94,14 @@ public class EngineeringScreen extends AbstractContainerScreen<EngineeringMenu> 
         String needle=search.getValue().toLowerCase(Locale.ROOT);List<Integer> found=new ArrayList<>();
         for(int i=0;i<menu.recipes.size();i++){var holder=menu.recipes.get(i);var r=holder.value();if((category.isEmpty()||category.equals(r.category()))&&(r.result().getHoverName().getString().toLowerCase(Locale.ROOT).contains(needle)||holder.id().toString().contains(needle)))found.add(i);}
         filtered=found;page=Math.clamp(page,0,Math.max(0,(filtered.size()-1)/5));
-        for(int i=0;i<rows.size();i++){int at=page*5+i;Button row=rows.get(i);row.visible=at<filtered.size();if(row.visible){var r=menu.recipes.get(filtered.get(at)).value();var gate=gate(r);Component name=r.result().getHoverName(), hint=gateHint(gate);row.setMessage(locked(gate)?Component.literal("! "+name.getString()):name);row.setTooltip(Tooltip.create(hint==null?name:Component.literal(name.getString()+"\n"+hint.getString())));}}
+        for(int i=0;i<rows.size();i++){int at=page*5+i;Button row=rows.get(i);row.visible=at<filtered.size();if(row.visible){var r=menu.recipes.get(filtered.get(at)).value();var gate=gate(r);Component name=recipeName(filtered.get(at)), hint=gateHint(gate);row.setMessage(locked(gate)?Component.literal("! "+name.getString()):name);row.setTooltip(Tooltip.create(hint==null?name:Component.literal(name.getString()+"\n"+hint.getString())));}}
+        if(applySkin!=null&&restoreSkin!=null){applySkin.active=menu.finishReady(HeadphoneFinish.Style.SHOWER_HEAD);restoreSkin.active=menu.finishReady(HeadphoneFinish.Style.STANDARD);}
         previous.active=page>0;next.active=(page+1)*5<filtered.size();
         var r=displayed();var gate=gate(r);boolean locked=locked(gate);
         assemble.active=r!=null&&menu.ready()&&!locked;assemble.setMessage(locked?ResearchLabels.tr("recipe_locked_short"):Component.literal(tr("craft")));
         var hint=gateHint(gate);assemble.setTooltip(Tooltip.create(hint==null?Component.translatable("engineering.custommusic.help"):hint));
     }
-    @Override protected void containerTick(){super.containerTick();if(research!=null)research.tick();refresh();}
+    @Override protected void containerTick(){super.containerTick();if(menu.takeResearchEntry()&&minecraft.screen==this&&minecraft.player!=null&&minecraft.player.containerMenu==menu&&menu.stillValid(minecraft.player)){openResearch();return;}if(research!=null)research.tick();refresh();}
     @Override public void removed(){if(research!=null){research.close();research=null;presented=null;}super.removed();}
     @Override public boolean keyPressed(int key,int scan,int modifiers){if(search!=null&&search.isFocused()&&key!=256){return search.keyPressed(key,scan,modifiers)||search.canConsumeInput();}return super.keyPressed(key,scan,modifiers);}
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my){
@@ -97,7 +114,7 @@ public class EngineeringScreen extends AbstractContainerScreen<EngineeringMenu> 
     }
     @Override protected void renderLabels(GuiGraphics g,int mx,int my){
         g.drawString(font,font.plainSubstrByWidth(title.getString(),188),10,7,StudioUi.INK,false);
-        EngineeringRecipe r=displayed();if(r!=null){g.drawString(font,font.plainSubstrByWidth(r.result().getHoverName().getString(),150),145,51,StudioUi.INK,false);g.drawString(font,tr("materials"),125,65,StudioUi.MUTED,false);}
+        EngineeringRecipe r=displayed();if(r!=null){g.drawString(font,font.plainSubstrByWidth(recipeName(menu.selectedIndex()).getString(),150),145,51,StudioUi.INK,false);g.drawString(font,tr("materials"),125,65,StudioUi.MUTED,false);}
         if(filtered.isEmpty())g.drawWordWrap(font,Component.translatable("engineering.custommusic.empty"),12,70,96,StudioUi.MUTED);
         g.drawString(font,(page+1)+"/"+Math.max(1,(filtered.size()+4)/5),35,142,StudioUi.MUTED,false);
         g.drawString(font,playerInventoryTitle,8,185,StudioUi.MUTED,false);

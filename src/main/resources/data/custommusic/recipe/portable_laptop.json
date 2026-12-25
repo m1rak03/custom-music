@@ -1,0 +1,40 @@
+{
+  "type": "custommusic:engineering",
+  "category": "computers",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:computer_tower"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:computer_monitor"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_memory_board"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_battery_pack"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_laptop_hinge"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "custommusic:portable_laptop"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "type": "custommusic:engineering",
+  "category": "computers",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:cm_motherboard"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:chassis"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:memory_module"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:coil"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "custommusic:multimedia_computer",
+    "count": 1
+  }
+}

@@ -91,6 +91,15 @@ public final class AudioNetworks {
     public static long traversals(ServerLevel level){return state(level).graph.traversals();}
     public static void reindexForTest(ServerLevel level,LevelChunk chunk,boolean loaded){state(level).chunkChanges.put(chunk.getPos().toLong(),loaded?Optional.of(chunk):Optional.empty());flush(level);}
     public static List<WirelessEntity> transmitters(ServerLevel level){return state(level).graph.allNodes().stream().filter(level::hasChunkAt).map(level::getBlockEntity).filter(WirelessEntity.class::isInstance).map(WirelessEntity.class::cast).filter(WirelessEntity::transmitter).toList();}
+    /** Observation of the already-built wireless edge, checked against currently loaded exact endpoints. */
+    public static boolean hasWirelessLink(ServerLevel level,WirelessEntity rx){
+        if(rx==null||rx.transmitter()||rx.bound==null||rx.isRemoved()||rx.getLevel()!=level||!level.hasChunkAt(rx.getBlockPos())||level.getBlockEntity(rx.getBlockPos())!=rx)return false;
+        var edges=state(level).wireless.getOrDefault(rx.getBlockPos(),Set.of());
+        for(var pos:edges)if(level.hasChunkAt(pos)&&level.getBlockEntity(pos) instanceof WirelessEntity tx&&!tx.isRemoved()
+            &&tx.getLevel()==level&&tx.transmitter()&&rx.bound.equals(tx.network)
+            &&ru.custommusic.compat.MovingAudio.worldPosition(level,pos).distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(level,rx.getBlockPos()))<=tx.range*(double)tx.range)return true;
+        return false;
+    }
     private static boolean refreshWireless(ServerLevel level,State s,boolean force){
         if(!force&&s.dirty.isEmpty()&&s.chunkChanges.isEmpty()&&level.getGameTime()%20!=0)return false;
         List<WirelessEntity> devices=s.graph.allNodes().stream().filter(p->s.graph.kind(p)==CableGraph.Kind.RELAY&&!s.unloaded.contains(ChunkPos.asLong(p.getX()>>4,p.getZ()>>4))&&level.hasChunkAt(p)).map(level::getBlockEntity).filter(WirelessEntity.class::isInstance).map(WirelessEntity.class::cast).toList();

@@ -128,7 +128,7 @@ public final class EngineeringProgressionGameTests {
         &&!before.completed().contains("custommusic:personal_sound"),"Missing personal sound milestone locks real amplifier output, even with full materials");
    h.assertTrue(sameResources(ma,lockedMaterials),"Every original full-material stack survived the locked attempt");
    var lockedView=snapshot(h,a,ma.containerId,1001);
-   h.assertTrue(lockedView.progressAvailable()&&lockedView.mode()==ProgressionNetwork.Mode.GATED&&lockedView.stages().size()==30&&lockedView.gates().size()==48
+   h.assertTrue(lockedView.progressAvailable()&&lockedView.mode()==ProgressionNetwork.Mode.GATED&&lockedView.stages().size()==30&&lockedView.gates().size()==86
         &&lockedView.gate(AMPLIFIER).status()==GateStatus.LOCKED,"Actual native self-view reports exact bounded manifest and authoritative locked status");
    h.assertTrue(ProgressionNetwork.snapshot(a,new ProgressionNetwork.Request(ma.containerId+1,1002))==null,"Wrong current table menu yields no progression snapshot");
 

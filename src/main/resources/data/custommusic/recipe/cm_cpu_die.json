@@ -1,0 +1,22 @@
+{
+  "type": "custommusic:engineering",
+  "category": "computers",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "minecraft:quartz"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:gold_ingot"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_cpu_die",
+    "count": 2
+  }
+}

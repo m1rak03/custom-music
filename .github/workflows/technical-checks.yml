@@ -36,9 +36,22 @@ jobs:
         shell: bash
         run: |
           python -B tools/check_recipe_balance.py
+          python -B tools/check_engineering_components.py --integrated
           python -B -m unittest discover -s tools -p 'test_recipe_balance.py' -v
           python -B -m unittest discover -s tools -p 'test_art_recipe_ownership.py' -v
           python -B -m unittest discover -s tools -p 'test_thin_cable_assets.py' -v
+          python -B -m unittest discover -s tools -p 'test_engineering_components.py' -v
+          python -B -m unittest discover -s tools -p 'test_equipment_panels.py' -v
+          python -B -m unittest discover -s tools -p 'test_item_refresh.py' -v
+          python -B -m unittest discover -s tools -p 'test_portable_lifecycle_safety.py' -v
+      - name: Check console authorization and local mixing contracts
+        shell: bash
+        run: |
+          python -B scripts/test_console_contracts.py
+          python -B scripts/test_console_dual_contracts.py
+          python -B scripts/test_console_monitor_contracts.py
+          python -B scripts/test_local_mix_contracts.py
+          node scripts/test_local_mix_dom_gain.mjs
       - name: Build and run unit tests (no live stream probe)
         run: bash ./gradlew --no-daemon --console=plain -x downloadAssets -PpythonExe=python3 test build
       - name: Verify built mod version and JAR name

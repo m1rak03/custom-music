@@ -15,7 +15,8 @@ public final class DesktopPresentationRenderer {
  private DesktopPresentationRenderer(){}
  public static void draw(DisplayEntity display,PoseStack pose,MultiBufferSource buffers,
                          double x,double y,double width,double height,float depth){
-  if(display.presentedApp<0||!DesktopPresentation.valid(display.presentedApp))return;
+  var player=Minecraft.getInstance().player;
+  if(!DisplayVisualPolicy.content(display.enabled,display.brightness,player!=null&&display.canView(player))||display.presentedApp<0||!DesktopPresentation.valid(display.presentedApp))return;
   var font=Minecraft.getInstance().font;
   var key=appKey(display.presentedApp);
   var heading=Component.translatable("relay.custommusic.waiting");
@@ -25,9 +26,9 @@ public final class DesktopPresentationRenderer {
   float scale=(float)Math.min(width/240d,height/90d);
   if(scale<=0)return;
   pose.pushPose();pose.translate(x,y+height*.32,depth);pose.scale(-scale,-scale,scale);
-  drawCentered(font,heading,pose,buffers,-24,0xffa2c39c);
-  int lineIndex=0;for(var line:font.split(title,220)){if(lineIndex==3)break;font.drawInBatch(line,-font.width(line)/2f,-8+lineIndex++*11,0xfff6ecd2,false,pose.last().pose(),buffers,Font.DisplayMode.NORMAL,0,15728880);}
-  if(!display.presentedLine.isBlank())drawCentered(font,message,pose,buffers,8,0xffffffff);
+  drawCentered(font,heading,pose,buffers,-24,DisplayVisualPolicy.dim(0xffa2c39c,display.brightness));
+  int lineIndex=0;for(var line:font.split(title,220)){if(lineIndex==3)break;font.drawInBatch(line,-font.width(line)/2f,-8+lineIndex++*11,DisplayVisualPolicy.dim(0xfff6ecd2,display.brightness),false,pose.last().pose(),buffers,Font.DisplayMode.NORMAL,0,15728880);}
+  if(!display.presentedLine.isBlank())drawCentered(font,message,pose,buffers,8,DisplayVisualPolicy.dim(0xffffffff,display.brightness));
 
   pose.popPose();
   if(buffers instanceof MultiBufferSource.BufferSource b)b.endBatch();

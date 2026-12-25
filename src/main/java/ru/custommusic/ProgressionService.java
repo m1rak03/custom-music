@@ -135,6 +135,11 @@ public final class ProgressionService {
         for(String id:consumed)addFact(facts,FactKind.ITEM_DISCOVERED,id);
         observe(player,facts);
     }
+    /** Server-confirmed real assembly; merely possessing either component is insufficient evidence. */
+    static void assembledStation(ServerPlayer p,ComputerEntity tower,ComputerMonitorEntity monitor){
+        if(actor(p)!=Actor.SURVIVAL||!StationLinks.reach(p,tower)||!StationLinks.reach(p,monitor)||!StationLinks.reciprocal(tower,monitor))return;
+        observe(p,List.of(new Fact(FactKind.STATION_ASSEMBLED,"custommusic:computer_tower")));
+    }
     public static GateDecision gate(ServerPlayer player,String actualResult){
         try{
             var mode=ProgressionWorldMode.current(player.server).mode();

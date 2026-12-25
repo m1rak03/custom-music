@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "tools",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_nugget"
+      },
+      "count": 3
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:paper"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:headphone_finish",
+    "count": 1
+  }
+}

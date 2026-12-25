@@ -38,7 +38,7 @@ public final class TechnologyProgression {
     public static final String TABLE = "custommusic:engineering_table";
     private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
 
-    public enum FactKind { TABLE_USED, ITEM_DISCOVERED, ITEM_CRAFTED }
+    public enum FactKind { TABLE_USED, ITEM_DISCOVERED, ITEM_CRAFTED, STATION_ASSEMBLED }
     public enum Actor { SURVIVAL, CREATIVE, SPECTATOR, AUTOMATION }
     public enum Mode { LEGACY, GATED }
     public enum GateStatus { AVAILABLE, LOCKED, PROGRESS_UNAVAILABLE }
@@ -48,6 +48,7 @@ public final class TechnologyProgression {
             if (kind == null) throw invalid("fact kind");
             validateId(subjectId);
             if (kind == FactKind.TABLE_USED && !TABLE.equals(subjectId)) throw invalid("table fact");
+            if (kind == FactKind.STATION_ASSEMBLED && !"custommusic:computer_tower".equals(subjectId)) throw invalid("station fact");
         }
     }
 
@@ -262,7 +263,7 @@ public final class TechnologyProgression {
 
     private static void addTracked(Set<Fact> active, Fact fact) {
         active.add(fact);
-        if (fact.kind() != FactKind.TABLE_USED) {
+        if (fact.kind() == FactKind.ITEM_DISCOVERED || fact.kind() == FactKind.ITEM_CRAFTED) {
             active.add(new Fact(FactKind.ITEM_DISCOVERED, fact.subjectId()));
             active.add(new Fact(FactKind.ITEM_CRAFTED, fact.subjectId()));
         }

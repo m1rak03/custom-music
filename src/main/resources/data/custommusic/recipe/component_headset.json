@@ -1,0 +1,40 @@
+{
+  "type": "custommusic:engineering",
+  "category": "audio",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:cm_acoustic_damper"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:membrane"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:coil"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_nugget"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "custommusic:headphones",
+    "count": 1
+  }
+}

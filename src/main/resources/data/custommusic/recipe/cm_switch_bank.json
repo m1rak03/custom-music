@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "tools",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:cm_thumbstick"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_input_matrix"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:stone_button"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_switch_bank",
+    "count": 1
+  }
+}

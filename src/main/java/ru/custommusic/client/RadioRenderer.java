@@ -30,12 +30,14 @@ public final class RadioRenderer implements BlockEntityRenderer<MusicEntity> {
     // Weak entity identity: no position-keyed state surviving chunk/world replacement.
     private final Map<MusicEntity, RadioRenderMotion> motion = new WeakHashMap<>();
 
+    private final Map<MusicEntity,ru.custommusic.WorkshopGeometry.Motion> workshopMotion=new WeakHashMap<>();
     public RadioRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override public void render(MusicEntity entity, float partialTick, PoseStack poses,
                                  MultiBufferSource buffers, int light, int overlay) {
-        if (entity.isRemoved()) { motion.remove(entity); return; }
-        if (!entity.radio() || entity.getLevel() == null) return; // shared entity type: never draw on player/writer
+        if (entity.isRemoved()) { motion.remove(entity);workshopMotion.remove(entity);return; }
+        if(entity.getLevel()==null)return;
+        if(!entity.radio()){renderWorkshop(entity,partialTick,poses,buffers,light,overlay);return;}
         var level = entity.getLevel();
         Direction facing = entity.getBlockState().getValue(MusicBlock.FACING);
         var front = entity.getBlockPos().relative(facing);
@@ -79,7 +81,57 @@ public final class RadioRenderer implements BlockEntityRenderer<MusicEntity> {
     @Override public AABB getRenderBoundingBox(MusicEntity entity) {
         var box = new AABB(entity.getBlockPos());
         // Finite frustum bounds including the raised controls and longest antenna.
-        return entity.radio() ? box.inflate(.06, 0, .06).expandTowards(0, .76, 0) : box;
+        return entity.radio() ? box.inflate(.06, 0, .06).expandTowards(0, .76, 0) : box.inflate(.05,0,.05);
+    }
+
+    private void renderWorkshop(MusicEntity e,float partial,PoseStack ps,MultiBufferSource buffers,int light,int overlay){
+        boolean writer=e.writer();
+        if(!writer&&!e.getBlockState().is(ru.custommusic.CustomMusic.PLAYER.get()))return;
+        var level=e.getLevel();var facing=e.getBlockState().getValue(MusicBlock.FACING);var front=e.getBlockPos().relative(facing);
+        if(!level.hasChunkAt(front)||!level.getBlockState(front).getCollisionShape(level,front).isEmpty())return;
+        var selected=e.getItem(writer?0:Math.clamp(e.selected,0,e.getContainerSize()-1));
+        var state=workshopMotion.computeIfAbsent(e,k->new ru.custommusic.WorkshopGeometry.Motion()).update(
+            (double)level.getGameTime()+Math.clamp(partial,0,1f),!selected.isEmpty(),!writer&&e.playing,e.volumePercent,e.selected);
+        var mesh=new Mesh(ps,buffers.getBuffer(RenderType.entityCutoutNoCull(SURFACE)),light,overlay);
+        ps.pushPose();
+        try{
+            ps.translate(.5,0,.5);ps.mulPose(Axis.YP.rotationDegrees(switch(facing){case EAST->-90;case SOUTH->180;case WEST->90;default->0;}));
+            ps.scale(1/16f,1/16f,1/16f);ps.translate(-8,0,-8);
+            if(writer){
+                mesh.box(4.5f,6.45f,-.11f,11.5f,7.55f,-.02f,DARK);
+                // The slot lip rises only with an actual inserted disc. No disk spin, recording or source detail is invented.
+                float h=(float)state.tray()*.48f;mesh.box(5.1f,6.53f,-.16f,10.9f,6.64f+h,-.11f,STEEL);
+                mesh.box(6.9f,2.9f,-.25f,9.1f,5.1f,-.02f,RIM);
+                mesh.box(7.23f,3.23f,-.30f,8.77f,4.77f,-.25f,selected.isEmpty()?DARK:BRASS);
+                mesh.box(7.75f,3.52f,-.32f,8.20f,4.22f,-.30f,IVORY);
+            }else{
+                mesh.box(1.65f,2.5f,-.10f,14.35f,5.1f,-.02f,PLATE);
+                for(var key:ru.custommusic.WorkshopGeometry.Key.values()){
+                    if(!key.on(ru.custommusic.WorkshopGeometry.Device.PLAYER))continue;
+                    ps.pushPose();
+                    try{
+                        ps.translate(16-key.u(),key.y(),-.1);
+                        if(key==ru.custommusic.WorkshopGeometry.Key.VOLUME||key==ru.custommusic.WorkshopGeometry.Key.SLOT){
+                            boolean volume=key==ru.custommusic.WorkshopGeometry.Key.VOLUME;
+                            ps.mulPose(Axis.ZP.rotationDegrees((float)(-130+260*(volume?state.volume():state.slot()))));
+                            mesh.disc(.93f,0,.38f,volume?BRASS:STEEL,DARK,true);
+                            mesh.box(-.08f,.18f,-.42f,.08f,.76f,-.38f,IVORY);
+                        }else{
+                            boolean pause=key==ru.custommusic.WorkshopGeometry.Key.PAUSE;
+                            float depth=pause?(float)(.25+.15*state.activity()):.29f;
+                            mesh.box(-.89f,-.82f,-depth,.89f,.82f,-.01f,STEEL);
+                            if(pause){
+                                mesh.box(-.42f,-.45f,-depth-.03f,-.14f,.45f,-depth,DARK);
+                                mesh.box(.14f,-.45f,-depth-.03f,.42f,.45f,-depth,DARK);
+                            }else mesh.box(-.39f,-.39f,-depth-.03f,.39f,.39f,-depth,DARK);
+                        }
+                    }finally{ps.popPose();}
+                }
+                // Independent state indicators: the selected slot is occupied; the local transport is active.
+                mesh.box(2.2f,5.6f,-.18f,2.8f,6.2f,-.03f,selected.isEmpty()?DARK:IVORY);
+                mesh.box(3.0f,5.6f,-.18f,3.6f,6.2f,-.03f,e.playing?BRASS:DARK);
+            }
+        }finally{ps.popPose();}
     }
 
     private static void dial(Mesh mesh, double tuning) {
@@ -183,7 +235,7 @@ public final class RadioRenderer implements BlockEntityRenderer<MusicEntity> {
     }
 
     /** Standard buffered opaque geometry, no texture/shader state outside the render type. */
-    private static final class Mesh {
+    static final class Mesh {
         final PoseStack poses;
         private final VertexConsumer out;
         private final int light, overlay;

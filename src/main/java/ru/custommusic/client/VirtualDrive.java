@@ -95,9 +95,29 @@ public final class VirtualDrive {
     int read;while((read=input.read(buf))!=-1){if(read==0)continue;written+=read;if(written>MAX_FILE||written>MAX_TOTAL-current[0])throw new IOException("File quota exceeded");out.write(buf,0,read);}
    }
    if(written==0)throw new IOException("Empty file");
-   try{Files.move(temp,target,StandardCopyOption.ATOMIC_MOVE);}catch(AtomicMoveNotSupportedException ex){Files.move(temp,target);}
+   // ATOMIC_MOVE is permitted to replace an existing target even without REPLACE_EXISTING.
+   // The temp and target are in the same directory: publishing an exclusive hard link is
+   // atomic and must fail if another writer already published that name. Unsupported
+   // filesystems fail closed rather than falling back to a race-prone rename.
+   try{Files.createLink(target,temp);}catch(UnsupportedOperationException ex){throw new IOException("Filesystem cannot safely publish a new file",ex);}
    committed=true;return target;
-  }finally{if(!committed)Files.deleteIfExists(temp);}
+  }finally{
+   try{Files.deleteIfExists(temp);}catch(IOException cleanup){if(!committed)throw cleanup;}
+  }
+ }
+ /** A portable notebook can export a bounded text note into the same quota-managed drive. */
+ public synchronized void createText(String folder,String name,String value)throws IOException{
+  if(value==null||value.length()>PortableNoteStore.MAX_CHARS||!name.toLowerCase(Locale.ROOT).endsWith(".txt"))throw new IOException("Invalid note file");
+  byte[] bytes=value.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+  if(bytes.length==0)throw new IOException("Empty note");
+  store(folder,name,new ByteArrayInputStream(bytes),bytes.length);
+ }
+ public synchronized String readText(String folder,String name)throws IOException{
+  if(!name.toLowerCase(Locale.ROOT).endsWith(".txt"))throw new IOException("Text notes only");
+  Path p=file(folder,name);if(Files.size(p)>2048)throw new IOException("Note too large");
+  String value=Files.readString(p,java.nio.charset.StandardCharsets.UTF_8);
+  if(value.length()>PortableNoteStore.MAX_CHARS)throw new IOException("Note too large");
+  return value;
  }
  public Path importLocal(String folder,Path from)throws IOException{
   if(from==null||Files.isSymbolicLink(from)||!Files.isRegularFile(from,LinkOption.NOFOLLOW_LINKS))throw new IOException("Not a regular source file");

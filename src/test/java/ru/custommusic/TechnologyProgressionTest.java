@@ -43,10 +43,10 @@ class TechnologyProgressionTest {
         return graph.evaluate(ledger).stages().stream().filter(v -> v.id().equals(id(stage))).findFirst().orElseThrow();
     }
 
-    @Test void bundledManifestHasExactThirtyMilestonesFortySevenKnownResultsAndFiveLevels() throws IOException {
+    @Test void bundledManifestHasExactThirtyMilestonesEightySixKnownResultsAndFiveLevels() throws IOException {
         var graph = bundled();
         assertEquals(30, graph.milestones().size());
-        assertEquals(48, graph.recipeGates().size());
+        assertEquals(86, graph.recipeGates().size());
         assertEquals(Set.of(0,1,2,3,4), graph.milestones().stream().map(Milestone::tier).collect(java.util.stream.Collectors.toSet()));
         assertEquals(Set.of(0,1,2,3,4), graph.recipeGates().stream().map(RecipeGate::tier).collect(java.util.stream.Collectors.toSet()));
         assertTrue(graph.tracks(table()));
@@ -385,17 +385,27 @@ class TechnologyProgressionTest {
         return !id.startsWith("custommusic:")||available.contains(id);
     }
 
+    @Test void assembledStationEvidenceIsDistinctFromHoldingEitherPiece() throws Exception {
+        var graph=bundled();
+        var legacy=graph.milestones().stream().filter(m->m.id().equals(id("computing"))).findFirst().orElseThrow();
+        var requirements=legacy.allOf().stream().flatMap(g->g.anyOf().stream()).toList();
+        assertTrue(requirements.contains(discovered("multimedia_computer")));
+        assertTrue(requirements.contains(new Fact(FactKind.valueOf("STATION_ASSEMBLED"),id("computer_tower"))));
+        assertFalse(requirements.contains(discovered("computer_tower")));
+        assertFalse(requirements.contains(discovered("computer_monitor")));
+    }
+
     @Test void everyActualEngineeringRecipeReachableInFiveWavesWithAndWithoutCreate() throws Exception {
         var graph=bundled();
         var all=actualRecipes();
-        assertEquals(50,all.size());
+        assertEquals(96,all.size());
         assertEquals(2,all.stream().filter(ActualRecipe::createOnly).count());
         var byOutput=graph.recipeGates().stream().collect(java.util.stream.Collectors.toMap(RecipeGate::resultId,g->g));
         assertEquals(byOutput.keySet(),all.stream().map(ActualRecipe::result).collect(java.util.stream.Collectors.toSet()));
         // This is a conservative type-level reachability proof, not a balance
         // test: obtainable vanilla ingredients assumed, quantities not consumed.
-        for(boolean create : List.of(false,true)) {
-            var recipes=all.stream().filter(r->create||!r.createOnly()).toList();
+        for(boolean create : List.of(false,true)) for(boolean modernOnly : List.of(false,true)) {
+            var recipes=all.stream().filter(r->create||!r.createOnly()).filter(r->!modernOnly||!r.result().equals(id("multimedia_computer"))).toList();
             Ledger ledger=graph.observe(Ledger.empty(),Actor.SURVIVAL,table());
             Set<String> available=new HashSet<>(), crafted=new HashSet<>();
             int waves=0;
@@ -408,20 +418,22 @@ class TechnologyProgressionTest {
                 if(ready.isEmpty()) break;
                 var observations=new ArrayList<Fact>();
                 for(var recipe:ready) {
-                    assertEquals(waves,byOutput.get(recipe.result()).tier(),recipe.name());
+                    if(recipe.name().startsWith("component_"))assertTrue(waves>=byOutput.get(recipe.result()).tier(),recipe.name());
+                    else assertEquals(waves,byOutput.get(recipe.result()).tier(),recipe.name());
                     available.add(recipe.result());
                     crafted.add(recipe.name());
                     observations.add(new Fact(FactKind.ITEM_CRAFTED,recipe.result()));
                 }
+                if(modernOnly&&available.contains(id("computer_tower"))&&available.contains(id("computer_monitor")))observations.add(new Fact(FactKind.STATION_ASSEMBLED,id("computer_tower")));
                 ledger=graph.observeAll(ledger,Actor.SURVIVAL,observations);
                 waves++;
                 assertTrue(waves<=5,"No unintended locked/deadlocked branches");
             }
             assertEquals(5,waves);
-            assertEquals(create?50:48,crafted.size());
-            assertEquals(48,available.size());
+            assertEquals((create?96:94)-(modernOnly?2:0),crafted.size());
+            assertEquals(86-(modernOnly?1:0),available.size());
             assertEquals(30,ledger.completed().size());
-            assertEquals(48,ledger.unlocked().size());
+            assertEquals(86,ledger.unlocked().size());
         }
     }
 }

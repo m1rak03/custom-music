@@ -30,7 +30,23 @@ public final class SpeakerBlock extends BaseEntityBlock {
     }    @Override protected RenderShape getRenderShape(BlockState state){return RenderShape.MODEL;}
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state){return new SpeakerEntity(pos,state);}
     @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack){super.setPlacedBy(level,pos,state,placer,stack);if(!level.isClientSide&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker){speaker.resetPlacedOutputId();speaker.resetPlacedMediaRoute();speaker.cycleSource();}}
-    @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit){if(player instanceof ServerPlayer server&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker)server.openMenu(speaker,pos);return InteractionResult.sidedSuccess(level.isClientSide);}
+    @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit){
+        if(level instanceof net.minecraft.server.level.ServerLevel serverLevel&&player instanceof ServerPlayer server&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker){
+            var action=SpeakerFaceControls.interact(serverLevel,state,pos,server,speaker,hit);
+            if(action==SpeakerFaceControls.Result.DENIED)return InteractionResult.FAIL;
+            if(action==SpeakerFaceControls.Result.GUI){server.openMenu(speaker,pos);}
+            else {
+                net.minecraft.network.chat.Component label=switch(action){
+                    case ENABLE->net.minecraft.network.chat.Component.translatable("speaker.custommusic."+(speaker.enabled?"on":"off"));
+                    case VOLUME->net.minecraft.network.chat.Component.translatable("audio.custommusic.volume").append(": "+speaker.volumePercent+"%");
+                    case BASS->net.minecraft.network.chat.Component.translatable("audio.custommusic.bass").append(": "+speaker.bassDb+" ").append(net.minecraft.network.chat.Component.translatable("unit.custommusic.db"));
+                    default->null;
+                };
+                if(label!=null)server.displayClientMessage(label,true);
+            }
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
     @Override protected boolean hasAnalogOutputSignal(BlockState state){return AudioEquipment.of(state).emits();}
     @Override protected int getAnalogOutputSignal(BlockState state,Level level,BlockPos pos){
         return level.getBlockEntity(pos) instanceof SpeakerEntity speaker?speaker.redstoneOutput():0;

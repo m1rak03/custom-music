@@ -49,6 +49,8 @@ public final class SharedPlayback {
   return next(now);
  }
  public void clear(long now){queue.clear();url="";scheduled=false;duration=0;autoPaused=false;audioTrack=trackCount=0;session=UUID.randomUUID();position=0;mode=STOPPED;anchor=now;revision++;}
+ /** Seeking is not a new PLAY approval: keep a scheduled one-shot restricted. */
+ public boolean seek(long position,long now){boolean oneShot=scheduled;if(!command(mode,position,now))return false;scheduled=oneShot;return true;}
  public boolean command(int next,long seek,long now){
   if(!configured()||next<STOPPED||next>PAUSED||seek<0||seek>MAX_POSITION)return false;
   scheduled=false;position=seek;mode=next;autoPaused=false;anchor=now;revision++;return true;

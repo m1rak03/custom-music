@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "radio",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:cm_cpu_die"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_locator_processor",
+    "count": 1
+  }
+}

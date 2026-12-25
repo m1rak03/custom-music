@@ -1,0 +1,40 @@
+{
+  "type": "custommusic:engineering",
+  "category": "radio",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:receiver"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_controller_shell"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_controller_pcb"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_switch_bank"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_haptic_motor"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:pocket_remote",
+    "count": 1
+  }
+}

@@ -89,6 +89,21 @@ public class MusicBlock extends BaseEntityBlock {
                     return InteractionResult.sidedSuccess(false);
                 }
             }
+            if((state.is(CustomMusic.WRITER.get())||state.is(CustomMusic.PLAYER.get()))&&level.getBlockEntity(pos) instanceof MusicEntity device){
+                var r=WorkshopControls.interact(server.serverLevel(),state,pos,server,device,hit);
+                if(r==WorkshopControls.Result.DENIED)return InteractionResult.FAIL;
+                if(r!=WorkshopControls.Result.GUI){
+                    Component feedback=switch(r){
+                        case EMPTY,BLANK,RECORDED,PAUSE_FIRST->Component.translatable("workshop.custommusic."+r.name().toLowerCase(java.util.Locale.ROOT));
+                        case PAUSED->Component.translatable("radio.panel.custommusic.paused");
+                        case STOPPED->Component.translatable("storage.custommusic.stop");
+                        case VOLUME->Component.translatable("radio.panel.custommusic.volume",device.volumePercent);
+                        case SLOT->Component.translatable("workshop.custommusic.slot",device.selected+1);
+                        default->null;};
+                    if(feedback!=null)server.displayClientMessage(feedback,true);
+                    return InteractionResult.sidedSuccess(false);
+                }
+            }
             if(level.getBlockEntity(pos) instanceof MusicEntity entity)server.openMenu(entity,pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

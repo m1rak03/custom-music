@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,on=false": {
+      "model": "custommusic:block/computer_monitor",
+      "y": 0
+    },
+    "facing=north,on=true": {
+      "model": "custommusic:block/computer_monitor_on",
+      "y": 0
+    },
+    "facing=south,on=false": {
+      "model": "custommusic:block/computer_monitor",
+      "y": 180
+    },
+    "facing=south,on=true": {
+      "model": "custommusic:block/computer_monitor_on",
+      "y": 180
+    },
+    "facing=east,on=false": {
+      "model": "custommusic:block/computer_monitor",
+      "y": 90
+    },
+    "facing=east,on=true": {
+      "model": "custommusic:block/computer_monitor_on",
+      "y": 90
+    },
+    "facing=west,on=false": {
+      "model": "custommusic:block/computer_monitor",
+      "y": 270
+    },
+    "facing=west,on=true": {
+      "model": "custommusic:block/computer_monitor_on",
+      "y": 270
+    }
+  }
+}

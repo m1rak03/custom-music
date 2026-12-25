@@ -15,6 +15,7 @@ public final class ProjectionScreenRenderer implements BlockEntityRenderer<Proje
  private static final ResourceLocation SPLASH=ResourceLocation.fromNamespaceAndPath(CustomMusic.ID,"textures/block/cinema_splash.png");
  public ProjectionScreenRenderer(BlockEntityRendererProvider.Context context){}
  public void render(ProjectionScreenEntity e,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
+  WallMarksRenderer.grid(e,partial,pose,buffers,light,overlay);
   if(!e.controller())return; // All other tiles do no texture, video, topology or projection work.
   var mc=Minecraft.getInstance();ProjectorEntity projector=e.projector!=null&&e.getLevel().hasChunkAt(e.projector)&&e.getLevel().getBlockEntity(e.projector) instanceof ProjectorEntity p&&p.enabled?p:null;
   if(projector!=null&&projector.cinemaNotice.phase(projector)!=0){

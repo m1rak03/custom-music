@@ -25,10 +25,25 @@ public final class ProjectorBlock extends BaseEntityBlock {
  protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
  protected BlockState mirror(BlockState s,Mirror m){return rotate(s,m.getRotation(s.getValue(FACING)));}
  protected RenderShape getRenderShape(BlockState s){return RenderShape.MODEL;}
- protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return s.getValue(MOUNT)==AttachFace.CEILING?Block.box(2,6,2,14,16,14):Block.box(2,0,2,14,10,14);}
+ private static VoxelShape cabinet(BlockState s){return s.getValue(MOUNT)==AttachFace.CEILING?Block.box(2,6,2,14,16,14):Block.box(2,0,2,14,10,14);}
+ protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return cabinet(s);}
+ protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
+   var lens=switch(s.getValue(FACING)){
+     case NORTH->Block.box(9,6,1,13,10,3);case EAST->Block.box(13,6,9,15,10,13);
+     case SOUTH->Block.box(3,6,13,7,10,15);case WEST->Block.box(1,6,3,3,10,7);
+     default->Shapes.empty();};
+   return Shapes.or(cabinet(s),lens);
+ }
  public BlockEntity newBlockEntity(BlockPos p,BlockState s){return new ProjectorEntity(p,s);}
  public void setPlacedBy(Level l,BlockPos p,BlockState s,LivingEntity actor,ItemStack stack){super.setPlacedBy(l,p,s,actor,stack);if(!l.isClientSide&&l.getBlockEntity(p) instanceof ProjectorEntity e){e.id=java.util.UUID.randomUUID();e.owner=actor instanceof Player player?player.getUUID():null;e.resetPlacedMediaRoute();e.sync();}}
- protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos p,Player actor,BlockHitResult hit){if(actor instanceof ServerPlayer player&&l.getBlockEntity(p) instanceof ProjectorEntity e)player.openMenu(e,p);return InteractionResult.sidedSuccess(l.isClientSide);}
+ protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos p,Player actor,BlockHitResult hit){
+   if(l instanceof net.minecraft.server.level.ServerLevel server&&actor instanceof ServerPlayer player&&l.getBlockEntity(p) instanceof ProjectorEntity e){
+     var result=CinemaPhysicalUse.lens(server,p,s,e,player,hit);
+     if(result==CinemaPhysicalUse.Result.DENIED)return InteractionResult.FAIL;
+     if(result==CinemaPhysicalUse.Result.PASS)player.openMenu(e,p);
+     else player.displayClientMessage(net.minecraft.network.chat.Component.translatable("projector.custommusic.scale",e.scale),true);
+   }return InteractionResult.sidedSuccess(l.isClientSide);
+ }
  protected void onPlace(BlockState s,Level l,BlockPos p,BlockState old,boolean moving){super.onPlace(s,l,p,old,moving);if(!s.is(old.getBlock())){ru.custommusic.network.MediaNetworks.changed(l,p);ru.custommusic.network.ProjectionNetworks.changed(l,p);}}
  protected void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){if(!s.is(next.getBlock())){ru.custommusic.network.MediaNetworks.changed(l,p);ru.custommusic.network.ProjectionNetworks.changed(l,p);}super.onRemove(s,l,p,next,moving);}
 }

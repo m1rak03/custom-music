@@ -346,6 +346,10 @@
             {
               "kind": "ITEM_DISCOVERED",
               "subjectId": "custommusic:multimedia_computer"
+            },
+            {
+              "kind": "STATION_ASSEMBLED",
+              "subjectId": "custommusic:computer_tower"
             }
           ]
         }
@@ -485,6 +489,10 @@
             {
               "kind": "ITEM_DISCOVERED",
               "subjectId": "custommusic:multimedia_computer"
+            },
+            {
+              "kind": "STATION_ASSEMBLED",
+              "subjectId": "custommusic:computer_tower"
             }
           ]
         }
@@ -1011,6 +1019,287 @@
         "custommusic:radio_parts",
         "custommusic:electronics",
         "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:computer_tower",
+      "tier": 2,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:computer_monitor",
+      "tier": 2,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:portable_laptop",
+      "tier": 3,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:aurora_console",
+      "tier": 4,
+      "requires": [
+        "custommusic:chipset",
+        "custommusic:graphics",
+        "custommusic:memory",
+        "custommusic:power"
+      ]
+    },
+    {
+      "resultId": "custommusic:ember_console",
+      "tier": 4,
+      "requires": [
+        "custommusic:chipset",
+        "custommusic:graphics",
+        "custommusic:memory",
+        "custommusic:power"
+      ]
+    },
+    {
+      "resultId": "custommusic:console_gamepad",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:receiver",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:structure_locator",
+      "tier": 3,
+      "requires": [
+        "custommusic:matrix",
+        "custommusic:radio_parts"
+      ]
+    },
+    {
+      "resultId": "custommusic:headphone_finish",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_acoustic_damper",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_backlight_strip",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_chassis_rail",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_controller_shell",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_cooling_fin",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_cpu_die",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_direction_sensor",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_ferrite_core",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_input_matrix",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_laptop_hinge",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_lens_element",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_lithium_cell",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_memory_ic",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_power_capacitor",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_thumbstick",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_battery_pack",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_controller_pcb",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_cooling_module",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_cpu_package",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_display_driver",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_haptic_motor",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_locator_processor",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_memory_board",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_power_regulator",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_radio_filter",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_switch_bank",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_motherboard",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_navigation_board",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_optical_coupler",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_rf_module",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics"
       ]
     }
   ]

@@ -143,6 +143,12 @@ public final class ClientMusic {
         });return result;
     }
     public static int outputCount(){return PLAYBACK.size();}
+    /** Release the exact old channel before the existing preferred-media allocator attempts a replacement. */
+    static void yieldSpeaker(SpeakerEntity speaker){
+        var mc=Minecraft.getInstance();if(mc.level==null||speaker==null||speaker.getLevel()!=mc.level)return;
+        PLAYBACK.removeIf(new SourceKey(mc.level.dimension().location().toString(),speaker.getBlockPos(),false),
+            voice->voice.routesSpeaker(speaker));
+    }
     public static void chooseFile(BlockPos pos) {
         if (busy) return;
         busy = true; status = ru.custommusic.Texts.tr("legacy.custommusic.m037");
@@ -301,7 +307,11 @@ public final class ClientMusic {
         long now = System.currentTimeMillis();
         List<Output> outputs=new ArrayList<>();
         for(MusicEntity entity:nearby)if(entity.volumePercent>0)outputs.add(new Output(entity,null,false));
-        for(SpeakerEntity speaker:speakers)if(!speaker.isRemoved()&&speaker.enabled&&speaker.volumePercent>0){MusicEntity source=speaker.sourceEntity();if(source!=null&&source.playing&&!(speaker.prefersMediaRoute()&&speaker.mediaComputerId!=null&&VideoSessions.session(speaker.mediaComputerId)!=null))outputs.add(new Output(source,speaker,false));}
+        for(SpeakerEntity speaker:speakers)if(!speaker.isRemoved()&&speaker.enabled&&speaker.volumePercent>0){MusicEntity source=speaker.sourceEntity();if(source!=null&&source.playing&&!SpeakerMediaClaims.mediaWins(speaker.prefersMediaRoute(),true,DesktopAudio.hasClaim(speaker)||VideoAudio.hasClaim(speaker))){
+            // An unranked legacy source can resume before the next PCM worker refresh. Stop the old
+            // positional media voice for this output only, not the decoder or any other listener.
+            DesktopAudio.yieldSpeaker(speaker);VideoAudio.yieldSpeaker(speaker);outputs.add(new Output(source,speaker,false));
+        }}
         // Server-authoritative headset playback is handled by updateHeadset below.
         // It does not need a MusicEntity or WirelessEntity loaded on the client.
         // Reserve the headset's channel before allocating positional world outputs.

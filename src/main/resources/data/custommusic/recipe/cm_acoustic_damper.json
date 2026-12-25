@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "audio",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "minecraft:white_wool"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:string"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:leather"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_acoustic_damper",
+    "count": 2
+  }
+}

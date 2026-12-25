@@ -1,1 +1,160 @@
-{"variants":{"":{"model":"custommusic:block/wireless_receiver"}}}
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "custommusic:block/wireless_receiver",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "panel_state": "0"
+      },
+      "apply": {
+        "model": "custommusic:block/equipment_panel_led_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "panel_state": "1"
+      },
+      "apply": {
+        "model": "custommusic:block/equipment_panel_led_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "panel_state": "2"
+      },
+      "apply": {
+        "model": "custommusic:block/equipment_panel_led_2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "custommusic:block/wireless_receiver",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "panel_state": "0"
+      },
+      "apply": {
+        "model": "custommusic:block/equipment_panel_led_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "panel_state": "1"
+      },
+      "apply": {
+        "model": "custommusic:block/equipment_panel_led_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "panel_state": "2"
+      },
+      "apply": {
+        "model": "custommusic:block/equipment_panel_led_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "custommusic:block/wireless_receiver",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "panel_state": "0"
+      },
+      "apply": {
+        "model": "custommusic:block/equipment_panel_led_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "panel_state": "1"
+      },
+      "apply": {
+        "model": "custommusic:block/equipment_panel_led_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "panel_state": "2"
+      },
+      "apply": {
+        "model": "custommusic:block/equipment_panel_led_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "custommusic:block/wireless_receiver",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "panel_state": "0"
+      },
+      "apply": {
+        "model": "custommusic:block/equipment_panel_led_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "panel_state": "1"
+      },
+      "apply": {
+        "model": "custommusic:block/equipment_panel_led_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "panel_state": "2"
+      },
+      "apply": {
+        "model": "custommusic:block/equipment_panel_led_2",
+        "y": 270
+      }
+    }
+  ]
+}

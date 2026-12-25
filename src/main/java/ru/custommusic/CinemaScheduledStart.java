@@ -18,7 +18,7 @@ record CinemaScheduledStart(CinemaProgram program,DisplayEntity display,Computer
       ||!g.display.equals(c.target)||!g.displayId.equals(c.targetId))return null;
   var binding=CinemaScenes.binding(p,CinemaScenes.connected(p,c),g.display,g.displayId,g.source,g.sourceId);if(binding==null)return null;
   var d=binding.screen();var pc=binding.source();var s=d.sharedVideo;
-  if(!g.source.equals(d.computer)||!g.sourceId.equals(d.computerId)||!"connected".equals(d.route)||!d.enabled||d.presentedApp>=0
+  if(!g.source.equals(d.computer)||!g.sourceId.equals(d.computerId)||!"connected".equals(d.route)||!d.enabled||d.brightness<=0||d.presentedApp>=0
       ||!p.getUUID().equals(d.owner)||!p.getUUID().equals(pc.owner)||!d.allowed(p)||!level.mayInteract(p,g.source)
       ||!pc.access.permits(p,pc.owner,DeviceAccess.Right.CONTROL)||d.mirrorInput!=null||d.mirrorOutput!=null
       ||!s.queue().isEmpty()||s.loop()||s.autoPaused()||s.revision()<0||s.revision()==Long.MAX_VALUE)return null;

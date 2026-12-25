@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "computers",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:cm_cpu_package"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_memory_board"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_motherboard",
+    "count": 1
+  }
+}

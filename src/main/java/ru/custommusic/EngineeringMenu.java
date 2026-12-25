@@ -13,6 +13,14 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.*;
 
 public class EngineeringMenu extends AbstractContainerMenu {
+    // A one-shot presentation hint on a newly opened *client* menu, never a recipe or research permission.
+    private boolean openResearchPage;
+    public static EngineeringMenu readOpening(int id,Inventory inv,net.minecraft.network.RegistryFriendlyByteBuf data){
+        var m=new EngineeringMenu(id,inv,data.readBlockPos());m.openResearchPage=data.readableBytes()==1&&data.readUnsignedByte()==1;return m;
+    }
+    public boolean takeResearchEntry(){boolean open=openResearchPage;openResearchPage=false;return open;}
+    // Reserved signed IDs cannot collide with any non-negative recipe index.
+    public static final int APPLY_SHOWER_SKIN=-11,RESTORE_STANDARD_SKIN=-12;
     public final SimpleContainer parts = new SimpleContainer(6);
     public final BlockPos pos;
     private final Inventory inv;
@@ -49,9 +57,21 @@ public class EngineeringMenu extends AbstractContainerMenu {
     public List<ItemStack> resources(){List<ItemStack> stacks=new ArrayList<>();for(int i=0;i<6;i++)stacks.add(parts.getItem(i));for(int i=0;i<36;i++)stacks.add(inv.getItem(i));return stacks;}
     public int owned(EngineeringRecipe.Part part){return resources().stream().filter(part.ingredient()::test).mapToInt(ItemStack::getCount).sum();}
     public boolean ready(){EngineeringRecipe r=selected();return r!=null&&r.consumption(resources())!=null;}
+    public boolean finishReady(HeadphoneFinish.Style target){
+        var headphones=parts.getItem(0);var kit=parts.getItem(1);
+        return headphones.is(CustomMusic.HEADPHONES.get())&&kit.is(CustomMusic.HEADPHONE_FINISH.get())
+            &&HeadphoneFinish.canChange(headphones.getCount(),kit.getCount(),HeadphonesItem.skin(headphones),target);
+    }
+    private boolean refinish(ServerPlayer player,HeadphoneFinish.Style target){
+        // No automation or stale menu, and no search/debit from the player's unrelated inventory.
+        if(player.isFakePlayer()||player.containerMenu!=this||!menuLevel.mayInteract(player,pos)||!finishReady(target))return false;
+        if(!HeadphonesItem.refinish(parts.getItem(0),parts.getItem(1),target))return false;
+        parts.setChanged();inv.setChanged();broadcastChanges();return true;
+    }
     @Override public boolean clickMenuButton(Player player,int button){
         if(player!=inv.player||!(player instanceof ServerPlayer server)||player.level().isClientSide||!stillValid(player)
                 ||!(player instanceof FakePlayer)&&player.containerMenu!=this)return false;
+        if(button==APPLY_SHOWER_SKIN||button==RESTORE_STANDARD_SKIN)return refinish(server,button==APPLY_SHOWER_SKIN?HeadphoneFinish.Style.SHOWER_HEAD:HeadphoneFinish.Style.STANDARD);
         if(button>0){int index=button-1;if(resolve(index)==null)return false;selection.set(index);broadcastChanges();return true;}
         if(button!=0)return false;
         EngineeringRecipe recipe=selected();if(recipe==null)return false;

@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "computers",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:cm_lithium_cell"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_power_capacitor"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_nugget"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_battery_pack",
+    "count": 1
+  }
+}

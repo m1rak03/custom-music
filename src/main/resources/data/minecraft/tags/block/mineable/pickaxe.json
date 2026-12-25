@@ -5,6 +5,8 @@
     "custommusic:server_storage",
     "custommusic:web_display_panel",
     "custommusic:web_keyboard",
-    "custommusic:schedule_controller"
+    "custommusic:schedule_controller",
+    "custommusic:computer_tower",
+    "custommusic:computer_monitor"
   ]
 }

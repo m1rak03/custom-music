@@ -1,0 +1,22 @@
+{
+  "type": "custommusic:engineering",
+  "category": "radio",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_nugget"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:lapis_lazuli"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_ferrite_core",
+    "count": 2
+  }
+}

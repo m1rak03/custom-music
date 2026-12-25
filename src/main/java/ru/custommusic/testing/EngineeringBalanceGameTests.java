@@ -29,19 +29,25 @@ public final class EngineeringBalanceGameTests {
             audio_amplifier audio 1 @chassis @coil*3 @circuit*2 @advanced_power_supply
             audio_cable cables 8 copper_ingot*2 string/dried_kelp redstone
             audio_controller audio 1 @chassis @circuit*3 @receiver lever*2
+            aurora_console computers 1 @chassis @graphics_processor @cm_motherboard @control_chipset @cm_cooling_module @advanced_power_supply
             chassis tools 1 iron_ingot*4 copper_ingot*2 #planks*2
             cinema_controller video 1 @receiver @circuit*2 lever*2 iron_ingot*2
             cinema_light video 1 iron_ingot glass*2 torch redstone
             cinema_projector video 1 @chassis @circuit*3 amethyst_shard*2 glass*3 torch*2
             circuit tools 2 copper_ingot*2 redstone*2 paper
             coil audio 2 copper_ingot*3 string
+            computer_monitor computers 1 @circuit glass*2
+            computer_tower computers 1 @chassis @memory_module*2 @circuit @coil
             concert_speaker audio 1 @chassis @coil*4 @membrane*3 @circuit*2 @advanced_power_supply
+            console_gamepad computers 1 @cm_controller_pcb @cm_controller_shell @receiver @cm_thumbstick*2 @cm_haptic_motor
             control_chipset computers 1 @graphics_processor @memory_module @circuit*2 quartz*2
             create_coil audio 6 copper_block
             create_membrane audio 4 phantom_membrane
             display_matrix video 1 glass*6 amethyst_shard*2 @optical_fiber*2 @circuit*2
             dj_controller audio 1 @chassis @circuit*3 @receiver comparator*2 @audio_cable*2
+            ember_console computers 1 @reinforced_frame @graphics_processor @cm_motherboard @control_chipset @cm_cooling_module @advanced_power_supply
             graphics_processor computers 1 @memory_module @circuit*2 diamond gold_ingot*2
+            headphone_finish tools 1 iron_nugget*3 copper_ingot paper
             headphones audio 1 @membrane*2 @coil*2 @circuit string*2 iron_nugget*4
             home_speaker audio 1 @chassis @coil*2 @membrane @circuit #planks*2
             large_monitor video 1 @chassis @display_matrix*2 @circuit glass_pane*4 @media_cable*2
@@ -57,15 +63,17 @@ public final class EngineeringBalanceGameTests {
             optical_fiber cables 4 glass*3 lapis_lazuli copper_ingot
             outdoor_speaker audio 1 @chassis @coil*3 @membrane*2 @circuit copper_ingot*4
             player audio 1 note_block iron_ingot*2 copper_ingot*2
-            schedule_controller tools 1 clock @chassis @circuit*2 @receiver
             pocket_remote radio 1 @receiver @circuit iron_nugget*2 stone_button*3
+            portable_laptop computers 1 @computer_tower @computer_monitor @cm_memory_board @cm_battery_pack @cm_laptop_hinge*2
             projection_screen video 8 white_wool*2 iron_nugget*4 string*2
             radio radio 1 @coil*2 @circuit*2 @membrane @antenna @chassis @receiver
             receiver radio 1 @circuit @coil lapis_lazuli
             reinforced_frame video 1 iron_ingot*6 copper_ingot*2 iron_nugget*4
+            schedule_controller tools 1 clock @chassis @circuit*2 @receiver
             server_storage computers 1 @chassis @memory_module*3 @circuit iron_ingot*2
             small_speaker audio 1 @coil @membrane @circuit #planks*2
             small_tv video 1 @chassis @circuit*2 glass_pane*4 lapis_lazuli*2
+            structure_locator tools 1 compass @cm_rf_module @chassis @display_matrix @cm_direction_sensor @cm_navigation_board
             subwoofer audio 1 @chassis @coil*3 @membrane*3 @circuit #planks*4
             touch_sensor video 1 @display_matrix @circuit quartz*2 redstone*2
             wall_speaker audio 1 @chassis @coil*2 @membrane @circuit iron_ingot*2
@@ -107,7 +115,7 @@ public final class EngineeringBalanceGameTests {
         var indices = new HashMap<ResourceLocation,Integer>();
         for (int i=0; i<menu.recipes.size(); i++) {
             var key = menu.recipes.get(i).id();
-            if (key.getNamespace().equals(CustomMusic.ID)) indices.put(key, i);
+            if (key.getNamespace().equals(CustomMusic.ID) && !Set.of("cm_acoustic_damper","cm_backlight_strip","cm_battery_pack","cm_chassis_rail","cm_controller_pcb","cm_controller_shell","cm_cooling_fin","cm_cooling_module","cm_cpu_die","cm_cpu_package","cm_direction_sensor","cm_display_driver","cm_ferrite_core","cm_haptic_motor","cm_input_matrix","cm_laptop_hinge","cm_lens_element","cm_lithium_cell","cm_locator_processor","cm_memory_board","cm_memory_ic","cm_motherboard","cm_navigation_board","cm_optical_coupler","cm_power_capacitor","cm_power_regulator","cm_radio_filter","cm_rf_module","cm_switch_bank","cm_thumbstick","component_case","component_computer","component_graphics","component_headset","component_power","component_radio","component_remote","component_screen").contains(key.getPath())) indices.put(key, i);
         }
         boolean create = ModList.get().isLoaded("create");
         var tested = new HashSet<ResourceLocation>();
@@ -153,7 +161,8 @@ public final class EngineeringBalanceGameTests {
             h.assertTrue(menu.parts.isEmpty() && player.getInventory().countItem(expected)==batch && player.getInventory().countItem(Items.DIRT)==7, "Exact debit and grant; unrelated stack intact: " + key);
             h.assertTrue(!menu.clickMenuButton(player,0) && player.getInventory().countItem(expected)==batch, "No free repeat for " + key);
         }
-        h.assertTrue(tested.equals(indices.keySet()) && tested.size()==(create ? 50 : 48) && outputs.size()==48, "All shipped engineering recipe IDs and 48 distinct outcomes exercised");
+        h.assertTrue(tested.equals(indices.keySet()) && tested.size()==(create ? 58 : 56) && outputs.size()==56, "All original and additional non-A3 prices exercised; independent 38-entry A3 fixture");
+        for (String id : EngineeringComponents.IDS) outputs.add(item("@"+id));
         for (var holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             var result = holder.value().getResultItem(level.registryAccess());
             h.assertTrue(!outputs.contains(result.getItem()), "No ordinary workbench bypass from " + holder.id());

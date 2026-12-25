@@ -1,7 +1,8 @@
 {
   "textures": {
     "particle": "custommusic:block/medium_tv",
-    "frame": "custommusic:block/medium_tv"
+    "frame": "custommusic:block/medium_tv",
+    "physical_panel": "custommusic:block/physical_panel_plate"
   },
   "parent": "minecraft:block/block",
   "elements": [
@@ -208,6 +209,74 @@
         1,
         12
       ]
+    },
+    {
+      "from": [
+        1,
+        1,
+        4
+      ],
+      "to": [
+        15,
+        3.75,
+        7.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#physical_panel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#physical_panel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#physical_panel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#physical_panel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#physical_panel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#physical_panel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
     }
   ]
 }

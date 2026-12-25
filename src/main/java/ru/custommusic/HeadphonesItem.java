@@ -20,6 +20,19 @@ public final class HeadphonesItem extends Item implements Equipable {
   CompoundTag tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
   return tag.hasUUID("HeadphonesId")?tag.getUUID("HeadphonesId"):null;
  }
+ /** Cosmetic-only field: pairing, identity, names and every other item component are retained. */
+ public static final String SKIN_KEY="CustomMusicHeadphoneCosmetic";
+ public static HeadphoneFinish.Style skin(ItemStack stack){
+  if(stack.isEmpty()||!(stack.getItem() instanceof HeadphonesItem))return HeadphoneFinish.Style.STANDARD;
+  return HeadphoneFinish.read(stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getString(SKIN_KEY));
+ }
+ static boolean refinish(ItemStack stack,ItemStack kit,HeadphoneFinish.Style to){
+  if(!(stack.getItem() instanceof HeadphonesItem)||!kit.is(CustomMusic.HEADPHONE_FINISH.get())||!HeadphoneFinish.canChange(stack.getCount(),kit.getCount(),skin(stack),to))return false;
+  CompoundTag tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+  if(to==HeadphoneFinish.Style.STANDARD)tag.remove(SKIN_KEY);else tag.putString(SKIN_KEY,to.key());
+  if(tag.isEmpty())stack.remove(DataComponents.CUSTOM_DATA);else stack.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));
+  kit.shrink(1);return true;
+ }
  public static void ensureId(ItemStack stack){
   if(stack.isEmpty()||!(stack.getItem() instanceof HeadphonesItem)||identifier(stack)!=null)return;
   CompoundTag tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();

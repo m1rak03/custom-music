@@ -7,6 +7,7 @@ Not a replacement for loading registry, recipes and tags in a NeoForge server.
 """
 import argparse
 import json
+import hashlib
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
@@ -18,6 +19,11 @@ CM, MC, ENG = 'custommusic:', 'minecraft:', 'custommusic:engineering'
 COND = 'neoforge:conditions'
 SHAPED, SHAPELESS = MC+'crafting_shaped', MC+'crafting_shapeless'
 ALTS = {'create_coil': 'coil', 'create_membrane': 'membrane'}
+CONTRACT = json.loads((Path(__file__).resolve().parent / 'integrated_recipe_contract.json').read_text())
+COMPONENT_ALTS = CONTRACT['componentAliases']
+OUTPUT_ALIASES = ALTS | COMPONENT_ALTS
+LEGACY_OUTPUTS = set(CONTRACT['oldSha256'])
+EXPECTED_GATES = len(CONTRACT['recipeGates'])
 
 # Stable recipe IDs / stations / categories from P1 68077b60ea8ebdddf7b1290947bac0db5f770467.
 # Changing these is a planned migration, not a cost adjustment. Task #41 adds the pocket_remote without changing P2 prices.
@@ -26,23 +32,22 @@ CATALOGUE = {
     'radio': 'antenna pocket_remote radio receiver wireless_receiver wireless_transmitter',
     'audio': 'audio_amplifier audio_controller coil concert_speaker create_coil create_membrane dj_controller headphones home_speaker line_array_speaker membrane outdoor_speaker player small_speaker subwoofer wall_speaker writer',
     'cables': 'audio_cable media_cable optical_fiber',
-    'tools': 'chassis circuit schedule_controller',
+    'tools': 'chassis circuit',
     'video': 'cinema_controller cinema_light cinema_projector display_matrix large_monitor large_tv medium_tv old_tv old_tv_channels projection_screen reinforced_frame small_tv touch_sensor web_display_panel',
     SHAPED: 'disc engineering_table', SHAPELESS: 'guide_book',
 }
-EXPECTED = {key: group for group, keys in CATALOGUE.items() for key in keys.split()}
+EXPECTED = {key: group for group, keys in CATALOGUE.items() for key in keys.split()} | {key: doc['category'] for key,doc in CONTRACT['newRecipes'].items()}
 # All and only known external inputs to either the P1 or P2 bundled recipes.
 # Planks is a vanilla item TAG, not an item. Never treat a new namespace/typo as free.
 EXTERNAL = {MC+x for x in (
-    'amethyst_shard blaze_rod book clock comparator copper_block copper_ingot crafting_table diamond '
+    'amethyst_shard blaze_rod book comparator copper_block copper_ingot crafting_table diamond '
     'dried_kelp echo_shard ender_pearl glass glass_pane glowstone glowstone_dust gold_ingot iron_block '
     'iron_ingot iron_nugget jukebox lapis_lazuli leather lever lightning_rod nether_star netherite_ingot '
     'netherite_scrap note_block paper phantom_membrane quartz red_dye redstone redstone_block stone_button '
-    'string torch white_wool').split()} | {'#minecraft:planks'}
+    'string torch white_wool').split()} | {'#minecraft:planks'} | set(CONTRACT['newVanillaInputs'])
 # Count per craft, ingredients and multiplicities, taken from 1.21.1 server vanilla recipes.
 VANILLA = {
     'copper_block': (1, {'copper_ingot': 9}), 'iron_block': (1, {'iron_ingot': 9}),
-    'clock': (1, {'gold_ingot': 4, 'redstone': 1}),
     'redstone_block': (1, {'redstone': 9}), 'netherite_ingot': (1, {'netherite_scrap': 4, 'gold_ingot': 4}),
     'glowstone': (1, {'glowstone_dust': 4}), 'lightning_rod': (1, {'copper_ingot': 3}),
     'note_block': (1, {'#planks': 8, 'redstone': 1}), 'jukebox': (1, {'#planks': 8, 'diamond': 1}),
@@ -50,6 +55,7 @@ VANILLA = {
     'comparator': (1, {'redstone_torch': 3, 'quartz': 1, 'stone': 3}),
     'redstone_torch': (1, {'redstone': 1, 'stick': 1}), 'lever': (1, {'stick': 1, 'cobblestone': 1}),
     'stone_button': (1, {'stone': 1}),
+    'clock': (1, {'gold_ingot': 4, 'redstone': 1}), 'compass': (1, {'iron_ingot': 4, 'redstone': 1}),
 }
 
 
@@ -101,8 +107,8 @@ def parse(name, doc):
         fields.add(COND)
         require(doc.get(COND) == [{'type': 'neoforge:mod_loaded', 'modid': 'create'}], f'{name}: Create condition')
     result = doc['result']
-    require(set(result) == {'id', 'count'} and result['id'] == CM+ALTS.get(name, name), f'{name}: output ID')
-    limit = 1 if name in {'disc', 'headphones', 'guide_book', 'pocket_remote'} else 64
+    require(set(result) == {'id', 'count'} and result['id'] == CM+OUTPUT_ALIASES.get(name, name), f'{name}: output ID')
+    limit = 1 if name in {'disc', 'headphones', 'guide_book', 'pocket_remote'} | set(CONTRACT['nonstackable']) else 64
     require(integer(result['count'], limit), f'{name}: output stack')
     shape = ()
     if kind == ENG:
@@ -135,7 +141,12 @@ def load_recipes(directory):
     for f in sorted(directory.rglob('*.json')):
         key = f.relative_to(directory).with_suffix('').as_posix()
         try:
-            recipes[key] = parse(key, read(f))
+            raw = read(f)
+            if key in CONTRACT['oldSha256']:
+                require(hashlib.sha256(f.read_bytes()).hexdigest()==CONTRACT['oldSha256'][key], f'{key}: legacy bytes changed')
+            elif key in CONTRACT['newRecipes']:
+                require(raw==CONTRACT['newRecipes'][key], f'{key}: reviewed recipe price/schema changed')
+            recipes[key] = parse(key, raw)
         except (KeyError, IndexError, TypeError, ValueError) as error:
             raise ValueError(f'{f}: {error}') from error
     return recipes
@@ -148,12 +159,15 @@ def order(graph):
         raise ValueError(f'dependency cycle: {e.args[1]}') from e
 
 
-def progression(recipes, stages, create):
+def progression(recipes, stages, create, modern_only=False):
     gates = {g['resultId']: g for g in stages['recipeGates']}
     milestones = {m['id']: m for m in stages['milestones']}
     eng = {k: r for k,r in recipes.items() if r.group not in (SHAPED, SHAPELESS) and (create or k not in ALTS)}
-    require(len(stages['recipeGates']) == len(gates) == 48 and set(gates) == {r.result for r in eng.values()}, 'gate set')
-    require(len(stages['milestones']) == len(milestones) == 30 and stages['schema']==1, 'milestone set')
+    if modern_only:
+        eng = {k:r for k,r in eng.items() if r.result != CM+'multimedia_computer'}
+    require(len(stages['recipeGates']) == len(gates) == EXPECTED_GATES and gates == {g['resultId']:g for g in CONTRACT['recipeGates']}, 'gate set')
+    require(set(gates)-({CM+'multimedia_computer'} if modern_only else set())=={r.result for r in eng.values()}, 'gate/output coverage')
+    require(len(stages['milestones']) == len(milestones) == 30 and stages['schema']==1 and milestones == {m['id']:m for m in CONTRACT['milestones']}, 'milestone set')
     pre = {k: set(m['prerequisites']) for k,m in milestones.items()}
     require(all(p <= milestones.keys() for p in pre.values()), 'unknown milestone prerequisite')
     milestone_order = order(pre)
@@ -165,6 +179,8 @@ def progression(recipes, stages, create):
     learned, made, waves = set(), set(), []
     while True:
         events.update(('ITEM_DISCOVERED', i) for i in items)
+        if modern_only and {CM+'computer_tower',CM+'computer_monitor'} <= items:
+            events.add(('STATION_ASSEMBLED', CM+'computer_tower'))
         for k in milestone_order:
             criteria = milestones[k]['allOf']
             if pre[k] <= learned and all(any((t['kind'], t['subjectId']) in events for t in g['anyOf']) for g in criteria):
@@ -173,7 +189,7 @@ def progression(recipes, stages, create):
                  and all(any(i in EXTERNAL or i in items for i in a) for a,n in r.parts)}
         if not ready:
             break
-        require(all(gates[eng[k].result]['tier']==len(waves) for k in ready), f'wave/tier mismatch: {sorted(ready)}')
+        require(all((gates[eng[k].result]['tier']<=len(waves) if k in COMPONENT_ALTS else gates[eng[k].result]['tier']==len(waves)) for k in ready), f'wave/tier mismatch: {sorted(ready)}')
         made |= ready
         waves.append(len(ready))
         items.update(eng[k].result for k in ready)
@@ -187,7 +203,7 @@ def routes(recipes, selected):
     def mc(k):
         return '#'+MC+k[1:] if k.startswith('#') else MC+k
     ix = {MC+k: (n, [(mc(i), c) for i,c in m.items()]) for k,(n,m) in VANILLA.items()}
-    for k in [k for k in recipes if k not in ALTS] + list(selected):
+    for k in [k for k in recipes if k not in OUTPUT_ALIASES] + list(selected):
         r = recipes[k]
         ix[r.result] = (r.count, [(a[0], n) for a,n in r.parts])
     return ix
@@ -251,7 +267,10 @@ def validate(recipes, stages):
                     graph[r.result].add(i)
     order(graph)  # all alternatives, including routes not selected in a particular bill
     waves = [progression(recipes, stages, create) for create in (False, True)]
-    require(waves==[[6,10,16,14,2], [7,11,16,14,2]], f'changed gate waves: {waves}')
+    # Every old and new exact recipe reachable with/without optional Create;
+    # neither old computer recipe nor its component alternative is available in station-only branches.
+    require(all(sum(row)==len(recipes)-3-(0 if i else len(ALTS)) for i,row in enumerate(waves)), f'changed engineering coverage: {waves}')
+    for create in (False,True): progression(recipes, stages, create, modern_only=True)
     # Preserve the explicit wood tag (oak is just one of many valid planks) and both beginner alternatives.
     require((('#minecraft:planks',),4) in recipes['engineering_table'].parts, 'table needs four tagged planks')
     require(set(recipes['guide_book'].parts)=={((MC+'book',),1), ((MC+'red_dye',MC+'redstone'),1)}, 'guide alternatives')
@@ -268,6 +287,15 @@ def validate(recipes, stages):
     panel = expand(model, CM+'web_display_panel', True)[0]
     require(panel.get(MC+'diamond') == 1 and MC+'nether_star' not in panel and MC+'netherite_scrap' not in panel,
             'web panel rare-material budget')
+    for name in COMPONENT_ALTS:
+        recipe = recipes[name]
+        for chosen in ((), tuple(ALTS)):
+            primary = routes(recipes, chosen)
+            substitute = primary | {recipe.result: (recipe.count, [(a[0], n) for a,n in recipe.parts])}
+            before = expand(primary, recipe.result, False)[0]
+            after = expand(substitute, recipe.result, False)[0]
+            for rare in (MC+'diamond', MC+'nether_star', MC+'netherite_scrap'):
+                require(after.get(rare,0) >= before.get(rare,0), f'{name}: rare input bypass')
     return waves
 
 

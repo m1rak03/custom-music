@@ -1,7 +1,25 @@
 {
-  "variants": {
-    "": {
-      "model": "custommusic:block/engineering_table"
+  "multipart": [
+    {
+      "apply": {
+        "model": "custommusic:block/engineering_table"
+      }
+    },
+    {
+      "when": {
+        "notebook_open": "false"
+      },
+      "apply": {
+        "model": "custommusic:block/workshop_notebook_closed"
+      }
+    },
+    {
+      "when": {
+        "notebook_open": "true"
+      },
+      "apply": {
+        "model": "custommusic:block/workshop_notebook_open"
+      }
     }
-  }
+  ]
 }

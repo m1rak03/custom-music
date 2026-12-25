@@ -32,6 +32,7 @@ public final class MusicSound extends AbstractTickableSoundInstance {
             .filter(c->!Character.isISOControl(c)&&Character.getType(c)!=Character.FORMAT).limit(80).forEach(title::appendCodePoint);
         return new LocalMixState.Deck(key,title.toString());
     }
+    boolean routesSpeaker(SpeakerEntity candidate){return !personal&&candidate!=null&&speaker==candidate;}
     public static void clearStreams(){STREAMS.clear();}
     private final long position;
     public final String trackId;

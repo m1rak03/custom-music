@@ -1,0 +1,22 @@
+{
+  "type": "custommusic:engineering",
+  "category": "video",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:amethyst_shard"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_lens_element",
+    "count": 2
+  }
+}

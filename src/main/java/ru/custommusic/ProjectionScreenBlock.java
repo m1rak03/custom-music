@@ -18,6 +18,7 @@ public final class ProjectionScreenBlock extends BaseEntityBlock {
  protected BlockState mirror(BlockState s,Mirror m){return rotate(s,m.getRotation(s.getValue(FACING)));}
  protected RenderShape getRenderShape(BlockState s){return RenderShape.MODEL;}
  protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return s.getValue(FACING).getAxis()==Direction.Axis.Z?Block.box(0,0,7.5,16,16,8.5):Block.box(7.5,0,0,8.5,16,16);}
+ protected net.minecraft.world.InteractionResult useWithoutItem(BlockState s,Level l,BlockPos pos,net.minecraft.world.entity.player.Player p,net.minecraft.world.phys.BlockHitResult h){return WallPhysicalControls.use(l,s,pos,p,h)?net.minecraft.world.InteractionResult.sidedSuccess(l.isClientSide):super.useWithoutItem(s,l,pos,p,h);}
  public BlockEntity newBlockEntity(BlockPos p,BlockState s){return new ProjectionScreenEntity(p,s);}
  protected void onPlace(BlockState s,Level l,BlockPos p,BlockState old,boolean moving){super.onPlace(s,l,p,old,moving);ru.custommusic.network.ProjectionNetworks.changed(l,p);}
  protected void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){if(!s.is(next.getBlock()))ru.custommusic.network.ProjectionNetworks.changed(l,p);super.onRemove(s,l,p,next,moving);}

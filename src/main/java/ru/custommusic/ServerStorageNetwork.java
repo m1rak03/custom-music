@@ -22,6 +22,14 @@ public final class ServerStorageNetwork {
   final Map<UUID,Domain> domains=new ConcurrentHashMap<>();
   final Map<UUID,long[]> rates=new HashMap<>(); // game thread only
   volatile boolean active=true;
+  // Published only by the catalog owner/worker after a successful load or commit.
+  // Immutable and aggregate-only: game-thread indicators never inspect uploads or paths.
+  volatile Map<UUID,StoragePanelSummary> panelCounts;
+  void publishPanelCounts(){
+    var next=new HashMap<UUID,StoragePanelSummary>();
+    for(var asset:assets.values())next.merge(asset.block,new StoragePanelSummary(1,asset.size),StoragePanelSummary::plus);
+    panelCounts=Map.copyOf(next);
+  }
   Session(net.minecraft.server.MinecraftServer owner){
    this.owner=owner;
    folder=owner.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("custommusic-storage");
@@ -71,6 +79,15 @@ public final class ServerStorageNetwork {
  private static boolean storageMenu(ServerPlayer p,BlockPos pos){return p.containerMenu instanceof ServerStorageMenu m&&m.pos.equals(pos)&&m.stillValid(p);}
  public static ComputerEntity contextComputer(ServerPlayer p,BlockPos pos){if(p.containerMenu instanceof ComputerMenu m&&m.pos.equals(pos)&&m.stillValid(p)&&m.computer()!=null&&m.computer().powered)return m.computer();if(!storageMenu(p,pos))return null;var candidates=new ArrayList<ComputerEntity>();for(var at:nearby(p.serverLevel(),pos)){if(p.serverLevel().hasChunkAt(at)&&p.serverLevel().getBlockEntity(at) instanceof ComputerEntity c&&c.powered&&c.allowed(p))candidates.add(c);}return candidates.stream().min(Comparator.comparingDouble(c->c.getBlockPos().distSqr(pos))).orElse(null);}
  public static Set<UUID> visibleBlocks(ServerPlayer p,BlockPos pos){var level=p.serverLevel();if(storageMenu(p,pos)&&level.getBlockEntity(pos) instanceof ServerStorageEntity e)return e.group();var c=contextComputer(p,pos);if(c==null)return Set.of();var ids=new HashSet<UUID>();for(var at:ru.custommusic.network.MediaNetworks.connected(level,pos))if(level.hasChunkAt(at)&&level.getBlockEntity(at) instanceof ServerStorageEntity e)ids.addAll(e.group());for(var at:nearby(p.serverLevel(),pos)){if(level.hasChunkAt(at)&&level.getBlockEntity(at) instanceof ServerStorageEntity e&&!ids.contains(e.id))ids.addAll(e.group());}return Set.copyOf(ids);}
+ /** Immediate, no-IO status based on the latest committed catalog, restricted to the loaded current device group. */
+ static StoragePanelSummary panelSummary(ServerLevel level,Set<UUID> group){
+  var s=session;if(s==null||!s.active||s.owner!=level.getServer())return null;
+  var counts=s.panelCounts;return counts==null?null:StoragePanelSummary.group(counts,group);
+ }
+ static int panelState(ServerLevel level,UUID id){
+  var s=session;if(s==null||!s.active||s.owner!=level.getServer())return 0;
+  var counts=s.panelCounts;return counts==null?0:counts.containsKey(id)?2:1;
+ }
  public static Asset get(UUID id){var s=session;return s==null?null:s.assets.get(id);}
  public static java.util.List<DisplayEntity> outputs(ComputerEntity c){if(!(c.getLevel() instanceof ServerLevel l))return List.of();return ru.custommusic.network.MediaNetworks.connected(l,c.getBlockPos()).stream().filter(l::hasChunkAt).map(l::getBlockEntity).filter(DisplayEntity.class::isInstance).map(DisplayEntity.class::cast).filter(d->c.id.equals(d.computerId)&&"connected".equals(d.route)).toList();}
  public static int playback(ServerPlayer p,ComputerEntity c,int action,Asset a,long position,long now){if(c==null||!c.powered||!c.allowed(p)||position<0||position>SharedPlayback.MAX_POSITION)return 0;int count=0;for(var d:outputs(c)){if(!d.allowed(p))continue;if(action==PLAY){if(a==null||!d.canSettings(p)||!SharedVideoNetwork.canStart(p.serverLevel(),d))continue;d.sharedVideo.clear(now);d.sharedVideo.setLoop(false);d.sharedVideo.source("storage:"+a.id,now);d.sharedVideo.command(SharedPlayback.PLAYING,0,now);}else{if(asset(d.sharedVideo.url())==null)continue;if(action==STOP){d.sharedVideo.clear(now);}else if(action==PAUSE)d.sharedVideo.command(SharedPlayback.PAUSED,d.sharedVideo.position(now),now);else if(action==RESUME){if(!SharedVideoNetwork.canStart(p.serverLevel(),d))continue;d.sharedVideo.command(SharedPlayback.PLAYING,d.sharedVideo.position(now),now);}else if(action==SEEK){long target=d.sharedVideo.duration()>0?Math.min(position,d.sharedVideo.duration()):position;d.sharedVideo.command(d.sharedVideo.mode(),target,now);}else continue;}d.sharedActive=d.sharedVideo.configured();d.sync();SharedVideoNetwork.refreshViewers(d);count++;}if(count>0){if(action==PLAY){c.storageSource="storage:"+a.id;c.presenting=false;c.desktopLayout="";c.publishPresentation();}if(action==STOP)c.storageSource="";c.sync();ru.custommusic.network.MediaNetworks.changed(c.getLevel(),c.getBlockPos());}return count;}
@@ -157,6 +174,8 @@ public final class ServerStorageNetwork {
       Files.move(s.folder.resolve(u.file+".part"),s.path(u.file));
       s.assets.put(u.file,new Asset(u.file,u.block,u.owner,u.name,u.size));
       try{s.catalog.save(s.assets.values());}catch(Exception failure){s.assets.remove(u.file);Files.deleteIfExists(s.path(u.file));throw failure;}finally{s.uploads.remove(playerId);}
+      // An indicator aggregation cannot roll back a successful committed media transaction.
+      try{s.publishPanelCounts();}catch(RuntimeException invalid){s.panelCounts=null;com.mojang.logging.LogUtils.getLogger().warn("Storage indicator unavailable");}
       reply(ctx,new Reply(u.file,COMMIT,u.size,"storage.custommusic.uploaded",new byte[0]));
      }
     }else if(r.action==READ){
@@ -176,7 +195,7 @@ public final class ServerStorageNetwork {
   }
   retiring=null;var s=new Session(e.getServer());session=s;
   s.io.execute(()->{
-   try{var loaded=s.catalog.load();if(s.active)s.assets.putAll(loaded);}
+   try{var loaded=s.catalog.load();if(s.active){s.assets.putAll(loaded);s.publishPanelCounts();}}
    catch(Exception failure){com.mojang.logging.LogUtils.getLogger().error("Storage disabled to preserve unreadable catalog at {}",s.folder,failure);}
   });
  }

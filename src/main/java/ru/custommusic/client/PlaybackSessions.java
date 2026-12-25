@@ -28,6 +28,10 @@ public final class PlaybackSessions<K, V> {
         }
     }
     public void remove(K key) { Entry<V> old = entries.remove(key); if (old != null) dispose.accept(old.voice); }
+    public boolean removeIf(K key,Predicate<V> exact) {
+        Entry<V> old=entries.get(key);if(old==null||!exact.test(old.voice))return false;
+        entries.remove(key);dispose.accept(old.voice);return true;
+    }
     public void clear() { retain(Set.of()); }
     public void forEach(Consumer<V> action){for(var entry:entries.values())action.accept(entry.voice);}
     public int size() { return entries.size(); }
