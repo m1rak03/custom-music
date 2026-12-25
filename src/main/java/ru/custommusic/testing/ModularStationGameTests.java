@@ -52,7 +52,11 @@ public final class ModularStationGameTests {
         net.minecraft.world.level.block.entity.BlockEntityTicker<ComputerEntity> ticker=CustomMusic.COMPUTER_TOWER.get().getTicker(r.l,r.c.getBlockState(),CustomMusic.COMPUTER_ENTITY.get());
         ticker.tick(r.l,r.t,r.c.getBlockState(),r.c);
         h.assertTrue(!r.c.powered,"Actual tower ticker powers down while peer is unavailable");
+        // A removed BE may have been evicted by the loaded-chunk lookup.
+        // Re-register the SAME native object; clearing its flag alone does not restore chunk membership.
         r.monitor.clearRemoved();
+        r.l.setBlockEntity(r.monitor);
+        h.assertTrue(r.l.getBlockEntity(r.m)==r.monitor&&!r.monitor.isRemoved(),"Same monitor re-registered in loaded chunk");
         h.assertTrue(r.monitor.station()==r.c&&r.c.stationReady()&&!r.c.powered,"Reciprocal physical pair may become available again, without auto boot");
         h.assertTrue(!old.stillValid(r.p)&&!old.clickMenuButton(r.p,0),"Old tower menu must not revive after transient loss");
         var fresh=(ComputerMenu)r.c.createMenu(16,r.p.getInventory(),r.p);r.p.containerMenu=fresh;

@@ -103,8 +103,9 @@ public final class AudioNetworks {
     private static boolean refreshWireless(ServerLevel level,State s,boolean force){
         if(!force&&s.dirty.isEmpty()&&s.chunkChanges.isEmpty()&&level.getGameTime()%20!=0)return false;
         List<WirelessEntity> devices=s.graph.allNodes().stream().filter(p->s.graph.kind(p)==CableGraph.Kind.RELAY&&!s.unloaded.contains(ChunkPos.asLong(p.getX()>>4,p.getZ()>>4))&&level.hasChunkAt(p)).map(level::getBlockEntity).filter(WirelessEntity.class::isInstance).map(WirelessEntity.class::cast).toList();
+        var transmitters=WirelessTransmitterIndex.build(devices,WirelessEntity::transmitter,tx->tx.network);
         Map<BlockPos,Set<BlockPos>> edges=new HashMap<>();
-        for(var rx:devices)if(!rx.transmitter()&&rx.bound!=null)for(var tx:devices)if(tx.transmitter()&&rx.bound.equals(tx.network)){
+        for(var rx:devices)if(rx!=null&&!rx.transmitter()&&rx.bound!=null)for(var tx:transmitters.matching(rx.bound)){
             double distance=ru.custommusic.compat.MovingAudio.worldPosition(level,rx.getBlockPos()).distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(level,tx.getBlockPos()));
             if(distance<=tx.range*tx.range){edges.computeIfAbsent(rx.getBlockPos(),k->new HashSet<>()).add(tx.getBlockPos());edges.computeIfAbsent(tx.getBlockPos(),k->new HashSet<>()).add(rx.getBlockPos());}
         }

@@ -10,7 +10,9 @@
 
 ## Device panels
 
-The existing local UI scale now also applies to the wired network map and its diagnostic wizard, speaker including cable probe, display, projector, cinema controller, both wireless controls and the server storage panel. Minimum layouts fit small viewports. Slot inventories, browser surfaces, GPU projection and the operating-system desktop are not transformed. Storage row selection with Up/Down (Ctrl+Up/Down while a button has focus) does not issue playback commands. Tab and Enter operate focused buttons; selecting a row alone never starts a file.
+The 1.0.0 candidate covers all 15 registered mod menus through shared, own or delegated scaling. Set the local requested scale (100–200%) in computer **Settings → UI scale** (or Ctrl+F10); Apply saves it, Cancel discards the preview. Logical viewports fit smaller windows. Coverage includes the wired map, diagnostic wizard, engineering and music inventories, computer desktop, laptop, pocket remote, scheduler, locator, console, existing audio/video/wireless equipment and server storage. Mod-owned browser controls (including personal, expanded, laptop, guest and web-control windows) scale with normalized input; external webpages, DOM and browser/media automation are not changed. Vanilla slots, other mods, global Minecraft GUI settings and GPU/world projection are not transformed.
+
+Tab/Shift+Tab and Enter focus/activate a unique visible control; selecting a storage row alone never starts a file. F6/Tab can return to mod-owned controls as documented; on a console, Tab moves focus to the menu and F6 or clicking the game surface restores game controls. Geometric/inverse-input and native server checks do not replace manual dragging, GPU rendering, screen reader or physical multi-client testing.
 
 ## Verification scope
 

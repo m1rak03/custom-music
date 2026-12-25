@@ -6,13 +6,14 @@
 
 ## Начните здесь: ветка 1.0
 
-**Стабильная 1.0.0 не опубликована.** Следующие страницы описывают проверенный alpha.5, а руководства ниже сохраняют информацию о прежних версиях и этапах.
+**Целевая стабильная версия — 1.0.0.** Следующие страницы описывают функции кандидата; финальный JAR и статус выпуска подтверждаются в Releases. Руководства ниже сохраняют сведения о прежних версиях и этапах.
 
 - [Экскурсия по 1.0: устройства, управление, рецепты, галерея исходных ресурсов](guides/START-1.0.ru.md)
 - [English overview](../README.en.md)
 - [Игровые приставки и подключение геймпадов](game-consoles.ru.md) · [Relay Runner](games/relay-runner.ru.md) · [Relay Workshop](relay-workshop.ru.md)
 - [Локатор структур](structure-locator.md) · [Тонкие кабели](thin-cables.md) · [Скин наушников by Autsvig](headphone-cosmetics.md)
-- [Политика разработки и выпуска](guides/RELEASE-PROCESS.md) · [Технический CI alpha.5](https://github.com/m1rak03/custom-music/actions/runs/51770702188)
+- [Общие объявления J](shared-announcements.ru.md) · [Локальные профили и масштаб интерфейса](listening-profiles-and-panel-scale.md)
+- [Политика разработки и выпуска](guides/RELEASE-PROCESS.md) · [Технический CI](https://github.com/m1rak03/custom-music/actions/workflows/technical-checks.yml)
 
 
 ## Руководства
