@@ -11,7 +11,9 @@ import javax.net.ssl.*;
 
 /** Browser-only loopback forward proxy. No JVM proxy properties, Authenticator or trust-store changes. */
 public final class BrowserNetwork {
- public enum Mode { DIRECT, SYSTEM, HTTP, HTTPS, SOCKS5 }
+ public enum Mode { DIRECT, SYSTEM, HTTP, HTTPS, SOCKS5;
+  boolean manual(){return this==HTTP||this==HTTPS||this==SOCKS5;}
+ }
  public record Settings(Mode mode,String host,int port,int connectMs,int idleMs,BrowserDns.Settings dns){
   public Settings(Mode mode,String host,int port,int connectMs,int idleMs){this(mode,host,port,connectMs,idleMs,BrowserDns.Settings.DEFAULT);}
   public Settings { Objects.requireNonNull(mode);dns=dns==null?BrowserDns.Settings.DEFAULT:dns;host=host==null?"":host.trim();if(mode!=Mode.DIRECT&&mode!=Mode.SYSTEM&&(host.isBlank()||host.contains("://")||host.matches(".*[\\s/@\\r\\n].*")))throw new IllegalArgumentException("endpoint");if(port<1||port>65535||connectMs<1000||connectMs>60000||idleMs<5000||idleMs>300000)throw new IllegalArgumentException("range"); }
@@ -41,12 +43,15 @@ public final class BrowserNetwork {
  public Settings settings(){return settings;} public String error(){return error;} public int port(){return listener.getLocalPort();}
  public synchronized boolean hasCredentials(){return !username.isEmpty();}
  public synchronized void apply(Settings value,String user,String pass,boolean keepExisting)throws IOException{
-  if(keepExisting&&user.isEmpty()&&pass.isEmpty()&&value.mode()!=Mode.DIRECT&&value.mode()!=Mode.SYSTEM&&value.mode()==settings.mode()&&value.host().equalsIgnoreCase(settings.host())&&value.port()==settings.port()){
+  if(keepExisting&&user.isEmpty()&&pass.isEmpty()&&value.mode().manual()&&value.mode()==settings.mode()&&value.host().equalsIgnoreCase(settings.host())&&value.port()==settings.port()){
    user=username;pass=password;
   }
   apply(value,user,pass);
  }
  public synchronized void apply(Settings value,String user,String pass)throws IOException{
+  // DIRECT and SYSTEM do not have a manually authenticated upstream route.
+  // Never retain credentials for a route that will not use them.
+  if(!value.mode().manual()){user="";pass="";}
   if(user.length()>255||pass.length()>255||user.matches(".*[\\r\\n:].*")||pass.matches(".*[\\r\\n].*"))throw new IllegalArgumentException("credentials");
   BrowserDns nextResolver=resolver!=null&&value.dns().equals(settings.dns())&&value.connectMs()==settings.connectMs()?resolver:new BrowserDns(value.dns(),value.connectMs(),IO);
   Files.createDirectories(file.toAbsolutePath().getParent());Path tmp=file.resolveSibling(file.getFileName()+".tmp");Files.writeString(tmp,new GsonBuilder().setPrettyPrinting().create().toJson(value));try{Files.move(tmp,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException e){Files.move(tmp,file,StandardCopyOption.REPLACE_EXISTING);}
@@ -54,8 +59,17 @@ public final class BrowserNetwork {
  }
  public synchronized void close()throws IOException{configured=false;epoch++;username=password="";IOException failure=null;try{listener.close();}catch(IOException e){failure=e;}for(Socket s:sockets)try{s.close();}catch(IOException e){if(failure==null)failure=e;else failure.addSuppressed(e);}if(failure!=null)throw failure;}
  public static String[] chromiumArguments(String[] previous){
-  List<String> args=new ArrayList<>();for(String flag:previous)if(!flag.startsWith("--proxy-")&&!flag.startsWith("--no-proxy")&&!flag.equals("--disable-web-security")&&!flag.startsWith("--ignore-certificate")&&!flag.startsWith("--enable-widevine"))args.add(flag);
   int port;try{port=get().port();}catch(IOException e){throw new IllegalStateException("Browser network gateway unavailable",e);}
+  return chromiumArguments(previous,port);
+ }
+ static String[] chromiumArguments(String[] previous,int port){
+  // Both CefApp startup and getInstance hooks call this. Make the managed
+  // route switches canonical and idempotent without touching unrelated options.
+  Set<String> managed=Set.of("--disable-quic","--enable-quic","--force-webrtc-ip-handling-policy","--dns-prefetch-disable","--host-resolver-rules");
+  List<String> args=new ArrayList<>();for(String flag:previous){
+   int equals=flag.indexOf('=');String name=equals<0?flag:flag.substring(0,equals);
+   if(!name.startsWith("--proxy-")&&!name.startsWith("--no-proxy")&&!name.equals("--disable-web-security")&&!name.startsWith("--ignore-certificate")&&!name.startsWith("--enable-widevine")&&!managed.contains(name))args.add(flag);
+  }
   args.add("--proxy-server=http://127.0.0.1:"+port);args.add("--proxy-bypass-list=<-loopback>");args.add("--disable-quic");args.add("--force-webrtc-ip-handling-policy=disable_non_proxied_udp");args.add("--dns-prefetch-disable");args.add("--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1");return args.toArray(String[]::new);
  }
  private record Route(Settings settings,String user,String pass,long epoch,BrowserDns resolver){}

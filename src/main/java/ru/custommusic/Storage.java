@@ -13,13 +13,22 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.Consumer;
+import ru.custommusic.media.PublishedMediaStore;
 
 @EventBusSubscriber(modid = CustomMusic.ID)
 public final class Storage {
-    private record Upload(String id, Path path, MusicEntity entity, ItemStack disc, String title, OutputStream out) {}
+    private static final LegacyRecordingGate<MusicEntity> gate=new LegacyRecordingGate<>(PublishedMediaStore.MAX_MP3_FILE,30_000,15*60_000L);
+    private static final class Upload {
+        final String id,title; final Path path; final MusicEntity entity; final ItemStack disc; final OutputStream out;
+        final ServerPlayer actor; final MusicMenu menu; final LegacyRecordingGate.Lease<MusicEntity> lease;
+        volatile boolean cancelled; Future<?> worker;
+        Upload(String id,Path path,MusicEntity entity,ItemStack disc,String title,OutputStream out,ServerPlayer actor,LegacyRecordingGate.Lease<MusicEntity> lease){
+            this.id=id;this.path=path;this.entity=entity;this.disc=disc;this.title=title;this.out=out;this.actor=actor;
+            menu=(MusicMenu)actor.containerMenu;this.lease=lease;
+        }
+    }
     private static final Map<UUID, Upload> UPLOADS = new HashMap<>();
-    private static final Map<UUID, Long> OFFSETS = new HashMap<>();
-    private static final Set<UUID> VERIFYING = new HashSet<>();
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "CustomMusic verification"); t.setDaemon(true); return t;
     });
@@ -28,9 +37,18 @@ public final class Storage {
         Files.createDirectories(root); return root;
     }
     private static void reply(ServerPlayer player, Network.Packet p) { PacketDistributor.sendToPlayer(player, p); }
-    private static void error(ServerPlayer p, String message) {
-        reply(p, Network.packet(13, net.minecraft.core.BlockPos.ZERO, "", message.substring(0, Math.min(256, message.length())), 0, new byte[0]));
+    private static void error(ServerPlayer p,String message){error(packet->reply(p,packet),message);}
+    private static void error(Consumer<Network.Packet> send, String message) {
+        send.accept(Network.packet(13, net.minecraft.core.BlockPos.ZERO, "", message.substring(0, Math.min(256, message.length())), 0, new byte[0]));
     }
+    private static boolean origin(Upload u,ServerPlayer player){
+        return !u.cancelled&&u.actor==player&&player.isAlive()&&!player.isSpectator()&&!player.hasDisconnected()
+            &&player.containerMenu==u.menu&&player.level()==u.entity.getLevel()&&player.level().hasChunkAt(u.entity.getBlockPos())
+            &&!u.entity.isRemoved()&&u.entity.stillValid(player)&&u.entity.getItem(0)==u.disc&&u.disc.is(CustomMusic.DISC.get());
+    }
+    private static boolean current(UUID user,Upload u){return UPLOADS.get(user)==u&&gate.live(u.lease,SharedPlayback.now());}
+    private static void deletePart(Upload u){try{Files.deleteIfExists(u.path);}catch(IOException ignored){}}
+
     private static MusicEntity accessible(ServerPlayer player, Network.Packet p, boolean menu) {
         if (!player.level().hasChunkAt(p.pos()))return null;
         double distance=ru.custommusic.compat.MovingAudio.worldPosition(player.level(),player.position()).distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(player.level(),p.pos()));
@@ -39,7 +57,9 @@ public final class Storage {
         if (menu && (!(player.containerMenu instanceof MusicMenu m) || m.entity != e || !e.stillValid(player))) return null;
         return e;
     }
-    public static void handle(ServerPlayer player, Network.Packet p) {
+    public static void handle(ServerPlayer player, Network.Packet p) {handle(player,p,packet->reply(player,packet));}
+    // Explicit reply sink permits native GameTests to exercise the same packet handler without a client connection.
+    static void handle(ServerPlayer player, Network.Packet p,Consumer<Network.Packet> send) {
         try {
             if(p.kind()==17){
              if(p.bytes().length==0&&player.containerMenu instanceof ComputerMenu menu
@@ -57,48 +77,73 @@ public final class Storage {
                 MusicEntity e = accessible(player, p, true);
                 if (e != null) e.action((int) p.offset(), (int) p.duration());
             } else if (p.kind() == 1) {
-                MusicEntity e = accessible(player, p, true);
-                if (e != null && e.radio() && e.getItem(0).isEmpty()) e.setItem(0, new ItemStack(CustomMusic.DISC.get()));
-                if (e == null || (!e.writer() && !e.radio()) || !e.getItem(0).is(CustomMusic.DISC.get())) { error(player, ru.custommusic.Texts.mark("legacy.custommusic.m006")); return; }
-                if (VERIFYING.contains(user)) { error(player, ru.custommusic.Texts.mark("legacy.custommusic.m007")); return; }
-                cancel(user);
-                String id = UUID.randomUUID().toString();
-                Path path = root(player).resolve(id + ".part");
-                Upload u = new Upload(id, path, e, e.getItem(0), p.text(), Files.newOutputStream(path, StandardOpenOption.CREATE_NEW));
-                UPLOADS.put(user, u); OFFSETS.put(user, 0L);
-                reply(player, Network.packet(10, p.pos(), id, "", 0, new byte[0]));
-            } else if (p.kind() == 2 || p.kind() == 3) {
-                Upload u = UPLOADS.get(user);
-                if (u == null || !u.id.equals(p.id())) return;
-                if (accessible(player, p, true) != u.entity || u.entity.getItem(0) != u.disc) {
-                    cancel(user); error(player, ru.custommusic.Texts.mark("legacy.custommusic.m008")); return;
+                MusicEntity e=accessible(player,p,true);
+                if(e==null||(!e.writer()&&!e.radio())||!player.isAlive()||player.isSpectator()||player.hasDisconnected()){
+                    error(send,Texts.mark("legacy.custommusic.m006"));return;
                 }
-                if (p.offset() != OFFSETS.get(user)) { cancel(user); error(player, ru.custommusic.Texts.mark("legacy.custommusic.m009")); return; }
-                if (p.kind() == 2) {
-                    u.out.write(p.bytes()); OFFSETS.put(user, p.offset() + p.bytes().length);
-                    reply(player, Network.packet(10, p.pos(), u.id, "", OFFSETS.get(user), new byte[0]));
-                } else {
-                    u.out.close(); UPLOADS.remove(user); OFFSETS.remove(user); VERIFYING.add(user);
-                    IO.execute(() -> {
-                        try {
-                            long duration = Mp3.duration(u.path);
-                            player.server.execute(() -> {
-                                VERIFYING.remove(user);
-                                try {
-                                    if (accessible(player, p, true) != u.entity || u.entity.getItem(0) != u.disc) {
-                                        Files.deleteIfExists(u.path); error(player, ru.custommusic.Texts.mark("legacy.custommusic.m010")); return;
-                                    }
-                                    Files.move(u.path, u.path.resolveSibling(u.id + ".mp3"), StandardCopyOption.REPLACE_EXISTING);
-                                    DiscData.write(u.disc, u.id, u.title, duration); u.entity.changed();
-                                    if (u.entity.radio()) u.entity.action(3, 0);
+                Upload previous=UPLOADS.get(user);
+                if(previous!=null&&(previous.actor!=player||previous.lease.verifying())){error(send,Texts.mark("legacy.custommusic.m007"));return;}
+                cancel(user);
+                var lease=gate.reserve(user,e,SharedPlayback.now());
+                if(lease==null){error(send,Texts.mark("legacy.custommusic.m007"));return;}
+                Path path=null;OutputStream stream=null;
+                try{
+                    if(e.radio()&&e.getItem(0).isEmpty())e.setItem(0,new ItemStack(CustomMusic.DISC.get()));
+                    if(!e.getItem(0).is(CustomMusic.DISC.get())){gate.release(lease);error(send,Texts.mark("legacy.custommusic.m006"));return;}
+                    String id=UUID.randomUUID().toString();path=root(player).resolve(id+".part");
+                    stream=Files.newOutputStream(path,StandardOpenOption.CREATE_NEW);
+                    Upload u=new Upload(id,path,e,e.getItem(0),p.text(),stream,player,lease);UPLOADS.put(user,u);
+                    send.accept(Network.packet(10,p.pos(),id,"",0,new byte[0]));
+                }catch(Exception ex){
+                    if(UPLOADS.get(user)!=null&&UPLOADS.get(user).lease==lease)cancel(user);
+                    else{gate.release(lease);if(stream!=null){try{stream.close();}finally{Files.deleteIfExists(path);}}}
+                    throw ex;
+                }
+            } else if (p.kind() == 2 || p.kind() == 3) {
+                Upload u=UPLOADS.get(user);
+                if(u==null||u.actor!=player||!u.id.equals(p.id())||u.lease.verifying())return;
+                if(!current(user,u)||!origin(u,player)||accessible(player,p,true)!=u.entity){
+                    cancel(user);error(send,Texts.mark("legacy.custommusic.m008"));return;
+                }
+                if(p.offset()!=u.lease.bytes()){cancel(user);error(send,Texts.mark("legacy.custommusic.m009"));return;}
+                if(p.kind()==2){
+                    if(p.bytes().length>Network.CHUNK||!gate.accept(u.lease,p.offset(),p.bytes().length,SharedPlayback.now())){
+                        cancel(user);error(send,Texts.mark("legacy.custommusic.m016")+"MP3 ≤ 64 MiB");return;
+                    }
+                    u.out.write(p.bytes());send.accept(Network.packet(10,p.pos(),u.id,"",u.lease.bytes(),new byte[0]));
+                }else{
+                    if(p.bytes().length!=0||!gate.beginVerification(u.lease,p.offset(),SharedPlayback.now())){cancel(user);error(send,Texts.mark("legacy.custommusic.m009"));return;}
+                    u.out.close();
+                    u.worker=IO.submit(()->{
+                        try{
+                            if(u.cancelled)return;
+                            long duration=Mp3.duration(u.path);
+                            if(u.cancelled)return;
+                            player.server.execute(()->{
+                                if(UPLOADS.get(user)!=u||u.cancelled){deletePart(u);return;}
+                                if(!current(user,u)||!origin(u,player)){
+                                    cancel(user);if(!player.hasDisconnected())error(send,Texts.mark("legacy.custommusic.m010"));return;
+                                }
+                                Path finished=u.path.resolveSibling(u.id+".mp3");boolean moved=false;
+                                try{
+                                    Files.move(u.path,finished);moved=true;
+                                    DiscData.write(u.disc,u.id,u.title,duration);u.entity.changed();
+                                    if(u.entity.radio())u.entity.action(3,0);
                                     player.containerMenu.broadcastChanges();
-                                    reply(player, Network.packet(12, p.pos(), u.id, ru.custommusic.Texts.mark("legacy.custommusic.m011"), duration, new byte[0]));
-                                } catch (Exception ex) { error(player, ru.custommusic.Texts.mark("legacy.custommusic.m012")); }
+                                    send.accept(Network.packet(12,p.pos(),u.id,Texts.mark("legacy.custommusic.m011"),duration,new byte[0]));
+                                }catch(Exception ex){
+                                    if(moved&&!u.id.equals(DiscData.id(u.disc)))try{Files.deleteIfExists(finished);}catch(IOException ignored){}
+                                    error(send,Texts.mark("legacy.custommusic.m012"));
+                                }finally{release(user,u);}
                             });
-                        } catch (Exception ex) {
-                            try { Files.deleteIfExists(u.path); } catch (IOException ignored) {}
-                            player.server.execute(() -> { VERIFYING.remove(user); error(player, ru.custommusic.Texts.mark("legacy.custommusic.m013") + ex.getClass().getSimpleName()); });
-                        }
+                        }catch(Exception ex){
+                            deletePart(u);
+                            player.server.execute(()->{
+                                if(UPLOADS.get(user)!=u||u.cancelled)return;
+                                release(user,u);
+                                if(!player.hasDisconnected())error(send,Texts.mark("legacy.custommusic.m013")+ex.getClass().getSimpleName());
+                            });
+                        }finally{if(u.cancelled)deletePart(u);}
                     });
                 }
             } else if (p.kind() == 4) {
@@ -121,37 +166,43 @@ public final class Storage {
                     if (p.offset() > in.length()) return;
                     in.seek(p.offset()); byte[] data = new byte[(int)Math.min(Network.CHUNK, in.length() - p.offset())];
                     in.readFully(data);
-                    reply(player, new Network.Packet(11, p.pos(), p.id(), "", p.offset(), in.length(), data));
+                    send.accept(new Network.Packet(11, p.pos(), p.id(), "", p.offset(), in.length(), data));
                 }
-            } else if (p.kind() == 5) { cancel(user); }
+            } else if (p.kind() == 5) { cancel(player); }
             else if(p.kind()==6) {
                 MusicEntity e=accessible(player,p,true);
                 if(e==null || !e.radio()) return;
                 if(p.text().isEmpty()) {e.tuneRadio("","",875);return;}
                 java.net.URI uri=java.net.URI.create(p.text());String host=uri.getHost();
                 if(host==null || uri.getUserInfo()!=null || !("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
-                    || host.equalsIgnoreCase("localhost") || host.endsWith(".local") || host.equals("127.0.0.1") || host.equals("::1")) {error(player,ru.custommusic.Texts.mark("legacy.custommusic.m014"));return;}
-                if(p.bytes().length>512) {error(player,ru.custommusic.Texts.mark("legacy.custommusic.m015"));return;}
+                    || host.equalsIgnoreCase("localhost") || host.endsWith(".local") || host.equals("127.0.0.1") || host.equals("::1")) {error(send,ru.custommusic.Texts.mark("legacy.custommusic.m014"));return;}
+                if(p.bytes().length>512) {error(send,ru.custommusic.Texts.mark("legacy.custommusic.m015"));return;}
                 e.tuneRadio(uri.toString(),new String(p.bytes(),java.nio.charset.StandardCharsets.UTF_8),(int)Math.clamp(p.offset(),875,1080));
             }
-        } catch (Exception ex) { cancel(player.getUUID()); error(player, ru.custommusic.Texts.mark("legacy.custommusic.m016") + ex.getClass().getSimpleName()); }
+        } catch (Exception ex) { cancel(player); error(send, ru.custommusic.Texts.mark("legacy.custommusic.m016") + ex.getClass().getSimpleName()); }
     }
-    private static void cancel(UUID user) {
-        Upload u = UPLOADS.remove(user); OFFSETS.remove(user);
-        if (u != null) try { u.out.close(); Files.deleteIfExists(u.path); } catch (IOException ignored) {}
+    private static void release(UUID user,Upload u){
+        if(UPLOADS.remove(user,u))gate.release(u.lease);
+        try{u.out.close();}catch(IOException ignored){}deletePart(u);
     }
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { cancel(event.getEntity().getUUID()); }
-    @SubscribeEvent public static void playerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        Upload upload = UPLOADS.get(player.getUUID());
-        if (upload != null && (!(player.containerMenu instanceof MusicMenu m)
-                || m.entity != upload.entity || !upload.entity.stillValid(player)
-                || upload.entity.getItem(0) != upload.disc)) {
-            cancel(player.getUUID()); error(player, ru.custommusic.Texts.mark("legacy.custommusic.m017"));
+    private static void cancel(UUID user){
+        Upload u=UPLOADS.get(user);if(u==null)return;
+        u.cancelled=true;if(u.worker!=null)u.worker.cancel(true);release(user,u);
+    }
+    private static void cancel(ServerPlayer player){
+        Upload u=UPLOADS.get(player.getUUID());if(u!=null&&u.actor==player)cancel(player.getUUID());
+    }
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event){
+        if(event.getEntity() instanceof ServerPlayer player)cancel(player);
+    }
+    @SubscribeEvent public static void playerTick(PlayerTickEvent.Post event){
+        if(!(event.getEntity() instanceof ServerPlayer player))return;
+        var user=player.getUUID();Upload u=UPLOADS.get(user);
+        if(u!=null&&u.actor==player&&(!current(user,u)||!origin(u,player))){
+            cancel(user);if(!player.hasDisconnected())error(player,Texts.mark("legacy.custommusic.m017"));
         }
     }
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
-        for (UUID user : new ArrayList<>(UPLOADS.keySet())) cancel(user);
-        VERIFYING.clear();
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event){
+        for(UUID user:new ArrayList<>(UPLOADS.keySet()))cancel(user);
     }
 }

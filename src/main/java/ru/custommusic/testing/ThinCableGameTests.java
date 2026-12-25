@@ -50,7 +50,13 @@ public final class ThinCableGameTests {
     private static void assertPress(GameTestHelper h,CableActor p,BlockPos support,Direction face,String expected) {
         var target=support.getCenter().add(Vec3.atLowerCornerOf(face.getNormal()).scale(.499));
         p.lookAt(EntityAnchorArgument.Anchor.EYES,target);
-        var picked=p.pick(Math.min(16,p.blockInteractionRange()),1,false);
+        double reach=Math.min(16,p.blockInteractionRange());
+        var rayStart=BlockPos.containing(p.getEyePosition());
+        var rayEnd=BlockPos.containing(p.getEyePosition().add(p.getViewVector(1).scale(reach)));
+        var low=new BlockPos(Math.min(rayStart.getX(),rayEnd.getX())-1,Math.min(rayStart.getY(),rayEnd.getY())-1,Math.min(rayStart.getZ(),rayEnd.getZ())-1);
+        var high=new BlockPos(Math.max(rayStart.getX(),rayEnd.getX())+1,Math.max(rayStart.getY(),rayEnd.getY())+1,Math.max(rayStart.getZ(),rayEnd.getZ())+1);
+        h.assertTrue(p.serverLevel().hasChunksAt(low,high),"Fixture's full server ray must be in loaded chunks: "+low+" .. "+high+" eye="+p.getEyePosition()+" reach="+reach);
+        var picked=p.pick(reach,1,false);
         h.assertTrue(picked instanceof BlockHitResult hit&&hit.getType()==HitResult.Type.BLOCK
             &&hit.getBlockPos().equals(support)&&hit.getDirection()==face,
             "Fixture pick expected "+support+" "+face+"; got "+picked.getType()+" at "+picked.getLocation()

@@ -40,6 +40,29 @@ class BrowserNetworkTest {
    n.apply(new BrowserNetwork.Settings(BrowserNetwork.Mode.HTTPS,"127.0.0.1",server.getLocalPort(),1000,5000),"","");assertTrue(request(n,"http://example.test/").startsWith("HTTP/1.1 502"));assertEquals("tls",n.error());
   }finally{n.close();}
  }
+ @Test void credentialsAreNotRetainedForNonManualModes()throws Exception{
+  var n=new BrowserNetwork(folder.resolve("manual-auth.json"));
+  try{
+   n.apply(new BrowserNetwork.Settings(BrowserNetwork.Mode.HTTP,"127.0.0.1",18888,1000,5000),"fake-user","fake-password");assertTrue(n.hasCredentials());
+   n.apply(new BrowserNetwork.Settings(BrowserNetwork.Mode.SYSTEM,"",8080,1000,5000),"unused","unused");assertFalse(n.hasCredentials());
+   n.apply(new BrowserNetwork.Settings(BrowserNetwork.Mode.DIRECT,"",8080,1000,5000),"unused","unused");assertFalse(n.hasCredentials());
+   assertFalse(Files.readString(folder.resolve("manual-auth.json")).contains("unused"));
+  }finally{n.close();}
+ }
+ @Test void chromiumManagedFlagsAreCanonicalAcrossBothMcefHooks(){
+  String[] original={"--other-flag","--proxy-server=http://127.0.0.1:2","--proxy-pac-url=http://127.0.0.1:3",
+      "--enable-quic","--force-webrtc-ip-handling-policy=default","--host-resolver-rules=MAP * 127.0.0.1","--disable-web-security=true","--ignore-certificate-errors"};
+  var first=BrowserNetwork.chromiumArguments(original,12345);var again=BrowserNetwork.chromiumArguments(first,12345);
+  assertArrayEquals(first,again);
+  var flags=java.util.Arrays.asList(first);
+  assertTrue(flags.contains("--other-flag"));assertTrue(flags.contains("--proxy-server=http://127.0.0.1:12345"));
+  assertTrue(flags.contains("--proxy-bypass-list=<-loopback>"));assertTrue(flags.contains("--disable-quic"));
+  assertTrue(flags.contains("--force-webrtc-ip-handling-policy=disable_non_proxied_udp"));
+  assertTrue(flags.contains("--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"));
+  assertFalse(flags.contains("--enable-quic"));assertFalse(flags.contains("--force-webrtc-ip-handling-policy=default"));
+  assertFalse(flags.stream().anyMatch(v->v.startsWith("--ignore-certificate")||v.startsWith("--disable-web-security")||v.startsWith("--proxy-pac")));
+  assertEquals(1,flags.stream().filter(v->v.startsWith("--proxy-server=")).count());
+ }
  @Test void rejectsMalformedEndpoints(){assertThrows(IllegalArgumentException.class,()->new BrowserNetwork.Settings(BrowserNetwork.Mode.HTTP,"http://user:password@host",8080,1000,5000));}
  @Test void reopeningFormKeepsSessionAuthUntilExplicitlyCleared()throws Exception{
   var n=new BrowserNetwork(folder.resolve("network.json"));try(var server=listener()){

@@ -91,8 +91,33 @@ public final class SharedVideoClient {
   }
   var j=new com.google.gson.JsonObject();j.addProperty("session",s.session().toString());j.addProperty("url",StorageClient.url(s.url(),session.pos));j.add("fallbacks",new com.google.gson.Gson().toJsonTree(TvCountryGuide.fallbackStreams(s.url())));j.addProperty("mode",s.mode());j.addProperty("track",s.track());j.addProperty("position",position(session.id));j.addProperty("seekRevision",s.revision());session.viewerVolume=silent?0:w.volume;j.addProperty("volume",silent?0:gain);j.addProperty("external",!silent&&session.externalAudio);j.addProperty("loop",s.loop());j.addProperty("muted",silent);j.addProperty("stale",stale(session.id)||!(mc.level.getBlockEntity(session.pos) instanceof DisplayEntity d)||!sourceAvailable(d));session.browser.runLocalVideoScript("window.__applyShared?.("+j+")");
  }
+ /** A real wired speaker is also an observer of its already-configured projector.
+  * This uses the same leased WATCH as a visible screen; never selects, starts,
+  * seeks or fetches a source directly. One watch per exact projector, not per speaker. */
+ private static void observeAudibleProjectors(Minecraft mc){
+  if(!mc.player.isAlive())return;
+  var eligible=new HashMap<UUID,ProjectorEntity>();
+  var ambiguous=new HashSet<UUID>();
+  for(var s:MediaClientIndex.speakers()){
+   var binding=DesktopAudio.route(s);
+   if(binding==null||!s.equipment().emits()||!mc.level.hasChunkAt(s.getBlockPos())||mc.level.getBlockEntity(s.getBlockPos())!=s||
+      s.getBlockPos().distToCenterSqr(mc.player.position())>=s.soundRange*(double)s.soundRange)continue;
+   var legacy=s.sourceEntity();
+   if(!SpeakerMediaClaims.mediaWins(s.prefersMediaRoute(),legacy!=null&&legacy.playing,true))continue;
+   if(!mc.level.hasChunkAt(s.mediaComputer)||!(mc.level.getBlockEntity(s.mediaComputer) instanceof ProjectorEntity p)||
+      p.isRemoved()||p.getLevel()!=mc.level||p.getBlockPos().asLong()!=binding.position()||!p.id.equals(binding.device())||
+      !p.enabled||!p.hasSharedVideo()||p.isCinemaMirror()||!p.canView(mc.player)||!sourceAvailable(p)||
+      mc.player.distanceToSqr(p.getBlockPos().getCenter())>128*128)continue;
+   var previous=eligible.putIfAbsent(p.id,p);
+   if(previous!=null&&previous!=p)ambiguous.add(p.id);
+  }
+  eligible.values().stream().filter(p->!ambiguous.contains(p.id))
+    .sorted(Comparator.comparingDouble(p->mc.player.distanceToSqr(p.getBlockPos().getCenter())))
+    .forEach(p->observeCurrent(p));
+ }
  @SubscribeEvent public static void tick(ClientTickEvent.Post e){
   var mc=Minecraft.getInstance();if(!ready(mc))return;long now=SharedPlayback.now();
+  if(mc.player.tickCount%10==0)observeAudibleProjectors(mc);
   MediaResumeTracker.Candidate nearest=null;
   for(var id:List.copyOf(WATCHES.keySet())){
    var w=WATCHES.get(id);if(w==null)continue;

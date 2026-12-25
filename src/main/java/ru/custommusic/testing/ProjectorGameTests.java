@@ -36,5 +36,42 @@ public final class ProjectorGameTests {
   l.removeBlock(cable,false);MediaNetworks.flush(l);h.assertTrue(speaker.mediaComputerId==null,"No audio path after cable cut");
   h.succeed();
  }
+ @GameTest(template="test_empty",batch="projector_audio_multiplayer") public static void twoListenersUseSameWiredProjectorAndLoseWatchOnCut(GameTestHelper h){
+  var l=h.getLevel();var pcPos=h.absolutePos(new BlockPos(1,1,2));var cable=pcPos.east();var projectorPos=cable.east();
+  l.setBlockAndUpdate(pcPos,CustomMusic.COMPUTER.get().defaultBlockState());
+  l.setBlockAndUpdate(cable,CustomMusic.MEDIA_CABLE.get().defaultBlockState());
+  l.setBlockAndUpdate(projectorPos,CustomMusic.PROJECTOR.get().defaultBlockState());
+  l.setBlockAndUpdate(cable.north(),CustomMusic.SMALL_SPEAKER.get().defaultBlockState());
+  l.setBlockAndUpdate(cable.south(),CustomMusic.SMALL_SPEAKER.get().defaultBlockState());
+  var pc=(ComputerEntity)l.getBlockEntity(pcPos);pc.powered=true;pc.sync();
+  var projector=(ProjectorEntity)l.getBlockEntity(projectorPos);
+  var firstSpeaker=(SpeakerEntity)l.getBlockEntity(cable.north());var otherSpeaker=(SpeakerEntity)l.getBlockEntity(cable.south());
+  var first=new net.neoforged.neoforge.common.util.FakePlayer(l,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"projector-audio-a"));
+  var second=new net.neoforged.neoforge.common.util.FakePlayer(l,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"projector-audio-b"));
+  first.setPos(firstSpeaker.getBlockPos().getCenter());second.setPos(otherSpeaker.getBlockPos().getCenter());
+  long now=SharedPlayback.now();String fixture="https://example.invalid/synthetic-projector-audio.webm";
+  try{
+   MediaNetworks.flush(l);
+   h.assertTrue(pc.id.equals(firstSpeaker.mediaComputerId)&&pc.id.equals(otherSpeaker.mediaComputerId),"Both emitting speakers discover the wired computer");
+   projector.sharedVideo.source(fixture,now);projector.sync();MediaNetworks.flush(l);
+   var stopped=SharedVideoNetwork.watchState(first,projector,1,now,8,Integer.MAX_VALUE);
+   h.assertTrue(stopped.mode()==SharedPlayback.STOPPED&&projector.sharedVideo.mode()==SharedPlayback.STOPPED,"A listening WATCH cannot start a manually stopped film");
+   projector.sharedVideo.command(SharedPlayback.PLAYING,0,now+1);projector.sync();MediaNetworks.flush(l);
+   for(var speaker:List.of(firstSpeaker,otherSpeaker))h.assertTrue(projector.id.equals(speaker.mediaComputerId)&&projectorPos.equals(speaker.mediaComputer)&&"connected".equals(speaker.mediaState),"Each speaker binds the same exact playing projector");
+   var a=SharedVideoNetwork.watchState(first,projector,2,now+2500,8,Integer.MAX_VALUE);
+   var b=SharedVideoNetwork.watchState(second,projector,3,now+2500,8,Integer.MAX_VALUE);
+   h.assertTrue(a.url().equals(fixture)&&b.url().equals(fixture)&&a.mode()==SharedPlayback.PLAYING&&b.mode()==SharedPlayback.PLAYING&&a.session().equals(b.session())&&a.position()==b.position(),"Two authorized listeners receive one projector timeline, not separate sessions");
+   second.setPos(projectorPos.east(130).getCenter());
+   h.assertTrue(SharedVideoNetwork.watchState(second,projector,4,now+2600,8,Integer.MAX_VALUE).url().isEmpty(),"Out-of-range viewer receives no playable address");
+   second.setPos(otherSpeaker.getBlockPos().getCenter());
+   l.removeBlock(cable,false);MediaNetworks.flush(l);
+   h.assertTrue(firstSpeaker.mediaComputerId==null&&otherSpeaker.mediaComputerId==null,"Cut media cable withdraws both sound routes");
+   h.assertTrue(SharedVideoNetwork.watchState(first,projector,5,now+2700,8,Integer.MAX_VALUE).url().isEmpty()&&SharedVideoNetwork.watchState(second,projector,6,now+2700,8,Integer.MAX_VALUE).url().isEmpty(),"Neither listener retains a playable lease after cut");
+  }finally{
+   SharedVideoNetwork.leaveWatch(first,projectorPos,projector.id);SharedVideoNetwork.leaveWatch(second,projectorPos,projector.id);
+   projector.sharedVideo.clear(now+2800);projector.sync();
+  }
+  h.succeed();
+ }
  @GameTest(template="test_empty",batch="projector_placement") public static void adjacentTilesInheritFacing(GameTestHelper h){var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,1));clear(l,p);tile(l,p);var player=new net.neoforged.neoforge.common.util.FakePlayer(l,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"screen-builder"));for(var direction:new Direction[]{Direction.EAST,Direction.WEST,Direction.UP,Direction.DOWN}){var hit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(p),direction,p,false);var context=new net.minecraft.world.item.context.BlockPlaceContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(CustomMusic.PROJECTION_SCREEN_ITEM.get()),hit);var state=CustomMusic.PROJECTION_SCREEN.get().getStateForPlacement(context);h.assertTrue(state.getValue(ProjectionScreenBlock.FACING)==Direction.NORTH,"Adjacent panel keeps normal on "+direction);}h.succeed();}
 }

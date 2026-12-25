@@ -72,8 +72,8 @@ public final class BrowserNetworkScreen extends Screen {
  }
  private void updateMode(){
   for(var entry:modes.entrySet()){boolean selected=entry.getKey()==mode;entry.getValue().setMessage(Component.literal((selected?"✓ ":"")+entry.getKey().name()));entry.getValue().active=!selected;}
-  boolean manual=mode!=BrowserNetwork.Mode.DIRECT&&mode!=BrowserNetwork.Mode.SYSTEM;
-  if(host!=null){host.active=manual;port.active=manual;user.active=pass.active=mode!=BrowserNetwork.Mode.DIRECT;}
+  boolean manual=mode.manual();
+  if(host!=null){host.active=manual;port.active=manual;user.active=pass.active=manual;}
  }
  private void updateDns(){dnsSystem.active=dnsMode!=BrowserDns.Mode.SYSTEM;dnsCustom.active=dnsMode!=BrowserDns.Mode.CUSTOM;dnsServers.active=dnsMode==BrowserDns.Mode.CUSTOM;}
  private void updateTestButtons(){if(test!=null)test.active=!testing&&!dnsTesting;if(dnsTest!=null)dnsTest.active=!testing&&!dnsTesting;}
@@ -89,7 +89,12 @@ public final class BrowserNetworkScreen extends Screen {
   catch(IllegalArgumentException ex){status=tr("proxy_invalid").getString();}
  }
  private boolean apply(){
-  try{var s=new BrowserNetwork.Settings(mode,host.getValue(),Integer.parseInt(port.getValue()),Math.multiplyExact(Integer.parseInt(connect.getValue()),1000),Math.multiplyExact(Integer.parseInt(idle.getValue()),1000),dnsMode==BrowserDns.Mode.SYSTEM?BrowserDns.Settings.DEFAULT:BrowserDns.Settings.custom(dnsServers.getValue()));BrowserNetwork.get().apply(s,mode==BrowserNetwork.Mode.DIRECT?"":user.getValue(),mode==BrowserNetwork.Mode.DIRECT?"":pass.getValue(),keepCredentials);keepCredentials=true;status=tr("saved").getString();return true;}
+  try{var s=new BrowserNetwork.Settings(mode,host.getValue(),Integer.parseInt(port.getValue()),Math.multiplyExact(Integer.parseInt(connect.getValue()),1000),Math.multiplyExact(Integer.parseInt(idle.getValue()),1000),dnsMode==BrowserDns.Mode.SYSTEM?BrowserDns.Settings.DEFAULT:BrowserDns.Settings.custom(dnsServers.getValue()));var network=BrowserNetwork.get();network.apply(s,mode.manual()?user.getValue():"",mode.manual()?pass.getValue():"",keepCredentials);
+   // Successful Apply moves explicit credentials into the endpoint-scoped
+   // in-memory route. Forget the visible draft so changing the endpoint later
+   // cannot submit the old credentials as if they had just been entered.
+   user.setValue("");pass.setValue("");keepCredentials=true;
+   status=tr(network.hasCredentials()?"credentials_kept":"saved").getString();return true;}
   catch(Exception ex){status=tr("dns_servers".equals(ex.getMessage())?"dns_invalid":"invalid").getString();return false;}
  }
  private void probe(){
