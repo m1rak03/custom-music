@@ -3,34 +3,28 @@
   "category": "video",
   "materials": [
     {
-      "count": 1,
       "ingredient": {
         "item": "custommusic:chassis"
-      }
+      },
+      "count": 1
     },
     {
-      "count": 3,
       "ingredient": {
         "item": "custommusic:circuit"
-      }
+      },
+      "count": 2
     },
     {
-      "count": 4,
       "ingredient": {
         "item": "minecraft:glass_pane"
-      }
+      },
+      "count": 4
     },
     {
-      "count": 4,
       "ingredient": {
-        "item": "minecraft:redstone"
-      }
-    },
-    {
-      "count": 4,
-      "ingredient": {
-        "item": "minecraft:quartz"
-      }
+        "item": "minecraft:lapis_lazuli"
+      },
+      "count": 2
     }
   ],
   "result": {

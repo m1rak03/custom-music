@@ -1,0 +1,6 @@
+{
+  "parent": "custommusic:block/computer_monitor",
+  "textures": {
+    "screen": "custommusic:block/computer_monitor"
+  }
+}

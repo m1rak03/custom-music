@@ -78,4 +78,42 @@ class BrowserDnsTest {
             assertTrue(BrowserNetworkTest.request(n,"http://private-site.invalid/path").endsWith("OK"));assertTrue(received.get(3,TimeUnit.SECONDS).contains("http://private-site.invalid/path"));assertEquals(Set.of("proxy-only.invalid."),names);
         }finally{n.close();}
     }
+
+    @Test void cancellingOneCallerDoesNotCancelSharedDnsLookup()throws Exception {
+        var entered=new CountDownLatch(1);
+        var release=new CountDownLatch(1);
+        try(var dns=new DnsSmokeFixture((q,tcp)->{
+            entered.countDown();
+            if(!release.await(2,TimeUnit.SECONDS))throw new TimeoutException();
+            return loopback(q);
+        })){
+            var r=resolver(dns.endpoint());
+            var first=r.resolve("pending-cancel.invalid");
+            assertTrue(entered.await(1,TimeUnit.SECONDS));
+            var second=r.resolve("pending-cancel.invalid");
+            try{assertTrue(first.cancel(false));}
+            finally{release.countDown();}
+            assertEquals("127.0.0.1",second.get(3,TimeUnit.SECONDS)[0].getHostAddress());
+        }finally{release.countDown();}
+    }
+    @Test void concurrentDnsCallersOwnIndependentAddressArrays()throws Exception {
+        var entered=new CountDownLatch(1);
+        var release=new CountDownLatch(1);
+        try(var dns=new DnsSmokeFixture((q,tcp)->{
+            entered.countDown();
+            if(!release.await(2,TimeUnit.SECONDS))throw new TimeoutException();
+            return loopback(q);
+        })){
+            var r=resolver(dns.endpoint());
+            var first=r.resolve("pending-array.invalid");
+            assertTrue(entered.await(1,TimeUnit.SECONDS));
+            var second=r.resolve("pending-array.invalid");
+            release.countDown();
+            var a=first.get(3,TimeUnit.SECONDS);
+            var b=second.get(3,TimeUnit.SECONDS);
+            a[0]=null;
+            assertEquals("127.0.0.1",b[0].getHostAddress());
+            assertNotSame(a,b);
+        }finally{release.countDown();}
+    }
 }

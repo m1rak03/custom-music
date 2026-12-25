@@ -16,9 +16,13 @@ Use the supplied `custommusic-1.21.1-1.25.0.jar`. Replace the previous CustomMus
 
 ## Engineering and creative inventory
 
+The P2 recipes below describe this development branch, not the earlier JAR linked above.
+
 Technical equipment is made exclusively at the Engineering Table. Categories, search, result previews, material quantities and missing-material highlighting are available. Materials are taken from the six staging slots and player inventory. Leftovers return when closing the screen. Recipes use the `custommusic:engineering` type and support datapacks.
 
-The table itself and blank recordable discs retain their ordinary crafting recipes. The dedicated **CustomMusic · Multimedia** creative tab is in the top row and contains every mod item.
+Use a **normal crafting table** for the three starter items. For the Engineering Table, the top row is iron ingot / empty / iron ingot, the middle is plank / crafting table / plank, and the bottom is plank / empty / plank. A blank disc is iron ingot / redstone dust / iron ingot vertically in one column. The handbook is a shapeless recipe: book + either redstone dust or red dye. For your first listening setup, make the writer and player at the Engineering Table. Both use note blocks, not diamond jukeboxes.
+
+P2 adjusts all 51 bundled recipes, not existing items or machines. The five [research levels](PROGRESSION.md) are workshop, components, devices, systems and web wall. LEGACY skips research locks, not the new prices. With Create installed, optional bulk recipes at the Engineering Table make six coils from one copper block or four speaker membranes from one phantom membrane; the basic alternatives remain available without Create. See the [before/after catalog](RECIPE-BALANCE.md). The dedicated **CustomMusic · Multimedia** creative tab is in the top row and contains every mod item.
 
 ## MP3 discs and player
 
@@ -54,16 +58,18 @@ EQ reserves headroom and uses a soft limiter. World-output gains are normalized 
 
 ## Multimedia Computer
 
-Craft it at the Engineering Table, Computers category: 6 circuits, 2 chassis, 4 glass, 8 quartz, 8 redstone and 2 coils. The block has a monitor, tower, keyboard and stand. Right-click to open its desktop. The placing player owns it; owners and server operators can change settings and control playback.
+Craft it at the Engineering Table, Computers category: 1 chassis, 2 memory modules, 2 circuits, 1 coil and 2 glass blocks. The block has a monitor, tower, keyboard and stand. Right-click to open its desktop. The placing player owns it; owners and server operators can change settings and control playback.
 
 Connect it to an audio cable network or a receiver/transmitter bridge. It becomes a control hub, not another decoder or loudspeaker. Powering it off closes its apps and browser, while independent music devices keep playing.
 
 Desktop shortcuts and the taskbar launch Browser, Music, Devices, Video and Settings. Drag window title bars, resize at the lower-right corner, minimize with `_`, close with `×`, or restore via the taskbar. Escape closes the active window first.
 
+The taskbar clock opens the six most recent successfully opened apps and the full app list. Clear history at any time; this stores app IDs only, never websites or media details, and the list itself does not start apps or playback. Open ≡ (or right-click the desktop), then Appearance, to select one of five personal palettes or follow the shared theme, pin/unpin apps and reorder them. Open and minimized windows remain reachable. Reset appearance leaves shortcuts and recent apps untouched. These local settings are scoped to the player, server/save, dimension and computer.
+
 - **Browser:** the existing BrowserScreen/MCEF surface inside a movable desktop window. This reuses the browser already shipped with the mod.
 - **Music:** controls a connected existing player/radio: source selection, transport, ±10-second seek, volume and bass. Physical discs stay in the player, and imports use the original Recording Studio.
 - **Devices:** paged list of connected external devices with localized names and coordinates.
-- **Settings:** three desktop themes and an HTTP/HTTPS homepage. Save the URL with Save. Power, theme, homepage, selected source, owner and device UUID persist in world NBT. Open window layout belongs to the current GUI session.
+- **Settings:** three shared desktop themes and an HTTP/HTTPS homepage. Save the URL with Save. Power, theme, homepage, selected source, owner and device UUID persist in world NBT. Open window layout belongs to the current GUI session.
 - **Video:** a reserved workspace for a future video player. No video playback, TVs or projectors are claimed in this release. The common MultimediaEndpoint contract prepares device identity, position, power and capabilities for future outputs.
 
 Website accounts/cookies stay in the player's client profile. Minimizing a browser window retains its session; closing the desktop or shutting down closes the browser surface. The computer does not replace the player's system browser.

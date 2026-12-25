@@ -79,6 +79,11 @@ setInterval(()=>{
  sync();
  document.querySelector('#audioCard').style.display=video.readyState>=1&&!video.videoWidth?'flex':'none';if(video.readyState>=1&&!video.videoWidth)query('frame:'+JSON.stringify({x:0,y:0,w:1,h:1,ratio:16/9}));
  if(video.videoWidth&&video.videoHeight){const r=video.getBoundingClientRect(),ratio=video.videoWidth/video.videoHeight,w=Math.min(r.width,r.height*ratio),h=w/ratio;query('frame:'+JSON.stringify({x:(r.x+(r.width-w)/2)/innerWidth,y:(r.y+(r.height-h)/2)/innerHeight,w:w/innerWidth,h:h/innerHeight,ratio}));}
- query('shared:'+JSON.stringify({generation:generation,time:video.currentTime||0,duration:Number.isFinite(video.duration)?video.duration:0,paused:video.paused,ready:video.readyState,error:reloadAt===Infinity?5:(video.error?.code||0),rate:video.playbackRate,audioFallback:corsFailed,tracks:video.audioTracks?Array.from(video.audioTracks).slice(0,32).map((t,i)=>t.label||t.language||String(i+1)):[]}));
+ // Read-only same-callback measurement; live/HLS seek timelines are intentionally incomparable.
+ const comparable=state&&!state.stale&&performance.now()-received<=6000&&(state.mode===1||state.mode===2)&&
+  lastSeek===state.seekRevision&&!hls&&!isHls(loadedUrl)&&video.readyState>=2&&!video.seeking&&!video.ended&&!video.error&&
+  Number.isFinite(video.duration)&&video.duration>0&&Number.isFinite(video.currentTime);
+ const syncTarget=comparable?target():null;
+ query('shared:'+JSON.stringify({syncTarget,generation:generation,time:video.currentTime||0,duration:Number.isFinite(video.duration)?video.duration:0,paused:video.paused,ended:video.ended,seeking:video.seeking,seekRevision:lastSeek,ready:video.readyState,error:reloadAt===Infinity?5:(video.error?.code||0),rate:video.playbackRate,audioFallback:corsFailed,tracks:video.audioTracks?Array.from(video.audioTracks).slice(0,32).map((t,i)=>t.label||t.language||String(i+1)):[]}));
 },250);
 </script>

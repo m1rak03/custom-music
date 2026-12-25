@@ -6,37 +6,31 @@
       "ingredient": {
         "item": "custommusic:chassis"
       },
-      "count": 2
+      "count": 1
     },
     {
       "ingredient": {
         "item": "custommusic:circuit"
       },
-      "count": 6
+      "count": 3
     },
     {
       "ingredient": {
         "item": "minecraft:amethyst_shard"
       },
-      "count": 4
+      "count": 2
     },
     {
       "ingredient": {
         "item": "minecraft:glass"
       },
-      "count": 4
+      "count": 3
     },
     {
       "ingredient": {
-        "item": "minecraft:redstone"
+        "item": "minecraft:torch"
       },
-      "count": 8
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:quartz"
-      },
-      "count": 8
+      "count": 2
     }
   ],
   "result": {

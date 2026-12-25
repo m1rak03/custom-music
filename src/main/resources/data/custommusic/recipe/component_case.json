@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "tools",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:cm_chassis_rail"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_laptop_hinge"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "tag": "minecraft:planks"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "custommusic:chassis",
+    "count": 1
+  }
+}

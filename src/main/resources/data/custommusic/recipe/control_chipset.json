@@ -12,19 +12,19 @@
       "ingredient": {
         "item": "custommusic:memory_module"
       },
-      "count": 4
+      "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:netherite_scrap"
+        "item": "custommusic:circuit"
       },
       "count": 2
     },
     {
       "ingredient": {
-        "item": "minecraft:ender_pearl"
+        "item": "minecraft:quartz"
       },
-      "count": 4
+      "count": 2
     }
   ],
   "result": {

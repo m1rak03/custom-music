@@ -219,5 +219,13 @@
         1.0
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custommusic:shower_head": 1
+      },
+      "model": "custommusic:item/headphones_shower"
+    }
+  ]
 }

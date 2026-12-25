@@ -16,7 +16,7 @@
   },
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "III",
+    "I I",
     "SCS",
     "S S"
   ]

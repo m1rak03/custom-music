@@ -6,5 +6,20 @@ public final class ServerStorageEntity extends BlockEntity implements MenuProvid
  public void onLoad(){super.onLoad();ru.custommusic.network.MediaNetworks.changed(level,worldPosition);}
  public void setRemoved(){ru.custommusic.network.MediaNetworks.changed(level,worldPosition);super.setRemoved();}
  public Component getDisplayName(){return Component.translatable("block.custommusic.server_storage");}public AbstractContainerMenu createMenu(int n,Inventory i,Player p){return new ServerStorageMenu(n,i,worldPosition);}
+ private long nextPanelInfo;
+ public void refreshPanel(){
+  if(!(level instanceof net.minecraft.server.level.ServerLevel server)||isRemoved()||!level.hasChunkAt(worldPosition)||level.getBlockEntity(worldPosition)!=this)return;
+  var old=getBlockState();var next=old.setValue(ServerStorageBlock.PANEL_STATE,ServerStorageNetwork.panelState(server,id));
+  if(old!=next)level.setBlock(worldPosition,next,3);
+ }
+ boolean inspect(net.minecraft.server.level.ServerPlayer player){
+  if(!(level instanceof net.minecraft.server.level.ServerLevel server)||!EquipmentPanelAccess.near(player,level,worldPosition)||level.getBlockEntity(worldPosition)!=this)return false;
+  long now=level.getGameTime();if(now<nextPanelInfo)return true;nextPanelInfo=now+10;
+  var ids=group();var summary=ServerStorageNetwork.panelSummary(server,ids);
+  Component capacity=Component.translatable("storage.custommusic.capacity",ids.size(),ids.size()*16L);
+  Component details=summary==null?Component.translatable("storage.panel.custommusic.unavailable"):
+    Component.translatable("storage.panel.custommusic.summary",summary.files(),String.format(java.util.Locale.ROOT,"%.1f",summary.bytes()/1048576.0));
+  player.displayClientMessage(capacity.copy().append(" • ").append(details),true);refreshPanel();return true;
+ }
  public Set<UUID> group(){var seen=new HashSet<BlockPos>();var ids=new HashSet<UUID>();var q=new ArrayDeque<BlockPos>();q.add(worldPosition);while(!q.isEmpty()&&seen.size()<256){var p=q.remove();if(!seen.add(p)||!level.hasChunkAt(p)||!(level.getBlockEntity(p) instanceof ServerStorageEntity e))continue;ids.add(e.id);for(var d:Direction.values())if(level.hasChunkAt(p.relative(d))&&level.getBlockEntity(p.relative(d)) instanceof ServerStorageEntity)q.add(p.relative(d));}return ids;}
 }

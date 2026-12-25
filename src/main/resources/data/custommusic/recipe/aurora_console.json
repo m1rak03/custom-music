@@ -1,0 +1,46 @@
+{
+  "type": "custommusic:engineering",
+  "category": "computers",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:chassis"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:graphics_processor"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_motherboard"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:control_chipset"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_cooling_module"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:advanced_power_supply"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:aurora_console",
+    "count": 1
+  }
+}

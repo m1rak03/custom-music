@@ -1,0 +1,2807 @@
+{
+  "oldSha256": {
+    "cinema_light": "18c11de03162031168a5a7ce32400a06f9e04cf00f4077b1b7adf3774db00c2f",
+    "web_keyboard": "18f0190d8b435818ce92362a48de2a81ea7c7586c55f9e31d02bd4df0573375e",
+    "engineering_table": "c4af20e4fdbbb5666eb3376454f93b147efd6174bafbba84fdac8730d3ca0924",
+    "antenna": "0b981f345369d243a4f94277dab1014e85b74913e750fc9f7f2d1a7f81785b4b",
+    "small_tv": "4909a24617fea4fe9a43f9c15e96461470f6eabd48e9e25ba7337e401aede508",
+    "reinforced_frame": "50d731c700228bdbe9af11e11b5be2516ed145ede54284e731f7f479d38d0359",
+    "outdoor_speaker": "c5fe0cac28e0fe2fee70402165c98d56b3c3d442873a2a4a34992d6f8390a6de",
+    "writer": "51e2b1d9d6320a1a9398d09ac4b9bca9574aeed25c9d0a323c89f0be49264198",
+    "concert_speaker": "4139fd1cfbcc0b59f2d7e438906a39df0ab2a6731e582e887c5539506022768a",
+    "multimedia_computer": "e48761ae4bf595ddd229ec528a49da2412ee9642ee6e256b362e6d9dd891ed02",
+    "display_matrix": "c7af941bce5b644c6a53ce7987e8770fce20e8af9dc86b7858946048efc407e0",
+    "cinema_projector": "36e387a651c28e4ad58fcd473452adab50df9545fb1f75d14faf5a0c0233ad44",
+    "advanced_power_supply": "3287af8bcc80eeddcb433f717b58883c82735f27fbece0f7af8b90e91024ea49",
+    "audio_cable": "9c7d3763d26aaad5c9a0374be6f314834d6d4bbb25648af40c74c6c16e7bb830",
+    "control_chipset": "7896a2776806e8d7cf8130b6f20f1da7bf183856a100a5a06162cdf0a53a85e8",
+    "cinema_controller": "4c8286d75dee33634489717b57b395a0d86a01e2b2a53699b949a8f63f1dc698",
+    "headphones": "03278a09213d75ba97718abd8a784f05604546029f36aea5fd8f7145a82dd751",
+    "graphics_processor": "d32c4d4533a74b2a1c79da84402d75bc8ec4818616eb1320f2a6a66db3fb7abc",
+    "receiver": "338de7afa1df285cb132acc45fb435487512f4c8f27a5267c359525feab97573",
+    "circuit": "201b8339889d529a4ef58274417b5e40c100274fca4a5d8b6eb06fe5d9992c53",
+    "server_storage": "6029f0665a809d887ddcc164dffa8f659f62697f691a09a74af4072f76d0fb15",
+    "memory_module": "689321a690c38e448e9ff6a8a726eadeaccfaefa17a04a8c3a320f7b1ed619ad",
+    "subwoofer": "6155d4ad7bffb4bb1d2cf4a4915f811c0719900256faff4b89c8c2f8b4492728",
+    "pocket_remote": "983c310fe779bb7533212f73f0959d63a6c079e60c85b35da5275591d908700a",
+    "create_coil": "ee96e0e80b11cdd69f37a40ff8d270394e8da66b76606b17551e26962bc16fba",
+    "touch_sensor": "cfee219abfa4e55f4fb0eba5f80055a9f370bc5d4bbf39e372e0c7c06dfaf195",
+    "wireless_transmitter": "a803fabe7d9f6931c6959c1cda9fb7113d2db37d323bd41d5b659713bd62e62b",
+    "wireless_receiver": "1cf924d852a97c75cb3d723f5570ab1351afa2f84eefd63186613ffb47e088ce",
+    "small_speaker": "8356784432b5887334a97318ea4599a6a0e0685eea1dbfd0a81584afced6e148",
+    "dj_controller": "4dfb03f3a6f194f43143ae38504a5d6bc7c968b629fd3d1fbd7a940d03376ef3",
+    "create_membrane": "59a375aacb554fdf840ed0cb2a9e03f7768bf3225fe04019782c0d41d714da7a",
+    "chassis": "8a92797f6b4e99268eaf9c90e31e59746bbe6db7d35b3b92015b879dc1288967",
+    "membrane": "0ff58813ac089f4ef646713218cbda666967ecdb6ad968a6eab699809a099c7a",
+    "large_monitor": "28c7aa9ce753b4c4703e765fa8ead7958b574f97ce03f7e32e8d35be736aa3cc",
+    "radio": "0f8e1b57f1ae98a1de3c04067187a390f2f61c8b70f5e1fbddc32ceeceac532e",
+    "media_cable": "37637a80efc7d7a13ac6e152459d52c615ac496484f9b578d6425e4208971fc0",
+    "medium_tv": "0ffec7777653870e1b226867298ca38b38bfc19bc6acc0fb6c89bc03b9a4d16e",
+    "coil": "f35e76feef4295397acf387927ae5fb612c406bf611c8ab4033554377608ef18",
+    "audio_amplifier": "f7f70c9d1b5bc065d52fd0b4e2c4db8d915197ff25ee90f56dbbef136ef4c4b7",
+    "projection_screen": "7e7c8402d3c24f0bb40b6c7c85725b6193d19778e9771ef9193513e13247a0bb",
+    "home_speaker": "c3f1b504036685d575dd5336fbc967708936b7ebfeae55c2107149a1b3163a9a",
+    "line_array_speaker": "db17679cbc208fc4b15b4aa1416020aa98d1720a06359fd566c9fe7b6a3faa38",
+    "large_tv": "10d36fad31acd6aebfdaf38dd4440086c3c15f8a30989cc02bf5b2e8301b7812",
+    "guide_book": "39db7d9105b5d4b29e901717bb5459517b1990a19142fceb454c579bd6a9a65d",
+    "audio_controller": "bd30b3292c5c0a7252c2ea69d21f23c0e0c10dcd15c0491228b3685c6a1c2c90",
+    "old_tv_channels": "a2daebeeffb92dd54c12764d2f652c06e2a544fcbaa69559d7d70722e01ce60d",
+    "web_display_panel": "37327c0c81cd9b5e6e897c2601579e4b974a07369b5fbd7872171ea5074ac386",
+    "disc": "68717e7247e91156de640de79a1418fc4f59c4a358229719edab08ad217b648a",
+    "optical_fiber": "e342622c17fbd0f291e3111cda6447a5b95a3f7dc65b7f9132d14da004901ce6",
+    "player": "8781853850d1c3d2feb0f89a52438eabacafad9020bbc1cdcb75c11340ae8330",
+    "old_tv": "bea03bf47d92fb6dfa2588ebfc92dc1cd0e9a0d41561de278d7e0435102eee34",
+    "wall_speaker": "1ed1b161d58e527651bfb14c9c2f8ef6b507655c074a175851122e26222c0394"
+  },
+  "oldMilestoneIds": [
+    "custommusic:workshop",
+    "custommusic:electronics",
+    "custommusic:local_player",
+    "custommusic:projection_surface",
+    "custommusic:wirework",
+    "custommusic:acoustics",
+    "custommusic:antenna",
+    "custommusic:chassis",
+    "custommusic:fiber",
+    "custommusic:frame",
+    "custommusic:media_wiring",
+    "custommusic:memory",
+    "custommusic:power",
+    "custommusic:receiver",
+    "custommusic:radio_parts",
+    "custommusic:analog_radio",
+    "custommusic:cinema",
+    "custommusic:computing",
+    "custommusic:displays",
+    "custommusic:graphics",
+    "custommusic:matrix",
+    "custommusic:personal_sound",
+    "custommusic:storage",
+    "custommusic:wired_media",
+    "custommusic:wireless",
+    "custommusic:advanced_audio",
+    "custommusic:chipset",
+    "custommusic:touch",
+    "custommusic:modular_web_wall",
+    "custommusic:web_keyboard"
+  ],
+  "milestones": [
+    {
+      "id": "custommusic:workshop",
+      "tier": 0,
+      "prerequisites": [],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "TABLE_USED",
+              "subjectId": "custommusic:engineering_table"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:engineering_table"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:electronics",
+      "tier": 0,
+      "prerequisites": [
+        "custommusic:workshop"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:circuit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:local_player",
+      "tier": 0,
+      "prerequisites": [
+        "custommusic:workshop"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:player"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:writer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:projection_surface",
+      "tier": 0,
+      "prerequisites": [
+        "custommusic:workshop"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:projection_screen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:wirework",
+      "tier": 0,
+      "prerequisites": [
+        "custommusic:workshop"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:coil"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:audio_cable"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:acoustics",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:wirework"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:coil"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:membrane"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:antenna",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:antenna"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:chassis",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:chassis"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:fiber",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:wirework",
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:optical_fiber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:frame",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:reinforced_frame"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:media_wiring",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:wirework",
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:media_cable"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:memory",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:memory_module"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:power",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:advanced_power_supply"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:receiver",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:receiver"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:radio_parts",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:antenna",
+        "custommusic:receiver"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:antenna"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:receiver"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:analog_radio",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:electronics",
+        "custommusic:acoustics",
+        "custommusic:chassis",
+        "custommusic:radio_parts"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:radio"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:cinema",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:projection_surface",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:cinema_projector"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:projection_screen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:computing",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:multimedia_computer"
+            },
+            {
+              "kind": "STATION_ASSEMBLED",
+              "subjectId": "custommusic:computer_tower"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:displays",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:old_tv"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:old_tv_channels"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:small_tv"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:medium_tv"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:large_tv"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:large_monitor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:graphics",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:memory"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:graphics_processor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:matrix",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:fiber",
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:display_matrix"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:personal_sound",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:acoustics",
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:small_speaker"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:headphones"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:storage",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:server_storage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:wired_media",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:media_wiring",
+        "custommusic:computing"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:media_cable"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:multimedia_computer"
+            },
+            {
+              "kind": "STATION_ASSEMBLED",
+              "subjectId": "custommusic:computer_tower"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:wireless",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:radio_parts",
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:wireless_transmitter"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:wireless_receiver"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:advanced_audio",
+      "tier": 3,
+      "prerequisites": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:home_speaker"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:wall_speaker"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:outdoor_speaker"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:concert_speaker"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:line_array_speaker"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:subwoofer"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:audio_amplifier"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:audio_controller"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:dj_controller"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:chipset",
+      "tier": 3,
+      "prerequisites": [
+        "custommusic:graphics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:control_chipset"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:touch",
+      "tier": 3,
+      "prerequisites": [
+        "custommusic:matrix"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:touch_sensor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:modular_web_wall",
+      "tier": 4,
+      "prerequisites": [
+        "custommusic:chipset",
+        "custommusic:touch",
+        "custommusic:power",
+        "custommusic:frame"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:web_display_panel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:web_keyboard",
+      "tier": 4,
+      "prerequisites": [
+        "custommusic:chipset",
+        "custommusic:fiber",
+        "custommusic:frame"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:web_keyboard"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "recipeGates": [
+    {
+      "resultId": "custommusic:audio_cable",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:circuit",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:coil",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:player",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:projection_screen",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:writer",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:advanced_power_supply",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:antenna",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:chassis",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cinema_light",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:media_cable",
+      "tier": 1,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:membrane",
+      "tier": 1,
+      "requires": [
+        "custommusic:wirework"
+      ]
+    },
+    {
+      "resultId": "custommusic:memory_module",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:optical_fiber",
+      "tier": 1,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:receiver",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:reinforced_frame",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cinema_controller",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:receiver"
+      ]
+    },
+    {
+      "resultId": "custommusic:cinema_projector",
+      "tier": 2,
+      "requires": [
+        "custommusic:projection_surface",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:display_matrix",
+      "tier": 2,
+      "requires": [
+        "custommusic:fiber",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:graphics_processor",
+      "tier": 2,
+      "requires": [
+        "custommusic:memory"
+      ]
+    },
+    {
+      "resultId": "custommusic:headphones",
+      "tier": 2,
+      "requires": [
+        "custommusic:acoustics",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:multimedia_computer",
+      "tier": 2,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:old_tv",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:old_tv_channels",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:pocket_remote",
+      "tier": 2,
+      "requires": [
+        "custommusic:radio_parts",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:radio",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:acoustics",
+        "custommusic:chassis",
+        "custommusic:radio_parts"
+      ]
+    },
+    {
+      "resultId": "custommusic:server_storage",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:small_speaker",
+      "tier": 2,
+      "requires": [
+        "custommusic:acoustics",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:small_tv",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:wireless_receiver",
+      "tier": 2,
+      "requires": [
+        "custommusic:radio_parts",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:wireless_transmitter",
+      "tier": 2,
+      "requires": [
+        "custommusic:radio_parts",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:audio_amplifier",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:audio_controller",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:concert_speaker",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:control_chipset",
+      "tier": 3,
+      "requires": [
+        "custommusic:graphics"
+      ]
+    },
+    {
+      "resultId": "custommusic:dj_controller",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:home_speaker",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:large_monitor",
+      "tier": 3,
+      "requires": [
+        "custommusic:displays"
+      ]
+    },
+    {
+      "resultId": "custommusic:large_tv",
+      "tier": 3,
+      "requires": [
+        "custommusic:displays"
+      ]
+    },
+    {
+      "resultId": "custommusic:line_array_speaker",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:medium_tv",
+      "tier": 3,
+      "requires": [
+        "custommusic:displays"
+      ]
+    },
+    {
+      "resultId": "custommusic:outdoor_speaker",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:subwoofer",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:touch_sensor",
+      "tier": 3,
+      "requires": [
+        "custommusic:matrix"
+      ]
+    },
+    {
+      "resultId": "custommusic:wall_speaker",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:web_display_panel",
+      "tier": 4,
+      "requires": [
+        "custommusic:chipset",
+        "custommusic:touch",
+        "custommusic:power",
+        "custommusic:frame"
+      ]
+    },
+    {
+      "resultId": "custommusic:web_keyboard",
+      "tier": 4,
+      "requires": [
+        "custommusic:chipset",
+        "custommusic:fiber",
+        "custommusic:frame"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_acoustic_damper",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_backlight_strip",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_chassis_rail",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_controller_shell",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_cooling_fin",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_cpu_die",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_direction_sensor",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_ferrite_core",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_input_matrix",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_laptop_hinge",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_lens_element",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_lithium_cell",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_memory_ic",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_power_capacitor",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_thumbstick",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_battery_pack",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_controller_pcb",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_cooling_module",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_cpu_package",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_display_driver",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_haptic_motor",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_locator_processor",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_memory_board",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_power_regulator",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_radio_filter",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_switch_bank",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_motherboard",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_navigation_board",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_optical_coupler",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_rf_module",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:schedule_controller",
+      "tier": 2,
+      "requires": [
+        "custommusic:radio_parts",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:computer_tower",
+      "tier": 2,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:computer_monitor",
+      "tier": 2,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:portable_laptop",
+      "tier": 3,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:aurora_console",
+      "tier": 4,
+      "requires": [
+        "custommusic:chipset",
+        "custommusic:graphics",
+        "custommusic:memory",
+        "custommusic:power"
+      ]
+    },
+    {
+      "resultId": "custommusic:ember_console",
+      "tier": 4,
+      "requires": [
+        "custommusic:chipset",
+        "custommusic:graphics",
+        "custommusic:memory",
+        "custommusic:power"
+      ]
+    },
+    {
+      "resultId": "custommusic:console_gamepad",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:receiver",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:structure_locator",
+      "tier": 3,
+      "requires": [
+        "custommusic:matrix",
+        "custommusic:radio_parts"
+      ]
+    },
+    {
+      "resultId": "custommusic:headphone_finish",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    }
+  ],
+  "newRecipes": {
+    "cm_cpu_die": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:quartz"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:gold_ingot"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_cpu_die",
+        "count": 2
+      }
+    },
+    "cm_cpu_package": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_cpu_die"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:gold_ingot"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_cpu_package",
+        "count": 1
+      }
+    },
+    "cm_memory_ic": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 3
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:lapis_lazuli"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 2
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_memory_ic",
+        "count": 4
+      }
+    },
+    "cm_memory_board": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_memory_ic"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:gold_ingot"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_memory_board",
+        "count": 1
+      }
+    },
+    "cm_motherboard": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_cpu_package"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_memory_board"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_motherboard",
+        "count": 1
+      }
+    },
+    "cm_cooling_fin": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_cooling_fin",
+        "count": 4
+      }
+    },
+    "cm_cooling_module": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_cooling_fin"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 2
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_cooling_module",
+        "count": 1
+      }
+    },
+    "cm_power_capacitor": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:paper"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 2
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_power_capacitor",
+        "count": 4
+      }
+    },
+    "cm_power_regulator": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_power_capacitor"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:coil"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_power_regulator",
+        "count": 1
+      }
+    },
+    "cm_chassis_rail": {
+      "type": "custommusic:engineering",
+      "category": "tools",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 3
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_chassis_rail",
+        "count": 4
+      }
+    },
+    "cm_display_driver": {
+      "type": "custommusic:engineering",
+      "category": "video",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:quartz"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_display_driver",
+        "count": 1
+      }
+    },
+    "cm_backlight_strip": {
+      "type": "custommusic:engineering",
+      "category": "video",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:glowstone_dust"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_backlight_strip",
+        "count": 2
+      }
+    },
+    "cm_lithium_cell": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_lithium_cell",
+        "count": 2
+      }
+    },
+    "cm_battery_pack": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_lithium_cell"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_power_capacitor"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 4
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_battery_pack",
+        "count": 1
+      }
+    },
+    "cm_laptop_hinge": {
+      "type": "custommusic:engineering",
+      "category": "tools",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_laptop_hinge",
+        "count": 2
+      }
+    },
+    "cm_input_matrix": {
+      "type": "custommusic:engineering",
+      "category": "tools",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:gold_ingot"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:paper"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_input_matrix",
+        "count": 2
+      }
+    },
+    "cm_controller_shell": {
+      "type": "custommusic:engineering",
+      "category": "tools",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "tag": "minecraft:planks"
+          },
+          "count": 2
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_controller_shell",
+        "count": 2
+      }
+    },
+    "cm_thumbstick": {
+      "type": "custommusic:engineering",
+      "category": "tools",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:stone_button"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:string"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_thumbstick",
+        "count": 2
+      }
+    },
+    "cm_controller_pcb": {
+      "type": "custommusic:engineering",
+      "category": "tools",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_input_matrix"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_controller_pcb",
+        "count": 1
+      }
+    },
+    "cm_haptic_motor": {
+      "type": "custommusic:engineering",
+      "category": "tools",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:coil"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_haptic_motor",
+        "count": 2
+      }
+    },
+    "cm_ferrite_core": {
+      "type": "custommusic:engineering",
+      "category": "radio",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:lapis_lazuli"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_ferrite_core",
+        "count": 2
+      }
+    },
+    "cm_radio_filter": {
+      "type": "custommusic:engineering",
+      "category": "radio",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_ferrite_core"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:coil"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_radio_filter",
+        "count": 1
+      }
+    },
+    "cm_rf_module": {
+      "type": "custommusic:engineering",
+      "category": "radio",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_radio_filter"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_rf_module",
+        "count": 1
+      }
+    },
+    "cm_direction_sensor": {
+      "type": "custommusic:engineering",
+      "category": "radio",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:quartz"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_direction_sensor",
+        "count": 1
+      }
+    },
+    "cm_locator_processor": {
+      "type": "custommusic:engineering",
+      "category": "radio",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_cpu_die"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_locator_processor",
+        "count": 1
+      }
+    },
+    "cm_navigation_board": {
+      "type": "custommusic:engineering",
+      "category": "radio",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_locator_processor"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_input_matrix"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:paper"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_navigation_board",
+        "count": 1
+      }
+    },
+    "cm_lens_element": {
+      "type": "custommusic:engineering",
+      "category": "video",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:amethyst_shard"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_lens_element",
+        "count": 2
+      }
+    },
+    "cm_optical_coupler": {
+      "type": "custommusic:engineering",
+      "category": "video",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_lens_element"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:optical_fiber"
+          },
+          "count": 2
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_optical_coupler",
+        "count": 1
+      }
+    },
+    "cm_switch_bank": {
+      "type": "custommusic:engineering",
+      "category": "tools",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_thumbstick"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_input_matrix"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:stone_button"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_switch_bank",
+        "count": 1
+      }
+    },
+    "cm_acoustic_damper": {
+      "type": "custommusic:engineering",
+      "category": "audio",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:string"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:cm_acoustic_damper",
+        "count": 2
+      }
+    },
+    "component_computer": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_motherboard"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:chassis"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:memory_module"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:coil"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 2
+        }
+      ],
+      "result": {
+        "id": "custommusic:multimedia_computer",
+        "count": 1
+      }
+    },
+    "component_graphics": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_memory_board"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_cooling_module"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:diamond"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:gold_ingot"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:graphics_processor",
+        "count": 1
+      }
+    },
+    "component_power": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_battery_pack"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_power_regulator"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:coil"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:advanced_power_supply",
+        "count": 1
+      }
+    },
+    "component_case": {
+      "type": "custommusic:engineering",
+      "category": "tools",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_chassis_rail"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_laptop_hinge"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "tag": "minecraft:planks"
+          },
+          "count": 2
+        }
+      ],
+      "result": {
+        "id": "custommusic:chassis",
+        "count": 1
+      }
+    },
+    "component_screen": {
+      "type": "custommusic:engineering",
+      "category": "video",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_display_driver"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_backlight_strip"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_optical_coupler"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 4
+        }
+      ],
+      "result": {
+        "id": "custommusic:display_matrix",
+        "count": 1
+      }
+    },
+    "component_remote": {
+      "type": "custommusic:engineering",
+      "category": "radio",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:receiver"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_controller_shell"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_controller_pcb"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_switch_bank"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_haptic_motor"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:pocket_remote",
+        "count": 1
+      }
+    },
+    "component_radio": {
+      "type": "custommusic:engineering",
+      "category": "radio",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_rf_module"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:lapis_lazuli"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:receiver",
+        "count": 1
+      }
+    },
+    "component_headset": {
+      "type": "custommusic:engineering",
+      "category": "audio",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_acoustic_damper"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:membrane"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:coil"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 2
+        }
+      ],
+      "result": {
+        "id": "custommusic:headphones",
+        "count": 1
+      }
+    },
+    "schedule_controller": {
+      "type": "custommusic:engineering",
+      "category": "tools",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:clock"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:chassis"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:receiver"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "custommusic:schedule_controller"
+      }
+    },
+    "computer_tower": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:chassis"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:memory_module"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:coil"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "custommusic:computer_tower"
+      }
+    },
+    "computer_monitor": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:circuit"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 2
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "custommusic:computer_monitor"
+      }
+    },
+    "portable_laptop": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:computer_tower"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:computer_monitor"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_memory_board"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_battery_pack"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_laptop_hinge"
+          },
+          "count": 2
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "custommusic:portable_laptop"
+      }
+    },
+    "aurora_console": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:chassis"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:graphics_processor"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_motherboard"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:control_chipset"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_cooling_module"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:advanced_power_supply"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:aurora_console",
+        "count": 1
+      }
+    },
+    "ember_console": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:reinforced_frame"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:graphics_processor"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_motherboard"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:control_chipset"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_cooling_module"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:advanced_power_supply"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:ember_console",
+        "count": 1
+      }
+    },
+    "console_gamepad": {
+      "type": "custommusic:engineering",
+      "category": "computers",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:cm_controller_pcb"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_controller_shell"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:receiver"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_thumbstick"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_haptic_motor"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:console_gamepad",
+        "count": 1
+      }
+    },
+    "structure_locator": {
+      "type": "custommusic:engineering",
+      "category": "tools",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:compass"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_rf_module"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:chassis"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:display_matrix"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_direction_sensor"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_navigation_board"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:structure_locator",
+        "count": 1
+      }
+    },
+    "headphone_finish": {
+      "type": "custommusic:engineering",
+      "category": "tools",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_nugget"
+          },
+          "count": 3
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:paper"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": "custommusic:headphone_finish",
+        "count": 1
+      }
+    }
+  },
+  "componentAliases": {
+    "component_computer": "multimedia_computer",
+    "component_graphics": "graphics_processor",
+    "component_power": "advanced_power_supply",
+    "component_case": "chassis",
+    "component_screen": "display_matrix",
+    "component_remote": "pocket_remote",
+    "component_radio": "receiver",
+    "component_headset": "headphones"
+  },
+  "newVanillaInputs": [
+    "minecraft:clock",
+    "minecraft:compass"
+  ],
+  "nonstackable": [
+    "portable_laptop",
+    "structure_locator",
+    "console_gamepad"
+  ],
+  "approvedSourceRevision": "f23af3a8ab714fe4c32994b69cae5fe1850586e2"
+}

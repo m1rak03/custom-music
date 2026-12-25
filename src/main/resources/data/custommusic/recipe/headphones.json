@@ -22,9 +22,15 @@
     },
     {
       "ingredient": {
-        "item": "minecraft:iron_ingot"
+        "item": "minecraft:string"
       },
-      "count": 3
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_nugget"
+      },
+      "count": 4
     }
   ],
   "result": {

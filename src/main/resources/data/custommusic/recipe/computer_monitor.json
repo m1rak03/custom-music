@@ -1,0 +1,22 @@
+{
+  "type": "custommusic:engineering",
+  "category": "computers",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "custommusic:computer_monitor"
+  }
+}

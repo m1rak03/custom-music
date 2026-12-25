@@ -38,7 +38,23 @@ public final class BrowserSessionCache {
         var entry=DETACHED.remove(computer);
         if(entry!=null)entry.screen().removed();
     }
-    public static void restore(UUID computer,BrowserScreen screen){try{var file=Minecraft.getInstance().gameDirectory.toPath().resolve("config/custommusic/tabs/"+key(computer)+".json");if(java.nio.file.Files.isRegularFile(file)&&java.nio.file.Files.size(file)<65536){String[] urls=new com.google.gson.Gson().fromJson(java.nio.file.Files.readString(file),String[].class);if(urls!=null)screen.restoreTabs(java.util.List.of(urls));}}catch(Exception ignored){}}
+    public static void restore(UUID computer,BrowserScreen screen){try{var file=Minecraft.getInstance().gameDirectory.toPath().resolve("config/custommusic/tabs/"+key(computer)+".json");screen.restoreTabs(readSavedTabs(file));}catch(Exception ignored){}}
+    static java.util.List<String> readSavedTabs(java.nio.file.Path file)throws java.io.IOException{
+        if(!java.nio.file.Files.isRegularFile(file)||java.nio.file.Files.size(file)>=65536)return java.util.List.of();
+        final com.google.gson.JsonElement root;
+        try{root=com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file));}
+        catch(com.google.gson.JsonParseException invalid){return java.util.List.of();}
+        if(!root.isJsonArray())return java.util.List.of();
+        // A corrupt/unsafe individual entry must not discard the rest of the
+        // user's saved browser tabs. Keep the existing 16-tab restore limit.
+        var urls=new java.util.ArrayList<String>();
+        for(var item:root.getAsJsonArray()){
+            if(!item.isJsonPrimitive()||!item.getAsJsonPrimitive().isString())continue;
+            String url=BrowserProfile.web(item.getAsString());
+            if(url!=null){urls.add(url);if(urls.size()==16)break;}
+        }
+        return java.util.List.copyOf(urls);
+    }
     private static String key(UUID id){var mc=Minecraft.getInstance();String server=mc.getCurrentServer()==null?"singleplayer:"+(mc.level==null?"":mc.level.dimension().location()):mc.getCurrentServer().ip;return UUID.nameUUIDFromBytes((server+":"+mc.player.getUUID()+":"+id).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();}
     private static void saveTabs(UUID computer,BrowserScreen screen){try{var file=Minecraft.getInstance().gameDirectory.toPath().resolve("config/custommusic/tabs/"+key(computer)+".json");java.nio.file.Files.createDirectories(file.getParent());java.nio.file.Files.writeString(file,new com.google.gson.Gson().toJson(screen.savedTabs()));}catch(Exception ignored){}}
     private static void trim(long now) {

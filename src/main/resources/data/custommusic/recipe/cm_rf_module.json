@@ -1,0 +1,22 @@
+{
+  "type": "custommusic:engineering",
+  "category": "radio",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:cm_radio_filter"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_rf_module",
+    "count": 1
+  }
+}

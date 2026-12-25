@@ -9,6 +9,7 @@ public final class StreamTexture implements AutoCloseable {
  private DynamicTexture texture;private java.nio.IntBuffer pixels;private int width,height;
  public static void bind(int texture){RenderSystem.bindTexture(0);RenderSystem.bindTexture(texture);}
  public int getId(){return texture==null?0:texture.getId();}
+ double aspect(){return ProjectionPicture.captureAspect(width,height);}
  public void upload(DesktopFrameCodec.Frame frame){
   RenderSystem.assertOnRenderThread();if(texture==null||width!=frame.width()||height!=frame.height()){close();width=frame.width();height=frame.height();texture=new DynamicTexture(width,height,true);pixels=MemoryUtil.memAllocInt(width*height);}
   pixels.clear();for(int c:frame.rgb())pixels.put(c|0xff000000);pixels.flip();int old=GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D),alignment=GL11.glGetInteger(GL11.GL_UNPACK_ALIGNMENT),row=GL11.glGetInteger(GL12.GL_UNPACK_ROW_LENGTH),skipX=GL11.glGetInteger(GL12.GL_UNPACK_SKIP_PIXELS),skipY=GL11.glGetInteger(GL12.GL_UNPACK_SKIP_ROWS),pbo=GL11.glGetInteger(GL21.GL_PIXEL_UNPACK_BUFFER_BINDING);

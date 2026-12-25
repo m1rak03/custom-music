@@ -3,22 +3,22 @@
   "category": "cables",
   "materials": [
     {
-      "count": 2,
       "ingredient": {
-        "item": "minecraft:copper_ingot"
-      }
+        "item": "custommusic:audio_cable"
+      },
+      "count": 4
     },
     {
-      "count": 1,
       "ingredient": {
         "item": "minecraft:lapis_lazuli"
-      }
+      },
+      "count": 1
     },
     {
-      "count": 2,
       "ingredient": {
-        "item": "minecraft:dried_kelp"
-      }
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 1
     }
   ],
   "result": {

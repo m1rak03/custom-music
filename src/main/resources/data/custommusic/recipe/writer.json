@@ -3,28 +3,34 @@
   "category": "audio",
   "materials": [
     {
-      "count": 5,
+      "ingredient": {
+        "item": "minecraft:note_block"
+      },
+      "count": 1
+    },
+    {
       "ingredient": {
         "item": "minecraft:iron_ingot"
-      }
+      },
+      "count": 3
     },
     {
-      "count": 1,
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 2
+    },
+    {
       "ingredient": {
         "item": "minecraft:redstone"
-      }
+      },
+      "count": 2
     },
     {
-      "count": 2,
       "ingredient": {
-        "item": "minecraft:diamond"
-      }
-    },
-    {
-      "count": 1,
-      "ingredient": {
-        "item": "minecraft:jukebox"
-      }
+        "item": "minecraft:lever"
+      },
+      "count": 1
     }
   ],
   "result": {

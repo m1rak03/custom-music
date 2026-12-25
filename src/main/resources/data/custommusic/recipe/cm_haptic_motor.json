@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "tools",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:coil"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_haptic_motor",
+    "count": 2
+  }
+}

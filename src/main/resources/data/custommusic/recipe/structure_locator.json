@@ -1,0 +1,46 @@
+{
+  "type": "custommusic:engineering",
+  "category": "tools",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "minecraft:compass"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_rf_module"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:chassis"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:display_matrix"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_direction_sensor"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_navigation_board"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:structure_locator",
+    "count": 1
+  }
+}

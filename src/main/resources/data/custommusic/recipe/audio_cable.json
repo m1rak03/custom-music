@@ -1,1 +1,33 @@
-{"type":"custommusic:engineering","category":"cables","materials":[{"ingredient":{"item":"minecraft:copper_ingot"},"count":2},{"ingredient":{"item":"minecraft:dried_kelp"},"count":2},{"ingredient":{"item":"minecraft:redstone"},"count":1}],"result":{"id":"custommusic:audio_cable","count":8}}
+{
+  "type": "custommusic:engineering",
+  "category": "cables",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": [
+        {
+          "item": "minecraft:string"
+        },
+        {
+          "item": "minecraft:dried_kelp"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:audio_cable",
+    "count": 8
+  }
+}

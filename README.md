@@ -1,62 +1,105 @@
 # CustomMusic Multimedia
 
-**Последний релиз — [1.30.2](https://github.com/m1rak03/custom-music/releases/tag/v1.30.2).**
+[![CustomMusic technical checks](https://github.com/m1rak03/custom-music/actions/workflows/technical-checks.yml/badge.svg?branch=dot%2Ftechnical-network-stabilization)](https://github.com/m1rak03/custom-music/actions/workflows/technical-checks.yml)
+[![Лицензия MIT](https://img.shields.io/badge/license-MIT-71d9ce)](LICENSE)
+
+![CustomMusic — схема панели радио и исходные текстуры электронной платы, геймпада и локатора, подготовленные в цикле 1.0.0. Не игровой скриншот.](docs/images/preview-1.0/hero.png)
+
+**Создайте свою мультимедийную мастерскую в Minecraft.** Начните с простого проигрывателя, сделайте радио, спроектируйте акустику и соедините устройства тонкими кабелями. Постройте домашний кинотеатр, соберите компьютер по частям или подключите игровую приставку.
 
 Minecraft **1.21.1** · NeoForge **21.1.262** · Java **21**
 
-Мультимедийный мод: MP3-пластинки, интернет-радио, Chromium-браузер, колонки и сети аудио, инженерный стол, компьютер, общие веб-дисплеи и проектор. Интерфейс игры и руководство доступны на русском и английском.
+[English README](README.en.md) · [Тур по 1.0.0](docs/guides/START-1.0.ru.md) · [Установка](#установка) · [Документация](docs/README.md) · [Все опубликованные версии](https://github.com/m1rak03/custom-music/releases)
 
-[Документация](docs/README.md) · [Руководство на английском](docs/guides/GUIDE.en.md) · [Все версии](https://github.com/m1rak03/custom-music/releases)
+> [!IMPORTANT]
+> **Целевая стабильная версия — 1.0.0.** В этом руководстве собраны функции кандидата 1.0.0. Публикация подтверждается только появлением финального проверенного JAR в [GitHub Releases](https://github.com/m1rak03/custom-music/releases). Версия [1.30.2](https://github.com/m1rak03/custom-music/releases/tag/v1.30.2) относится к прежней линейке и не содержит всех описанных возможностей.
+
+## Что можно построить
+
+| Возможность | Что даёт в игре |
+| --- | --- |
+| **Интерактивное радио и акустика** | Физические ручки громкости, кнопки пресетов, виртуальная шкала, выдвижная декоративная антенна; наушники, колонки и локальные звуковые зоны. |
+| **Мастерская и прогрессия** | Пять уровней, 30 исследований, 30 новых деталей; инженерные рецепты и постепенно открывающиеся устройства. |
+| **Компьютер и ноутбук** | Стационарный корпус и отдельный соседний монитор; переносной личный ноутбук для локальных приложений. |
+| **Приставки Aurora и Ember** | Отдельный универсальный геймпад, вывод на совместимый монитор/телевизор, три оригинальные игры: гонка, платформер и головоломка. |
+| **Сеть мультимедиа** | Тонкие аудио- и медиакабели, интерактивная карта проводной сети, причины отсутствия маршрута, группы выходов, переключение источников и резервные маршруты. |
+| **Общие объявления** | Организатор открывает короткий серверный микс, слушатели осознанно присоединяются через J; меняется баланс уже разрешённых звуков, а не проигрываются новые аудио или микрофон. |
+| **Доступность** | Масштаб 100–200% для всех 15 зарегистрированных меню мода, собственный рабочий стол, инвентари, медиа- и браузерные органы управления; клавиатурная навигация и подгонка к маленьким окнам. |
+| **Кинотеатр и веб-дисплеи** | Проекторы, экраны, общие сеансы с управлением и доступом, субтитры, коллекции, пресеты света и другие элементы домашнего кинотеатра. |
+| **Поисковый локатор** | Выбор измерения и структуры, координаты и стрелка к подтверждённой цели в загруженной местности; поддержка зарегистрированных модовых структур/измерений. |
+
+[Подробный тур с управлением и ограничениями →](docs/guides/START-1.0.ru.md)
+
+![Схема фактических JSON-моделей Aurora, Ember и косметического скина наушников. Статический вид, а не игровой скриншот.](docs/images/preview-1.0/models.png)
+
+*Схема построена из текущей геометрии и оригинальных текстур мода. Идея приставок — **Naygiger**, идея скина наушников в виде душевых леек — **Autsvig**. Для соответствующего предмета автор виден при подсказке с Shift. Скин не меняет звучание.*
+
+![Схема новой физической панели радио с фактическими числовой шкалой, ручками и пресетами. Не игровой скриншот.](docs/images/preview-1.0/radio-panel.png)
+
+## Инженерная мастерская
+
+![Тридцать оригинальных текстур новых инженерных компонентов: процессоры, платы, охлаждение, питание, навигация, органы управления и оптика. Это исходные спрайты.](docs/images/preview-1.0/components.png)
+
+В новой линейке — **99 рецептов, 86 инженерных результатов с гейтами и 30 исследований**. 30 новых компонентов используются в цепочках реального оборудования, включая ноутбук, приставки и локатор. Альтернативные рецепты с новыми деталями обозначены `[+]` в инженерном столе. Старые идентификаторы устройств и 52 рецепта базовой alpha.4 сохранены при расширении каталога; это не означает, что исторические рецепты 1.30.2 полностью неизменны.
+
+Начать можно без алмазов; сложные устройства требуют более развитых материалов. Create не обязателен, отдельные совместимые рецепты появляются при его наличии. Для существующих миров проверьте режим исследований и сделайте резервную копию.
+
+[Исследования](docs/guides/PROGRESSION.md) · [История баланса P2](docs/guides/RECIPE-BALANCE.md) · [Проверяемый каталог новых компонентов](tools/engineering_components.json) · [Ещё изображения исходных ресурсов](docs/guides/START-1.0.ru.md#галерея)
 
 ## Установка
 
-1. Установите Minecraft 1.21.1, NeoForge 21.1.262 и Java 21.
-2. Скачайте [CustomMusic 1.30.2 JAR](https://github.com/m1rak03/custom-music/releases/download/v1.30.2/custommusic-1.21.1-1.30.2.jar) и поместите один и тот же файл в `mods` сервера и всех клиентов. Удалите старые версии мода.
-3. При первом запуске Windows x64 Chromium извлекается из JAR автоматически. Дополнительные библиотеки скачивать не требуется.
+### CustomMusic 1.0.0
 
-Сборка: `gradlew.bat build` (Windows) или `./gradlew build -PpythonExe=python3` (Linux/macOS). Linux/macOS сервер может работать без браузера; встроенный Chromium включён только для Windows x64 клиентов.
+1. Установите Minecraft **1.21.1**, NeoForge **21.1.262** и Java **21**.
+2. После публикации выберите **1.0.0** в [GitHub Releases](https://github.com/m1rak03/custom-music/releases) и скачайте JAR для Minecraft 1.21.1. Пока стабильной сборки нет в Releases, используйте только отдельно предоставленный разработчиком проверенный кандидат на тестовом мире.
+3. Поместите один и тот же JAR в папку `mods` каждого клиента и выделенного сервера. Уберите другие версии CustomMusic из этих папок. Не смешивайте версии клиента и сервера.
+4. На поддерживаемом **Windows x64** клиенте Chromium уже находится в JAR и автоматически извлекается при первом запуске. Отдельно устанавливать MCEF или Chrome не требуется. На выделенном сервере клиентский браузер не запускается.
 
-## Обновление 1.30.2
+### Переход со старых версий
 
-Обновлены запуск трансляции при выходе через Esc, подключение зрителей к проектору и расчёт громкости колонок для каждого игрока. Добавлена защита каталога серверного хранилища. [Все изменения и результаты тестов](docs/history/UPDATE-1.30.2.md) · [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.30.2/custommusic-1.21.1-1.30.2.jar.sha256).
+Сделайте резервные копии мира и конфигурации, проверьте отдельную копию сохранения и обновляйте одновременно сервер и всех участников. Номер `1.0.0` численно меньше `1.30.2`, поэтому автоматическое предложение обновления или обновление ограничений зависимостей модпака не гарантируются. [1.30.2](https://github.com/m1rak03/custom-music/releases/tag/v1.30.2) остаётся в истории; это не пакет новой линейки.
 
-## Обновление 1.30.1
+[Политика версии и выпуска](docs/guides/RELEASE-PROCESS.md) · [Подробности Chromium и платформ](docs/guides/OFFLINE-BROWSER.md)
 
-Размер JAR уменьшен на 25,7 %. Обновлены захват мыши на дисплеях, выход по Esc, работа наушников и серверного хранилища. [Описание изменений и проверок](docs/history/UPDATE-1.30.1.md) · [SHA-256](https://github.com/m1rak03/custom-music/releases/download/v1.30.1/custommusic-1.21.1-1.30.1.jar.sha256).
+## Сборка из исходников
 
-## Обновление 1.30.0
+Нужны JDK 21, Git, Git LFS и Python **3.11+** с `lzma`. Используйте Gradle Wrapper, который уже входит в репозиторий. До публикации собирайте текущую ветку разработки. После публикации стабильной версии выберите её тег `v1.0.0` вместо ветки разработки, чтобы собрать исходники того же выпуска. Полный LFS-архив Chromium обязателен для сборки итогового JAR.
 
-- Общий браузерный дисплей теперь передаёт звук подключённым колонкам всем зрителям; локальный звук дисплея заглушён, аудио не дублируется по колонкам.
-- Добавлены поток кадров до 1080p, несколько профилей FPS/качества, ограничение пропускной способности и приоритет аудио.
-- Исправлены захват поверхности браузера и вывод видео на проектор.
-- Медиа-сессии работают через игровое соединение; версии протоколов требуют обновить сервер и клиентов одновременно.
+```bash
+git clone https://github.com/m1rak03/custom-music.git
+cd custom-music
+git switch dot/technical-network-stabilization # разработка; после публикации: git checkout v1.0.0
+git lfs pull
+git lfs fsck
+./gradlew --no-daemon --console=plain -x downloadAssets -PpythonExe=python3 test build
+python3 tools/check_mod_version.py
+```
 
-Подробности: [обновление 1.30](docs/history/UPDATE-1.30.md), [проверки](docs/reports/VERIFICATION-1.30.json), [английское руководство](docs/guides/GUIDE.en.md).
+В Windows (PowerShell) после получения исходников и LFS:
 
-Некоторые сайты запрещают экспорт медиа или требуют DRM/кодек/авторизацию; ограничения источников не обходятся. Удалённое соединение Porthole и сторонние сайты остаются предметом ручной проверки.
+```powershell
+.\gradlew.bat --no-daemon --console=plain -x downloadAssets -PpythonExe=python test build
+python tools/check_mod_version.py
+```
 
-## Сборка и разработка
+Итоговый JAR находится в `build/libs/`. Номер версии задаётся **один раз** в `gradle.properties` (`modVersion`); имя файла и метаданные NeoForge берутся оттуда. Сборка и тестирование **не публикуют** релиз.
 
-Проект использует NeoForge ModDevGradle, Java 21 и Gradle Wrapper. Перед сборкой установите Git LFS и выполните `git lfs pull` для загрузки архива Chromium. Готовые JAR доступны в [GitHub Releases](https://github.com/m1rak03/custom-music/releases). Для сборки нужен Python 3 с модулем lzma. Зависимости XZ for Java, MCEF, JLayer и DNSJava включены в проект согласно их лицензиям; уведомления третьих сторон находятся в `src/main/resources/META-INF/licenses` и `third-party`.
+## Проверки и границы
 
-Архив проверки версии 1.30.0 — [VERIFICATION-1.30.json](docs/reports/VERIFICATION-1.30.json). История изменений: [UPDATE-1.30.md](docs/history/UPDATE-1.30.md).
+| Статус | Подтверждение |
+| --- | --- |
+| ✅ Сборка кандидата | Компиляция, unit tests и JAR проверены; [текущие технические проверки](https://github.com/m1rak03/custom-music/actions/workflows/technical-checks.yml). |
+| ✅ Экономика и ресурсы | 99 рецептов, 394 расчёта стоимости, пять волн исследования с Create и без него, проверки переводов и исходных текстур. |
+| ⚠️ Серверные регрессии | Для публикации требуется зелёный полный CI именно финального JAR 1.0.0. Результаты последнего кандидата и контрольная сумма указываются в записи релиза, а не наследуются от прежней alpha. |
+| ⚠️ Ручная проверка клиента | Геометрические, серверные и синтетические проверки не заменяют реальный игровой кадр с GPU, ручную проверку Windows x64 Chromium или испытание двумя настоящими клиентами. |
+| ⏳ Публикация 1.0.0 | Статус и доступность финального файла проверяйте в [Releases](https://github.com/m1rak03/custom-music/releases). |
 
-### Проверки перед сборкой
+Само наличие веб-браузера или FM-шкалы не обещает воспроизведение любого сайта. Мод не обходит DRM, авторизацию или ограничения источников; радио — виртуальное интернет-радио, не приём эфирного FM/AM. Встроенный клиентский Chromium предназначен только для Windows x64, а выделенные серверы не зависят от его DLL. Используйте только свои, разрешённые к воспроизведению и распространению медиа. Общие устройства могут быть совместными; личные коллекции/публикации и ограниченные действия имеют свои проверки доступа, это не универсальная система защиты территории.
 
-- Команда `gradlew.bat build` запускает тесты и собирает мод в `build/libs/`.
-- Команда `python tools/check_translations.py` сверяет языковые файлы и форматы параметров.
-- В [документации](docs/README.md) собраны руководства, сценарии ручных проверок и архив результатов.
+## Документация и лицензии
 
-## English
+- [Справочник 1.0 и визуальные материалы](docs/guides/START-1.0.ru.md) · [English user guide (исторические возможности)](docs/guides/GUIDE.en.md)
+- [Документация всех этапов](docs/README.md) · [История релизов](https://github.com/m1rak03/custom-music/releases)
+- [Мод: MIT](LICENSE). Уведомления XZ for Java, MCEF, JLayer, DNSJava, CEF/Chromium и других компонентов: [META-INF/licenses](src/main/resources/META-INF/licenses) и [third-party](third-party). Лицензия кода мода не означает, что произвольные сторонние медиа можно распространять.
 
-CustomMusic is a Minecraft multimedia mod with recordable MP3 discs, Internet radio, embedded Chromium, speakers and audio networks, an Engineering Table, a computer, shared web displays and a projector. Game UI and the guide are available in Russian and English.
-
-Install the same [1.30.2 JAR](https://github.com/m1rak03/custom-music/releases/download/v1.30.2/custommusic-1.21.1-1.30.2.jar) on the Minecraft 1.21.1 / NeoForge 21.1.262 server and every client. Java 21 is required. Windows x64 Chromium natives extract from the JAR on first launch; no separate download is needed. Building requires Python 3 with lzma. Build with `gradlew.bat build` or `./gradlew build`.
-
-Version 1.30.2 improves projector streaming, speaker volume for individual listeners and storage catalog recovery.
-
-Version 1.30.1 reduces the JAR size by 25.7% and improves mouse capture, Esc handling, headphones, server storage and proxy support.
-
-Version 1.30.0 routes shared browser audio to connected speakers, improves browser/display streaming quality and fixes projector output. Update the server and all clients together because media protocol versions changed. DRM and source restrictions are not bypassed. Remote Porthole connectivity and third-party websites still require manual testing.
-
-See [English guide](docs/guides/GUIDE.en.md), [version notes](docs/history/UPDATE-1.30.md), and [verification report](docs/reports/VERIFICATION-1.30.json).
+[Сообщить о баге / Report an issue](https://github.com/m1rak03/custom-music/issues): укажите версию Minecraft/NeoForge/мода, ОС, шаги воспроизведения и лог без личных путей, токенов, секретных ссылок и содержимого приватных файлов.

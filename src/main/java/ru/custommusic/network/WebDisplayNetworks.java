@@ -21,5 +21,21 @@ public final class WebDisplayNetworks {
  public static WebDisplayEntity nearest(ServerLevel l,BlockPos at,int range){return controllers(l).stream().filter(e->distance(e,at.getCenter())<=range*(double)range).min(Comparator.comparingDouble(e->distance(e,at.getCenter()))).orElse(null);}
  public static double distance(WebDisplayEntity e,net.minecraft.world.phys.Vec3 at){var right=e.getBlockState().getValue(WebDisplayBlock.FACING).getCounterClockWise();double x=e.anchor.getX(),y=e.anchor.getY(),z=e.anchor.getZ();double ax=right.getStepX()*(e.width-1),az=right.getStepZ()*(e.width-1);var bounds=new net.minecraft.world.phys.AABB(x+Math.min(0,ax),y,z+Math.min(0,az),x+Math.max(0,ax)+1,y+e.height,z+Math.max(0,az)+1);return bounds.distanceToSqr(at);}
  public static void address(WebDisplayEntity source,String url,boolean navigation){if(!(source.getLevel() instanceof ServerLevel l))return;long next=source.navigation+(navigation?1:0);var s=STATES.get(l);if(s==null)return;for(var p:s.tiles)if(l.hasChunkAt(p)&&l.getBlockEntity(p) instanceof WebDisplayEntity e&&e.surface.equals(source.surface)){e.url=url;e.navigation=next;if(e.controller())e.sync();else e.setChanged();}}
+ /** Validate a canonical loaded wall without rebuilding or reading any media contents.
+  * A 256-tile routing-panel budget is deliberately smaller than the renderer's wall limit. */
+ public static boolean stableSwitchController(ServerLevel l,WebDisplayEntity w){
+  var s=STATES.get(l);if(s==null||!w.controller()||w.isRemoved()||w.getLevel()!=l||w.width<1||w.height<1||w.width>32||w.height>32||w.width*w.height>256)return false;
+  var anchor=w.getBlockPos();var facing=w.getBlockState().getValue(WebDisplayBlock.FACING);var right=facing.getCounterClockWise();
+  for(int y=-1;y<=w.height;y++)for(int x=-1;x<=w.width;x++){
+   boolean inside=x>=0&&x<w.width&&y>=0&&y<w.height;
+   if(!inside&&(x<0||x>=w.width)&&(y<0||y>=w.height))continue;
+   var p=anchor.relative(right,x).above(y);
+   if(!l.hasChunkAt(p)||s.dirty.contains(p))return false;
+   var state=l.getBlockState(p);boolean aligned=state.getBlock() instanceof WebDisplayBlock&&state.getValue(WebDisplayBlock.FACING)==facing;
+   if(!inside){if(aligned)return false;continue;}
+   if(!aligned||!s.tiles.contains(p)||!(l.getBlockEntity(p) instanceof WebDisplayEntity tile)||tile.isRemoved()||!tile.valid||!w.surface.equals(tile.surface)||!anchor.equals(tile.anchor)||tile.width!=w.width||tile.height!=w.height)return false;
+  }
+  return true;
+ }
  public static long rebuilds(ServerLevel l){var s=STATES.get(l);return s==null?0:s.builds;}
 }

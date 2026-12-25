@@ -68,7 +68,7 @@ public final class BrowserDns {
         } catch (RuntimeException | UnknownHostException ex) { throw new IllegalArgumentException("dns_servers"); }
     }
 
-    private static byte[] literal(String host) {
+    static byte[] literal(String host) {
         byte[] bytes = Address.toByteArray(host, Address.IPv4);
         return bytes != null ? bytes : Address.toByteArray(host, Address.IPv6);
     }
@@ -90,7 +90,10 @@ public final class BrowserDns {
             if (host.equals("localhost") || host.endsWith(".localhost")) return CompletableFuture.completedFuture(new InetAddress[]{InetAddress.getByAddress(host, new byte[]{127,0,0,1})});
         } catch (UnknownHostException ex) { return CompletableFuture.failedFuture(ex); }
         var result = new CompletableFuture<InetAddress[]>();
-        var existing = pending.putIfAbsent(host, result); if (existing != null) return existing;
+        var existing = pending.putIfAbsent(host, result);
+        // Only the resolver owns the shared lookup. Caller cancellation or
+        // sorting/mutating its address array must not affect other callers.
+        if (existing != null) return callerResult(existing);
         try {
             CompletableFuture<InetAddress[]> lookup;
             if (session == null) lookup = CompletableFuture.supplyAsync(() -> {
@@ -105,11 +108,15 @@ public final class BrowserDns {
                 });
             }
             lookup.orTimeout(timeout, TimeUnit.MILLISECONDS).whenComplete((addresses, error) -> {
-                if (error == null) result.complete(addresses); else result.completeExceptionally(failure(error));
                 pending.remove(host, result);
+                if (error == null) result.complete(addresses); else result.completeExceptionally(failure(error));
             });
         } catch (Exception ex) { pending.remove(host, result); result.completeExceptionally(failure(ex)); }
-        return result;
+        return callerResult(result);
+    }
+
+    private static CompletableFuture<InetAddress[]> callerResult(CompletableFuture<InetAddress[]> lookup) {
+        return lookup.thenApply(addresses -> addresses.clone());
     }
 
     private record Answer(List<InetAddress> addresses, Throwable failure) {}

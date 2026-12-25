@@ -4,6 +4,18 @@
 
 В архивных документах указаны пути и результаты для соответствующих версий мода.
 
+## Начните здесь: ветка 1.0
+
+**Целевая стабильная версия — 1.0.0.** Следующие страницы описывают функции кандидата; финальный JAR и статус выпуска подтверждаются в Releases. Руководства ниже сохраняют сведения о прежних версиях и этапах.
+
+- [Экскурсия по 1.0: устройства, управление, рецепты, галерея исходных ресурсов](guides/START-1.0.ru.md)
+- [English overview](../README.en.md)
+- [Игровые приставки и подключение геймпадов](game-consoles.ru.md) · [Relay Runner](games/relay-runner.ru.md) · [Relay Workshop](relay-workshop.ru.md)
+- [Локатор структур](structure-locator.md) · [Тонкие кабели](thin-cables.md) · [Скин наушников by Autsvig](headphone-cosmetics.md)
+- [Общие объявления J](shared-announcements.ru.md) · [Локальные профили и масштаб интерфейса](listening-profiles-and-panel-scale.md)
+- [Политика разработки и выпуска](guides/RELEASE-PROCESS.md) · [Технический CI](https://github.com/m1rak03/custom-music/actions/workflows/technical-checks.yml)
+
+
 ## Руководства
 
 - [DJ, избранное радио и личные наушники 1.21](guides/AUDIO-EXTRAS.md)
@@ -12,19 +24,25 @@
 - [Проводное аудио — 1.6.0](guides/CABLES.md)
 - [Кинотеатр и лимиты 1.18](guides/CINEMA.md)
 - [Мультимедийный компьютер — 1.9.0](guides/COMPUTER.md)
+- [Карта проводной мультимедийной сети / Wired media network map (S1)](guides/MEDIA-NETWORK-MAP.md)
+- [Мастер диагностики сети / Media network diagnostic wizard (S3)](guides/MEDIA-NETWORK-DIAGNOSTICS.md)
 - [Телевизоры, мониторы и Media Cable — 1.13.0](guides/DISPLAYS.md)
-- [Инженерный стол — 1.4.0](guides/ENGINEERING.md)
+- [Инженерный стол и три стартовых крафта](guides/ENGINEERING.md)
+- [Баланс P2: пять уровней и точные изменения 51 рецепта](guides/RECIPE-BALANCE.md)
+- [Исследования и инженерная прогрессия / Engineering research (P1)](guides/PROGRESSION.md)
 - [Аудиооборудование — 1.8.0](guides/EQUIPMENT.md)
 - [CustomMusic Multimedia — English user guide](guides/GUIDE.en.md)
 - [Интернет-музыка в версии 1.3.0](guides/INTERNET.md)
 - [Локальная настройка 1.22.0](guides/LOCAL-SETUP.md)
 - [Локализация / Localization](guides/LOCALIZATION.md)
 - [Серверная медиатека — 1.17.0](guides/MEDIA-LIBRARY.md)
+- [Личные коллекции видеомедиатеки (в разработке)](guides/PERSONAL-COLLECTIONS.md)
 - [Независимые системы и старые телевизоры — 1.15.0](guides/MULTIPLAYER.md)
 - [Bundled offline browser runtime](guides/OFFLINE-BROWSER.md)
 - [Кинотеатр: Cinema Projector и Projection Screen — 1.15.0](guides/PROJECTOR.md)
 - [Живое радио](guides/RADIO.md)
 - [Общий гостевой браузер 1.19](guides/SHARED-BROWSER.md)
+- [Адаптивное качество веб-экрана / Adaptive web-wall quality (S2)](guides/WEB-WALL-QUALITY.md)
 - [Совместный URL-просмотр и книга — 1.16.0](guides/SHARED-VIDEO.md)
 - [Small Speaker](guides/SPEAKER.md)
 - [Текстуры версии 1.3.0](guides/TEXTURES.md)

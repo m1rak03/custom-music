@@ -36,7 +36,7 @@ HTTP/кодековые ошибки отображаются отдельно; 
 
 ## Книга
 
-**Справочник мультимедиа** создаётся обычным бесформенным рецептом: книга + красная пыль. Это справочник, а не техническое устройство. Он также доступен в творческой вкладке. ПКМ открывает оглавление, поиск по тексту и страницы. Включено 27 глав на русском и английском: от записи пластинок и инженерного стола до прокси, колонок, экранов, общих сеансов, прав, сохранений и диагностики. Книга не требует сети или браузера.
+**Справочник мультимедиа** создаётся обычным бесформенным рецептом: книга + один из двух ингредиентов: красная пыль или красный краситель. Это справочник, а не техническое устройство. Он также доступен в творческой вкладке. ПКМ открывает оглавление, поиск по тексту и страницы. Главы доступны на русском и английском: от записи пластинок и инженерного стола до прокси, колонок, экранов, общих сеансов, прав, сохранений и диагностики. Книга не требует сети или браузера.
 
 Использован пользовательский Sprite-0001.jpg: исходник находится в art/user-guide-book.jpg, текстура предмета преобразована в PNG без перерисовки. Руководство хранится в assets/custommusic/guide/ru_ru.json и en_us.json.
 
@@ -57,6 +57,6 @@ HTTP/кодековые ошибки отображаются отдельно; 
 
 Version 1.16.0 adds per-display server-authoritative URL sessions and a 27-chapter offline handbook. Connect the screen/projector to a powered computer, open Shared Video, apply a common direct MP4 URL and press Play. Settings permission selects/clears a source; Control permits play/pause/stop/seek; View is required for both device and source computer. Clients fetch media directly. No frames, audio samples or files travel in game packets. Local files remain personal.
 
-Snapshots, revisions and clock correction support late joins and recovery; two screens remain independent. An eight-device client cap, leased subscriptions, six-second stale-state pause and native-context cleanup bound resources. The current shared mode uses Chromium stereo with distance attenuation, not external cinema speakers or 5.1/7.1. General webpages, DRM and unsupported codecs are not direct media URLs. The handbook uses the supplied JPEG, converted to a PNG item texture without redrawing; craft one book plus redstone.
+Snapshots, revisions and clock correction support late joins and recovery; two screens remain independent. An eight-device client cap, leased subscriptions, six-second stale-state pause and native-context cleanup bound resources. The current shared mode uses Chromium stereo with distance attenuation, not external cinema speakers or 5.1/7.1. General webpages, DRM and unsupported codecs are not direct media URLs. The handbook uses the supplied JPEG, converted to a PNG item texture without redrawing; craft one book with either redstone dust or red dye, in any arrangement.
 
 Build, 98 passing unit checks (one optional network skip), and 46 server tests passed. Two synthetic viewers were tested server-side. One real client rendered two distinct URL videos concurrently and exercised isolation/recovery plus both handbook languages. Two separate real clients and a multi-hour film still require the manual checklist above.

@@ -64,4 +64,105 @@ class BrowserNetworkTest {
    for(String url:new String[]{"file:///C:/secret","http://example.com/","https://u:p@example.com/","https://example.com:65536/","https://example.com:0/","https://example.com/#secret"})assertThrows(IllegalArgumentException.class,()->n.probe(url),url);
   }finally{n.close();}
  }
+
+ private static String tunnel(BrowserNetwork n,String authority)throws Exception{
+  try(Socket client=new Socket("127.0.0.1",n.port())){
+   client.setSoTimeout(3000);
+   client.getOutputStream().write(("CONNECT "+authority+" HTTP/1.1\r\nHost: "+authority+"\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+   return headers(client.getInputStream());
+  }
+ }
+ @Test void httpProxyConnectUsesExactlyOnePairOfIpv6Brackets()throws Exception{
+  var n=new BrowserNetwork(folder.resolve("ipv6-http.json"));
+  try(var proxy=listener()){
+   var head=new CompletableFuture<String>();
+   Thread.startVirtualThread(()->{try(var socket=proxy.accept()){
+    socket.setSoTimeout(3000);
+    head.complete(headers(socket.getInputStream()));
+    socket.getOutputStream().write("HTTP/1.1 200 Connection Established\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+   }catch(Exception e){head.completeExceptionally(e);}});
+   n.apply(new BrowserNetwork.Settings(BrowserNetwork.Mode.HTTP,"127.0.0.1",proxy.getLocalPort(),1500,5000),"","");
+   assertTrue(tunnel(n,"[::1]:443").startsWith("HTTP/1.1 200"));
+   String received=head.get(3,TimeUnit.SECONDS);
+   assertTrue(received.startsWith("CONNECT [::1]:443 HTTP/1.1\r\n"),received);
+   assertTrue(received.contains("Host: [::1]:443\r\n"),received);
+  }finally{n.close();}
+ }
+ @Test void socks5UsesBinaryAddressTypesForIpLiterals()throws Exception{
+  var n=new BrowserNetwork(folder.resolve("literal-socks.json"));
+  try(var proxy=listener()){
+   n.apply(new BrowserNetwork.Settings(BrowserNetwork.Mode.SOCKS5,"127.0.0.1",proxy.getLocalPort(),1500,5000),"","");
+   for(String host:java.util.List.of("127.0.0.1","[::1]")){
+    var address=new CompletableFuture<byte[]>();
+    Thread.startVirtualThread(()->{try(var socket=proxy.accept()){
+     socket.setSoTimeout(3000);
+     var in=socket.getInputStream();var out=socket.getOutputStream();
+     assertArrayEquals(new byte[]{5,1,0},in.readNBytes(3));
+     out.write(new byte[]{5,0});
+     byte[] head=in.readNBytes(4);
+     assertArrayEquals(new byte[]{5,1,0},java.util.Arrays.copyOf(head,3));
+     int count=switch(head[3]){case 1->4;case 4->16;case 3->in.read();default->throw new IOException("unexpected address type");};
+     byte[] bytes=in.readNBytes(count);
+     var target=new ByteArrayOutputStream();target.write(head[3]);target.write(bytes);target.write(in.readNBytes(2));
+     address.complete(target.toByteArray());
+     out.write(new byte[]{5,0,0,1,0,0,0,0,0,0});
+     headers(in);
+     out.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nOK".getBytes(StandardCharsets.US_ASCII));
+    }catch(Throwable e){address.completeExceptionally(e);}});
+    assertTrue(request(n,"http://"+host+":8080/").endsWith("OK"),host);
+    byte[] ip=InetAddress.getByName(host).getAddress();
+    var expected=new ByteArrayOutputStream();expected.write(ip.length==4?1:4);expected.write(ip);expected.write(8080>>8);expected.write(8080&255);
+    assertArrayEquals(expected.toByteArray(),address.get(3,TimeUnit.SECONDS),host);
+   }
+  }finally{n.close();}
+ }
+ @Test void oldProxyDnsResultCannotSendConnectOrCredentialsAfterRouteChange()throws Exception{
+  var entered=new CountDownLatch(1);var release=new CountDownLatch(1);
+  var n=new BrowserNetwork(folder.resolve("stale-proxy.json"));
+  try(var oldProxy=listener();var dns=new ru.custommusic.testing.DnsSmokeFixture((q,tcp)->{
+   entered.countDown();if(!release.await(3,TimeUnit.SECONDS))throw new TimeoutException();
+   var name=q.getQuestion().getName();
+   return q.getQuestion().getType()==org.xbill.DNS.Type.A
+     ?ru.custommusic.testing.DnsSmokeFixture.response(q,new org.xbill.DNS.ARecord(name,org.xbill.DNS.DClass.IN,60,InetAddress.getByAddress(new byte[]{127,0,0,1})))
+     :ru.custommusic.testing.DnsSmokeFixture.response(q);
+  })){
+   n.apply(new BrowserNetwork.Settings(BrowserNetwork.Mode.HTTP,"old-proxy.invalid",oldProxy.getLocalPort(),3000,5000,BrowserDns.Settings.custom(dns.endpoint())),"old-user","old-secret");
+   // Open after applying: apply() deliberately closes existing accepted sockets.
+   try(var active=new Socket("127.0.0.1",n.port())){
+    active.getOutputStream().write("CONNECT target.invalid:443 HTTP/1.1\r\nHost: target.invalid:443\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+    assertTrue(entered.await(3,TimeUnit.SECONDS),"Old route must have entered DNS before applying its replacement");
+    n.apply(BrowserNetwork.DEFAULT,"","");
+    release.countDown();
+    oldProxy.setSoTimeout(3500);
+    Socket accepted;
+    try{accepted=oldProxy.accept();}catch(SocketTimeoutException noOldDial){return;}
+    try(accepted){
+     accepted.setSoTimeout(3000);
+     assertEquals(-1,accepted.getInputStream().read(),"Stale route must never write CONNECT, destination or old proxy authorization after being replaced");
+    }
+   }
+  }finally{release.countDown();n.close();}
+ }
+
+ @Test void nullConfigFailsClosedAndCanBeRepairedByExplicitApply()throws Exception{
+  Path file=folder.resolve("null-network.json");Files.writeString(file,"null");
+  var n=new BrowserNetwork(file);
+  try(var proxy=listener()){
+   assertEquals("config",n.error());
+   assertTrue(request(n,"http://127.0.0.1:"+proxy.getLocalPort()+"/").startsWith("HTTP/1.1 502"));
+   proxy.setSoTimeout(200);assertThrows(SocketTimeoutException.class,proxy::accept);
+   assertEquals("null",Files.readString(file),"Invalid config is not silently rewritten");
+   proxy.setSoTimeout(3000);
+   var received=new CompletableFuture<String>();
+   Thread.startVirtualThread(()->{try(var accepted=proxy.accept()){
+    accepted.setSoTimeout(3000);
+    received.complete(headers(accepted.getInputStream()));
+    accepted.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nOK".getBytes(StandardCharsets.US_ASCII));
+   }catch(Exception e){received.completeExceptionally(e);}});
+   n.apply(new BrowserNetwork.Settings(BrowserNetwork.Mode.HTTP,"127.0.0.1",proxy.getLocalPort(),1500,5000),"","");
+   assertTrue(request(n,"http://example.test/").endsWith("OK"));
+   assertTrue(received.get(3,TimeUnit.SECONDS).startsWith("GET http://example.test/"));
+   assertEquals("",n.error());
+  }finally{n.close();}
+ }
 }

@@ -69,11 +69,13 @@ public final class ClientMusic {
         if (headsetVoice!=null) { headsetVoice.dispose(); headsetVoice=null; }
         headsetVoiceKey="";
     }
+    // Personal output only: never stop or reconfigure the transmitter, speakers or another player.
+    static void quietHeadphones() { headsetSnapshot=null; clearHeadsetVoice(); }
     private static void headsetSignal(Network.Packet packet) {
         if (packet.kind()==18) { headsetSnapshot=null; clearHeadsetVoice(); return; }
         try {
             var mc=Minecraft.getInstance();
-            if(mc.level==null || mc.player==null)return;
+            if(mc.level==null || mc.player==null || !HeadphonesClient.outputAllowed())return;
             var route=WirelessSignalCodec.decode(packet.bytes());
             UUID worn=HeadphonesItem.identifier(mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
             if(worn==null || !worn.equals(route.headsetId())) { headsetSnapshot=null; clearHeadsetVoice(); return; }
@@ -89,6 +91,7 @@ public final class ClientMusic {
     }
     private static void updateHeadset(long now, String dimension) {
         var mc=Minecraft.getInstance();
+        if(!HeadphonesClient.outputAllowed()){quietHeadphones();return;}
         var state=headsetSnapshot;
         UUID worn=mc.player==null?null:HeadphonesItem.identifier(mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
         if (state==null || !state.dimension().equals(dimension) || now-state.receivedAt()>HEADSET_TIMEOUT_MS
@@ -131,7 +134,21 @@ public final class ClientMusic {
     }
     private record Output(MusicEntity source,SpeakerEntity speaker,boolean personal) {}
 
+    /** Only entries already playing on this client. No world scan, file lookup, playback start or remote metadata. */
+    static Map<LocalMixState.Key,LocalMixState.Deck> localMixerDecks(){
+        var mc=Minecraft.getInstance();var result=new LinkedHashMap<LocalMixState.Key,LocalMixState.Deck>();
+        if(mc.isSameThread()&&mc.player!=null&&mc.level!=null)PLAYBACK.forEach(voice->{
+            if(result.size()>=256||!mc.getSoundManager().isActive(voice))return;
+            var deck=voice.djDeck();if(deck!=null)result.putIfAbsent(deck.key(),deck);
+        });return result;
+    }
     public static int outputCount(){return PLAYBACK.size();}
+    /** Release the exact old channel before the existing preferred-media allocator attempts a replacement. */
+    static void yieldSpeaker(SpeakerEntity speaker){
+        var mc=Minecraft.getInstance();if(mc.level==null||speaker==null||speaker.getLevel()!=mc.level)return;
+        PLAYBACK.removeIf(new SourceKey(mc.level.dimension().location().toString(),speaker.getBlockPos(),false),
+            voice->voice.routesSpeaker(speaker));
+    }
     public static void chooseFile(BlockPos pos) {
         if (busy) return;
         busy = true; status = ru.custommusic.Texts.tr("legacy.custommusic.m037");
@@ -290,13 +307,17 @@ public final class ClientMusic {
         long now = System.currentTimeMillis();
         List<Output> outputs=new ArrayList<>();
         for(MusicEntity entity:nearby)if(entity.volumePercent>0)outputs.add(new Output(entity,null,false));
-        for(SpeakerEntity speaker:speakers)if(!speaker.isRemoved()&&speaker.enabled&&speaker.volumePercent>0){MusicEntity source=speaker.sourceEntity();if(source!=null&&source.playing&&!(speaker.mediaPreferred&&speaker.mediaComputerId!=null&&VideoSessions.session(speaker.mediaComputerId)!=null))outputs.add(new Output(source,speaker,false));}
+        for(SpeakerEntity speaker:speakers)if(!speaker.isRemoved()&&speaker.enabled&&speaker.volumePercent>0){MusicEntity source=speaker.sourceEntity();if(source!=null&&source.playing&&!SpeakerMediaClaims.mediaWins(speaker.prefersMediaRoute(),true,DesktopAudio.hasClaim(speaker)||VideoAudio.hasClaim(speaker))){
+            // An unranked legacy source can resume before the next PCM worker refresh. Stop the old
+            // positional media voice for this output only, not the decoder or any other listener.
+            DesktopAudio.yieldSpeaker(speaker);VideoAudio.yieldSpeaker(speaker);outputs.add(new Output(source,speaker,false));
+        }}
         // Server-authoritative headset playback is handled by updateHeadset below.
         // It does not need a MusicEntity or WirelessEntity loaded on the client.
         // Reserve the headset's channel before allocating positional world outputs.
         // Otherwise a busy cinema/speaker installation could starve a valid wireless route.
         var headsetRoute=headsetSnapshot;
-        boolean reserveHeadset=headsetRoute!=null && headsetRoute.dimension().equals(dimension)
+        boolean reserveHeadset=HeadphonesClient.outputAllowed() && headsetRoute!=null && headsetRoute.dimension().equals(dimension)
                 && now-headsetRoute.receivedAt()<=HEADSET_TIMEOUT_MS && HeadphonesClient.carried()
                 && !HeadphonesClient.playing() && !HeadphonesClient.loading
                 && (headsetRoute.radioUrl().length()>0 || Files.exists(CACHE.resolve(headsetRoute.track()+".mp3")));

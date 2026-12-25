@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "radio",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:cm_locator_processor"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_input_matrix"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:paper"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_navigation_board",
+    "count": 1
+  }
+}

@@ -6,19 +6,19 @@
       "ingredient": {
         "item": "minecraft:glass"
       },
-      "count": 8
+      "count": 3
     },
     {
       "ingredient": {
-        "item": "minecraft:quartz"
+        "item": "minecraft:lapis_lazuli"
       },
-      "count": 4
+      "count": 1
     },
     {
       "ingredient": {
         "item": "minecraft:copper_ingot"
       },
-      "count": 4
+      "count": 1
     }
   ],
   "result": {

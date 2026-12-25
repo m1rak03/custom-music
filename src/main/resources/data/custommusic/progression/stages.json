@@ -1,0 +1,1306 @@
+{
+  "schema": 1,
+  "milestones": [
+    {
+      "id": "custommusic:workshop",
+      "tier": 0,
+      "prerequisites": [],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "TABLE_USED",
+              "subjectId": "custommusic:engineering_table"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:engineering_table"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:electronics",
+      "tier": 0,
+      "prerequisites": [
+        "custommusic:workshop"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:circuit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:local_player",
+      "tier": 0,
+      "prerequisites": [
+        "custommusic:workshop"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:player"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:writer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:projection_surface",
+      "tier": 0,
+      "prerequisites": [
+        "custommusic:workshop"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:projection_screen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:wirework",
+      "tier": 0,
+      "prerequisites": [
+        "custommusic:workshop"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:coil"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:audio_cable"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:acoustics",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:wirework"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:coil"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:membrane"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:antenna",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:antenna"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:chassis",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:chassis"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:fiber",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:wirework",
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:optical_fiber"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:frame",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:reinforced_frame"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:media_wiring",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:wirework",
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:media_cable"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:memory",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:memory_module"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:power",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:advanced_power_supply"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:receiver",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:receiver"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:radio_parts",
+      "tier": 1,
+      "prerequisites": [
+        "custommusic:antenna",
+        "custommusic:receiver"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:antenna"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:receiver"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:analog_radio",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:electronics",
+        "custommusic:acoustics",
+        "custommusic:chassis",
+        "custommusic:radio_parts"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:radio"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:cinema",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:projection_surface",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:cinema_projector"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:projection_screen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:computing",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:multimedia_computer"
+            },
+            {
+              "kind": "STATION_ASSEMBLED",
+              "subjectId": "custommusic:computer_tower"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:displays",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:old_tv"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:old_tv_channels"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:small_tv"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:medium_tv"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:large_tv"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:large_monitor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:graphics",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:memory"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:graphics_processor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:matrix",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:fiber",
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:display_matrix"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:personal_sound",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:acoustics",
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:small_speaker"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:headphones"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:storage",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:server_storage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:wired_media",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:media_wiring",
+        "custommusic:computing"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:media_cable"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:multimedia_computer"
+            },
+            {
+              "kind": "STATION_ASSEMBLED",
+              "subjectId": "custommusic:computer_tower"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:wireless",
+      "tier": 2,
+      "prerequisites": [
+        "custommusic:radio_parts",
+        "custommusic:electronics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:wireless_transmitter"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:wireless_receiver"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:advanced_audio",
+      "tier": 3,
+      "prerequisites": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:home_speaker"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:wall_speaker"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:outdoor_speaker"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:concert_speaker"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:line_array_speaker"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:subwoofer"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:audio_amplifier"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:audio_controller"
+            },
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:dj_controller"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:chipset",
+      "tier": 3,
+      "prerequisites": [
+        "custommusic:graphics"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:control_chipset"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:touch",
+      "tier": 3,
+      "prerequisites": [
+        "custommusic:matrix"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:touch_sensor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:modular_web_wall",
+      "tier": 4,
+      "prerequisites": [
+        "custommusic:chipset",
+        "custommusic:touch",
+        "custommusic:power",
+        "custommusic:frame"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:web_display_panel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custommusic:web_keyboard",
+      "tier": 4,
+      "prerequisites": [
+        "custommusic:chipset",
+        "custommusic:fiber",
+        "custommusic:frame"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "kind": "ITEM_DISCOVERED",
+              "subjectId": "custommusic:web_keyboard"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "recipeGates": [
+    {
+      "resultId": "custommusic:audio_cable",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:circuit",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:coil",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:player",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:projection_screen",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:writer",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:advanced_power_supply",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:antenna",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:chassis",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cinema_light",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:media_cable",
+      "tier": 1,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:membrane",
+      "tier": 1,
+      "requires": [
+        "custommusic:wirework"
+      ]
+    },
+    {
+      "resultId": "custommusic:memory_module",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:optical_fiber",
+      "tier": 1,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:receiver",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:reinforced_frame",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cinema_controller",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:receiver"
+      ]
+    },
+    {
+      "resultId": "custommusic:cinema_projector",
+      "tier": 2,
+      "requires": [
+        "custommusic:projection_surface",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:display_matrix",
+      "tier": 2,
+      "requires": [
+        "custommusic:fiber",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:graphics_processor",
+      "tier": 2,
+      "requires": [
+        "custommusic:memory"
+      ]
+    },
+    {
+      "resultId": "custommusic:headphones",
+      "tier": 2,
+      "requires": [
+        "custommusic:acoustics",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:multimedia_computer",
+      "tier": 2,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:old_tv",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:old_tv_channels",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:pocket_remote",
+      "tier": 2,
+      "requires": [
+        "custommusic:radio_parts",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:radio",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:acoustics",
+        "custommusic:chassis",
+        "custommusic:radio_parts"
+      ]
+    },
+    {
+      "resultId": "custommusic:server_storage",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:small_speaker",
+      "tier": 2,
+      "requires": [
+        "custommusic:acoustics",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:small_tv",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:wireless_receiver",
+      "tier": 2,
+      "requires": [
+        "custommusic:radio_parts",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:wireless_transmitter",
+      "tier": 2,
+      "requires": [
+        "custommusic:radio_parts",
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:audio_amplifier",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:audio_controller",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:concert_speaker",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:control_chipset",
+      "tier": 3,
+      "requires": [
+        "custommusic:graphics"
+      ]
+    },
+    {
+      "resultId": "custommusic:dj_controller",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:home_speaker",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:large_monitor",
+      "tier": 3,
+      "requires": [
+        "custommusic:displays"
+      ]
+    },
+    {
+      "resultId": "custommusic:large_tv",
+      "tier": 3,
+      "requires": [
+        "custommusic:displays"
+      ]
+    },
+    {
+      "resultId": "custommusic:line_array_speaker",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:medium_tv",
+      "tier": 3,
+      "requires": [
+        "custommusic:displays"
+      ]
+    },
+    {
+      "resultId": "custommusic:outdoor_speaker",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:subwoofer",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:touch_sensor",
+      "tier": 3,
+      "requires": [
+        "custommusic:matrix"
+      ]
+    },
+    {
+      "resultId": "custommusic:wall_speaker",
+      "tier": 3,
+      "requires": [
+        "custommusic:personal_sound",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:web_display_panel",
+      "tier": 4,
+      "requires": [
+        "custommusic:chipset",
+        "custommusic:touch",
+        "custommusic:power",
+        "custommusic:frame"
+      ]
+    },
+    {
+      "resultId": "custommusic:web_keyboard",
+      "tier": 4,
+      "requires": [
+        "custommusic:chipset",
+        "custommusic:fiber",
+        "custommusic:frame"
+      ]
+    },
+    {
+      "resultId": "custommusic:schedule_controller",
+      "tier": 2,
+      "requires": [
+        "custommusic:radio_parts",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:computer_tower",
+      "tier": 2,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:computer_monitor",
+      "tier": 2,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:portable_laptop",
+      "tier": 3,
+      "requires": [
+        "custommusic:wirework",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:aurora_console",
+      "tier": 4,
+      "requires": [
+        "custommusic:chipset",
+        "custommusic:graphics",
+        "custommusic:memory",
+        "custommusic:power"
+      ]
+    },
+    {
+      "resultId": "custommusic:ember_console",
+      "tier": 4,
+      "requires": [
+        "custommusic:chipset",
+        "custommusic:graphics",
+        "custommusic:memory",
+        "custommusic:power"
+      ]
+    },
+    {
+      "resultId": "custommusic:console_gamepad",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics",
+        "custommusic:receiver",
+        "custommusic:chassis"
+      ]
+    },
+    {
+      "resultId": "custommusic:structure_locator",
+      "tier": 3,
+      "requires": [
+        "custommusic:matrix",
+        "custommusic:radio_parts"
+      ]
+    },
+    {
+      "resultId": "custommusic:headphone_finish",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_acoustic_damper",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_backlight_strip",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_chassis_rail",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_controller_shell",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_cooling_fin",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_cpu_die",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_direction_sensor",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_ferrite_core",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_input_matrix",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_laptop_hinge",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_lens_element",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_lithium_cell",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_memory_ic",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_power_capacitor",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_thumbstick",
+      "tier": 0,
+      "requires": [
+        "custommusic:workshop"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_battery_pack",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_controller_pcb",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_cooling_module",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_cpu_package",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_display_driver",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_haptic_motor",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_locator_processor",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_memory_board",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_power_regulator",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_radio_filter",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_switch_bank",
+      "tier": 1,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_motherboard",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_navigation_board",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_optical_coupler",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    },
+    {
+      "resultId": "custommusic:cm_rf_module",
+      "tier": 2,
+      "requires": [
+        "custommusic:electronics"
+      ]
+    }
+  ]
+}

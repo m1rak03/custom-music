@@ -6,25 +6,25 @@
       "ingredient": {
         "item": "minecraft:iron_ingot"
       },
-      "count": 2
+      "count": 1
     },
     {
       "ingredient": {
         "item": "minecraft:glass"
       },
-      "count": 4
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:torch"
+      },
+      "count": 1
     },
     {
       "ingredient": {
         "item": "minecraft:redstone"
       },
       "count": 1
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:glowstone_dust"
-      },
-      "count": 2
     }
   ],
   "result": {

@@ -4,6 +4,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
+import java.util.function.BooleanSupplier;
 
 /** Bounded, persistent, explicitly published video files. No Minecraft access on HTTP threads. */
 public final class PublishedMediaStore {
@@ -11,6 +12,9 @@ public final class PublishedMediaStore {
     public static final long MAX_OWNER_BYTES = 2L * 1024 * 1024 * 1024;
     public static final long MAX_MP3_FILE = 64L * 1024 * 1024;
     public static final int MAX_OWNER_FILES = 64, MAX_FILES = 1024;
+    // 80 UTF-16 units can require 240 UTF-8 bytes / 320 base64 bytes. With
+    // UUIDs, lengths and duration, each of MAX_FILES entries fits in 512 bytes.
+    private static final long MAX_INDEX_BYTES = 512L * MAX_FILES;
     public record Item(UUID id, UUID owner, String title, String extension, long bytes, long durationMs) {
         public Item(UUID id,UUID owner,String title,String extension,long bytes){this(id,owner,title,extension,bytes,0);}
 
@@ -18,6 +22,8 @@ public final class PublishedMediaStore {
     }
     private final Path root, manifest;
     private final Map<UUID, Item> items = new LinkedHashMap<>();
+    // In-flight copies reserve quota but are invisible to readers and listings.
+    private final Map<UUID, Item> pending = new HashMap<>();
     public PublishedMediaStore(Path folder) throws IOException {
         if (Files.isSymbolicLink(folder)) throw new IOException("Symbolic media directory");
         Files.createDirectories(folder);
@@ -25,7 +31,7 @@ public final class PublishedMediaStore {
         manifest = root.resolve("index.tsv");
         if (Files.isSymbolicLink(manifest)) throw new IOException("Symbolic index");
         if (Files.exists(manifest)) {
-            if (Files.size(manifest) > 256 * 1024) throw new IOException("Oversized media index");
+            if (Files.size(manifest) > MAX_INDEX_BYTES) throw new IOException("Oversized media index");
             for (String line : Files.readAllLines(manifest, StandardCharsets.UTF_8)) {
                 String[] cells = line.split("\t", -1);
                 if ((cells.length != 5 && cells.length != 6) || items.size() >= MAX_FILES) throw new IOException("Invalid media index");
@@ -97,6 +103,19 @@ public final class PublishedMediaStore {
         return items.values().stream().filter(i -> owner.equals(i.owner()))
             .sorted(Comparator.comparing(Item::title).thenComparing(Item::id)).toList();
     }
+    /** Counts exactly the same committed and reserved entries used by upload admission. */
+    public synchronized PublicationInspection.Usage usage(UUID owner) {
+        Objects.requireNonNull(owner);
+        long used=0,reserved=0;int files=0,queued=0;
+        for(var item:items.values())if(owner.equals(item.owner())){used+=item.bytes();files++;}
+        for(var item:pending.values())if(owner.equals(item.owner())){reserved+=item.bytes();queued++;}
+        return new PublicationInspection.Usage(used,reserved,files,queued);
+    }
+    /** Disk IO is off the server thread and outside the catalog monitor. */
+    public PublicationInspection.Report inspect(UUID owner) throws InterruptedIOException {
+        Objects.requireNonNull(owner);
+        return PublicationInspection.scan(root,owned(owner),i->owns(owner,i.id()));
+    }
     public synchronized boolean owns(UUID owner, UUID asset) {
         Item item = asset == null ? null : items.get(asset);
         return item != null && item.owner().equals(owner);
@@ -116,40 +135,64 @@ public final class PublishedMediaStore {
         try { Files.deleteIfExists(original); } catch (IOException ignored) { }
         return true;
     }
-    public synchronized Item publish(UUID owner, String title, long length, InputStream input) throws IOException {
-        if (owner == null || !validTitle(title) || extension(title).isEmpty() || length < 1 || length > (extension(title).equals(".mp3") ? MAX_MP3_FILE : MAX_FILE))
+    private synchronized Item reserve(UUID owner, String title, long length) throws IOException {
+        String ext=extension(title);
+        if (owner == null || ext.isEmpty() || length < 1 || length > (ext.equals(".mp3") ? MAX_MP3_FILE : MAX_FILE))
             throw new IOException("Unsupported media or size");
-        int ownCount = 0; long ownBytes = 0;
-        for (Item entry : items.values()) if (entry.owner().equals(owner)) { ownCount++; ownBytes += entry.bytes(); }
-        if (items.size() >= MAX_FILES || ownCount >= MAX_OWNER_FILES || length > MAX_OWNER_BYTES - ownBytes)
+        var own=usage(owner);
+        if (items.size()+pending.size() >= MAX_FILES || own.freeFiles() == 0 || length > own.freeBytes())
             throw new IOException("Publication quota exceeded");
-        UUID id = UUID.randomUUID();
-        Item item = new Item(id, owner, title, extension(title), length);
-        Path temporary = Files.createTempFile(root, ".pending-", ".part"), destination = item.path(root);
+        UUID id;
+        do { id=UUID.randomUUID(); } while (items.containsKey(id) || pending.containsKey(id));
+        Item item = new Item(id, owner, title, ext, length);
+        pending.put(id,item);
+        return item;
+    }
+
+    public Item publish(UUID owner, String title, long length, InputStream input) throws IOException {
+        return publish(owner,title,length,input,()->true);
+    }
+
+    /**
+     * The caller linearizes cancellation against the final commit using
+     * beginCommit. Never hold the game-facing monitor while reading a socket.
+     */
+    Item publish(UUID owner, String title, long length, InputStream input, BooleanSupplier beginCommit) throws IOException {
+        Item item = reserve(owner,title,length);
+        Path temporary = null, destination = item.path(root);
         boolean fileCommitted = false;
         try {
+            temporary = Files.createTempFile(root, ".pending-", ".part");
             try (OutputStream output = Files.newOutputStream(temporary, StandardOpenOption.WRITE)) {
                 byte[] buffer = new byte[65536]; long written = 0;
                 while (true) {
                     int read = input.read(buffer);
                     if (read == -1) break;
-                    if (read == 0) continue;
+                    if (read == 0) throw new IOException("No upload progress");
                     if (read > length - written) throw new IOException("Upload exceeds advertised length");
                     output.write(buffer, 0, read); written += read;
                 }
                 if (written != length) throw new IOException("Truncated upload");
             }
-            try { Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE); }
-            catch (AtomicMoveNotSupportedException ex) { Files.move(temporary, destination); }
-            fileCommitted = true;
-            items.put(id, item);
-            try { persist(); }
-            catch (IOException ex) { items.remove(id); throw ex; }
+            synchronized (this) {
+                if (!beginCommit.getAsBoolean()) throw new IOException("Upload revoked");
+                try { Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE); }
+                catch (AtomicMoveNotSupportedException ex) { Files.move(temporary, destination); }
+                fileCommitted = true;
+                pending.remove(item.id());
+                items.put(item.id(), item);
+                try { persist(); }
+                catch (IOException | RuntimeException ex) { items.remove(item.id()); throw ex; }
+            }
             return item;
-        } catch (IOException ex) {
-            if (fileCommitted) Files.deleteIfExists(destination);
+        } catch (IOException | RuntimeException ex) {
+            if (fileCommitted) try { Files.deleteIfExists(destination); }
+            catch (IOException cleanup) { ex.addSuppressed(cleanup); }
             throw ex;
-        } finally { Files.deleteIfExists(temporary); }
+        } finally {
+            synchronized (this) { pending.remove(item.id()); }
+            if (temporary != null) Files.deleteIfExists(temporary);
+        }
     }
     private void persist() throws IOException {
         Path temp = Files.createTempFile(root, ".index-", ".tmp");

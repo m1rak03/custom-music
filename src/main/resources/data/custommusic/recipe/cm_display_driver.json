@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "video",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:quartz"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_display_driver",
+    "count": 1
+  }
+}

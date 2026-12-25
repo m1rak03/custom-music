@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "custommusic:block/aurora_console"
+    },
+    "facing=east": {
+      "model": "custommusic:block/aurora_console",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "custommusic:block/aurora_console",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "custommusic:block/aurora_console",
+      "y": 270
+    }
+  }
+}

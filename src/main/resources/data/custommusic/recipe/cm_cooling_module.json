@@ -1,0 +1,28 @@
+{
+  "type": "custommusic:engineering",
+  "category": "computers",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:cm_cooling_fin"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_nugget"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "custommusic:cm_cooling_module",
+    "count": 1
+  }
+}

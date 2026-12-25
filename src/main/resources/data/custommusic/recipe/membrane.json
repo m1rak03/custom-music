@@ -3,26 +3,26 @@
   "category": "audio",
   "materials": [
     {
-      "count": 4,
       "ingredient": {
-        "item": "minecraft:iron_nugget"
-      }
+        "item": "minecraft:paper"
+      },
+      "count": 2
     },
     {
-      "count": 4,
       "ingredient": {
         "item": "minecraft:leather"
-      }
+      },
+      "count": 1
     },
     {
-      "count": 1,
       "ingredient": {
-        "item": "minecraft:phantom_membrane"
-      }
+        "item": "minecraft:string"
+      },
+      "count": 1
     }
   ],
   "result": {
-    "count": 1,
+    "count": 2,
     "id": "custommusic:membrane"
   }
 }

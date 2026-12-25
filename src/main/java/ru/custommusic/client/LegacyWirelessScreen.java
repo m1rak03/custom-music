@@ -2,7 +2,7 @@ package ru.custommusic.client;
 import ru.custommusic.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import java.util.UUID;
@@ -13,7 +13,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /** Collaborative wireless pairing. UUID labels identify a device; they are not passwords. */
-public final class LegacyWirelessScreen extends AbstractContainerScreen<WirelessMenu> {
+public final class LegacyWirelessScreen extends ScalableControlMenuScreen<WirelessMenu> {
  private EditBox value,range,headset;private boolean hydrated;
  private record Nearby(UUID id,String name,int distance){}
  private List<Nearby> nearby=List.of();private int choice;
@@ -128,5 +128,5 @@ public final class LegacyWirelessScreen extends AbstractContainerScreen<Wireless
   String message=notice.isBlank()?tr(tx?"public_note":device!=null&&device.bound!=null?"connected":"disconnected").getString():notice;
   g.drawString(font,font.plainSubstrByWidth(message,278),12,195,StudioUi.GREEN,false);
  }
- @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partial){super.render(g,mouseX,mouseY,partial);renderTooltip(g,mouseX,mouseY);}
+
 }

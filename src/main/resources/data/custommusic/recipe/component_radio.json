@@ -1,0 +1,22 @@
+{
+  "type": "custommusic:engineering",
+  "category": "radio",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:cm_rf_module"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:lapis_lazuli"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "custommusic:receiver",
+    "count": 1
+  }
+}

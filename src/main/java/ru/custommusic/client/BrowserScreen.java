@@ -37,6 +37,10 @@ public final class BrowserScreen extends Screen {
     private static final Map<Object,java.lang.ref.WeakReference<BrowserScreen>> OWNERS = Collections.synchronizedMap(new WeakHashMap<>());
     private boolean browserFocused, disposed, missing;
     private int ticks;
+    private boolean idleUi;
+    private final DesktopPerformancePolicy.AddressPoll addressPoll=new DesktopPerformancePolicy.AddressPoll();
+    void setIdleUi(boolean idle){idleUi=idle;}
+    long skippedAddressPolls(){return addressPoll.skipped();}
     private String failure = "", notice = ru.custommusic.Texts.tr("legacy.custommusic.m018");
 
     /** initialUrl may be a trusted data: fixture in a development test; address-bar navigation is HTTP/HTTPS only. */
@@ -138,6 +142,7 @@ public final class BrowserScreen extends Screen {
     public BrowserProfile profile(){return profile;}
     /** Hiding a desktop window must never destroy its Chromium context, tabs or login state. */
     public void setBrowserVisible(boolean value){
+        if(value)idleUi=false;
         // Even an already-hidden CEF surface can regain focus after a native callback.
         // Always revoke input focus, not only on the visibility transition.
         if(!value&&(visible||browserFocused))focusBrowser(false);
@@ -197,7 +202,12 @@ public final class BrowserScreen extends Screen {
         if (++ticks % 20 == 0 && browser == null) tryCreate();
         if (browser != null && failure.isEmpty()) {
             if(ticks%20==0){applyMediaVolume();installPopupLinks();}
-            if (!address.isFocused() && ticks % 10 == 0) {
+            // UI bookkeeping only: the existing native volume, popup, profile,
+            // capture and playback schedules above/below are untouched.
+            boolean saving=ru.custommusic.MediaLimitsConfig.fpsSaving();
+            boolean captured=saving&&idleUi&&!presentation&&DesktopLocalCapture.owns(this);
+            boolean quiet=DesktopPerformancePolicy.quiet(saving,idleUi,presentation,captured);
+            if(addressPoll.decide(ticks,address!=null&&!address.isFocused(),quiet)==DesktopPerformancePolicy.Poll.DRAW){
                 rememberUrl();syncAddress();
             }
         }
@@ -327,6 +337,7 @@ public final class BrowserScreen extends Screen {
     @Override public boolean keyPressed(int key, int scan, int modifiers) {
         if(networkScreen!=null)return networkScreen.keyPressed(key,scan,modifiers);
         if(presentation){if(key!=GLFW.GLFW_KEY_ESCAPE&&!VideoSessions.mayControl(this))return false;if(key==GLFW.GLFW_KEY_ESCAPE){onClose();return true;}if(key==GLFW.GLFW_KEY_F11){minecraft.getWindow().toggleFullScreen();return true;}if(browser!=null){call("sendKeyPress",new Class<?>[]{int.class,long.class,int.class},key,(long)scan,modifiers);return true;}}
+        if(!presentation&&key==GLFW.GLFW_KEY_F6){focusBrowser(false);setFocused(address);address.setFocused(true);return true;}
         if (key == GLFW.GLFW_KEY_ESCAPE) { if(panel!=Panel.NONE)panel=Panel.NONE;else onClose(); return true; }
         if((modifiers & GLFW.GLFW_MOD_CONTROL)!=0){
             if(key==GLFW.GLFW_KEY_T){openTab(BrowserScreenBridge.HOME);return true;}if(key==GLFW.GLFW_KEY_W){closeTab(selected);return true;}
@@ -383,6 +394,10 @@ public final class BrowserScreen extends Screen {
     }
     public static BrowserScreen ownerOf(Object surface){var ref=OWNERS.get(surface);return ref==null?null:ref.get();}
     private void installPopupLinks(){castScript("(()=>{if(window.__cmLinks)return;window.__cmLinks=true;document.addEventListener('click',e=>{const a=e.target?.closest?.('a[href]');if(a&&a.target==='_blank'&&/^https?:$/.test(new URL(a.href,location.href).protocol)){e.preventDefault();location.assign(a.href)}},true)})()");}
+    // Called only on the Minecraft thread after rechecking the source's
+    // registration. Parked/disposed surfaces must not navigate the new tab.
+    // Active in-world presentation surfaces retain their popup navigation.
+    boolean acceptsPopupFrom(Object source){return browser==source&&hasBrowser()&&(visible||presentation);}
     public void openPopup(String url){try{String target=BrowserScreenBridge.normalize(url);if(presentation)wallNavigation(ru.custommusic.WebWallNetwork.NAVIGATE,target);else openTab(target);}catch(IllegalArgumentException ignored){}}
     public BrowserScreen guest(){guest=true;return this;}
     public void wallNavigation(int action,String value){if(action==ru.custommusic.WebWallNetwork.NAVIGATE||action==ru.custommusic.WebWallNetwork.HOME){loadNavigation(value);}else if(action==ru.custommusic.WebWallNetwork.BACK)call("goBack",new Class<?>[0]);else if(action==ru.custommusic.WebWallNetwork.FORWARD)call("goForward",new Class<?>[0]);else if(action==ru.custommusic.WebWallNetwork.RELOAD)call("reload",new Class<?>[0]);}

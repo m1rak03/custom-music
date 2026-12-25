@@ -6,29 +6,23 @@
       "ingredient": {
         "item": "custommusic:circuit"
       },
-      "count": 4
+      "count": 2
     },
     {
       "ingredient": {
-        "item": "minecraft:copper_block"
+        "item": "custommusic:coil"
       },
-      "count": 4
+      "count": 2
     },
     {
       "ingredient": {
-        "item": "minecraft:redstone_block"
+        "item": "minecraft:copper_ingot"
       },
-      "count": 4
+      "count": 3
     },
     {
       "ingredient": {
-        "item": "minecraft:blaze_rod"
-      },
-      "count": 4
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:amethyst_shard"
+        "item": "minecraft:redstone"
       },
       "count": 4
     }

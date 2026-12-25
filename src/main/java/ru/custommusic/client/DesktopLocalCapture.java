@@ -95,6 +95,12 @@ public final class DesktopLocalCapture {
         return sourceTexture!=null?sourceTexture.getId():texture.getId();
     }
 
+    static double textureAspect(int id) {
+        if(id>0&&sourceTexture!=null&&sourceTexture.getId()==id)return sourceTexture.aspect();
+        // The completed Minecraft desktop snapshot is explicitly converted to these fixed dimensions.
+        return ProjectionPicture.captureAspect(DesktopFrameCodec.WIDTH,DesktopFrameCodec.HEIGHT);
+    }
+
     @SubscribeEvent
     public static void onScreenRendered(ScreenEvent.Render.Post event) {
         if (!(event.getScreen() instanceof ComputerScreen screen)) return;

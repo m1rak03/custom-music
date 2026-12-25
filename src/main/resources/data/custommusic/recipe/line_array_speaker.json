@@ -1,34 +1,40 @@
 {
   "materials": [
     {
-      "count": 4,
-      "ingredient": {
-        "item": "custommusic:coil"
-      }
-    },
-    {
-      "count": 3,
-      "ingredient": {
-        "item": "custommusic:membrane"
-      }
-    },
-    {
-      "count": 3,
-      "ingredient": {
-        "item": "custommusic:circuit"
-      }
-    },
-    {
-      "count": 1,
       "ingredient": {
         "item": "custommusic:chassis"
-      }
+      },
+      "count": 1
     },
     {
-      "count": 6,
       "ingredient": {
-        "item": "minecraft:copper_ingot"
-      }
+        "item": "custommusic:coil"
+      },
+      "count": 6
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:membrane"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:circuit"
+      },
+      "count": 3
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:advanced_power_supply"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:reinforced_frame"
+      },
+      "count": 1
     }
   ],
   "category": "audio",

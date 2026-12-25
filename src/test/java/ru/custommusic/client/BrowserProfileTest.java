@@ -45,4 +45,41 @@ class BrowserProfileTest {
         tab.loadStarted();tab.loadEnded("");assertEquals("",tab.error);
         tab.loadStarted();tab.loadEnded("HTTP 403");assertEquals("HTTP 403",tab.error);
     }
+
+    @Test void malformedProfileRowsDoNotClearValidHistoryBookmarksAndPreferences()throws Exception{
+        Path file=folder.resolve("recovery.json");
+        String original="""
+          {"version":1,"volume":37,"zoom":125,"backgroundPlayback":false,
+           "history":[
+             {"url":"https://a.example.test/","title":"A","time":10},
+             null,
+             {"url":"https://broken.example.test/","title":{},"time":3},
+             {"url":"https://no-time.example.test/","title":"Missing"},
+             {"url":"https://user:pass@unsafe.example.test/","title":"Unsafe","time":8},
+             {"url":"https://b.example.test/","title":"B","time":5}],
+           "bookmarks":[
+             {"url":"https://one.example.test/","title":"One"},17,
+             {"url":"file:///private","title":"Unsafe"},
+             {"url":"https://two.example.test/","title":"Two"},
+             {"url":"https://one.example.test/","title":"Duplicate"}]}
+          """;
+        Files.writeString(file,original);
+        var profile=new BrowserProfile(file);
+        assertEquals(37,profile.volume());assertEquals(125,profile.zoom());assertFalse(profile.backgroundPlayback());
+        assertEquals(java.util.List.of(new BrowserProfile.Visit("https://a.example.test/","A",10),new BrowserProfile.Visit("https://b.example.test/","B",5)),profile.history());
+        assertEquals(java.util.List.of(new BrowserProfile.Bookmark("https://one.example.test/","One"),new BrowserProfile.Bookmark("https://two.example.test/","Two")),profile.bookmarks());
+        profile.save();assertEquals(original,Files.readString(file),"Opening a damaged profile must not silently overwrite it");
+        profile.zoom(150);profile.save();
+        var stored=new BrowserProfile(file);assertEquals(150,stored.zoom());assertEquals(profile.history(),stored.history());assertEquals(profile.bookmarks(),stored.bookmarks());assertFalse(stored.backgroundPlayback());
+    }
+    @Test void malformedCollectionOrPreferenceDoesNotDiscardIndependentFields()throws Exception{
+        Path file=folder.resolve("partial.json");
+        Files.writeString(file,"""
+          {"volume":"not-a-number","zoom":140,"backgroundPlayback":"not-a-boolean",
+           "history":{},"bookmarks":[{"url":"https://saved.example.test/","title":"Saved"}]}
+          """);
+        var profile=new BrowserProfile(file);
+        assertEquals(80,profile.volume());assertEquals(140,profile.zoom());assertTrue(profile.backgroundPlayback());
+        assertTrue(profile.history().isEmpty());assertEquals(1,profile.bookmarks().size());
+    }
 }
