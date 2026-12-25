@@ -28,6 +28,29 @@ public final class CinemaMirrorGameTests{
   main.sharedVideo.source("library:"+asset,1000);main.sharedVideo.command(SharedPlayback.PLAYING,2000,1000);main.sharedActive=true;
   return new Rig(c,main,a,b,owner,viewer,guest,m,cat,asset,at);
  }
+ @GameTest(template="test_empty",batch="silent_cinema_sources") public static void silentFollowersCannotBecomeSpeakerSources(GameTestHelper h){
+  var r=rig(h);var l=h.getLevel();var anchor=r.pos.east(4);var pc=(ComputerEntity)l.getBlockEntity(anchor);
+  var output=r.pos.east(1).south();l.setBlockAndUpdate(output,CustomMusic.SMALL_SPEAKER.get().defaultBlockState());
+  var speaker=(SpeakerEntity)l.getBlockEntity(output);
+  MediaNetworks.flush(l);h.assertTrue(CinemaMirrors.enable(r.c,r.owner,r.catalog),"Two real wired silent follower surfaces");
+  h.assertTrue(r.a.isCinemaMirror()&&r.a.hasSharedVideo()&&r.b.isCinemaMirror(),"Mirrors remain available to the visual presentation");
+  var player=new net.minecraft.server.level.ServerPlayer(l.getServer(),l,r.owner.getGameProfile(),net.minecraft.server.level.ClientInformation.createDefault()){
+   @Override public boolean hasDisconnected(){return false;}
+   @Override public void displayClientMessage(net.minecraft.network.chat.Component msg,boolean overlay){}
+  };
+  player.setPos(anchor.getCenter());player.containerMenu=new ComputerMenu(73,player.getInventory(),anchor);
+  var query=VirtualSwitchNetwork.execute(player,new VirtualSwitchNetwork.Request(anchor,pc.id,73,1,VirtualSwitchNetwork.Operation.QUERY,0,0));
+  var delta=output.subtract(anchor);
+  int handle=query.nodes().stream().filter(n->n.x()==delta.getX()&&n.y()==delta.getY()&&n.z()==delta.getZ()).findFirst().orElseThrow().handle();
+  var sources=VirtualSwitchNetwork.execute(player,new VirtualSwitchNetwork.Request(anchor,pc.id,73,2,VirtualSwitchNetwork.Operation.RECEIVER,query.token(),handle));
+  var offered=sources.nodes().stream().map(n->anchor.offset(n.x(),n.y(),n.z())).toList();
+  h.assertTrue(offered.contains(r.leader.getBlockPos())&&!offered.contains(r.a.getBlockPos())&&!offered.contains(r.b.getBlockPos()),"Only the real source, not a silent follower, is offered for switching");
+  speaker.mediaPreferred=false;speaker.preferredMedia=null;speaker.rememberedRoute=null;MediaNetworks.changed(l,output);MediaNetworks.flush(l);
+  h.assertTrue(r.leader.id.equals(speaker.mediaComputerId),"Automatic video-speaker routing ignores both muted follower displays");
+  MediaNetworks.selectSpeaker(speaker,r.a,player.getUUID());
+  h.assertTrue(speaker.preferredMedia==null&&r.leader.id.equals(speaker.mediaComputerId),"A direct preference request must also reject the silent mirror without a write");
+  h.succeed();
+ }
  @GameTest(template="test_empty",batch="cinema_mirrors") public static void twoPhysicalSurfacesShareAuthorizedCanonicalTime(GameTestHelper h){
   var r=rig(h);var ctx=h.getLevel().registryAccess();long original=r.a.sharedVideo.revision();
   h.assertTrue(!r.menu.clickMenuButton(r.owner,60),"Live menu refuses source without an enabled real local catalogue");

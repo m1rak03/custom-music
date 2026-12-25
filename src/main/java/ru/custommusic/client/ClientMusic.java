@@ -134,6 +134,14 @@ public final class ClientMusic {
     }
     private record Output(MusicEntity source,SpeakerEntity speaker,boolean personal) {}
 
+    /** Only entries already playing on this client. No world scan, file lookup, playback start or remote metadata. */
+    static Map<LocalMixState.Key,LocalMixState.Deck> localMixerDecks(){
+        var mc=Minecraft.getInstance();var result=new LinkedHashMap<LocalMixState.Key,LocalMixState.Deck>();
+        if(mc.isSameThread()&&mc.player!=null&&mc.level!=null)PLAYBACK.forEach(voice->{
+            if(result.size()>=256||!mc.getSoundManager().isActive(voice))return;
+            var deck=voice.djDeck();if(deck!=null)result.putIfAbsent(deck.key(),deck);
+        });return result;
+    }
     public static int outputCount(){return PLAYBACK.size();}
     public static void chooseFile(BlockPos pos) {
         if (busy) return;
@@ -293,7 +301,7 @@ public final class ClientMusic {
         long now = System.currentTimeMillis();
         List<Output> outputs=new ArrayList<>();
         for(MusicEntity entity:nearby)if(entity.volumePercent>0)outputs.add(new Output(entity,null,false));
-        for(SpeakerEntity speaker:speakers)if(!speaker.isRemoved()&&speaker.enabled&&speaker.volumePercent>0){MusicEntity source=speaker.sourceEntity();if(source!=null&&source.playing&&!(speaker.mediaPreferred&&speaker.mediaComputerId!=null&&VideoSessions.session(speaker.mediaComputerId)!=null))outputs.add(new Output(source,speaker,false));}
+        for(SpeakerEntity speaker:speakers)if(!speaker.isRemoved()&&speaker.enabled&&speaker.volumePercent>0){MusicEntity source=speaker.sourceEntity();if(source!=null&&source.playing&&!(speaker.prefersMediaRoute()&&speaker.mediaComputerId!=null&&VideoSessions.session(speaker.mediaComputerId)!=null))outputs.add(new Output(source,speaker,false));}
         // Server-authoritative headset playback is handled by updateHeadset below.
         // It does not need a MusicEntity or WirelessEntity loaded on the client.
         // Reserve the headset's channel before allocating positional world outputs.

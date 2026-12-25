@@ -1,0 +1,238 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "custommusic:block/copper_side",
+    "body": "custommusic:block/copper_side",
+    "knob": "minecraft:block/polished_deepslate",
+    "screen": "minecraft:block/dark_prismarine",
+    "led": "minecraft:block/red_terracotta",
+    "switch": "minecraft:block/light_gray_concrete",
+    "hands": "minecraft:block/oxidized_copper"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        4,
+        15
+      ],
+      "faces": {
+        "up": {
+          "texture": "#body"
+        },
+        "down": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        4,
+        2
+      ],
+      "to": [
+        13,
+        5,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#screen"
+        },
+        "down": {
+          "texture": "#screen"
+        },
+        "north": {
+          "texture": "#screen"
+        },
+        "south": {
+          "texture": "#screen"
+        },
+        "east": {
+          "texture": "#screen"
+        },
+        "west": {
+          "texture": "#screen"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        5,
+        4
+      ],
+      "to": [
+        8,
+        5.25,
+        8
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hands"
+        },
+        "down": {
+          "texture": "#hands"
+        },
+        "north": {
+          "texture": "#hands"
+        },
+        "south": {
+          "texture": "#hands"
+        },
+        "east": {
+          "texture": "#hands"
+        },
+        "west": {
+          "texture": "#hands"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        5,
+        7
+      ],
+      "to": [
+        11,
+        5.25,
+        8
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hands"
+        },
+        "down": {
+          "texture": "#hands"
+        },
+        "north": {
+          "texture": "#hands"
+        },
+        "south": {
+          "texture": "#hands"
+        },
+        "east": {
+          "texture": "#hands"
+        },
+        "west": {
+          "texture": "#hands"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4,
+        12
+      ],
+      "to": [
+        5,
+        6.5,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#knob"
+        },
+        "down": {
+          "texture": "#knob"
+        },
+        "north": {
+          "texture": "#knob"
+        },
+        "south": {
+          "texture": "#knob"
+        },
+        "east": {
+          "texture": "#knob"
+        },
+        "west": {
+          "texture": "#knob"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        4,
+        12
+      ],
+      "to": [
+        9,
+        5.5,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#switch"
+        },
+        "down": {
+          "texture": "#switch"
+        },
+        "north": {
+          "texture": "#switch"
+        },
+        "south": {
+          "texture": "#switch"
+        },
+        "east": {
+          "texture": "#switch"
+        },
+        "west": {
+          "texture": "#switch"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        4,
+        12
+      ],
+      "to": [
+        13,
+        5,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#led"
+        },
+        "down": {
+          "texture": "#led"
+        },
+        "north": {
+          "texture": "#led"
+        },
+        "south": {
+          "texture": "#led"
+        },
+        "east": {
+          "texture": "#led"
+        },
+        "west": {
+          "texture": "#led"
+        }
+      }
+    }
+  ]
+}

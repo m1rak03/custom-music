@@ -27,6 +27,7 @@ public final class NamedOutputGroupScreen extends Screen {
     private Map<Integer,Output> outputs=Map.of();
     private Map<Integer,SpeakerEntity> zoneOutputs=Map.of();
     private boolean listening,acoustics;
+    private final BookUi bookUi=new BookUi();
     private EditBox nameBox;
     private Button save;
     private Component notice;
@@ -106,6 +107,7 @@ public final class NamedOutputGroupScreen extends Screen {
         return true;
     }
     private void clearSnapshot(){
+        bookUi.stop();
         snapshot=null;outputs=Map.of();zoneOutputs=Map.of();view.clear();outputPage=0;
     }
     private void loseContext(){
@@ -241,6 +243,7 @@ public final class NamedOutputGroupScreen extends Screen {
     private void rebuild(String focus){
         if(layout==null)return;
         clearWidgets();controls.clear();nameBox=null;save=null;
+        if(bookUi.shown){bookUi.controls(focus);return;}
         var source=snapshot;boolean ready=live(source),editing=view.edit()!=NamedOutputGroupViewState.Edit.NONE;
         int x=layout.x(),w=layout.content(),left=layout.leftWidth(),rx=layout.rightX(),rw=layout.rightWidth(),rows=layout.rows();
         button("listening",zone(listening?"manage":"open"),x+w-302,4,146,20,current()&&!editing,()->{if(current()){listening=!listening;acoustics=false;notice=null;rebuild();}});
@@ -287,8 +290,9 @@ public final class NamedOutputGroupScreen extends Screen {
             boolean settings=current()&&LocalZoneConfig.SPEC.isLoaded();
             if(acoustics){
                 var preset=LocalZoneConfig.profile();var offsets=LocalZoneConfig.offsets();boolean custom=settings&&preset==AcousticZoneProfile.Preset.CUSTOM;
-                button("preset",zone("profile",zone("preset."+preset.name().toLowerCase(Locale.ROOT))),x,ey,half,20,settings,this::cycleProfile);
-                button("zone_back",zone("zone_back"),x+half+4,ey,w-half-4,20,current(),()->{acoustics=false;notice=null;rebuild();});
+                button("preset",zone("profile",zone("preset."+preset.name().toLowerCase(Locale.ROOT))),x,ey,third,20,settings,this::cycleProfile);
+                button("book",zone("book_title"),x+third+4,ey,third,20,settings,bookUi::open);
+                button("zone_back",zone("zone_back"),x+2*(third+4),ey,w-2*(third+4),20,current(),()->{acoustics=false;notice=null;rebuild();});
                 button("profile_bass",zone("bass_offset",signed(offsets.bass())),x,ay,third,20,custom,()->cycleZoneSetting(LocalZoneConfig.CUSTOM_BASS,-6,-4,-2,0,2,4,6));
                 button("profile_mid",zone("mid_offset",signed(offsets.mid())),x+third+4,ay,third,20,custom,()->cycleZoneSetting(LocalZoneConfig.CUSTOM_MID,-6,-4,-2,0,2,4,6));
                 button("profile_treble",zone("treble_offset",signed(offsets.treble())),x+2*(third+4),ay,w-2*(third+4),20,custom,()->cycleZoneSetting(LocalZoneConfig.CUSTOM_TREBLE,-6,-4,-2,0,2,4,6));
@@ -328,6 +332,7 @@ public final class NamedOutputGroupScreen extends Screen {
                 button("edit:"+edit,tr(edit.name().toLowerCase(Locale.ROOT)),x+i*(cell+4),ay,i==6?w-6*(cell+4):cell,20,enabled,()->start(source,edit));
             }
         }
+        button("announcements",AnnouncementSelectionScreen.tr("title"),x+w-251,layout.footerY(),156,20,current()&&!editing&&computer.canSettings(Minecraft.getInstance().player),()->desktop.openAnnouncement(this));
         button("templates",NetworkTemplateScreen.tr("title"),x+w-152,4,152,20,current()&&!editing&&computer.canSettings(Minecraft.getInstance().player),()->desktop.openNetworkTemplates(this));
         button("refresh",tr("refresh"),x,layout.footerY(),108,20,current()&&!queued&&!session.waiting(),this::request);
         button("back",Component.translatable("gui.back"),x+w-90,layout.footerY(),90,20,true,this::onClose);
@@ -352,6 +357,7 @@ public final class NamedOutputGroupScreen extends Screen {
         gui.pose().pushPose();gui.pose().scale(layout.scale(),layout.scale(),1);
         int mx=(int)(mouseX/layout.scale()),my=(int)(mouseY/layout.scale());
         int x=layout.x(),w=layout.content(),rx=layout.rightX(),rw=layout.rightWidth(),left=layout.leftWidth();
+        if(bookUi.shown){bookUi.draw(gui,mx,my,partial);gui.pose().popPose();return;}
         text(gui,title,x,7,w-314,StudioUi.INK);
         gui.drawWordWrap(font,tr("scope"),x,30,w,StudioUi.MUTED);
         int top=layout.panelTop(),bottom=layout.pagesY()+22;
@@ -380,7 +386,7 @@ public final class NamedOutputGroupScreen extends Screen {
                 if(nameBox!=null)text(gui,prompt,x+w/2+8,layout.editorY()+6,w/2-8,StudioUi.MUTED);
                 else text(gui,prompt,x,layout.editorY()+6,w,StudioUi.MUTED);
             }
-            text(gui,tr("expires",Math.max(0,(FRESH_MS-(SharedPlayback.now()-sentAt)+999)/1000)),x+112,layout.footerY()+6,w-206,StudioUi.MUTED);
+            text(gui,tr("expires",Math.max(0,(FRESH_MS-(SharedPlayback.now()-sentAt)+999)/1000)),x+112,layout.footerY()+6,w-370,StudioUi.MUTED);
         }
         Component status=notice;
         if(status==null&&(queued||session.waiting()))status=tr(mutation?"saving":"loading");
@@ -399,7 +405,7 @@ public final class NamedOutputGroupScreen extends Screen {
         }
         gui.pose().popPose();
     }
-    @Override public boolean mouseClicked(double x,double y,int b){return super.mouseClicked(x/layout.scale(),y/layout.scale(),b);}
+    @Override public boolean mouseClicked(double x,double y,int b){boolean ok=super.mouseClicked(x/layout.scale(),y/layout.scale(),b);if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return ok;}
     @Override public boolean mouseReleased(double x,double y,int b){return super.mouseReleased(x/layout.scale(),y/layout.scale(),b);}
     @Override public void mouseMoved(double x,double y){super.mouseMoved(x/layout.scale(),y/layout.scale());}
     @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy){return super.mouseDragged(x/layout.scale(),y/layout.scale(),b,dx/layout.scale(),dy/layout.scale());}
@@ -407,6 +413,7 @@ public final class NamedOutputGroupScreen extends Screen {
         return super.mouseScrolled(x/layout.scale(),y/layout.scale(),dx,dy);
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
+        if(bookUi.shown&&key==GLFW.GLFW_KEY_F5&&current()){bookUi.reload();rebuild();return true;}
         if(key==GLFW.GLFW_KEY_F5&&current()&&!queued&&!session.waiting()){request();return true;}
         if(key==GLFW.GLFW_KEY_ENTER&&view.edit()!=NamedOutputGroupViewState.Edit.NONE&&(getFocused()==save||getFocused()==nameBox)){
             // Destructive/batch operations require focus on their explicit confirm button, never generic Enter.
@@ -415,11 +422,115 @@ public final class NamedOutputGroupScreen extends Screen {
         return super.keyPressed(key,scan,mods);
     }
     @Override public void onClose(){
+        if(bookUi.shown){if(bookUi.deleting())bookUi.gate.cancel();else bookUi.close();rebuild();return;}
         if(listening&&acoustics&&current()){acoustics=false;notice=null;rebuild();return;}
         if(listening&&current()){listening=false;notice=null;rebuild();return;}
         if(view.edit()!=NamedOutputGroupViewState.Edit.NONE&&current()){cancel();return;}
         desktop.closeOutputGroups(this);
     }
     @Override public void removed(){closed=true;queued=false;if(session!=null)session.invalidate();view.loseContext();clearSnapshot();super.removed();}
+    /** This panel projects local profile data only. It never writes to the group network. */
+    private final class BookUi {
+        final ZoneProfiles.DeleteGate gate=new ZoneProfiles.DeleteGate();
+        ZoneProfiles.Store store;
+        ZoneProfiles.Book book;
+        boolean shown,previewing;
+        int idx=-1,page;
+        String draft="";
+        Component note;
+
+        void stop(){if(previewing){LocalZoneAudio.endPreview();previewing=false;}}
+        void close(){stop();gate.cancel();shown=false;idx=-1;page=0;draft="";book=null;note=null;}
+        void open(){if(!listening||!acoustics||!current())return;close();shown=true;
+            store=new ZoneProfiles.Store(minecraft.gameDirectory.toPath().resolve("config"));reload();rebuild();}
+        void reload(){stop();gate.cancel();idx=-1;page=0;draft="";note=null;try{book=store.read();}
+            catch(java.io.IOException|RuntimeException failure){book=null;note=zone("save_error");}}
+        boolean ready(){return shown&&current()&&book!=null&&LocalZoneConfig.SPEC.isLoaded();}
+        boolean entry(){return book!=null&&idx>=0&&idx<book.rows().size();}
+        boolean deleting(){return book!=null&&gate.armed(book,idx);}
+        boolean check(){
+            if(!ready())return false;
+            try{if(store.read().equals(book))return true;}catch(java.io.IOException|RuntimeException ignored){}
+            reload();note=tr("stale");rebuild();return false;
+        }
+        void mutate(String op){
+            if(!check()||deleting()&&!op.equals("confirm"))return;
+            try{
+                var old=book;
+                ZoneProfiles.Book next=switch(op){
+                    case "save"->old.add(draft,ZoneProfileConfig.read());
+                    case "rename"->old.rename(idx,draft);
+                    case "confirm"->{if(!gate.confirm(old,idx))throw new IllegalStateException();yield old.remove(idx);}
+                    default->throw new IllegalStateException();
+                };
+                stop();store.replace(old,next);book=next;
+                idx=op.equals("save")?next.rows().size()-1:Math.min(idx,next.rows().size()-1);
+                draft=entry()?book.rows().get(idx).name():"";page=entry()?idx/rows():0;note=tr("ok");
+            }catch(IllegalArgumentException invalid){note=zone("book_bad_name");}
+            catch(java.io.IOException|RuntimeException failure){reload();note=zone("save_error");}
+            rebuild();
+        }
+        boolean canHear(Snapshot source,Group group){return shown&&live(source)&&group!=null&&selected()==group&&LocalZoneAudio.focusedGroup(computer,group.id());}
+        void listen(){
+            if(previewing){stop();rebuild();return;}
+            if(!check()||!entry())return;
+            var src=snapshot;var g=selected();int i=idx;
+            if(canHear(src,g))previewing=LocalZoneAudio.preview(computer,g.id(),book.rows().get(i).tone(),()->idx==i&&canHear(src,g));
+            rebuild();
+        }
+        void commit(boolean reset){if(!check()||!reset&&!entry())return;stop();
+            note=ZoneProfileConfig.apply(reset?ZoneProfiles.Tone.DEFAULT:book.rows().get(idx).tone())?tr("ok"):zone("save_error");rebuild();}
+        int rows(){return Math.max(1,Math.min(ZoneProfiles.MAX,layout.rows()));}
+        void controls(String focus){
+            int x=layout.x(),w=layout.content(),y=layout.editorY(),ay=layout.actionsY(),half=(w-4)/2,third=(w-8)/3,n=rows();
+            boolean ok=ready(),del=deleting();
+            if(book!=null)for(int j=0;j<n&&page*n+j<book.rows().size();j++){
+                int i=page*n+j;
+                var row=book.rows().get(i);
+                button("profile:"+i,Component.literal((i==idx?"● ":"")+row.name()),x+5,layout.rowY(j),half-10,18,ok&&!del,()->{
+                    if(!ready())return;stop();gate.cancel();idx=i;draft=row.name();note=null;rebuild();
+                });
+            }
+            button("book-prev",Component.literal("←"),x,layout.pagesY(),42,18,ok&&page>0&&!del,()->{page--;rebuild();});
+            button("book-next",Component.literal("→"),x+47,layout.pagesY(),42,18,ok&&book!=null&&(page+1)*n<book.rows().size()&&!del,()->{page++;rebuild();});
+            if(del){
+                button("book-cancel",tr("cancel"),x,y,half,20,true,()->{gate.cancel();rebuild();});
+                button("book-confirm",tr("confirm"),x+half+4,y,w-half-4,20,ok,()->mutate("confirm"));
+            }else{
+                var field=new EditBox(font,x,y,third,20,zone("book_name"));field.setMaxLength(64);field.setValue(draft);field.setHint(zone("book_name"));
+                field.setResponder(v->draft=v);field.active=ok;widget("book-name",field);
+                button("book-save",tr("save"),x+third+4,y,third,20,ok&&book.rows().size()<ZoneProfiles.MAX,()->mutate("save"));
+                button("book-rename",tr("rename"),x+2*(third+4),y,w-2*(third+4),20,ok&&entry(),()->mutate("rename"));
+                int c=(w-12)/4;
+                button("book-preview",zone(previewing?"book_stop":"book_preview"),x,ay,c,20,ok&&entry()&&(previewing||canHear(snapshot,selected())),this::listen);
+                button("book-apply",Component.translatable("accessibility.custommusic.apply"),x+c+4,ay,c,20,ok&&entry(),()->commit(false));
+                button("book-reset",Component.translatable("accessibility.custommusic.reset"),x+2*(c+4),ay,c,20,ok,()->commit(true));
+                button("book-delete",tr("delete"),x+3*(c+4),ay,w-3*(c+4),20,ok&&entry(),()->{if(check()){stop();gate.arm(book,idx);rebuild();}});
+            }
+            button("book-refresh",tr("refresh"),x,layout.footerY(),108,20,current(),()->{reload();if(!live(snapshot)&&current()&&!queued&&!session.waiting())request();rebuild();});
+            button("book-back",Component.translatable("gui.back"),x+w-90,layout.footerY(),90,20,true,NamedOutputGroupScreen.this::onClose);
+            var prior=focus==null?null:controls.get(focus);if(prior!=null&&prior.active)setFocused(prior);
+        }
+        void draw(GuiGraphics gui,int mx,int my,float partial){
+            int x=layout.x(),w=layout.content(),half=(w-4)/2,rx=x+half+4,y=layout.panelTop();
+            text(gui,zone("book_title"),x,9,w,StudioUi.INK);
+            text(gui,zone("book_scope"),x,31,w,StudioUi.MUTED);
+            StudioUi.panel(gui,x,y,half,layout.pagesY()-y-3);
+            StudioUi.panel(gui,rx,y,w-half-4,layout.pagesY()-y-3);
+            text(gui,zone("book_title"),x+6,y+6,half-12,StudioUi.INK);
+            if(entry()){
+                var row=book.rows().get(idx);var t=row.tone();var off=t.offsets();
+                Component[] values={Component.literal(row.name()),zone("profile",zone("preset."+t.preset().name().toLowerCase(Locale.ROOT))),
+                    zone("fade",t.fade()),zone("outside",t.outside()+"%"),zone("bass_offset",signed(off.bass())),zone("mid_offset",signed(off.mid())),zone("treble_offset",signed(off.treble()))};
+                for(int i=0;i<values.length;i++)text(gui,values[i],rx+7,y+7+16*i,w-half-20,i==0?StudioUi.INK:StudioUi.MUTED);
+            }
+            if(deleting())text(gui,tr("delete").copy().append(": "+book.rows().get(idx).name()+"?"),x,layout.actionsY()+5,w,StudioUi.COPPER);
+            if(note!=null)text(gui,note,x,layout.statusY()+5,w,StudioUi.INK);
+            for(var widget:renderables)widget.render(gui,mx,my,partial);
+            for(var b:controls.values())if(b instanceof Button&&b.isMouseOver(mx,my)&&font.width(b.getMessage())>b.getWidth()-6){
+                gui.renderTooltip(font,b.getMessage(),mx,my);break;
+            }
+        }
+    }
     @Override public boolean isPauseScreen(){return false;}
 }

@@ -24,7 +24,7 @@ public final class DesktopAudio {
    if(s.isRemoved()||!s.enabled||!s.equipment().emits()||s.volumePercent<=0)continue;
    if(!id.equals(s.mediaComputerId)&&!displays.contains(s.mediaComputerId))continue;
    if(wall&&!"connected".equals(s.mediaState))continue;
-   var other=s.mediaPreferred?null:s.sourceEntity();
+   var other=s.prefersMediaRoute()?null:s.sourceEntity();
    if(other!=null&&other.playing)continue;
    var at=s.getBlockPos();
    var pos=ru.custommusic.compat.MovingAudio.worldPosition(mc.level,at);
@@ -39,7 +39,7 @@ public final class DesktopAudio {
   for(var row:wanted.entrySet()){
    if(map.containsKey(row.getKey()))continue;
    if(count()+ClientMusic.outputCount()+VideoAudio.outputCount()+HeadphonesClient.outputCount()>=MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS))break;
-   var voice=new Voice(row.getKey(),row.getValue(),pcm);
+   var voice=new Voice(id,row.getKey(),row.getValue(),pcm);
    map.put(row.getKey(),voice);
    mc.getSoundManager().play(voice);
   }
@@ -48,7 +48,7 @@ public final class DesktopAudio {
   float scale=SpeakerMix.scale(total);
   for(var voice:map.values())voice.mixScale=scale;
  }
- private static final class Voice extends AbstractTickableSoundInstance {final BlockPos at;final SpeakerEntity speaker;final VideoPcm pcm;boolean closed;float mixScale=1;private volatile AcousticZoneProfile.Offsets acousticOffsets=AcousticZoneProfile.ZERO;static final ResourceLocation ID=ResourceLocation.fromNamespaceAndPath(CustomMusic.ID,"disc_stream");Voice(BlockPos p,SpeakerEntity s,VideoPcm pcm){super(SoundEvent.createVariableRangeEvent(ID),SoundSource.RECORDS,SoundInstance.createUnseededRandom());at=p;speaker=s;this.pcm=pcm;attenuation=Attenuation.NONE;tick();}public boolean canStartSilent(){return true;}public WeighedSoundEvents resolve(SoundManager m){sound=new Sound(ID,ConstantFloat.of(1),ConstantFloat.of(1),1,Sound.Type.FILE,true,false,256);var result=new WeighedSoundEvents(ID,null);result.addSound(sound);return result;}public CompletableFuture<AudioStream> getStream(SoundBufferLibrary b,Sound s,boolean loop){return CompletableFuture.completedFuture(new EqualizedStream(pcm.reader(()->speaker==null?AudioChannelRole.MIX:speaker.mediaRole),()->LocalZoneAudio.apply(new EqualizedStream.Settings(speaker==null?0:speaker.bassDb,speaker==null?0:speaker.midDb,speaker==null?0:speaker.trebleDb,speaker!=null&&speaker.equipment()==AudioEquipment.SUB,speaker==null?120:speaker.cutoff),acousticOffsets)));}public void tick(){var mc=Minecraft.getInstance();if(closed||!pcm.active()||speaker!=null&&(speaker.isRemoved()||!speaker.enabled)){stop();return;}var pos=ru.custommusic.compat.MovingAudio.worldPosition(mc.level,at);x=pos.x;y=pos.y;z=pos.z;acousticOffsets=speaker==null?AcousticZoneProfile.ZERO:LocalZoneAudio.offsetsFor(speaker);volume=mixScale*gain()*(speaker==null?1:LocalZoneAudio.gain(speaker));}
+ private static final class Voice extends AbstractTickableSoundInstance {final UUID sourceId;final BlockPos at;final SpeakerEntity speaker;final VideoPcm pcm;boolean closed;float mixScale=1;private volatile AcousticZoneProfile.Offsets acousticOffsets=AcousticZoneProfile.ZERO;static final ResourceLocation ID=ResourceLocation.fromNamespaceAndPath(CustomMusic.ID,"disc_stream");Voice(UUID sourceId,BlockPos p,SpeakerEntity s,VideoPcm pcm){super(SoundEvent.createVariableRangeEvent(ID),SoundSource.RECORDS,SoundInstance.createUnseededRandom());this.sourceId=sourceId;at=p;speaker=s;this.pcm=pcm;attenuation=Attenuation.NONE;tick();}public boolean canStartSilent(){return true;}public WeighedSoundEvents resolve(SoundManager m){sound=new Sound(ID,ConstantFloat.of(1),ConstantFloat.of(1),1,Sound.Type.FILE,true,false,256);var result=new WeighedSoundEvents(ID,null);result.addSound(sound);return result;}public CompletableFuture<AudioStream> getStream(SoundBufferLibrary b,Sound s,boolean loop){return CompletableFuture.completedFuture(new EqualizedStream(pcm.reader(()->speaker==null?AudioChannelRole.MIX:speaker.mediaRole),()->LocalZoneAudio.apply(new EqualizedStream.Settings(speaker==null?0:speaker.bassDb,speaker==null?0:speaker.midDb,speaker==null?0:speaker.trebleDb,speaker!=null&&speaker.equipment()==AudioEquipment.SUB,speaker==null?120:speaker.cutoff),acousticOffsets)));}public void tick(){var mc=Minecraft.getInstance();if(closed||!pcm.active()||speaker!=null&&(speaker.isRemoved()||!speaker.enabled)){stop();return;}var pos=ru.custommusic.compat.MovingAudio.worldPosition(mc.level,at);x=pos.x;y=pos.y;z=pos.z;acousticOffsets=speaker==null?AcousticZoneProfile.ZERO:LocalZoneAudio.offsetsFor(speaker);volume=mixScale*gain()*(speaker==null?1:LocalZoneAudio.gain(speaker))*AnnouncementDuckingClient.gain(speaker,sourceId,false)*LocalPlaybackGain.roomGain(false);}
   float gain(){
    var mc=Minecraft.getInstance();
    return mc.player==null?0:SpeakerMix.gain(Math.sqrt(mc.player.distanceToSqr(x,y,z)),speaker.soundRange,speaker.volumePercent);

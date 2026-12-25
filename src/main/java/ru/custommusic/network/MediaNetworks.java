@@ -80,7 +80,7 @@ public final class MediaNetworks {
   if(!component.overflow()&&!verified.computeIfAbsent(component,c->currentComponent(l,c))){
    s.schedule(p,-1);
    if(be instanceof DisplayEntity d){d.fallback.clear();applyDisplayRoute(d,null,"pending",false);}
-   else if(be instanceof SpeakerEntity speaker){speaker.fallback.clear();applySpeakerRoute(speaker,null,"pending",false);}
+   else if(be instanceof SpeakerEntity speaker){speaker.usingPriority=false;speaker.fallback.clear();applySpeakerRoute(speaker,null,"pending",false);}
    return;
   }
   if(be instanceof DisplayEntity d)routeDisplay(l,s,d,component);
@@ -113,7 +113,7 @@ public final class MediaNetworks {
   var unique=new TreeMap<UUID,MultimediaEndpoint>();var ambiguous=new HashSet<UUID>();
   for(var p:component.nodes()){
    var be=present(l,p);MultimediaEndpoint e=be instanceof ComputerEntity c?c:
-     be instanceof DisplayEntity d&&d.hasSharedVideo()?d:be instanceof WebDisplayEntity w?canonical(l,w):null;
+     be instanceof DisplayEntity d&&d.canSourceSharedAudio()?d:be instanceof WebDisplayEntity w?canonical(l,w):null;
    if(e==null||e.deviceId()==null)continue;
    var previous=unique.putIfAbsent(e.deviceId(),e);if(previous!=null&&previous!=e)ambiguous.add(e.deviceId());
   }
@@ -150,9 +150,17 @@ public final class MediaNetworks {
   return decision.selected()==null?null:primary!=null&&decision.selected().equals(primary.deviceId())?primary:
          backup!=null&&decision.selected().equals(backup.deviceId())?backup:null;
  }
+ private static <T extends MultimediaEndpoint>T ranked(ServerLevel level,List<T> options,List<MediaRouteBinding> ranks,java.util.function.Predicate<T> additionallyAllowed){
+  var selected=PriorityOrder.first(ranks,r->r.valid()&&options.stream().anyMatch(e->e.isPowered()&&additionallyAllowed.test(e)&&r.matches(level,e,r.author())));
+  return selected==null?null:options.stream().filter(e->e.isPowered()&&additionallyAllowed.test(e)&&selected.matches(level,e,selected.author())).findFirst().orElse(null);
+ }
  private static void routeDisplay(ServerLevel l,State state,DisplayEntity d,CableGraph.Component<BlockPos> component){
   var binding=reconcilePreference(d.rememberedRoute,d.preferredComputer);
   var all=computers(l,component);var permitted=all.stream().filter(c->c.access.permits(d.owner,c.owner,DeviceAccess.Right.VIEW)).toList();
+  if(!d.priorities.isEmpty()&&d.preferredComputer==null&&d.backupRoute==null){
+   var chosen=ranked(l,all,d.priorities,e->e.access.permits(d.owner,e.owner,DeviceAccess.Right.VIEW));d.fallback.clear();state.schedule(d.getBlockPos(),-1);
+   applyDisplayRoute(d,chosen,chosen!=null?"connected":component.overflow()?"too_large":"no_source",false);return;
+  }
   ComputerEntity primary=component.overflow()?null:choose(l,permitted,binding,d.preferredComputer,d.owner);
   if(primary!=null)binding=MediaRouteBinding.of(l,primary,d.owner,d.preferredComputer!=null);
   if(!Objects.equals(d.rememberedRoute,binding)){d.rememberedRoute=binding;d.setChanged();}
@@ -182,6 +190,12 @@ public final class MediaNetworks {
   var binding=reconcilePreference(speaker.rememberedRoute,speaker.preferredMedia);
   UUID author=binding==null?null:binding.author();
   var all=endpoints(l,component);var permitted=all.stream().filter(e->MediaRouteBinding.permits(e,author)).toList();
+  boolean priorRank=speaker.usingPriority;speaker.usingPriority=false;
+  if(!speaker.priorities.isEmpty()&&!speaker.mediaPreferred&&speaker.preferredMedia==null&&speaker.backupRoute==null){
+   var chosen=ranked(l,all,speaker.priorities,e->true);speaker.usingPriority=chosen!=null;speaker.fallback.clear();state.schedule(speaker.getBlockPos(),-1);
+   applySpeakerRoute(speaker,chosen,chosen!=null?"connected":component.overflow()?"too_large":"no_source",false);if(priorRank!=speaker.usingPriority)speaker.sync();return;
+  }
+  if(priorRank)speaker.sync();
   var movies=permitted.stream().filter(e->e instanceof DisplayEntity||e instanceof WebDisplayEntity).toList();
   MultimediaEndpoint selected=null;
   if(!component.overflow()&&(!speaker.mediaPreferred||speaker.preferredMedia!=null)){
@@ -206,7 +220,7 @@ public final class MediaNetworks {
  public static void selectSpeaker(SpeakerEntity speaker,MultimediaEndpoint source,UUID actor){configureSpeaker(speaker,source,actor,true);}
  public static void configureSpeaker(SpeakerEntity speaker,MultimediaEndpoint source,UUID actor,boolean reconcileNow){
   if(!(speaker.getLevel() instanceof ServerLevel l)||!(source instanceof net.minecraft.world.level.block.entity.BlockEntity block)||block.getLevel()!=l
-      ||block.isRemoved()||!speaker.equipment().emits()||!MediaRouteBinding.permits(source,actor))return;
+      ||block.isRemoved()||source instanceof DisplayEntity d&&d.isCinemaMirror()||!speaker.equipment().emits()||!MediaRouteBinding.permits(source,actor))return;
   var binding=MediaRouteBinding.of(l,source,actor,true);
   if(source.deviceId().equals(speaker.preferredMedia)&&speaker.mediaPreferred&&binding.equals(speaker.rememberedRoute)
       &&source.deviceId().equals(speaker.mediaComputerId)&&source.devicePosition().equals(speaker.mediaComputer))return;

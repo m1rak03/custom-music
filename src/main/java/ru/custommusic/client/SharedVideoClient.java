@@ -84,7 +84,7 @@ public final class SharedVideoClient {
  }
  public static void update(VideoSessions.Session session){
   var mc=Minecraft.getInstance();if(!ready(mc))return;var w=WATCHES.get(session.id);if(!usable(w,SharedPlayback.now())||!w.pos.equals(session.pos)){VideoSessions.close(session);return;}
-  double distance=mc.player.position().distanceTo(session.pos.getCenter());double gain=Math.max(0,1-distance/48);gain=gain*gain*w.volume;
+  double distance=mc.player.position().distanceTo(session.pos.getCenter());double gain=Math.max(0,1-distance/48);gain=gain*gain*w.volume*LocalPlaybackGain.roomGain(false);
   var s=w.state;boolean mirror=mc.level.getBlockEntity(session.pos) instanceof DisplayEntity display&&display.isCinemaMirror();boolean silent=mirror||s.muted();
   if(!mirror&&session.sharedReady>=2&&session.sharedDuration>0&&!TvCountryGuide.isKnownStream(s.source())&&session.sharedMediaSession.equals(s.session().toString())&&!s.session().equals(w.reportedSession)&&mc.level.getBlockEntity(session.pos) instanceof DisplayEntity d&&d.allowed(mc.player)){
    w.reportedSession=s.session();SharedVideoNetwork.send(new SharedVideoNetwork.Request(w.pos,session.id,s.session(),s.revision(),SharedVideoNetwork.DURATION,Integer.toString(session.sharedTrackCount),Math.min(SharedPlayback.MAX_POSITION,(long)(session.sharedDuration*1000)),SharedPlayback.now()));

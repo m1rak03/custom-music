@@ -20,6 +20,9 @@ public final class BassFilter {
         a1 = -2 * ((a - 1) + (a + 1) * c) / a0;
         a2 = ((a + 1) + (a - 1) * c - beta) / a0;
     }
+    double magnitude(double omega) {
+        return OutputEqualizer.magnitude(omega,b0,b1,b2,a1,a2);
+    }
     public double process(double input) {
         double out = b0 * input + z1;
         z1 = b1 * input - a1 * out + z2;

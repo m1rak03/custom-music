@@ -16,6 +16,7 @@ final class MediaCollectionScope {
  private final LinkedHashMap<String,PersonalMediaCollections> unsaved=new LinkedHashMap<>();
 
  MediaCollectionScope(Path directory){this.directory=Objects.requireNonNull(directory);}
+ String activeKey(){return active==null?null:key;}
  PersonalMediaCollections active(){return active;}
  PersonalMediaCollections select(String next,long now){
   if(next!=null&&!next.matches("[0-9a-f]{64}"))next=null;

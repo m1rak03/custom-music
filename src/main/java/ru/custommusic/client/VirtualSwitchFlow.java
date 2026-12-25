@@ -18,13 +18,13 @@ final class VirtualSwitchFlow {
         if(pending!=null)return false;
         if(op.query())return true;
         if(token==0||expired(now))return false;
-        return switch(op){case RECEIVER->stage==Stage.RECEIVER;case PREVIEW->stage==Stage.SOURCE;case CONFIRM->stage==Stage.PREVIEW;default->false;};
+        return switch(op){case RECEIVER->stage==Stage.RECEIVER;case PREVIEW,PREVIEW_PRIORITIES->stage==Stage.SOURCE;case ANNOUNCE->stage==Stage.PREVIEW&&mode==Mode.PRIMARY;case CONFIRM->stage==Stage.PREVIEW;default->false;};
     }
     boolean begin(Operation op,long now){if(!can(op,now))return false;if(op.query())mode=op.mode();pending=op;return true;}
     boolean accept(Stage reply,long token,long now){return accept(mode,reply,token,now);}
     boolean accept(Mode responseMode,Stage reply,long token,long now){
         if(pending==null)return false;
-        var expected=switch(pending){case QUERY,QUERY_BACKUP,QUERY_CLEAR_BACKUP->Stage.RECEIVER;case RECEIVER->mode==Mode.CLEAR_BACKUP?Stage.PREVIEW:Stage.SOURCE;case PREVIEW->Stage.PREVIEW;case CONFIRM->Stage.APPLIED;};
+        var expected=switch(pending){case QUERY,QUERY_BACKUP,QUERY_CLEAR_BACKUP,QUERY_PRIORITIES->Stage.RECEIVER;case RECEIVER->mode==Mode.CLEAR_BACKUP?Stage.PREVIEW:Stage.SOURCE;case PREVIEW,PREVIEW_PRIORITIES->Stage.PREVIEW;case ANNOUNCE,CONFIRM->Stage.APPLIED;};
         boolean terminal=reply==Stage.APPLIED||reply==Stage.REJECTED;
         if(reply!=Stage.REJECTED&&(reply!=expected||responseMode!=mode)||terminal!=(token==0)){clear();return false;}
         stage=reply;pending=null;this.token=token;received=now;return true;

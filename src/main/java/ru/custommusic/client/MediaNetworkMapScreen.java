@@ -269,7 +269,7 @@ public final class MediaNetworkMapScreen extends Screen {
     @Override protected void init(){
         String focus=focusKey();int cursor=search==null?query.length():search.getCursorPosition();
         boolean first=state==null;if(first)state=new MediaNetworkMapViewState(scope());
-        layout=MediaNetworkMapViewState.Layout.fit(width,height);
+        layout=MediaNetworkMapViewState.Layout.fit(width,height,ru.custommusic.ClientUiConfig.scale());
         search=new EditBox(font,layout.x(),56,layout.content(),20,tr("search"));
         search.setMaxLength(80);search.setValue(query);search.setHint(tr("search"));search.setCursorPosition(Math.min(cursor,query.length()));search.setResponder(this::search);
         project();rebuild(focus);
@@ -518,7 +518,7 @@ public final class MediaNetworkMapScreen extends Screen {
     }
     @Override public boolean mouseClicked(double x,double y,int b){
         double mx=x/layout.scale(),my=y/layout.scale();
-        if(super.mouseClicked(mx,my,b))return true;
+        if(super.mouseClicked(mx,my,b)){if(getFocused()!=null&&!children().contains(getFocused()))setFocused(null);return true;}
         var source=snapshot;
         if(!showingLoad&&!diagnosing&&b==0&&usable(source)&&mx>=layout.x()&&mx<layout.x()+layout.graphWidth()&&my>=layout.panelsTop()+18&&my<layout.panelsBottom()-12){
             int index=MediaNetworkMapLayout.nearest(points,mx,my,9,highlighted::contains);

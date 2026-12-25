@@ -53,7 +53,8 @@ public final class CinemaControllerEntity extends BlockEntity implements MenuPro
  }
  public void applyLight(){updateLight(false);}
  public static void tick(Level l,BlockPos p,BlockState state,CinemaControllerEntity c){if(l instanceof ServerLevel sl){CinemaProgram.tick(c,sl);if(c.mirrors!=null)CinemaMirrors.maintain(c,CinemaMirrors.catalog(sl));}if(c.running){var d=c.target();if(d==null||!c.connected()||!c.sourcePowered(d)||!d.enabled||d.sharedVideo.mode()==SharedPlayback.STOPPED||!d.route.equals("connected")){c.running=false;c.applyLight();c.sync();}}if(c.gradualLight&&(c.running||c.lightBusy())&&c.lastFadeTick!=l.getGameTime()){c.lastFadeTick=l.getGameTime();c.updateLight(true);}}
- public void setRemoved(){super.setRemoved();if(level!=null&&!level.isClientSide)CinemaMirrors.disable(this);}
+ @Override public void onChunkUnloaded(){if(program!=null)program.automatic=null;super.onChunkUnloaded();}
+ public void setRemoved(){if(program!=null)program.automatic=null;super.setRemoved();if(level!=null&&!level.isClientSide)CinemaMirrors.disable(this);}
  public void onLoad(){super.onLoad();MediaNetworks.changed(level,worldPosition);if(level!=null&&!level.isClientSide)applyLight();}
  public void sync(){setChanged();if(level!=null&&!level.isClientSide)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
  protected void saveAdditional(CompoundTag t,HolderLookup.Provider p){super.saveAdditional(t,p);writePublicFields(t);t.put(CinemaTickets.KEY,tickets.save());if(program!=null)t.put(CinemaProgram.KEY,program.save());if(gradualLight){var f=fade.snapshot();var state=new CompoundTag();state.putInt("Phase",f.phase());state.putInt("Before",f.before());state.putInt("Last",f.last());t.put("CinemaFade",state);}t.put(CinemaScenes.KEY,scenes==null?unsupportedScenes.copy():CinemaScenes.write(scenes));}

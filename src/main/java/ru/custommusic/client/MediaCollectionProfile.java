@@ -57,6 +57,7 @@ public final class MediaCollectionProfile {
   return stores.select(key,SharedPlayback.now());
  }
 
+ static String localScopeKey(){return current()==null?null:stores.activeKey();}
  static void flushKnown(PersonalMediaCollections known){MediaCollectionScope.flush(known);}
  static void observationEnded(PersonalMediaCollections known){
   if(stores!=null)stores.observationEnded(known,SharedPlayback.now());

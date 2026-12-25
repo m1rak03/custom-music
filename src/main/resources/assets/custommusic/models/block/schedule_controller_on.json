@@ -1,0 +1,6 @@
+{
+  "parent": "custommusic:block/schedule_controller",
+  "textures": {
+    "led": "minecraft:block/lime_concrete"
+  }
+}

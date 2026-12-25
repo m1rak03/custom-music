@@ -24,7 +24,7 @@ public final class VirtualSwitchScreen extends Screen {
     private Reply reply;
     private Component notice;
     private Operation queued;
-    private int queuedHandle,page;
+    private int queuedHandle,page;private final List<Integer> draftRanks=new ArrayList<>();
     private boolean closed,invalidated;private Mode selectedMode=Mode.PRIMARY;
     VirtualSwitchScreen(ComputerScreen desktop,ComputerMenu menu,ComputerEntity computer){
         super(tr("title"));this.desktop=desktop;this.menu=menu;this.computer=computer;device=computer.id;
@@ -47,7 +47,7 @@ public final class VirtualSwitchScreen extends Screen {
         long now=SharedPlayback.now();
         if(!session.accept(scope(),r.pos(),r.device(),r.menuId(),r.nonce(),now)){if(session.timedOut(now))failed();return;}
         if(!flow.accept(r.mode(),r.stage(),r.token(),now)){failed();return;}
-        reply=r;page=0;
+        reply=r;page=0;draftRanks.clear();draftRanks.addAll(r.ranks());
         notice=switch(r.stage()){case REJECTED->tr("rejected");case APPLIED->tr("applied");default->null;};
         rebuild();
     }
@@ -62,7 +62,7 @@ public final class VirtualSwitchScreen extends Screen {
         if(queued!=null||!flow.can(op,SharedPlayback.now())||(!op.query()&&!live(source)))return;
         queued=op;queuedHandle=handle;notice=null;rebuild();sendQueued();
     }
-    private static Operation query(Mode mode){return switch(mode){case PRIMARY->Operation.QUERY;case BACKUP->Operation.QUERY_BACKUP;case CLEAR_BACKUP->Operation.QUERY_CLEAR_BACKUP;};}
+    private static Operation query(Mode mode){return switch(mode){case PRIMARY->Operation.QUERY;case BACKUP->Operation.QUERY_BACKUP;case CLEAR_BACKUP->Operation.QUERY_CLEAR_BACKUP;case PRIORITIES->Operation.QUERY_PRIORITIES;};}
     private void refresh(){request(query(selectedMode),0,null);}
     private void chooseMode(Mode mode){
         if(current()&&queued==null&&!flow.waiting()&&flow.can(query(mode),SharedPlayback.now())){selectedMode=mode;refresh();}
@@ -73,7 +73,7 @@ public final class VirtualSwitchScreen extends Screen {
         var op=queued;int handle=queuedHandle;long token=op.query()?0:flow.token();queued=null;queuedHandle=0;
         if(!flow.begin(op,now)){failed();return;}
         reply=null;page=0;var ticket=session.begin(now);
-        try{VirtualSwitchNetwork.send(new Request(menu.pos,device,menu.containerId,ticket.nonce(),op,token,handle));}
+        try{VirtualSwitchNetwork.send(new Request(menu.pos,device,menu.containerId,ticket.nonce(),op,token,handle,op==Operation.PREVIEW_PRIORITIES?List.copyOf(draftRanks):List.of()));}
         catch(RuntimeException e){failed();return;}
         rebuild();
     }
@@ -98,9 +98,9 @@ public final class VirtualSwitchScreen extends Screen {
         if(layout==null)return;clearWidgets();
         int x=layout.x(),w=layout.content(),y=layout.footerY(),top=layout.panelsTop();
         Reply source=reply;boolean ready=live(source);boolean idle=current()&&queued==null&&!flow.waiting();
-        int modeWidth=(w-8)/3;
+        int modeWidth=(w-12)/4;
         for(var mode:Mode.values()){
-            var key=switch(mode){case PRIMARY->"mode_primary";case BACKUP->"mode_backup";case CLEAR_BACKUP->"mode_clear";};
+            var key=switch(mode){case PRIMARY->"mode_primary";case BACKUP->"mode_backup";case CLEAR_BACKUP->"mode_clear";case PRIORITIES->"priorities";};
             button(selectedMode==mode?Component.literal("● "+tr(key).getString()):tr(key),x+mode.ordinal()*(modeWidth+4),53,modeWidth,20,idle&&selectedMode!=mode,()->chooseMode(mode));
         }
         if(ready&&(source.stage()==Stage.RECEIVER||source.stage()==Stage.SOURCE)){
@@ -108,13 +108,25 @@ public final class VirtualSwitchScreen extends Screen {
             page=Math.clamp(page,0,max);
             for(int i=0;i<ROWS&&page*ROWS+i<nodes.size();i++){
                 Node item=nodes.get(page*ROWS+i);
-                button(label(item),x+8,top+42+22*i,w-16,20,true,
+                if(source.mode()==Mode.PRIORITIES&&source.stage()==Stage.SOURCE){
+                    int rank=draftRanks.indexOf(item.handle());int yy=top+42+22*i;
+                    var text=Component.literal((rank<0?"+":(rank+1)+".")+" "+label(item).getString());
+                    button(text,x+8,yy,w-70,20,rank>=0||draftRanks.size()<PriorityOrder.LIMIT,()->{if(rank>=0)draftRanks.remove(rank);else draftRanks.add(item.handle());rebuild();});
+                    button(Component.literal("↑"),x+w-58,yy,24,20,rank>0,()->{Collections.swap(draftRanks,rank,rank-1);rebuild();});
+                    button(Component.literal("↓"),x+w-32,yy,24,20,rank>=0&&rank<draftRanks.size()-1,()->{Collections.swap(draftRanks,rank,rank+1);rebuild();});
+                }else button(label(item),x+8,top+42+22*i,w-16,20,true,
                     ()->request(source.stage()==Stage.RECEIVER?Operation.RECEIVER:Operation.PREVIEW,item.handle(),source));
             }
             button(Component.literal("←"),x+8,top+224,40,20,page>0,()->{page--;rebuild();});
             button(Component.literal("→"),x+w-48,top+224,40,20,page<max,()->{page++;rebuild();});
         }
+        if(ready&&source.mode()==Mode.PRIORITIES&&source.stage()==Stage.SOURCE)button(tr("preview"),x+w-280,y,184,20,true,()->request(Operation.PREVIEW_PRIORITIES,0,source));
         if(ready&&source.stage()==Stage.PREVIEW)button(tr(source.mode()==Mode.CLEAR_BACKUP?"confirm_clear":source.mode()==Mode.BACKUP?"confirm_backup":"confirm"),x+w-280,y,184,20,true,()->request(Operation.CONFIRM,0,source));
+        if(ready&&source.mode()==Mode.PRIMARY&&source.stage()==Stage.PREVIEW&&source.selected()==source.previous()&&node(source.receiver()).kind()==Kind.SPEAKER)
+            button(tr("announce"),x+130,y,Math.min(160,w-416),20,true,()->request(Operation.ANNOUNCE,0,source));
+        if(AnnouncementDuckingClient.activeFor(menu))button(tr("stop_announcement"),x,layout.footerY()-36,180,20,true,()->{
+            var mc=Minecraft.getInstance();if(mc.gameMode!=null&&current())mc.gameMode.handleInventoryButtonClick(menu.containerId,AnnouncementDuckingNetwork.STOP_BUTTON);
+        });
         button(tr("restart"),x,y,120,20,idle,this::refresh);
         button(Component.translatable("gui.back"),x+w-90,y,90,20,true,this::onClose);
     }
@@ -133,7 +145,7 @@ public final class VirtualSwitchScreen extends Screen {
         mx=(int)(mx/layout.scale());my=(int)(my/layout.scale());
         int x=layout.x(),w=layout.content(),top=layout.panelsTop();
         g.drawString(font,title,x,10,StudioUi.INK,false);
-        g.drawWordWrap(font,tr(selectedMode==Mode.BACKUP?"backup_scope":selectedMode==Mode.CLEAR_BACKUP?"clear_scope":"scope"),x,27,w,StudioUi.MUTED);
+        g.drawWordWrap(font,tr(selectedMode==Mode.PRIORITIES?"priority_scope":selectedMode==Mode.BACKUP?"backup_scope":selectedMode==Mode.CLEAR_BACKUP?"clear_scope":"scope"),x,27,w,StudioUi.MUTED);
         StudioUi.panel(g,x,top,w,layout.footerY()-top-10);
         if(live(reply)){
             switch(reply.stage()){
@@ -147,6 +159,11 @@ public final class VirtualSwitchScreen extends Screen {
                 case PREVIEW->{
                     g.drawString(font,tr("preview"),x+8,top+9,StudioUi.INK,false);
                     card(g,tr("receiver"),label(node(reply.receiver())),x+8,top+26,w-16,StudioUi.COPPER);
+                    if(reply.mode()==Mode.PRIORITIES){
+                        if(reply.ranks().isEmpty())g.drawString(font,tr("empty"),x+14,top+92,StudioUi.MUTED,false);
+                        for(int i=0;i<reply.ranks().size();i++)g.drawString(font,font.plainSubstrByWidth((i+1)+". "+label(node(reply.ranks().get(i))).getString(),w-28),x+14,top+92+i*26,StudioUi.INK,false);
+                        break;
+                    }
                     card(g,tr(reply.mode()==Mode.PRIMARY?"previous":"previous_backup"),label(node(reply.previous())),x+8,top+87,w-16,StudioUi.MUTED);
                     card(g,tr(reply.mode()==Mode.PRIMARY?"proposed":"proposed_backup"),reply.mode()==Mode.CLEAR_BACKUP?tr("no_backup"):label(node(reply.selected())),x+8,top+148,w-16,StudioUi.GREEN);
                 }

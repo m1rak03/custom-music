@@ -1003,6 +1003,15 @@
         "custommusic:fiber",
         "custommusic:frame"
       ]
+    },
+    {
+      "resultId": "custommusic:schedule_controller",
+      "tier": 2,
+      "requires": [
+        "custommusic:radio_parts",
+        "custommusic:electronics",
+        "custommusic:chassis"
+      ]
     }
   ]
 }

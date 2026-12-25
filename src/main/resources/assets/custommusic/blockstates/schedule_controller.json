@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "armed=false": {
+      "model": "custommusic:block/schedule_controller"
+    },
+    "armed=true": {
+      "model": "custommusic:block/schedule_controller_on"
+    }
+  }
+}

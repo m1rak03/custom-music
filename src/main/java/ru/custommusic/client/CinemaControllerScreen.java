@@ -2,12 +2,12 @@ package ru.custommusic.client;
 import ru.custommusic.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-public final class CinemaControllerScreen extends AbstractContainerScreen<CinemaControllerMenu> {
- private boolean scenes,schedule,tickets,mirrors;private int pending,previousPhase=-1,ticketView=-1,mirrorView=-1;private Button save,apply,delete,fade;private final Button[] slots=new Button[4];
+public final class CinemaControllerScreen extends ScalableControlMenuScreen<CinemaControllerMenu> {
+ private boolean scenes,schedule,tickets,mirrors;private int pending,previousPhase=-1,previousAuto=-1,ticketView=-1,mirrorView=-1;private Button save,apply,delete,fade;private final Button[] slots=new Button[4];
  public CinemaControllerScreen(CinemaControllerMenu menu,Inventory inv,Component title){super(menu,inv,title);imageWidth=288;imageHeight=210;}
  private Component tr(String key,Object...args){return Component.translatable("cinema.custommusic."+key,args);}
  private Component group(String key){return Component.translatable("groups.custommusic."+key);}
@@ -21,7 +21,7 @@ public final class CinemaControllerScreen extends AbstractContainerScreen<Cinema
  private int role(){return menu.ticketData(0);}
  private int version(){return java.util.Arrays.hashCode(java.util.stream.IntStream.range(0,7).map(menu::ticketData).toArray());}
  @Override protected void init(){
-  imageHeight=Math.max(170,Math.min(210,height-6));super.init();save=apply=delete=fade=null;ticketView=version();var mirrorController=menu.controller();mirrorView=mirrorController==null?0:mirrorController.mirrorCount();
+  imageHeight=210;super.init();save=apply=delete=fade=null;ticketView=version();var mirrorController=menu.controller();mirrorView=mirrorController==null?0:mirrorController.mirrorCount();
   if(mirrors){
    button(Component.translatable("gui.back"),174,4,104,this::mirrorTab);
    if(menu.ticketData(1)!=1)return;
@@ -40,11 +40,15 @@ public final class CinemaControllerScreen extends AbstractContainerScreen<Cinema
    return;
   }
   if(schedule){
-   button(Component.translatable("gui.back"),174,4,104,this::scheduleTab);var c=menu.controller();int phase=c==null?0:c.programPhase();previousPhase=phase;
+   button(Component.translatable("gui.back"),174,4,104,this::scheduleTab);var c=menu.controller();int phase=c==null?0:c.programPhase();previousPhase=phase;previousAuto=menu.autoState();
    if(role()<3)return;
    if(pending!=0){button(group("confirm"),10,103,130,()->{command(pending);confirm(0);});button(group("cancel"),148,103,130,()->confirm(0));}
    else if(phase==0){String[] at={"06:00","12:00","18:00","00:00"};for(int i=0;i<4;i++){int a=40+i;button(Component.literal(at[i]),10+(i%2)*138,48+(i/2)*24,130,()->confirm(a));}}
-   else {if(phase==2)button(tr("schedule_ack"),10,103,130,()->confirm(44));button(group("cancel"),148,103,130,()->confirm(45));}
+   else {if(phase==1&&menu.ticketData(1)==1){
+     int state=menu.autoState();
+     if(state==1){button(tr("auto_arm"),10,77,130,()->command(48));button(group("cancel"),148,77,130,()->command(49));}
+     else button(tr(state==2?"auto_disarm":"auto_preview"),10,77,268,()->command(state==2?49:47));
+    }if(phase==2)button(tr("schedule_ack"),10,103,130,()->confirm(44));button(group("cancel"),148,103,130,()->confirm(45));}
    return;
   }
   if(scenes)button(Component.translatable("gui.back"),174,4,104,this::toggle);
@@ -65,7 +69,7 @@ public final class CinemaControllerScreen extends AbstractContainerScreen<Cinema
   for(int i=0;i<2;i++){int action=3+i*2;button(Component.literal("−"),10,74+i*22,25,()->command(action));button(Component.literal("+"),253,74+i*22,25,()->command(action+1));}
  }
  private void availability(){if(!scenes){if(fade!=null){var c=menu.controller();fade.active=c!=null&&!c.running&&!c.lightBusy();if(c!=null)fade.setMessage(tr("fade",Component.translatable("access.custommusic."+(c.gradualLight?"on":"off"))));}return;}int n=menu.sceneData(0);if(save!=null)save.active=n>0&&menu.sceneData(7)==1;if(apply!=null)apply.active=n>0&&menu.sceneData(8)==1;if(delete!=null)delete.active=n>0&&menu.sceneData(1)==1;}
- @Override protected void containerTick(){super.containerTick();if(ticketView!=version()){pending=0;rebuildWidgets();}if(mirrors&&menu.controller()!=null&&mirrorView!=menu.controller().mirrorCount()){pending=0;rebuildWidgets();}if(schedule&&menu.controller()!=null&&previousPhase!=menu.controller().programPhase()){pending=0;rebuildWidgets();}availability();}
+ @Override protected void containerTick(){super.containerTick();if(ticketView!=version()){pending=0;rebuildWidgets();}if(mirrors&&menu.controller()!=null&&mirrorView!=menu.controller().mirrorCount()){pending=0;rebuildWidgets();}if(schedule&&menu.controller()!=null&&(previousPhase!=menu.controller().programPhase()||previousAuto!=menu.autoState())){pending=0;rebuildWidgets();}availability();}
  @Override public boolean keyPressed(int key,int scan,int modifiers){if(key==256&&mirrors){if(pending!=0)confirm(0);else mirrorTab();return true;}if(key==256&&tickets){if(pending!=0)confirm(0);else ticketTab();return true;}if(key==256&&schedule){if(pending!=0)confirm(0);else scheduleTab();return true;}if(key==256&&scenes){if(pending!=0)confirm(0);else toggle();return true;}return super.keyPressed(key,scan,modifiers);}
  protected void renderBg(GuiGraphics g,float p,int x,int y){StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);}
  private void row(GuiGraphics g,Component value,int y,int color){g.drawString(font,font.plainSubstrByWidth(value.getString(),268),10,y,color,false);}
@@ -89,7 +93,8 @@ public final class CinemaControllerScreen extends AbstractContainerScreen<Cinema
   if(schedule){int phase=c.programPhase();row(g,phase==0?tr("schedule_pick"):CinemaWaitingCard.line(phase,c.programDue(),c.getLevel().getDayTime()),30,StudioUi.INK);
    if(pending>=40&&pending<=43){String[] at={"06:00","12:00","18:00","00:00"};row(g,Component.literal(at[pending-40]),67,StudioUi.COPPER);}
    else if(pending!=0)row(g,pending==44?tr("schedule_ack"):group("cancel"),67,StudioUi.COPPER);
-   row(g,menu.scheduleDenied()?tr("schedule_denied"):tr("schedule_safe"),139,menu.scheduleDenied()?StudioUi.RED:StudioUi.MUTED);return;}
+   if(phase==1&&pending==0&&menu.autoState()==1)row(g,Component.literal(menu.autoLabel()),56,StudioUi.COPPER);
+   row(g,menu.scheduleDenied()?tr("schedule_denied"):tr(menu.autoState()==2?"auto_armed":"schedule_safe"),139,menu.scheduleDenied()?StudioUi.RED:StudioUi.MUTED);return;}
   if(scenes){
    int n=menu.sceneData(0);if(n>0)g.fill(10+68*(n-1),47,74+68*(n-1),48,StudioUi.COPPER);
    if(menu.sceneData(8)==1){
@@ -104,5 +109,5 @@ public final class CinemaControllerScreen extends AbstractContainerScreen<Cinema
   if(role()==1)row(g,tr("ticket_guest"),38,StudioUi.MUTED);g.drawCenteredString(font,tr("show_light",c.showLight),144,79,StudioUi.INK);g.drawCenteredString(font,tr("idle_light",c.idleLight),144,101,StudioUi.INK);
   row(g,tr(c.running?"running":"idle"),140,StudioUi.GREEN);String target=c.target==null?"—":c.target.getX()+", "+c.target.getY()+", "+c.target.getZ();row(g,tr("target",target),153,StudioUi.MUTED);if(imageHeight>=189)row(g,tr("redstone"),169,StudioUi.MUTED);
  }
- public void render(GuiGraphics g,int x,int y,float p){availability();super.render(g,x,y,p);renderTooltip(g,x,y);}
+ @Override protected void beforePanelRender(){availability();}
 }

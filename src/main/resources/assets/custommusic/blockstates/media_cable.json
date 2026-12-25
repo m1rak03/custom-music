@@ -7,7 +7,6 @@
     },
     {
       "apply": {
-        "uvlock": true,
         "y": 180,
         "model": "custommusic:block/media_cable_arm"
       },
@@ -17,8 +16,7 @@
     },
     {
       "apply": {
-        "model": "custommusic:block/media_cable_arm",
-        "uvlock": true
+        "model": "custommusic:block/media_cable_arm"
       },
       "when": {
         "north": "true"
@@ -26,7 +24,6 @@
     },
     {
       "apply": {
-        "uvlock": true,
         "y": 90,
         "model": "custommusic:block/media_cable_arm"
       },
@@ -36,7 +33,6 @@
     },
     {
       "apply": {
-        "uvlock": true,
         "y": 270,
         "model": "custommusic:block/media_cable_arm"
       },
@@ -46,7 +42,6 @@
     },
     {
       "apply": {
-        "uvlock": true,
         "x": 90,
         "model": "custommusic:block/media_cable_arm"
       },
@@ -56,7 +51,6 @@
     },
     {
       "apply": {
-        "uvlock": true,
         "x": 270,
         "model": "custommusic:block/media_cable_arm"
       },

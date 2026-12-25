@@ -26,7 +26,7 @@ CATALOGUE = {
     'radio': 'antenna pocket_remote radio receiver wireless_receiver wireless_transmitter',
     'audio': 'audio_amplifier audio_controller coil concert_speaker create_coil create_membrane dj_controller headphones home_speaker line_array_speaker membrane outdoor_speaker player small_speaker subwoofer wall_speaker writer',
     'cables': 'audio_cable media_cable optical_fiber',
-    'tools': 'chassis circuit',
+    'tools': 'chassis circuit schedule_controller',
     'video': 'cinema_controller cinema_light cinema_projector display_matrix large_monitor large_tv medium_tv old_tv old_tv_channels projection_screen reinforced_frame small_tv touch_sensor web_display_panel',
     SHAPED: 'disc engineering_table', SHAPELESS: 'guide_book',
 }
@@ -34,7 +34,7 @@ EXPECTED = {key: group for group, keys in CATALOGUE.items() for key in keys.spli
 # All and only known external inputs to either the P1 or P2 bundled recipes.
 # Planks is a vanilla item TAG, not an item. Never treat a new namespace/typo as free.
 EXTERNAL = {MC+x for x in (
-    'amethyst_shard blaze_rod book comparator copper_block copper_ingot crafting_table diamond '
+    'amethyst_shard blaze_rod book clock comparator copper_block copper_ingot crafting_table diamond '
     'dried_kelp echo_shard ender_pearl glass glass_pane glowstone glowstone_dust gold_ingot iron_block '
     'iron_ingot iron_nugget jukebox lapis_lazuli leather lever lightning_rod nether_star netherite_ingot '
     'netherite_scrap note_block paper phantom_membrane quartz red_dye redstone redstone_block stone_button '
@@ -42,6 +42,7 @@ EXTERNAL = {MC+x for x in (
 # Count per craft, ingredients and multiplicities, taken from 1.21.1 server vanilla recipes.
 VANILLA = {
     'copper_block': (1, {'copper_ingot': 9}), 'iron_block': (1, {'iron_ingot': 9}),
+    'clock': (1, {'gold_ingot': 4, 'redstone': 1}),
     'redstone_block': (1, {'redstone': 9}), 'netherite_ingot': (1, {'netherite_scrap': 4, 'gold_ingot': 4}),
     'glowstone': (1, {'glowstone_dust': 4}), 'lightning_rod': (1, {'copper_ingot': 3}),
     'note_block': (1, {'#planks': 8, 'redstone': 1}), 'jukebox': (1, {'#planks': 8, 'diamond': 1}),
@@ -151,7 +152,7 @@ def progression(recipes, stages, create):
     gates = {g['resultId']: g for g in stages['recipeGates']}
     milestones = {m['id']: m for m in stages['milestones']}
     eng = {k: r for k,r in recipes.items() if r.group not in (SHAPED, SHAPELESS) and (create or k not in ALTS)}
-    require(len(stages['recipeGates']) == len(gates) == 47 and set(gates) == {r.result for r in eng.values()}, 'gate set')
+    require(len(stages['recipeGates']) == len(gates) == 48 and set(gates) == {r.result for r in eng.values()}, 'gate set')
     require(len(stages['milestones']) == len(milestones) == 30 and stages['schema']==1, 'milestone set')
     pre = {k: set(m['prerequisites']) for k,m in milestones.items()}
     require(all(p <= milestones.keys() for p in pre.values()), 'unknown milestone prerequisite')
@@ -250,7 +251,7 @@ def validate(recipes, stages):
                     graph[r.result].add(i)
     order(graph)  # all alternatives, including routes not selected in a particular bill
     waves = [progression(recipes, stages, create) for create in (False, True)]
-    require(waves==[[6,10,15,14,2], [7,11,15,14,2]], f'changed gate waves: {waves}')
+    require(waves==[[6,10,16,14,2], [7,11,16,14,2]], f'changed gate waves: {waves}')
     # Preserve the explicit wood tag (oak is just one of many valid planks) and both beginner alternatives.
     require((('#minecraft:planks',),4) in recipes['engineering_table'].parts, 'table needs four tagged planks')
     require(set(recipes['guide_book'].parts)=={((MC+'book',),1), ((MC+'red_dye',MC+'redstone'),1)}, 'guide alternatives')

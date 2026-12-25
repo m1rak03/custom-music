@@ -17,7 +17,7 @@ class RecipeBalanceTests(unittest.TestCase):
 
     def test_all_route_bills_and_marginal_create_tradeoff(self):
         records = {(p,k): row for p,k,row in b.ledger(self.recipes)}
-        self.assertEqual(len(records), 206)
+        self.assertEqual(len(records), 210)
         copper = b.MC+'copper_ingot'
         for path in [('base', 'coil'), ('create_both', 'create_coil')]:
             self.assertEqual(records[path]['marginal_per_unit_exact'][copper], '3/2')
@@ -33,6 +33,14 @@ class RecipeBalanceTests(unittest.TestCase):
                 b.parse('headphones', doc)
         with self.assertRaisesRegex(ValueError, 'stack'):
             b.parse('headphones', {**raw, 'result': {**raw['result'], 'count': 2}})
+
+    def test_schedule_controller_recipe_and_research(self):
+        self.assertIn('schedule_controller', self.recipes, 'separate, craftable schedule device')
+        controller = self.recipes['schedule_controller']
+        self.assertEqual(controller.group, 'tools')
+        self.assertEqual(controller.parts, (((b.MC+'clock',),1), ((b.CM+'chassis',),1), ((b.CM+'circuit',),2), ((b.CM+'receiver',),1)))
+        gate = next(g for g in self.stages['recipeGates'] if g['resultId']==b.CM+'schedule_controller')
+        self.assertEqual((gate['tier'], set(gate['requires'])), (2, {b.CM+x for x in ('radio_parts','electronics','chassis')}))
 
     def test_pocket_remote_cost_single_item_and_gate(self):
         raw = b.read(b.DATA / 'recipe/pocket_remote.json')

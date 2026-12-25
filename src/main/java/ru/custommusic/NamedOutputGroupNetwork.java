@@ -133,6 +133,7 @@ public final class NamedOutputGroupNetwork {
     private static final Map<Object,Long> LAST_REQUEST=new WeakHashMap<>();
     private static long millis(){return System.nanoTime()/1_000_000L;}
     public static void register(RegisterPayloadHandlersEvent event){
+        AnnouncementSelectionNetwork.register(event);
         var registrar=event.registrar("1");
         registrar.playToServer(Request.TYPE,Request.CODEC,(r,c)->dispatch(c,p->query(p,r)));
         registrar.playToServer(Intent.TYPE,Intent.CODEC,(r,c)->dispatch(c,p->apply(p,r)));
@@ -157,9 +158,9 @@ public final class NamedOutputGroupNetwork {
     public static void send(Request request){PacketDistributor.sendToServer(request);}
     public static void send(Intent intent){PacketDistributor.sendToServer(intent);}
 
-    private record VisibleOutput(NamedOutputGroups.Member identity,BlockEntity entity,BlockPos relative,boolean enabled){}
+    record VisibleOutput(NamedOutputGroups.Member identity,BlockEntity entity,BlockPos relative,boolean enabled){}
     /** Resolve the authorized, present map and *only then* inspect its selected output entities. */
-    private static List<VisibleOutput> visible(ServerPlayer p,Request r,MediaNetworkMapNetwork.Snapshot map){
+    static List<VisibleOutput> visible(ServerPlayer p,Request r,MediaNetworkMapNetwork.Snapshot map){
         var level=p.serverLevel();var result=new ArrayList<VisibleOutput>();String dimension=level.dimension().location().toString();
         if(dimension.length()>128)return List.of();
         for(var node:map.nodes()){

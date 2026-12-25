@@ -20,11 +20,12 @@ public final class LocalZoneAudio {
     private static ComputerEntity anchor;
     private static Player listener;
     private static UUID selected;
+    private static final ZoneProfilePreview PREVIEW=new ZoneProfilePreview();
     private LocalZoneAudio(){}
     private static long now(){return SharedPlayback.now();}
-    private static int fade(){return LocalZoneConfig.value(LocalZoneConfig.FADE_MS);}
-    private static float floor(){return LocalZoneConfig.value(LocalZoneConfig.OUTSIDE_PERCENT)/100f;}
-    private static void reset(){MIXER.reset();anchor=null;listener=null;selected=null;}
+    private static int fade(){return PREVIEW.active()!=null?PREVIEW.active().fade():LocalZoneConfig.value(LocalZoneConfig.FADE_MS);}
+    private static float floor(){return (PREVIEW.active()!=null?PREVIEW.active().outside():LocalZoneConfig.value(LocalZoneConfig.OUTSIDE_PERCENT))/100f;}
+    private static void reset(){PREVIEW.forget();MIXER.reset();anchor=null;listener=null;selected=null;}
     private static boolean ready(Minecraft mc){return mc.isSameThread()&&SESSION.enter(mc.player==null?null:mc.level,mc.getConnection(),LocalZoneAudio::reset);}
     private static boolean anchorValid(Minecraft mc,ComputerEntity c){
         return c!=null&&mc.player!=null&&mc.level!=null&&c.getLevel()==mc.level&&!c.isRemoved()&&c.powered&&
@@ -50,6 +51,7 @@ public final class LocalZoneAudio {
         for(var s:available)if(speakerValid(mc,s))scope.add(s);
         for(var s:members)if(scope.contains(s))chosen.add(s);
         if(chosen.isEmpty())return false;
+        endPreview();
         if(anchor!=computer||listener!=mc.player)reset();
         if(!MIXER.select(scope,chosen,floor(),fade(),now()))return false;
         anchor=computer;listener=mc.player;selected=group;return true;
@@ -66,7 +68,7 @@ public final class LocalZoneAudio {
     }
     /** Game-thread snapshot: the audio worker must not access world or group state. */
     static AcousticZoneProfile.Offsets offsetsFor(SpeakerEntity s){
-        return focusedSpeaker(s)?LocalZoneConfig.offsets():AcousticZoneProfile.ZERO;
+        return focusedSpeaker(s)?(PREVIEW.active()!=null?PREVIEW.active().offsets():LocalZoneConfig.offsets()):AcousticZoneProfile.ZERO;
     }
     /** Pure numeric merge for the existing per-output stream's settings supplier. */
     static EqualizedStream.Settings apply(EqualizedStream.Settings base,AcousticZoneProfile.Offsets offsets){
@@ -74,13 +76,22 @@ public final class LocalZoneAudio {
         var adjusted=AcousticZoneProfile.apply(new AcousticZoneProfile.Settings(base.bass(),base.mid(),base.treble(),base.sub(),base.cutoff()),offsets,true);
         return new EqualizedStream.Settings(adjusted.bass(),adjusted.mid(),adjusted.treble(),adjusted.sub(),adjusted.cutoff());
     }
+    static boolean preview(ComputerEntity computer,UUID group,ZoneProfiles.Tone tone,java.util.function.BooleanSupplier valid){
+        if(!focusedGroup(computer,group))return false;
+        return PREVIEW.start(tone,valid,LocalZoneAudio::refreshFloor);
+    }
+    static void endPreview(){
+        PREVIEW.stop(LocalZoneAudio::refreshFloor);
+    }
     static void clear(){
+        endPreview();
         if(current(Minecraft.getInstance())){MIXER.clear(fade(),now());selected=null;}
     }
     static void clearFor(ComputerEntity c){if(anchor==c)clear();}
     static void refreshFloor(){if(current(Minecraft.getInstance()))MIXER.retarget(floor(),fade(),now());}
     @SubscribeEvent public static void tick(ClientTickEvent.Post event){
         var mc=Minecraft.getInstance();if(!current(mc))return;
+        PREVIEW.validate(LocalZoneAudio::refreshFloor);
         // Only recheck already selected, bounded objects; do not enumerate the world.
         MIXER.prune(s->speakerValid(mc,s),now());if(MIXER.empty())reset();
     }

@@ -57,6 +57,7 @@ public final class EngineeringBalanceGameTests {
             optical_fiber cables 4 glass*3 lapis_lazuli copper_ingot
             outdoor_speaker audio 1 @chassis @coil*3 @membrane*2 @circuit copper_ingot*4
             player audio 1 note_block iron_ingot*2 copper_ingot*2
+            schedule_controller tools 1 clock @chassis @circuit*2 @receiver
             pocket_remote radio 1 @receiver @circuit iron_nugget*2 stone_button*3
             projection_screen video 8 white_wool*2 iron_nugget*4 string*2
             radio radio 1 @coil*2 @circuit*2 @membrane @antenna @chassis @receiver
@@ -152,7 +153,7 @@ public final class EngineeringBalanceGameTests {
             h.assertTrue(menu.parts.isEmpty() && player.getInventory().countItem(expected)==batch && player.getInventory().countItem(Items.DIRT)==7, "Exact debit and grant; unrelated stack intact: " + key);
             h.assertTrue(!menu.clickMenuButton(player,0) && player.getInventory().countItem(expected)==batch, "No free repeat for " + key);
         }
-        h.assertTrue(tested.equals(indices.keySet()) && tested.size()==(create ? 49 : 47) && outputs.size()==47, "All shipped engineering recipe IDs and 47 distinct outcomes exercised");
+        h.assertTrue(tested.equals(indices.keySet()) && tested.size()==(create ? 50 : 48) && outputs.size()==48, "All shipped engineering recipe IDs and 48 distinct outcomes exercised");
         for (var holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             var result = holder.value().getResultItem(level.registryAccess());
             h.assertTrue(!outputs.contains(result.getItem()), "No ordinary workbench bypass from " + holder.id());

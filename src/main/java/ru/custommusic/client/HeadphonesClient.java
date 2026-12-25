@@ -65,7 +65,7 @@ public final class HeadphonesClient {
   public WeighedSoundEvents resolve(SoundManager manager){sound=new Sound(ID,ConstantFloat.of(1),ConstantFloat.of(1),1,Sound.Type.FILE,true,false,256);var result=new WeighedSoundEvents(ID,null);result.addSound(sound);return result;}
   public boolean canStartSilent(){return true;}
   public CompletableFuture<AudioStream> getStream(SoundBufferLibrary buffers,Sound sound,boolean loop){return CompletableFuture.supplyAsync(()->{try{var decoded=AudioDecoderBudget.open(()->new Mp3AudioStream(path,seek,()->bass,()->closed,true));stream=decoded;if(closed)decoded.close();return decoded;}catch(Exception ex){com.mojang.logging.LogUtils.getLogger().warn("Private MP3 open failed ({})",ex.getClass().getSimpleName());Minecraft.getInstance().execute(()->{if(!closed){error="file_error";if(voice==this)pause();}});return new AudioStream(){public javax.sound.sampled.AudioFormat getFormat(){return new javax.sound.sampled.AudioFormat(44100,16,2,true,false);}public java.nio.ByteBuffer read(int size){return null;}public void close(){}};}},net.minecraft.Util.nonCriticalIoPool());}
-  public void tick(){if(closed){stop();return;}volume=HeadphonesClient.volume/100f;}
+  public void tick(){if(closed){stop();return;}volume=HeadphonesClient.volume/100f*LocalPlaybackGain.roomGain(true);}
   void dispose(){closed=true;stop();Minecraft.getInstance().getSoundManager().stop(this);var opened=stream;if(opened!=null)try{opened.close();}catch(java.io.IOException ignored){}}
  }
 }

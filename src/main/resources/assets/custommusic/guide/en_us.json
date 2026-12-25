@@ -174,5 +174,15 @@
     "id": "speaker_redstone",
     "title": "Redstone audio outputs",
     "text": "Emitting audio endpoints such as speakers have a Redstone button at the top of their menu. It defaults to Off, preserving the behavior of existing saves. Click to cycle modes.\n\nPulse: a new rising signal (zero to nonzero) toggles only this output. Holding or removing the signal does nothing. Manual power changes still work; a later fresh pulse can change the state. An already-high signal when selecting the mode is not a pulse.\n\nComparator: place a vanilla comparator with its input facing the speaker. It reads the enabled output volume from 0 to 15 (50% = 8, 100% = 15, disabled = 0). In this mode redstone input is ignored. Modes are mutually exclusive and saved with the block. They do not start playback on the source or change routes."
+  },
+  {
+    "id": "schedule_controller",
+    "title": "A quiet closing shift",
+    "text": "At the engineering table, combine a clock, a chassis, two circuits and a receiver. Place the controller within 16 blocks of the device. Pair a pocket remote to it first, open the controller while holding the remote, then bind. Select the precise daily game tick and either stop/pause or a lower-only volume ceiling. Arm it explicitly; edits disarm it. The clock skips missed times and never starts playback. Execution needs the binding player online, nearby and still authorized. The lamp indicates an armed timer. On the top panel, the left knob adds 100 ticks (sneak to subtract); the middle switch arms or disarms. Click the case to open settings."
+  },
+  {
+    "id": "visual_equalizer",
+    "title": "Read the speaker filter",
+    "text": "Open an emitting speaker and press EQ. Read the small-signal response of its configured filters at 44.1 kHz, not a live meter. The plot is logarithmic from 20 Hz to 20 kHz and clips at −36/+12 dB for readability. Adjust bass, mid and treble; a subwoofer also offers cutoff. The bar is the configured volume, not measured output."
   }
 ]

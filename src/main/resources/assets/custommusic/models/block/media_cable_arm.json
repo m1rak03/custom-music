@@ -1,77 +1,70 @@
 {
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "custommusic:block/media_cable_sheathed",
+    "cable": "custommusic:block/media_cable_sheathed"
+  },
   "elements": [
     {
       "from": [
-        6,
-        6,
+        7,
+        7,
         0
       ],
       "to": [
-        10,
-        10,
-        6
+        9,
+        9,
+        6.5
       ],
       "faces": {
         "north": {
           "texture": "#cable",
           "uv": [
-            4,
-            4,
-            12,
-            12
-          ]
-        },
-        "down": {
-          "texture": "#cable",
-          "uv": [
-            4,
-            4,
-            12,
-            12
-          ]
-        },
-        "south": {
-          "texture": "#cable",
-          "uv": [
-            4,
-            4,
-            12,
-            12
-          ]
-        },
-        "west": {
-          "texture": "#cable",
-          "uv": [
-            4,
-            4,
-            12,
-            12
+            1,
+            9,
+            7,
+            15
           ]
         },
         "east": {
           "texture": "#cable",
           "uv": [
-            4,
-            4,
-            12,
-            12
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            0,
+            0,
+            16,
+            16
           ]
         },
         "up": {
           "texture": "#cable",
           "uv": [
-            4,
-            4,
-            12,
-            12
-          ]
+            0,
+            0,
+            16,
+            16
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "rotation": 90
         }
       }
     }
-  ],
-  "textures": {
-    "particle": "custommusic:block/media_cable",
-    "cable": "custommusic:block/media_cable"
-  },
-  "parent": "minecraft:block/block"
+  ]
 }

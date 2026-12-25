@@ -38,6 +38,7 @@ jobs:
           python -B tools/check_recipe_balance.py
           python -B -m unittest discover -s tools -p 'test_recipe_balance.py' -v
           python -B -m unittest discover -s tools -p 'test_art_recipe_ownership.py' -v
+          python -B -m unittest discover -s tools -p 'test_thin_cable_assets.py' -v
       - name: Build and run unit tests (no live stream probe)
         run: bash ./gradlew --no-daemon --console=plain -x downloadAssets -PpythonExe=python3 test build
       - name: Verify built mod version and JAR name

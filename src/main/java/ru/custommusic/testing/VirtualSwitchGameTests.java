@@ -83,6 +83,58 @@ public final class VirtualSwitchGameTests {
         h.assertTrue(r.second.id.equals(restored.preferredComputer),"New preference persists in ordinary NBT");
         h.succeed();
     }
+    @GameTest(template="test_empty",batch="ranked_media_routes")
+    public static void rankedAutomaticRoutesAreExactAndPreserveLegacyChoice(GameTestHelper h){
+        var r=room(h);var d=r.display;var actor=r.actor;var l=r.level;
+        d.preferredComputer=null;d.rememberedRoute=MediaRouteBinding.of(l,r.first,d.owner,false);
+        MediaNetworks.changed(l,d.getBlockPos());MediaNetworks.flush(l);
+        var q=VirtualSwitchNetwork.execute(actor,new Request(r.pos,r.first.id,MENU,4,Operation.QUERY_PRIORITIES,0,0));
+        var list=execute(r,q,Operation.RECEIVER,handle(r,q,d.getBlockPos()));
+        var ranks=List.of(handle(r,list,r.second.getBlockPos()),handle(r,list,r.first.getBlockPos()));
+        var pv=VirtualSwitchNetwork.execute(actor,new Request(r.pos,r.first.id,MENU,6,Operation.PREVIEW_PRIORITIES,list.token(),0,ranks));
+        h.assertTrue(pv.stage()==Stage.PREVIEW&&r.first.id.equals(d.computerId),"Ordering is staged, no write before confirmation");
+        h.assertTrue(execute(r,pv,Operation.CONFIRM,0).stage()==Stage.APPLIED&&r.second.id.equals(d.computerId),"Highest ranked available source wins");
+        h.assertTrue(d.rememberedRoute.id().equals(r.first.id)&&d.priorities.size()==2&&!d.getUpdateTag(l.registryAccess()).contains("MediaPriorities"),"Old auto choice is retained; identities stay server-only");
+        var saved=d.saveWithoutMetadata(l.registryAccess());var loaded=new DisplayEntity(d.getBlockPos(),d.getBlockState());loaded.loadWithComponents(saved,l.registryAccess());
+        h.assertTrue(loaded.priorities.equals(d.priorities),"Rank order persists exactly");
+        r.second.powered=false;MediaNetworks.eligibilityChanged(l,r.second.getBlockPos());MediaNetworks.flush(l);
+        h.assertTrue(r.first.id.equals(d.computerId),"Second exact ranked source wins when first off");
+        r.first.powered=false;MediaNetworks.eligibilityChanged(l,r.first.getBlockPos());MediaNetworks.flush(l);
+        h.assertTrue(d.computerId==null,"Unavailable ranked sources do not trigger arbitrary fallback");
+        r.first.powered=true;r.second.powered=true;MediaNetworks.selectDisplay(d,r.first);
+        h.assertTrue(r.first.id.equals(d.computerId),"Explicit choice takes precedence");
+        h.succeed();
+    }
+    @GameTest(template="test_empty",batch="announcement_ducking")
+    public static void localAnnouncementLeaseRequiresExactActiveSourceAndSpeaker(GameTestHelper h){
+        var r=room(h);var l=r.level;var m=(ComputerMenu)r.actor.containerMenu;
+        var binding=MediaRouteBinding.of(l,r.first,r.actor.getUUID(),false);
+        var member=new NamedOutputGroups.Member(l.dimension().location().toString(),r.speaker.getBlockPos().asLong(),r.speaker.placedOutputId(),NamedOutputGroups.Kind.SPEAKER);
+        h.assertTrue(!AnnouncementDuckingNetwork.startScoped(r.actor,m,r.first,binding,List.of(member)),"Idle PC never started on behalf of an announcement");
+        r.first.presenting=true;MediaNetworks.selectSpeaker(r.speaker,r.first,r.actor.getUUID());
+        h.assertTrue(AnnouncementDuckingNetwork.startScoped(r.actor,m,r.first,binding,List.of(member))&&AnnouncementDuckingNetwork.activeScoped(r.actor,m),"Existing presentation can claim a lease for the current operator");
+        h.assertTrue(!r.speaker.getUpdateTag(l.registryAccess()).hasUUID("PlacedOutputId"),"Client generation is independent of private placed identity");
+        r.speaker.mediaComputerId=r.first.id;r.speaker.mediaComputer=r.first.getBlockPos();
+        r.speaker.rememberedRoute=MediaRouteBinding.of(l,r.second,r.actor.getUUID(),true);
+        h.assertTrue(!AnnouncementDuckingNetwork.activeScoped(r.actor,m),"Stale matching cached position cannot maintain a lease after authoritative route changed");
+        h.assertTrue(r.first.presenting&&r.speaker.volumePercent==100,"Lease never mutates stream or server output volume");
+        h.succeed();
+    }
+    @GameTest(template="test_empty",batch="announcement_ducking_stale")
+    public static void revokingGroupsOrReplacingSpeakerNeverMutatesOtherListeners(GameTestHelper h){
+        var r=room(h);var l=r.level;var m=(ComputerMenu)r.actor.containerMenu;
+        var binding=MediaRouteBinding.of(l,r.first,r.actor.getUUID(),false);var groupValid=new boolean[]{true};
+        var member=new NamedOutputGroups.Member(l.dimension().location().toString(),r.speaker.getBlockPos().asLong(),r.speaker.placedOutputId(),NamedOutputGroups.Kind.SPEAKER);
+        r.first.presenting=true;MediaNetworks.selectSpeaker(r.speaker,r.first,r.actor.getUUID());
+        h.assertTrue(AnnouncementDuckingNetwork.acceptsSelection(r.actor,m,r.first,binding,List.of(member)),"Fresh group and source preview are ready");
+        var bad=new NamedOutputGroups.Member(member.dimension(),member.pos(),UUID.randomUUID(),member.kind());
+        h.assertTrue(!AnnouncementDuckingNetwork.acceptsSelection(r.actor,m,r.first,binding,List.of(bad))&&!AnnouncementDuckingNetwork.acceptsSelection(r.actor,m,r.first,binding,List.of(member,member)),"Stale and duplicate group members are not eligible");
+        h.assertTrue(AnnouncementDuckingNetwork.startScoped(r.actor,m,r.first,binding,List.of(member),()->groupValid[0]),"Group starts explicitly");
+        var other=new Actor(l);other.setPos(r.pos.getCenter());other.containerMenu=new ComputerMenu(MENU,other.getInventory(),r.pos);
+        h.assertTrue(!AnnouncementDuckingNetwork.activeScoped(other,(ComputerMenu)other.containerMenu),"Second listener never inherits the initiator's lease");
+        groupValid[0]=false;h.assertTrue(!AnnouncementDuckingNetwork.activeScoped(r.actor,m),"Group revision loss cancels without changing speaker settings");
+        h.succeed();
+    }
     private static final class varClose implements AutoCloseable {
         final RegistryFriendlyByteBuf buf;
         varClose(ServerLevel l){buf=new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),l.registryAccess());}

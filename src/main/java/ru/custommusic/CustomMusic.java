@@ -76,6 +76,10 @@ public final class CustomMusic {
     public static net.minecraft.world.level.block.Block[] audioBlocks(){var list=new java.util.ArrayList<net.minecraft.world.level.block.Block>();list.add(SMALL_SPEAKER.get());for(var b:EQUIPMENT.values())list.add(b.get());return list.toArray(net.minecraft.world.level.block.Block[]::new);}    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<SpeakerEntity>> SPEAKER_ENTITY=ENTITIES.register("speaker",()->BlockEntityType.Builder.of(SpeakerEntity::new,audioBlocks()).build(null));
     public static final DeferredHolder<MenuType<?>,MenuType<SpeakerMenu>> SPEAKER_MENU=MENUS.register("speaker",()->IMenuTypeExtension.create((id,inv,data)->new SpeakerMenu(id,inv,data.readBlockPos())));
     public static final DeferredItem<HeadphonesItem> HEADPHONES=ITEMS.register("headphones",HeadphonesItem::new);
+    public static final DeferredBlock<ScheduleControllerBlock> SCHEDULE_CONTROLLER=BLOCKS.register("schedule_controller",()->new ScheduleControllerBlock(BlockBehaviour.Properties.of().strength(2).sound(SoundType.METAL).noOcclusion().lightLevel(st->st.getValue(ScheduleControllerBlock.ARMED)?3:0)));
+    public static final DeferredItem<BlockItem> SCHEDULE_CONTROLLER_ITEM=ITEMS.registerSimpleBlockItem(SCHEDULE_CONTROLLER);
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ScheduleControllerEntity>> SCHEDULE_ENTITY=ENTITIES.register("schedule_controller",()->BlockEntityType.Builder.of(ScheduleControllerEntity::new,SCHEDULE_CONTROLLER.get()).build(null));
+    public static final DeferredHolder<MenuType<?>,MenuType<ScheduleControllerMenu>> SCHEDULE_MENU=MENUS.register("schedule_controller",()->IMenuTypeExtension.create((id,inv,data)->new ScheduleControllerMenu(id,inv,data.readBlockPos())));
     public static final DeferredItem<PocketRemoteItem> POCKET_REMOTE=ITEMS.register("pocket_remote",PocketRemoteItem::new);
     public static final DeferredHolder<MenuType<?>,MenuType<PocketRemoteMenu>> POCKET_REMOTE_MENU=MENUS.register("pocket_remote",()->IMenuTypeExtension.create((id,inv,data)->new PocketRemoteMenu(id,inv,data.readEnum(net.minecraft.world.InteractionHand.class))));
     public static final DeferredItem<GuideBookItem> GUIDE_BOOK=ITEMS.register("guide_book",GuideBookItem::new);
@@ -114,6 +118,7 @@ public final class CustomMusic {
         bus.addListener(ServerStatusNetwork::register);
         bus.addListener(NamedOutputGroupNetwork::register);
         bus.addListener(VirtualSwitchNetwork::register);
+        bus.addListener(AnnouncementDuckingNetwork::register);
         bus.addListener(NetworkTemplateNetwork::register);
         bus.addListener(ProgressionNetwork::register);
         bus.addListener(RemoteBrowserNetwork::register);

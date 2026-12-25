@@ -78,7 +78,7 @@ final class WirelessHeadsetSound extends AbstractTickableSoundInstance {
     @Override public void tick() {
         if (cancelled || !HeadphonesClient.carried()) { stop(); return; }
         volume = (float)(Math.clamp(serverVolume, 0, 100) / 100.0
-                * Math.clamp(HeadphonesClient.volume, 0, 100) / 100.0);
+                * Math.clamp(HeadphonesClient.volume, 0, 100) / 100.0)*LocalPlaybackGain.roomGain(true);
     }
     void dispose() {
         if (cancelled) return;

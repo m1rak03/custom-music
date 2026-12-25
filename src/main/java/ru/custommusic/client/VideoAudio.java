@@ -17,7 +17,7 @@ public final class VideoAudio {
   var state=SharedVideoClient.state(session.id);
   if(state!=null&&state.muted()||mc.level.getBlockEntity(session.pos) instanceof DisplayEntity d&&d.isCinemaMirror()){close(session);session.pcm.reset();return false;}
  }if(session.shared&&session.sharedAudioFallback){close(session);return true;}var voices=VOICES.get(session.id);List<SpeakerEntity> speakers=new ArrayList<>();
-  for(var s:MediaClientIndex.speakers())if(!s.isRemoved()&&s.equipment().emits()&&s.enabled&&s.volumePercent>0&&session.outputId().equals(s.mediaComputerId)&&session.pos.equals(s.mediaComputer)&&(s.mediaPreferred||s.sourceEntity()==null||!s.sourceEntity().playing))speakers.add(s);
+  for(var s:MediaClientIndex.speakers())if(!s.isRemoved()&&s.equipment().emits()&&s.enabled&&s.volumePercent>0&&session.outputId().equals(s.mediaComputerId)&&session.pos.equals(s.mediaComputer)&&(s.prefersMediaRoute()||s.sourceEntity()==null||!s.sourceEntity().playing))speakers.add(s);
 
   if(session.shared){var state=SharedVideoClient.state(session.id);if(state!=null&&state.mode()!=SharedPlayback.PLAYING){close(session);session.pcm.reset();return session.television||session.shared||!speakers.isEmpty();}}
   if(!session.pcm.active()){if(voices!=null)close(session);session.pcm.reclaimIdle();return session.television||session.shared||!speakers.isEmpty();}
@@ -42,7 +42,7 @@ public final class VideoAudio {
   public WeighedSoundEvents resolve(SoundManager manager){sound=new Sound(ID,ConstantFloat.of(1),ConstantFloat.of(1),1,Sound.Type.FILE,true,false,256);var result=new WeighedSoundEvents(ID,null);result.addSound(sound);return result;}
   public boolean canStartSilent(){return true;}
   public CompletableFuture<AudioStream> getStream(SoundBufferLibrary library,Sound sound,boolean looping){AudioStream stream=session.pcm.reader(()->speaker.mediaRole);return CompletableFuture.completedFuture(new EqualizedStream(stream,()->LocalZoneAudio.apply(new EqualizedStream.Settings(speaker.bassDb,speaker.midDb,speaker.trebleDb,speaker.equipment()==AudioEquipment.SUB,speaker.cutoff),acousticOffsets)));}
-  public void tick(){if(closed||speaker.isRemoved()||!speaker.enabled||!session.outputId().equals(speaker.mediaComputerId)){stop();return;}var mc=Minecraft.getInstance();var p=ru.custommusic.compat.MovingAudio.worldPosition(speaker.getLevel(),speaker.getBlockPos());x=p.x;y=p.y;z=p.z;acousticOffsets=LocalZoneAudio.offsetsFor(speaker);volume=session.viewerVolume*mixScale*gain()*LocalZoneAudio.gain(speaker);}
+  public void tick(){if(closed||speaker.isRemoved()||!speaker.enabled||!session.outputId().equals(speaker.mediaComputerId)){stop();return;}var mc=Minecraft.getInstance();var p=ru.custommusic.compat.MovingAudio.worldPosition(speaker.getLevel(),speaker.getBlockPos());x=p.x;y=p.y;z=p.z;acousticOffsets=LocalZoneAudio.offsetsFor(speaker);volume=session.viewerVolume*mixScale*gain()*LocalZoneAudio.gain(speaker)*AnnouncementDuckingClient.gain(speaker,session.outputId(),false)*LocalPlaybackGain.roomGain(false);}
   float gain(){
    var mc=Minecraft.getInstance();
    return mc.player==null?0:SpeakerMix.gain(Math.sqrt(mc.player.distanceToSqr(x,y,z)),speaker.soundRange,speaker.volumePercent);

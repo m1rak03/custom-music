@@ -13,7 +13,8 @@ final class CinemaProgram {
  final BlockPos origin,display,source;
  final String dimension;
  final long due;
- boolean ready;
+ boolean ready; CinemaScheduledStart automatic; // ephemeral; never included in save/load
+
  private CinemaProgram(UUID operator,UUID token,UUID controller,String dimension,BlockPos origin,BlockPos display,UUID displayId,
                       BlockPos source,UUID sourceId,long due,boolean ready){
   this.operator=operator;this.token=token;this.controller=controller;this.dimension=dimension;
@@ -59,11 +60,22 @@ final class CinemaProgram {
      ||CinemaScenes.binding(p,CinemaScenes.connected(p,c),display,displayId,source,sourceId)==null){d.cinemaNotice.release(d,token);return false;}
   return d.cinemaNotice.offer(d,token,ready?2:1,due);
  }
+ /** Invoked by the world tick with its current owner, clock and live metadata. Test fixtures can use inert file markers. */
+ static boolean deliverDue(CinemaControllerEntity c,ServerPlayer owner,long day,long now,
+                           java.util.Map<UUID,ru.custommusic.media.MediaCatalog.Entry> entries,java.nio.file.Path dir){
+  var prog=c.program;if(prog==null||prog.ready||day<prog.due)return false;
+  var receipt=prog.automatic;prog.automatic=null;
+  if(receipt!=null&&owner!=null&&receipt.fire(c,owner,entries,dir,now))return true;
+  prog.ready=true;c.sync();return false;
+ }
  static void tick(CinemaControllerEntity c,ServerLevel level){
   var prog=c.program;if(prog==null)return;
   if(!c.id.equals(prog.controller)||!c.getBlockPos().equals(prog.origin)||!level.dimension().location().toString().equals(prog.dimension)){c.program=null;c.sync();return;}
   boolean changed=!prog.ready&&level.getDayTime()>=prog.due;
-  if(changed){prog.ready=true;c.sync();}
+  if(changed){
+   var owner=prog.automatic==null?null:level.getServer().getPlayerList().getPlayer(prog.operator);
+   if(deliverDue(c,owner,level.getDayTime(),SharedPlayback.now(),owner==null?java.util.Map.of():CinemaScheduledStart.catalog(owner),owner==null?null:CinemaScheduledStart.folder(owner)))return;
+  }
   long game=level.getGameTime();
   if(changed||c.programRefresh==Long.MIN_VALUE||game-c.programRefresh>=60||game<c.programRefresh){
    c.programRefresh=game;prog.refresh(c,level.getServer().getPlayerList().getPlayer(prog.operator));

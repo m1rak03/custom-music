@@ -1,7 +1,7 @@
 package ru.custommusic.client;
-import ru.custommusic.*;import java.util.*;import net.minecraft.client.Minecraft;import net.minecraft.client.gui.GuiGraphics;import net.minecraft.client.gui.components.*;import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;import net.minecraft.network.chat.Component;import net.minecraft.world.entity.player.Inventory;
+import ru.custommusic.*;import java.util.*;import net.minecraft.client.Minecraft;import net.minecraft.client.gui.GuiGraphics;import net.minecraft.client.gui.components.*;import net.minecraft.network.chat.Component;import net.minecraft.world.entity.player.Inventory;
 /** Nearby named devices with server-acknowledged pairing. UUID editing is advanced only. */
-public final class WirelessScreen extends AbstractContainerScreen<WirelessMenu> {
+public final class WirelessScreen extends ScalableControlMenuScreen<WirelessMenu> {
  private List<WirelessDiscoveryNetwork.Entry> rows=List.of();private EditBox name,search;private int page;private String status="";private boolean hydrated;private long lastRefresh;
  public WirelessScreen(WirelessMenu m,Inventory i,Component t){super(m,i,t);imageWidth=304;imageHeight=232;}
  private Component tr(String k,Object...a){return Component.translatable("bluetooth.custommusic."+k,a);}
@@ -16,5 +16,5 @@ public final class WirelessScreen extends AbstractContainerScreen<WirelessMenu> 
  protected void containerTick(){super.containerTick();var d=menu.device();if(d==null)return;if(!hydrated){hydrated=true;rebuildWidgets();}if(!d.transmitter()&&System.currentTimeMillis()-lastRefresh>3000)request(0,WirelessDiscoveryNetwork.ZERO);}
  protected void renderBg(GuiGraphics g,float p,int x,int y){StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);}
  protected void renderLabels(GuiGraphics g,int mx,int my){var d=menu.device();g.drawString(font,title,12,9,StudioUi.INK,false);if(d==null)return;if(d.transmitter()){g.drawCenteredString(font,tr("range",d.range),152,84,StudioUi.INK);g.drawString(font,tr("paired_count",d.headphones.size()),12,163,StudioUi.MUTED,false);}String text=status.isBlank()?tr(d.transmitter()?d.pairingOpen()?"discoverable":"tip_tx":d.bound==null?"tip_rx":"paired").getString():tr(status).getString();g.drawString(font,font.plainSubstrByWidth(text,280),12,28,StudioUi.GREEN,false);}
- public void render(GuiGraphics g,int x,int y,float p){super.render(g,x,y,p);renderTooltip(g,x,y);}
+
 }

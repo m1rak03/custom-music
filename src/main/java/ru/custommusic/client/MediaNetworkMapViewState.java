@@ -71,8 +71,11 @@ final class MediaNetworkMapViewState {
     static int lastPage(int total,int per){return Math.max(0,(total-1)/Math.max(1,per));}
     record Layout(float scale,int width,int height,int x,int content,int graphWidth,int listX,int listWidth){
         static Layout fit(int width,int height){
-            float scale=Math.min(1f,Math.min(Math.max(1,width)/600f,Math.max(1,height)/395f));
-            int vw=Math.max(600,Math.round(width/scale)),vh=Math.max(395,Math.round(height/scale));
+            return fit(width,height,100);
+        }
+        static Layout fit(int width,int height,int percent){
+            var v=UiViewport.fit(width,height,600,395,percent);
+            float scale=v.scale();int vw=v.width(),vh=v.height();
             int content=Math.min(860,vw-24),x=(vw-content)/2,graph=content*56/100,listX=x+graph+6;
             return new Layout(scale,vw,vh,x,content,graph,listX,content-graph-6);
         }
