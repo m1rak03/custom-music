@@ -67,7 +67,9 @@ public final class EngineeringMaterialsGameTests {
         level.setBlockAndUpdate(p,CustomMusic.ENGINEERING.get().defaultBlockState());
         var actor=new FakePlayer(level,new GameProfile(UUID.randomUUID(),"componentPrices"));actor.setPos(p.getCenter());
         var menu=new EngineeringMenu(1,actor.getInventory(),p);actor.containerMenu=menu;
-        var graph=TechnologyProgression.bundled();
+        final TechnologyProgression graph;
+        try { graph=TechnologyProgression.bundled(); }
+        catch (java.io.IOException e) { throw new IllegalStateException("Bundled engineering research graph must load",e); }
         var ids=new HashSet<String>();var outputs=new HashSet<String>();
         for(var row:PRICES.strip().split("\n")){
           var cells=row.trim().split(" +");var key=cells[0];ids.add(key);
