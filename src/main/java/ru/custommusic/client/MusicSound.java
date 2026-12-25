@@ -20,18 +20,6 @@ public final class MusicSound extends AbstractTickableSoundInstance {
     private record StreamKey(String dimension,net.minecraft.core.BlockPos source,int revision,String track){}
     private static final SharedAudioStreams<StreamKey> STREAMS=new SharedAudioStreams<>();
     private final StreamKey streamKey;
-    private final LocalMixState.Key localDeck;
-    private LocalMixState.Key djKey(){
-        return localDeck!=null&&!cancelled&&!isStopped()&&stream!=null&&error.isEmpty()&&entity.getLevel()==Minecraft.getInstance().level&&
-            !entity.isRemoved()&&entity.playing&&entity.revision==revision&&trackId.equals(DiscData.id(entity.getItem(entity.selected)))&&
-            (speaker==null||!speaker.isRemoved()&&speaker.enabled&&speaker.sourceEntity()==entity)?localDeck:null;
-    }
-    LocalMixState.Deck djDeck(){
-        var key=djKey();if(key==null)return null;
-        var title=new StringBuilder();DiscData.title(entity.getItem(entity.selected)).codePoints()
-            .filter(c->!Character.isISOControl(c)&&Character.getType(c)!=Character.FORMAT).limit(80).forEach(title::appendCodePoint);
-        return new LocalMixState.Deck(key,title.toString());
-    }
     boolean routesSpeaker(SpeakerEntity candidate){return candidate!=null&&speaker==candidate;}
     public static void clearStreams(){STREAMS.clear();}
     private final long position;
@@ -50,7 +38,6 @@ public final class MusicSound extends AbstractTickableSoundInstance {
         this.entity = entity; this.file = file; this.speaker=speaker; this.position = entity.position();
         this.radioUrl=entity.liveRadio()?entity.radioUrl:"";
         this.trackId = radioUrl.isEmpty()?DiscData.id(entity.getItem(entity.selected)):"radio:"+radioUrl; this.revision = entity.revision;
-        localDeck=file!=null&&radioUrl.isEmpty()&&!trackId.isEmpty()?new LocalMixState.Key(entity.remotePlacementId(),revision,trackId):null;
         streamKey=new StreamKey(entity.getLevel().dimension().location().toString(),entity.getBlockPos(),revision,trackId);
         x = entity.getBlockPos().getX() + .5; y = entity.getBlockPos().getY() + .5; z = entity.getBlockPos().getZ() + .5;
         relative = false; attenuation = Attenuation.NONE; looping = false;
@@ -70,7 +57,7 @@ public final class MusicSound extends AbstractTickableSoundInstance {
         x=position.x; y=position.y; z=position.z;
         var mc=Minecraft.getInstance();double distance=mc.player==null?0:ru.custommusic.compat.MovingAudio.worldPosition(entity.getLevel(),mc.player.position()).distanceTo(position);
         int radius=speaker==null?32:speaker.soundRange;volume*= (float)(speaker==null?Math.clamp(1-distance/Math.max(1,radius),0,1):Math.pow(Math.clamp(1-distance/Math.max(1,radius),0,1),.70)*1.30)*(float)mixNormalizer;volume=Math.min(1f,volume);if(speaker!=null)volume*=LocalZoneAudio.gain(speaker)*AnnouncementDuckingClient.gain(speaker,null,false);
-        volume*=LocalPlaybackGain.sourceGain(djKey(),false);
+        volume*=LocalPlaybackGain.roomGain(false);
     }
     @Override public boolean canStartSilent() { return true; }
     @Override public CompletableFuture<AudioStream> getStream(SoundBufferLibrary library, Sound sound, boolean looping) {

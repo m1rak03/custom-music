@@ -47,21 +47,26 @@ public final class CinemaPhysicalControlGameTests{
      h.assertTrue(CinemaPhysicalUse.lens(l,p,st,e,a,actual)==CinemaPhysicalUse.Result.DENIED&&other.scale==100,"Captured old device cannot mutate its replacement");
    }h.succeed();
  }
- @GameTest(template="test_empty",batch="physical_optics")
- public static void lampShutterPreservesRedstoneWhileChangingActualEmission(GameTestHelper h){
+ @GameTest(template="test_empty",batch="retired_lamp")
+ public static void legacyLampDoesNotEmitOrReactToRedstoneOrLatches(GameTestHelper h){
    var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));var power=p.east();var a=new Actor(l);near(a,p,Direction.NORTH);
-   var off=CustomMusic.CINEMA_LIGHT.get().defaultBlockState();l.setBlockAndUpdate(p,off);l.setBlockAndUpdate(power,Blocks.REDSTONE_BLOCK.defaultBlockState());
-   var on=l.getBlockState(p);h.assertTrue(on.getValue(CinemaLightBlock.LEVEL)==15&&on.getLightEmission()==15&&!on.getValue(CinemaLightBlock.SHUTTER_CLOSED),"Legacy/open lamp reflects power");
-   var click=hit(p,Direction.NORTH,new CinemaPhysicalGeometry.Point(12.5/16.,6.5/16.,0));
-   var wrong=hit(p,Direction.NORTH,new CinemaPhysicalGeometry.Point(.5,.5,0));
-   h.assertTrue(CinemaPhysicalUse.shutter(l,p,on,a,wrong)==CinemaPhysicalUse.Result.PASS&&l.getBlockState(p)==on,"Click outside latch leaves state intact");
-   a.getAbilities().mayBuild=false;h.assertTrue(CinemaPhysicalUse.shutter(l,p,on,a,click)==CinemaPhysicalUse.Result.DENIED,"No build permission");a.getAbilities().mayBuild=true;
-   on.useWithoutItem(l,a,click);var closed=l.getBlockState(p);
-   h.assertTrue(closed.getValue(CinemaLightBlock.LEVEL)==15&&closed.getValue(CinemaLightBlock.SHUTTER_CLOSED)&&closed.getLightEmission()==0,"Shutter closes real light, retaining signal");
-   l.removeBlock(power,false);h.assertTrue(l.getBlockState(p).getValue(CinemaLightBlock.LEVEL)==0&&l.getBlockState(p).getLightEmission()==0,"Incoming signal tracked while shut");
-   l.setBlockAndUpdate(power,Blocks.REDSTONE_BLOCK.defaultBlockState());h.assertTrue(l.getBlockState(p).getLightEmission()==0,"Restored input does not force shutter open");
-   near(a,p,Direction.SOUTH);var back=hit(p,Direction.SOUTH,new CinemaPhysicalGeometry.Point(3.5/16.,6.5/16.,1));
-   l.getBlockState(p).useWithoutItem(l,a,back);h.assertTrue(l.getBlockState(p).getLightEmission()==15&&!l.getBlockState(p).getValue(CinemaLightBlock.SHUTTER_CLOSED),"Rear latch restores latest actual power");
-   h.succeed();
+   var block=CustomMusic.CINEMA_LIGHT.get();
+   var stale=block.defaultBlockState().setValue(CinemaLightBlock.LEVEL,15);
+   for(int old=0;old<=15;old++)for(boolean shut:new boolean[]{false,true})
+       h.assertTrue(stale.setValue(CinemaLightBlock.LEVEL,old).setValue(CinemaLightBlock.SHUTTER_CLOSED,shut).getLightEmission()==0,"Every saved lamp state emits zero");
+   l.setBlockAndUpdate(p,stale);
+   l.setBlockAndUpdate(power,Blocks.REDSTONE_BLOCK.defaultBlockState());
+   var state=l.getBlockState(p);var hit=hit(p,Direction.NORTH,new CinemaPhysicalGeometry.Point(12.5/16.,6.5/16.,0));
+   h.assertTrue(!state.useWithoutItem(l,a,hit).consumesAction()&&l.getBlockState(p)==state,"Legacy physical front latch does not execute");
+   h.assertTrue(a.opened==null&&state.getLightEmission()==0,"Retired lamp has no interaction or emission");
+   a.setPos(p.south(2).getCenter());
+   var back=hit(p,Direction.SOUTH,new CinemaPhysicalGeometry.Point(3.5/16.,6.5/16.,1));
+   h.assertTrue(!state.useWithoutItem(l,a,back).consumesAction()&&l.getBlockState(p)==state,"Rear latch also inactive");
+   h.runAfterDelay(4,()->{
+     h.assertTrue(l.getBlockState(p).getValue(CinemaLightBlock.LEVEL)==0&&l.getBlockState(p).getLightEmission()==0,"Old power cleared once despite adjacent live redstone");
+     l.removeBlock(power,false);l.setBlockAndUpdate(power,Blocks.REDSTONE_BLOCK.defaultBlockState());
+     h.assertTrue(l.getBlockState(p).getValue(CinemaLightBlock.LEVEL)==0,"No neighbor power response");
+     h.assertTrue(CustomMusic.retiredCatalogueItem(CustomMusic.CINEMA_LIGHT_ITEM.get()),"Old item ID retained but not offered in modern catalogue");h.succeed();
+   });
  }
 }

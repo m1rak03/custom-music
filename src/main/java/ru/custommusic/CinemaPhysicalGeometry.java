@@ -20,13 +20,7 @@ public final class CinemaPhysicalGeometry {
    double dx=localX-8,dy=y*16-8,r2=dx*dx+dy*dy;
    return r2>=1.65*1.65&&r2<=2.90*2.90;
  }
- public static boolean latch(String face,double x,double y,double z){
-   if(face==null||!unit(x)||!unit(y)||!unit(z)||Math.abs(y*16-6.5)>1.30)return false;
-   return switch(face){case "NORTH"->Math.abs(z)<=EPS&&Math.abs(x*16-12.5)<=1.30;
-      case "SOUTH"->Math.abs(1-z)<=EPS&&Math.abs(x*16-3.5)<=1.30;default->false;};
- }
  public static int zoom(int old,boolean reverse){return(int)Math.clamp((long)old+(reverse?-5:5),25,200);}
- public static int emission(int input,boolean closed){return closed?0:Math.clamp(input,0,15);}
  public static double angle(int scale){return -135+270*(Math.clamp(scale,25,200)-25)/175.;}
  public static final class Motion{
    private double last=Double.NaN,at;

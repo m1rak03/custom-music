@@ -61,6 +61,21 @@ public final class WorkshopFaceGameTests {
    h.succeed();
  }
  @GameTest(template="test_empty",batch="physical_workshop")
+ public static void engineeringNotebookCanOperateWithOccupiedOffhandOrPlacedTableStack(GameTestHelper h){
+   var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));var a=new Actor(l);near(a,p,Direction.NORTH);
+   var closed=CustomMusic.ENGINEERING.get().defaultBlockState();l.setBlockAndUpdate(p,closed);
+   a.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new ItemStack(Items.SHIELD));
+   var pages=hit(p,Direction.UP,new WorkshopGeometry.Point(10.5/16.,1,4/16.));
+   var clasp=hit(p,Direction.UP,new WorkshopGeometry.Point(12.5/16.,1,5.75/16.));
+   closed.useWithoutItem(l,a,pages);
+   h.assertTrue(l.getBlockState(p).getValue(EngineeringBlock.NOTEBOOK_OPEN)&&a.opens==0,"An offhand shield must not turn physical cover click into ordinary GUI");
+   l.getBlockState(p).useWithoutItem(l,a,clasp);h.assertTrue(!l.getBlockState(p).getValue(EngineeringBlock.NOTEBOOK_OPEN),"Close physical cover");
+   a.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(CustomMusic.ENGINEERING.get().asItem(),2));
+   l.getBlockState(p).useWithoutItem(l,a,pages);
+   h.assertTrue(l.getBlockState(p).getValue(EngineeringBlock.NOTEBOOK_OPEN)&&a.opens==0&&a.getMainHandItem().getCount()==2&&a.getOffhandItem().is(Items.SHIELD),"Operate immediately after placement without consuming either hand");
+   h.succeed();
+ }
+ @GameTest(template="test_empty",batch="physical_workshop")
  public static void writerReportsOnlyDiscStateNeverStartsWritesOrConsumes(GameTestHelper h){
    var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));var a=new Actor(l);
    // A vanilla off-hand torch must not open the GUI instead of using an empty main hand.

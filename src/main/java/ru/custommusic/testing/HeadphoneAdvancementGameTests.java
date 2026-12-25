@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -79,5 +80,28 @@ public final class HeadphoneAdvancementGameTests{
   changed(other,EquipmentSlot.HEAD,ItemStack.EMPTY,other.getItemBySlot(EquipmentSlot.HEAD));
   h.assertTrue(!done(other,advancement),"Unrelated equipped headgear is not headphones");
   h.succeed();
+ }
+ @GameTest(template="test_empty",batch="headphone_advancement")
+ public static void alreadyWornWhenLeavingSpectatorAwardsOnlyAfterActualModeChange(GameTestHelper h){
+  var a=advancement(h);var l=h.getLevel();
+  var actual=new Actor(l);var canceled=new Actor(l);var rewritten=new Actor(l);var removed=new Actor(l);
+  for(var p:new Actor[]{actual,canceled,rewritten,removed}){
+   p.spectator=true;p.setItemSlot(EquipmentSlot.HEAD,new ItemStack(CustomMusic.HEADPHONES.get()));login(p);
+   h.assertTrue(!done(p,a),"Spectator login with old worn headgear does not award");
+  }
+  var event=new PlayerEvent.PlayerChangeGameModeEvent(actual,GameType.SPECTATOR,GameType.SURVIVAL);
+  HeadphoneAdvancement.gameModeChange(event);
+  h.assertTrue(!done(actual,a),"Pre-change event must not award before actual eligibility");
+  actual.spectator=false; // detached GameTest actor simulates the actual final mode
+  var lateCancel=new PlayerEvent.PlayerChangeGameModeEvent(canceled,GameType.SPECTATOR,GameType.SURVIVAL);
+  HeadphoneAdvancement.gameModeChange(lateCancel);lateCancel.setCanceled(true);
+  var lateRewrite=new PlayerEvent.PlayerChangeGameModeEvent(rewritten,GameType.SPECTATOR,GameType.CREATIVE);
+  HeadphoneAdvancement.gameModeChange(lateRewrite);lateRewrite.setNewGameMode(GameType.SPECTATOR);
+  HeadphoneAdvancement.gameModeChange(new PlayerEvent.PlayerChangeGameModeEvent(removed,GameType.SPECTATOR,GameType.SURVIVAL));
+  removed.spectator=false;removed.setItemSlot(EquipmentSlot.HEAD,ItemStack.EMPTY);
+  h.succeedWhen(()->{
+   h.assertTrue(done(actual,a),"Already worn equipment earns achievement after real eligible mode");
+   h.assertTrue(!done(canceled,a)&&!done(rewritten,a)&&!done(removed,a),"Canceled/rewritten changes and lost headgear never award");
+  });
  }
 }

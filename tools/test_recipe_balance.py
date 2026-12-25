@@ -14,21 +14,20 @@ class RecipeBalanceTests(unittest.TestCase):
     def test_shipped_pack(self):
         b.validate(self.recipes)
 
-    def test_only_retired_pc_and_wireless_outputs_hidden_all_active_recipes_reachable(self):
+    def test_only_requested_retired_outputs_hidden_and_standalone_restored(self):
         for create in (False,True):
             active=b.active_engineering(self.recipes,create)
-            self.assertEqual(len(active),93 if create else 91)
+            self.assertEqual(len(active),89 if create else 87)
             self.assertEqual({k for k,r in self.recipes.items() if r.result==b.CM+'multimedia_computer'}, {'multimedia_computer','component_computer'})
             self.assertTrue(all(r.result not in b.RETIRED_OUTPUTS for r in active.values()))
-            self.assertEqual(b.RETIRED_OUTPUTS,{b.CM+x for x in ('multimedia_computer','wireless_transmitter','wireless_receiver')})
+            self.assertEqual(b.RETIRED_OUTPUTS,{b.CM+x for x in ('computer_tower','computer_monitor','portable_laptop','dj_controller','cinema_light','schedule_controller','wireless_transmitter','wireless_receiver')})
             self.assertNotIn(b.CM+'receiver',b.RETIRED_OUTPUTS)
             reachable=set().union(*b.material_batches(self.recipes,create))
             self.assertEqual(reachable,set(active))
-            self.assertIn('computer_tower',reachable)
-            self.assertIn('computer_monitor',reachable)
-            self.assertIn('portable_laptop',reachable)
+            self.assertTrue({'multimedia_computer','component_computer'}<=reachable)
+            self.assertNotIn(b.CM+'multimedia_computer',b.RETIRED_OUTPUTS)
             self.assertTrue({'receiver','headphones','portable_music_player','aurora_console','ember_console','console_gamepad'}<=reachable)
-            self.assertTrue({'wireless_transmitter','wireless_receiver'}.isdisjoint(reachable))
+            self.assertTrue({i.removeprefix(b.CM) for i in b.RETIRED_OUTPUTS}.isdisjoint(reachable))
 
     def test_material_catalogue_has_no_runtime_research_manifest(self):
         self.assertFalse((b.DATA/'progression/stages.json').exists())
@@ -53,12 +52,12 @@ class RecipeBalanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'stack'):
             b.parse('headphones', {**raw, 'result': {**raw['result'], 'count': 2}})
 
-    def test_schedule_controller_recipe_and_materials(self):
-        self.assertIn('schedule_controller', self.recipes, 'separate, craftable schedule device')
+    def test_retired_schedule_controller_retains_reviewed_historical_recipe(self):
+        self.assertIn('schedule_controller', self.recipes, 'historical schedule recipe retained')
         controller = self.recipes['schedule_controller']
         self.assertEqual(controller.group, 'tools')
         self.assertEqual(controller.parts, (((b.MC+'clock',),1), ((b.CM+'chassis',),1), ((b.CM+'circuit',),2), ((b.CM+'receiver',),1)))
-        self.assertIn('schedule_controller',set().union(*b.material_batches(self.recipes,False)))
+        self.assertNotIn('schedule_controller',set().union(*b.material_batches(self.recipes,False)))
 
     def test_pocket_remote_cost_single_item_and_materials(self):
         raw = b.read(b.DATA / 'recipe/pocket_remote.json')
@@ -83,7 +82,7 @@ class RecipeBalanceTests(unittest.TestCase):
     def test_retired_output_cannot_be_required_material_for_an_active_recipe(self):
         # These mutants are acyclic with valid material IDs. A raw DAG check or
         # granting retired outputs as starter stock would falsely accept them.
-        for item in ('multimedia_computer','wireless_transmitter','wireless_receiver'):
+        for item in ('computer_tower','computer_monitor','portable_laptop','dj_controller','cinema_light','schedule_controller','wireless_transmitter','wireless_receiver'):
             bad=replace(self.recipes['headphones'],parts=(((b.CM+item,),1),))
             with self.subTest(item=item), self.assertRaisesRegex(ValueError,'unobtainable materials'):
                 b.validate({**self.recipes,'headphones':bad})

@@ -35,20 +35,61 @@ public final class MediaNetworks {
    return result;
   }
  }
- public static CableGraph.Kind kind(BlockState s){if(s.getBlock() instanceof MediaCableBlock)return CableGraph.Kind.CABLE;if(s.getBlock() instanceof ComputerBlock)return CableGraph.Kind.SOURCE;if(s.getBlock() instanceof ProjectorBlock||s.getBlock() instanceof DisplayBlock||s.getBlock() instanceof SpeakerBlock||s.getBlock() instanceof CinemaControllerBlock||s.getBlock() instanceof ServerStorageBlock||s.getBlock() instanceof WebDisplayBlock)return CableGraph.Kind.SPEAKER;return null;}
+ public static CableGraph.Kind kind(BlockState s){if(s.getBlock() instanceof MediaCableBlock)return CableGraph.Kind.CABLE;if(s.is(CustomMusic.COMPUTER.get()))return CableGraph.Kind.SOURCE;if(s.getBlock() instanceof SpeakerBlock)return AudioEquipment.of(s).retired()?null:CableGraph.Kind.SPEAKER;if(s.getBlock() instanceof ProjectorBlock||s.getBlock() instanceof DisplayBlock||s.getBlock() instanceof CinemaControllerBlock||s.getBlock() instanceof ServerStorageBlock||s.getBlock() instanceof WebDisplayBlock)return CableGraph.Kind.SPEAKER;return null;}
  // Rack interiors are resolved by the storage group, not counted as hundreds of media endpoints.
- private static CableGraph.Kind nodeKind(ServerLevel l,BlockPos p){var block=l.getBlockState(p);if(block.getBlock() instanceof ServerStorageBlock||block.getBlock() instanceof WebDisplayBlock){boolean port=false;for(var direction:Direction.values()){var next=p.relative(direction);if(l.hasChunkAt(next)&&(l.getBlockState(next).getBlock() instanceof MediaCableBlock||l.getBlockState(next).getBlock() instanceof ComputerBlock)){port=true;break;}}if(!port)return null;}return kind(block);}
+ private static long chunkKey(BlockPos p){return ChunkPos.asLong(p.getX()>>4,p.getZ()>>4);}
+ private static boolean available(ServerLevel l,State s,BlockPos p){return !s.unloaded.contains(chunkKey(p))&&l.hasChunkAt(p);}
+ private static boolean port(BlockState block){return block.getBlock() instanceof ServerStorageBlock||block.getBlock() instanceof WebDisplayBlock;}
+ private static CableGraph.Kind nodeKind(ServerLevel l,State s,BlockPos p){
+  var block=l.getBlockState(p);
+  if(port(block)){
+   for(var direction:Direction.values()){
+    var next=p.relative(direction);
+    if(available(l,s,next)&&(l.getBlockState(next).getBlock() instanceof MediaCableBlock||l.getBlockState(next).is(CustomMusic.COMPUTER.get())))return CableGraph.Kind.SPEAKER;
+   }
+   return null;
+  }
+  return kind(block);
+ }
  private static State state(ServerLevel l){return STATES.computeIfAbsent(l,k->new State());}
- public static void changed(Level l,BlockPos p){if(l instanceof ServerLevel server){var dirty=state(server).dirty;dirty.add(p.immutable());for(var d:Direction.values()){var n=p.relative(d);if(l.hasChunkAt(n)&&(l.getBlockState(n).getBlock() instanceof ServerStorageBlock||l.getBlockState(n).getBlock() instanceof WebDisplayBlock))dirty.add(n);}}}
+ // Port eligibility depends on the adjacent cable/computer, not only its own block state.
+ private static void markChanged(ServerLevel l,State s,BlockPos pos){
+  s.dirty.add(pos.immutable());
+  for(var d:Direction.values()){
+   var next=pos.relative(d);
+   if(available(l,s,next)&&port(l.getBlockState(next)))s.dirty.add(next);
+  }
+ }
+ public static void changed(Level l,BlockPos p){if(l instanceof ServerLevel server)markChanged(server,state(server),p);}
  /** Power/access/shared-video availability is not a physical cable edit. Recheck
   * only affected indexed components; read-only topology remains valid. */
  public static void eligibilityChanged(Level level,BlockPos source){
   if(level instanceof ServerLevel l)state(l).eligibilityDirty.add(source.immutable());
  }
- @SubscribeEvent public static void load(ChunkEvent.Load e){if(e.getLevel() instanceof ServerLevel l&&e.getChunk() instanceof LevelChunk chunk)l.getServer().execute(()->{
-  State s=state(l);s.unloaded.remove(chunk.getPos().toLong());var sections=chunk.getSections();for(int i=0;i<sections.length;i++)if(sections[i].maybeHas(b->kind(b)!=null)){int base=(chunk.getMinSection()+i)<<4;for(int x=0;x<16;x++)for(int y=0;y<16;y++)for(int z=0;z<16;z++)if(kind(sections[i].getBlockState(x,y,z))!=null)s.dirty.add(new BlockPos(chunk.getPos().getMinBlockX()+x,base+y,chunk.getPos().getMinBlockZ()+z));}
- });}
- @SubscribeEvent public static void unload(ChunkEvent.Unload e){if(e.getLevel() instanceof ServerLevel l){long key=e.getChunk().getPos().toLong();l.getServer().execute(()->{var s=state(l);var nodes=s.chunks.getOrDefault(key,Set.of());if(!nodes.isEmpty()){s.unloaded.add(key);s.dirty.addAll(nodes);}});}}
+ private static void chunkLoaded(ServerLevel l,LevelChunk chunk){
+  var s=state(l);long key=chunk.getPos().toLong();s.unloaded.remove(key);
+  // A replacement chunk can contain fewer nodes than its previous incarnation.
+  for(var pos:s.chunks.getOrDefault(key,Set.of()))markChanged(l,s,pos);
+  var sections=chunk.getSections();
+  for(int i=0;i<sections.length;i++)if(sections[i].maybeHas(b->kind(b)!=null)){
+   int base=(chunk.getMinSection()+i)<<4;
+   for(int x=0;x<16;x++)for(int y=0;y<16;y++)for(int z=0;z<16;z++){
+    var k=kind(sections[i].getBlockState(x,y,z));if(k==null)continue;
+    var pos=new BlockPos(chunk.getPos().getMinBlockX()+x,base+y,chunk.getPos().getMinBlockZ()+z);
+    if(k==CableGraph.Kind.CABLE||k==CableGraph.Kind.SOURCE)markChanged(l,s,pos);
+    else s.dirty.add(pos);
+   }
+  }
+ }
+ private static void chunkUnloaded(ServerLevel l,long key){
+  var s=state(l);s.unloaded.add(key);
+  // Even before the chunk has physically disappeared, never use it to keep a neighbouring port alive.
+  for(var pos:s.chunks.getOrDefault(key,Set.of()))markChanged(l,s,pos);
+ }
+ @SubscribeEvent public static void load(ChunkEvent.Load e){if(e.getLevel() instanceof ServerLevel l&&e.getChunk() instanceof LevelChunk chunk)l.getServer().execute(()->chunkLoaded(l,chunk));}
+ @SubscribeEvent public static void unload(ChunkEvent.Unload e){if(e.getLevel() instanceof ServerLevel l){long key=e.getChunk().getPos().toLong();l.getServer().execute(()->chunkUnloaded(l,key));}}
+ /** Native GameTests exercise the same index callbacks without evicting another test's chunk. */
+ public static void reindexForTest(ServerLevel l,LevelChunk chunk,boolean loaded){if(loaded)chunkLoaded(l,chunk);else chunkUnloaded(l,chunk.getPos().toLong());flush(l);}
  @SubscribeEvent public static void tick(LevelTickEvent.Post e){if(e.getLevel() instanceof ServerLevel l)flush(l);}
  @SubscribeEvent public static void unloadLevel(LevelEvent.Unload e){if(e.getLevel() instanceof ServerLevel l)STATES.remove(l);}
  @SubscribeEvent public static void stopped(net.neoforged.neoforge.event.server.ServerStoppedEvent e){STATES.clear();}
@@ -64,11 +105,11 @@ public final class MediaNetworks {
      if(!component.overflow()&&components.add(component))for(var q:component.nodes())if(s.graph.kind(q)==CableGraph.Kind.SPEAKER)local.add(q);
     }
    }
-   for(var p:local)reconcile(l,s,p,verified);return;
+   for(var p:local)reconcile(l,s,p,verified);s.unloaded.clear();return;
   }
   s.eligibilityDirty.clear(); // The ordinary topology update below reconciles every indexed output.
   s.graph.limits(AudioNetworkConfig.CABLES.get(),AudioNetworkConfig.DEVICES.get());
-  for(var p:List.copyOf(s.dirty)){long key=ChunkPos.asLong(p.getX()>>4,p.getZ()>>4);var kind=s.unloaded.contains(key)||!l.hasChunkAt(p)?null:nodeKind(l,p);s.graph.update(p,kind);if(kind==null){var indexed=s.chunks.get(key);if(indexed!=null){indexed.remove(p);if(indexed.isEmpty())s.chunks.remove(key);}}else s.chunks.computeIfAbsent(key,k->new HashSet<>()).add(p);}s.dirty.clear();
+  for(var p:List.copyOf(s.dirty)){long key=ChunkPos.asLong(p.getX()>>4,p.getZ()>>4);var kind=available(l,s,p)?nodeKind(l,s,p):null;if(kind==CableGraph.Kind.CABLE)MediaCableBlock.removeRetiredArms(l,p);s.graph.update(p,kind);if(kind==null){var indexed=s.chunks.get(key);if(indexed!=null){indexed.remove(p);if(indexed.isEmpty())s.chunks.remove(key);}}else s.chunks.computeIfAbsent(key,k->new HashSet<>()).add(p);}s.dirty.clear();
   for(var p:s.graph.allNodes())if(s.graph.kind(p)==CableGraph.Kind.SPEAKER&&l.hasChunkAt(p))reconcile(l,s,p,verified);
   s.unloaded.clear();
  }
@@ -279,7 +320,7 @@ public final class MediaNetworks {
   var s=STATES.get(l);if(s==null||s.dirty.contains(p)||s.unloaded.contains(ChunkPos.asLong(p.getX()>>4,p.getZ()>>4)))return null;
   var indexed=s.graph.kind(p);
   if(indexed==null||!l.hasChunkAt(p))return null;
-  return indexed==nodeKind(l,p)?indexed:null;
+  return indexed==nodeKind(l,s,p)?indexed:null;
  }
  /** A complete, small, loaded component suitable for an explicit switch. Unlike connected(),
   * does not flush, create graph state, warm caches or infer the absence of a dirty cable.
@@ -295,7 +336,7 @@ public final class MediaNetworks {
    for(var direction:Direction.values()){
     var n=p.relative(direction);if(seen.contains(n))continue;
     var indexed=s.graph.kind(n);
-    var live=l.hasChunkAt(n)&&!s.unloaded.contains(ChunkPos.asLong(n.getX()>>4,n.getZ()>>4))?nodeKind(l,n):null;
+    var live=available(l,s,n)?nodeKind(l,s,n):null;
     if(!linkedForSwitch(at,indexed)&&!linkedForSwitch(at,live))continue;
     if(live==null||indexed!=live||s.dirty.contains(n))return Set.of();
     if(seen.size()>=MediaTopologyQuery.MAX_NODES)return Set.of();

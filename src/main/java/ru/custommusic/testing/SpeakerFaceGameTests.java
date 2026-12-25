@@ -35,7 +35,7 @@ public final class SpeakerFaceGameTests {
    var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,1,2));var a=new Actor(l);
    // A vanilla off-hand torch must not open the GUI instead of using an empty main hand.
    a.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
-   for(var type:AudioEquipment.values())for(var dir:List.of(Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST)){
+   for(var type:AudioEquipment.values())if(!type.retired())for(var dir:List.of(Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST)){
      l.removeBlock(p,false);var block=type==AudioEquipment.SMALL?CustomMusic.SMALL_SPEAKER.get():CustomMusic.EQUIPMENT.get(type).get();
      var state=block.defaultBlockState().setValue(SpeakerBlock.FACING,dir);l.setBlockAndUpdate(p,state);near(a,p,dir);
      var e=(SpeakerEntity)l.getBlockEntity(p);e.volumePercent=40;e.bassDb=0;

@@ -316,14 +316,14 @@ public final class ComputerScreen extends AbstractContainerScreen<ComputerMenu> 
   var targets=displayTargets();if(!targets.isEmpty())targetIndex=Math.floorMod(targetIndex,targets.size());
   boolean audio=publishedItems.stream().anyMatch(i->i.id().equals(selectedPublished)&&i.audio());
   int selectY=controls+23;
-  button(g,w,x,selectY,31,"<",()->{if(audio)command(15);else targetIndex=Math.max(0,targetIndex-1);});
+  button(g,w,x,selectY,31,"<",()->{if(audio)command(AudioSourceNavigation.PREVIOUS);else targetIndex=Math.max(0,targetIndex-1);});
   var musicPos=menu.computer()==null?null:menu.computer().selectedSource;
   String target=audio?(musicPos==null?Component.translatable("files.custommusic.no_audio_source").getString():
     Component.translatable("files.custommusic.audio_source",musicPos.getX(),musicPos.getY(),musicPos.getZ()).getString()):
     (targets.isEmpty()?Component.translatable("files.custommusic.no_display").getString():
     Component.translatable("files.custommusic.target",targets.get(targetIndex).getX(),targets.get(targetIndex).getY(),targets.get(targetIndex).getZ()).getString());
   g.drawString(font,font.plainSubstrByWidth(target,usable-74),x+35,selectY+5,0xff347866,false);
-  button(g,w,x+usable-33,selectY,33,">",()->{if(audio)command(15);else if(!targets.isEmpty())targetIndex=(targetIndex+1)%targets.size();});
+  button(g,w,x+usable-33,selectY,33,">",()->{if(audio)command(AudioSourceNavigation.NEXT);else if(!targets.isEmpty())targetIndex=(targetIndex+1)%targets.size();});
   int half=(usable-4)/2;
   button(g,w,x,selectY+23,half,Component.translatable(audio?"files.custommusic.play_audio":"files.custommusic.play_on_display").getString(),()->managePublished(audio?PublishedLibraryNetwork.PLAY_AUDIO:PublishedLibraryNetwork.PLAY));
   button(g,w,x+half+4,selectY+23,half,Component.translatable("files.custommusic.unpublish").getString(),()->managePublished(PublishedLibraryNetwork.DELETE));

@@ -30,13 +30,4 @@ public final class CinemaPhysicalUse {
    int n=CinemaPhysicalGeometry.zoom(expected.scale,p.isShiftKeyDown());if(n==expected.scale)return Result.UNCHANGED;
    expected.scale=n;expected.sync();return Result.CHANGED;
  }
- public static Result shutter(ServerLevel l,BlockPos pos,BlockState captured,ServerPlayer p,BlockHitResult h){
-   if(captured==null||p==null||!(captured.getBlock() instanceof CinemaLightBlock)||!validHit(pos,h))return Result.DENIED;
-   var chunk=l.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
-   if(chunk==null||chunk.getBlockState(pos)!=captured)return Result.DENIED;
-   Vec3 q=h.getLocation();
-   if(!p.getMainHandItem().isEmpty()||!p.getOffhandItem().isEmpty()||!CinemaPhysicalGeometry.latch(h.getDirection().name(),q.x-pos.getX(),q.y-pos.getY(),q.z-pos.getZ()))return Result.PASS;
-   if(!direct(p,l,pos,q))return Result.DENIED;
-   return l.setBlock(pos,captured.cycle(CinemaLightBlock.SHUTTER_CLOSED),3)?Result.CHANGED:Result.UNCHANGED;
- }
 }

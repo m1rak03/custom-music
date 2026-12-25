@@ -2,6 +2,8 @@ package ru.custommusic;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.TickTask;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -27,5 +29,11 @@ public final class HeadphoneAdvancement {
     // A pre-update save can already have the item on the head. This is not an inventory scan.
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){
         if(e.getEntity() instanceof ServerPlayer p)awardIfWorn(p);
+    }
+    // This NeoForge event is cancellable and fires BEFORE the actual gamemode transition.
+    // A queued task observes the final mode once, rather than awarding from a mutable target or polling players.
+    @SubscribeEvent(receiveCanceled=true) public static void gameModeChange(PlayerEvent.PlayerChangeGameModeEvent e){
+        if(e.getCurrentGameMode()==GameType.SPECTATOR&&e.getEntity() instanceof ServerPlayer p)
+            p.server.tell(new TickTask(p.server.getTickCount(),()->awardIfWorn(p)));
     }
 }

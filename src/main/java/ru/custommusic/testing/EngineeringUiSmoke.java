@@ -48,7 +48,8 @@ public final class EngineeringUiSmoke {
             var craft=button(screen,Component.translatable("engineering.custommusic.craft").getString());
             var category=button(screen,Component.translatable("engineering.custommusic.short.computers").getString());
             if(stage==1){
-                if(!screen.getMenu().ready()||screen.getMenu().recipes.stream().anyMatch(r->r.value().result().is(CustomMusic.COMPUTER_ITEM.get())))
+                if(!screen.getMenu().ready()||screen.getMenu().recipes.stream().anyMatch(r->CustomMusic.retiredCatalogueItem(r.value().result().getItem()))
+                        ||screen.getMenu().recipes.stream().filter(r->r.value().result().is(CustomMusic.COMPUTER_ITEM.get())).count()!=2)
                     throw new IllegalStateException("Live menu materials or active recipe filter incorrect");
                 // Six categories, five paginated rows, two page arrows, craft + two cosmetics.
                 if(screen.children().stream().filter(Button.class::isInstance).count()!=16)

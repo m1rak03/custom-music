@@ -25,12 +25,13 @@ public class Probe{
  record BlockPos(int x,int y,int z){BlockPos relative(Direction d){return new BlockPos(x+d.x,y+d.y,z+d.z);}}
  enum Direction{EAST(1,0,0),WEST(-1,0,0),UP(0,1,0),DOWN(0,-1,0),NORTH(0,0,-1),SOUTH(0,0,1);
  final int x,y,z;Direction(int a,int b,int c){x=a;y=b;z=c;}}
- static class ComputerBlock{} static class SpeakerBlock{} static class WirelessBlock{}
+ static class ComputerBlock{} static class SpeakerBlock{} static class DjBlock extends SpeakerBlock{} static class WirelessBlock{}
  static class BlockState{final Object o;BlockState(Object o){this.o=o;}Object getBlock(){return o;}boolean is(Object b){return b==o;}}
  static class Holder{final Object b;Holder(Object b){this.b=b;}Object get(){return b;}}
  static class CustomMusic{static final Holder TRANSMITTER=new Holder(new WirelessBlock()),RECEIVER_BLOCK=new Holder(new WirelessBlock()),
- AUDIO_CABLE=new Holder(new Object()),PLAYER=new Holder(new Object()),RADIO=new Holder(new Object());}
- enum AudioEquipment{SPEAKER;static AudioEquipment of(BlockState s){return SPEAKER;}boolean emits(){return true;}}
+ AUDIO_CABLE=new Holder(new Object()),PLAYER=new Holder(new Object()),RADIO=new Holder(new Object()),
+ COMPUTER=new Holder(new ComputerBlock()),COMPUTER_TOWER=new Holder(new ComputerBlock()),DJ_BLOCK=new Holder(new DjBlock());}
+ enum AudioEquipment{SPEAKER,CONTROLLER,DJ;static AudioEquipment of(BlockState s){return s.getBlock() instanceof DjBlock?DJ:SPEAKER;}boolean emits(){return this==SPEAKER;}boolean retired(){return this==DJ;}}
  '''+kind+'''
  static void expect(boolean good,String msg){if(!good)throw new AssertionError(msg);}
  public static void main(String[] a){
@@ -48,6 +49,9 @@ public class Probe{
  expect(graph.component(speaker).nodes().contains(radio),"Actual copper cable did not connect");
  graph.update(new BlockPos(5,0,0),null);
  expect(!graph.component(speaker).nodes().contains(radio),"Broken wire retained old route");
+ graph.update(new BlockPos(5,0,0),kind(new BlockState(CustomMusic.DJ_BLOCK.get())));
+ expect(graph.kind(new BlockPos(5,0,0))==null&&!graph.component(speaker).nodes().contains(radio),"Old DJ rejoined disconnected graph");
+ expect(kind(new BlockState(CustomMusic.COMPUTER.get()))==CableGraph.Kind.RELAY,"Ordinary PC unexpectedly retired");
  }
 }''')
    p=subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-d',tmp,str(java),str(SRC/'network/CableGraph.java')],capture_output=True,text=True);self.assertEqual(p.returncode,0,p.stderr)

@@ -150,4 +150,22 @@ public final class PocketRemoteGameTests {
         h.assertTrue(menu.clickMenuButton(p,PocketRemoteMenu.CONTROL)&&!pc.powered,"Explicit PC power off");
         h.succeed();
     }
+    @GameTest(template="test_empty")
+    public static void retiredDjAndTowerCannotPairOrAct(GameTestHelper h){
+        var level=h.getLevel();var pos=h.absolutePos(new BlockPos(1,1,1));
+        level.setBlockAndUpdate(pos,CustomMusic.EQUIPMENT.get(AudioEquipment.DJ).get().defaultBlockState());
+        level.setBlockAndUpdate(pos.east(),CustomMusic.COMPUTER_TOWER.get().defaultBlockState());
+        var dj=(SpeakerEntity)level.getBlockEntity(pos);var tower=(ComputerEntity)level.getBlockEntity(pos.east());
+        var p=holder(h,pos.south());p.setShiftKeyDown(true);
+        for(var target:List.of(pos,pos.east())){
+            var context=new UseOnContext(p,HAND,new BlockHitResult(target.getCenter(),Direction.UP,target,false));
+            h.assertTrue(!CustomMusic.POCKET_REMOTE.get().useOn(context).consumesAction()&&PocketRemoteItem.link(p.getItemInHand(HAND))==null,"Retired device cannot pair a remote");
+        }
+        p.setShiftKeyDown(false);
+        PocketRemoteItem.writeLink(p.getItemInHand(HAND),new PocketRemoteLink(p.getUUID(),level.dimension().location(),pos,dj.placedOutputId(),PocketRemoteLink.Kind.SPEAKER));
+        var menu=open(h,p);h.assertTrue(!menu.clickMenuButton(p,PocketRemoteMenu.CONTROL),"Old DJ pairing cannot operate");
+        PocketRemoteItem.writeLink(p.getItemInHand(HAND),new PocketRemoteLink(p.getUUID(),level.dimension().location(),pos.east(),tower.deviceId(),PocketRemoteLink.Kind.COMPUTER));
+        menu=open(h,p);h.assertTrue(!menu.clickMenuButton(p,PocketRemoteMenu.CONTROL)&&!tower.powered,"Old tower pairing cannot power it");
+        h.succeed();
+    }
 }

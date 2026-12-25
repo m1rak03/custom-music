@@ -58,7 +58,17 @@ class ProjectorFieldRegressions(unittest.TestCase):
   for file,signature in checks:
    with self.subTest(file=file,signature=signature):
     body=method((SRC/file).read_text(),signature)
-    self.assertIn('getMainHandItem().isEmpty()',body)
+    if file=='WallPhysicalControls.java':
+     self.assertIn('canOperate(p,captured)',body)
+     guard=method((SRC/file).read_text(),'private static boolean canOperate(')
+     self.assertIn('instanceof ProjectionScreenBlock?p.getMainHandItem().isEmpty():ExteriorControlHand.canOperate(p,state)',guard)
+     helper=method((SRC/'ExteriorControlHand.java').read_text(),'public static boolean canOperate(')
+     self.assertIn('player.getMainHandItem()',helper)
+     self.assertIn('held.isEmpty()',helper)
+     self.assertIn('!player.isShiftKeyDown() && held.is(device.getBlock().asItem())',helper)
+     self.assertNotIn('getOffhandItem()',guard+helper)
+    else:
+     self.assertIn('getMainHandItem().isEmpty()',body)
     self.assertNotIn('getOffhandItem()',body)
  def test_display_uses_real_uploaded_aspect(self):
   src=(CLIENT/'DisplayRenderer.java').read_text()

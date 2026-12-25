@@ -16,7 +16,7 @@ import ru.custommusic.*;
 @net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
 public final class EngineeringMaterialsGameTests {
     private static final Map<String,String> ALTERNATIVES=Map.of(
-       "component_case","chassis","component_graphics","graphics_processor",
+       "component_case","chassis","component_computer","multimedia_computer","component_graphics","graphics_processor",
        "component_headset","headphones","component_power","advanced_power_supply","component_radio","receiver",
        "component_remote","pocket_remote","component_screen","display_matrix");
     private static final String PRICES="""
@@ -51,6 +51,7 @@ public final class EngineeringMaterialsGameTests {
         cm_switch_bank tools 1 @cm_thumbstick @cm_input_matrix stone_button
         cm_thumbstick tools 2 stone_button*2 iron_nugget*2 string
         component_case tools 1 @cm_chassis_rail*4 @cm_laptop_hinge*2 #planks*2
+        component_computer computers 1 @cm_motherboard @chassis @memory_module @coil glass*2
         component_graphics computers 1 @cm_memory_board @cm_cooling_module diamond gold_ingot
         component_headset audio 1 @cm_acoustic_damper*2 @membrane*2 @coil*2 @circuit iron_nugget*2
         component_power computers 1 @cm_battery_pack @cm_power_regulator @circuit @coil
@@ -96,7 +97,7 @@ public final class EngineeringMaterialsGameTests {
           h.assertTrue(menu.ready()&&menu.clickMenuButton(actor,0)&&menu.parts.isEmpty()&&actor.getInventory().countItem(expected)==amount,"Exact craft "+key);
           h.assertTrue(!menu.clickMenuButton(actor,0),"No free repeat "+key);
         }
-        h.assertTrue(ids.size()==37&&outputs.size()==37&&outputs.containsAll(EngineeringComponents.IDS),"30 real components and 7 active alternatives; deprecated PC alternative retained in static contract");
+        h.assertTrue(ids.size()==38&&outputs.size()==38&&outputs.containsAll(EngineeringComponents.IDS),"30 real components and 8 active alternatives, including restored standalone PC");
         h.succeed();
     }
 }

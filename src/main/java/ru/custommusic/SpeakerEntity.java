@@ -61,7 +61,16 @@ public final class SpeakerEntity extends BlockEntity implements MenuProvider {
     private boolean sourceRadio;
     private MusicEntity remote;
     public SpeakerEntity(BlockPos pos,BlockState state){super(CustomMusic.SPEAKER_ENTITY.get(),pos,state);soundRange=AudioEquipment.of(state).defaultRange;}
-    @Override public void onLoad(){super.onLoad();MediaDeviceHooks.loaded.accept(this);if(level!=null&&!level.isClientSide){clearActiveSource();
+    @Override public void onLoad(){super.onLoad();
+        if(equipment().retired()){
+            clearActiveSource();clearActiveMediaRoute();
+            if(level instanceof ServerLevel server){
+                AudioNetworks.changed(level,worldPosition);ru.custommusic.network.MediaNetworks.changed(level,worldPosition);
+                server.scheduleTick(worldPosition,getBlockState().getBlock(),1);setChanged();
+            }
+            return;
+        }
+        MediaDeviceHooks.loaded.accept(this);if(level!=null&&!level.isClientSide){clearActiveSource();
         if(level instanceof net.minecraft.server.level.ServerLevel server){
             if(rememberedRoute!=null&&rememberedRoute.valid()){
                 if(preferredMedia==null&&rememberedRoute.explicit()){preferredMedia=rememberedRoute.id();mediaPreferred=true;}
@@ -78,19 +87,20 @@ public final class SpeakerEntity extends BlockEntity implements MenuProvider {
     private void clearActiveSource(){source=null;sourceData=null;sourceRadio=false;networkState="pending";remote=null;}
     private void clearActiveMediaRoute(){usingPriority=false;usingBackup=false;fallback.clear();mediaComputer=null;mediaComputerId=null;mediaState="pending";}
     void resetPlacedMediaRoute(){priorities=java.util.List.of();preferredMedia=null;mediaPreferred=false;rememberedRoute=null;backupRoute=null;clearActiveMediaRoute();ru.custommusic.network.MediaNetworks.changed(level,worldPosition);}
-    @Override public void setRemoved(){MediaDeviceHooks.removed.accept(this);super.setRemoved();}
+    @Override public void setRemoved(){if(!equipment().retired())MediaDeviceHooks.removed.accept(this);super.setRemoved();}
     public MusicEntity sourceEntity(){
-        if(level==null||source==null||!networkState.equals("connected"))return null;
+        if(equipment().retired()||level==null||source==null||!networkState.equals("connected"))return null;
         if(level.isClientSide){if(sourceData==null)return null;if(remote==null){remote=new MusicEntity(source,(sourceRadio?CustomMusic.RADIO.get():CustomMusic.PLAYER.get()).defaultBlockState());remote.setLevel(level);remote.loadWithComponents(sourceData,level.registryAccess());}return remote;}
         return level.hasChunkAt(source)&&level.getBlockEntity(source) instanceof MusicEntity music&&!music.writer()?music:null;
     }
     public void cycleSource(){AudioNetworks.cycle(this);}
     public void applyRoute(MusicEntity music,String status){
+        if(equipment().retired())return;
         BlockPos next=music==null?null:music.getBlockPos();CompoundTag data=music==null?null:music.getUpdateTag(level.registryAccess());boolean radio=music!=null&&music.radio();
         if(Objects.equals(source,next)&&networkState.equals(status)&&Objects.equals(sourceData,data)&&sourceRadio==radio)return;
         source=next;networkState=status;sourceData=data;sourceRadio=radio;remote=null;sync();
     }
-    public void sync(){setChanged();if(level!=null&&!level.isClientSide){level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);updateComparator();}}
+    public void sync(){setChanged();if(equipment().retired())return;if(level!=null&&!level.isClientSide){level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);updateComparator();}}
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider lookup){super.saveAdditional(tag,lookup);tag.putUUID("PlacedOutputId",placedOutputId);tag.putInt("RedstoneMode",redstone.mode().ordinal());if(rememberedRoute!=null)rememberedRoute.save(tag,"RememberedMediaRoute");MediaPriorities.save(tag,priorities);if(backupRoute!=null)backupRoute.save(tag,"BackupMediaRoute");tag.putBoolean("UsingBackup",usingBackup);tag.putInt("MediaRole",mediaRole.ordinal());tag.putBoolean("MediaPreferred",mediaPreferred);tag.putString("MediaState",mediaState);if(preferredMedia!=null)tag.putUUID("PreferredMedia",preferredMedia);if(mediaComputer!=null)tag.putLong("MediaComputer",mediaComputer.asLong());if(mediaComputerId!=null)tag.putUUID("MediaComputerId",mediaComputerId);tag.putInt("SoundRange",soundRange);tag.putInt("Bass",bassDb);tag.putInt("Mid",midDb);tag.putInt("Treble",trebleDb);tag.putInt("Cutoff",cutoff);tag.putBoolean("Enabled",enabled);tag.putInt("Volume",volumePercent);tag.putBoolean("AutoConnect",autoConnect);if(source!=null)tag.putLong("Source",source.asLong());if(preferredSource!=null)tag.putLong("PreferredSource",preferredSource.asLong());tag.putString("NetworkState",networkState);if(sourceData!=null)tag.put("SourceData",sourceData.copy());tag.putBoolean("SourceRadio",sourceRadio);}
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider lookup){
         super.loadAdditional(tag,lookup);rememberedRoute=MediaRouteBinding.read(tag,"RememberedMediaRoute");priorities=MediaPriorities.read(tag);backupRoute=MediaRouteBinding.read(tag,"BackupMediaRoute");usingBackup=tag.getBoolean("UsingBackup");usingPriority=tag.getBoolean("UsingPriority");
@@ -99,6 +109,7 @@ public final class SpeakerEntity extends BlockEntity implements MenuProvider {
         else if(level==null||!level.isClientSide){needsOutputIdSave=true;}
         redstone.select(equipment().emits()?SpeakerRedstone.Mode.read(tag.getInt("RedstoneMode")):SpeakerRedstone.Mode.OFF);
         mediaRole=AudioChannelRole.read(tag.getInt("MediaRole"));mediaPreferred=tag.getBoolean("MediaPreferred");mediaState=tag.getString("MediaState");preferredMedia=tag.hasUUID("PreferredMedia")?tag.getUUID("PreferredMedia"):null;mediaComputer=tag.contains("MediaComputer")?BlockPos.of(tag.getLong("MediaComputer")):null;mediaComputerId=tag.hasUUID("MediaComputerId")?tag.getUUID("MediaComputerId"):null;soundRange=equipment().emits()?(tag.contains("SoundRange")?Math.clamp(tag.getInt("SoundRange"),1,256):equipment().defaultRange):0;bassDb=Math.clamp(tag.getInt("Bass"),-12,12);midDb=Math.clamp(tag.getInt("Mid"),-12,12);trebleDb=Math.clamp(tag.getInt("Treble"),-12,12);cutoff=tag.contains("Cutoff")?Math.clamp(tag.getInt("Cutoff"),60,200):120;enabled=!tag.contains("Enabled")||tag.getBoolean("Enabled");volumePercent=tag.contains("Volume")?Math.clamp(tag.getInt("Volume"),0,100):100;autoConnect=!tag.contains("AutoConnect")||tag.getBoolean("AutoConnect");source=tag.contains("Source")?BlockPos.of(tag.getLong("Source")):null;preferredSource=tag.contains("PreferredSource")?BlockPos.of(tag.getLong("PreferredSource")):source;networkState=tag.contains("NetworkState")?tag.getString("NetworkState"):"pending";sourceData=tag.contains("SourceData")?tag.getCompound("SourceData").copy():null;sourceRadio=tag.getBoolean("SourceRadio");
+        if(equipment().retired()){clearActiveSource();clearActiveMediaRoute();return;}
         // Loading data into an already-placed speaker (e.g. /data merge) need
         // not invoke onLoad. Saved route snapshots are not server authorization.
         // Retain preferredSource above; only the loaded wired graph can restore
@@ -114,8 +125,8 @@ public final class SpeakerEntity extends BlockEntity implements MenuProvider {
         if(remote!=null&&source!=null&&remote.getBlockPos().equals(source)&&sourceData!=null&&remote.radio()==sourceRadio)remote.loadWithComponents(sourceData,lookup);else remote=null;
     }
  @Override public void removeComponentsFromTag(CompoundTag tag){super.removeComponentsFromTag(tag);tag.remove("PlacedOutputId");for(String key:java.util.List.of("RememberedMediaRoute","BackupMediaRoute","MediaPriorities","UsingPriority","UsingBackup","PreferredMedia","MediaPreferred","MediaComputer","MediaComputerId","MediaState"))tag.remove(key);}
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup){var tag=saveWithoutMetadata(lookup);tag.remove("PlacedOutputId");tag.remove("RememberedMediaRoute");tag.remove("BackupMediaRoute");tag.remove("MediaPriorities");tag.putBoolean("UsingPriority",usingPriority);tag.putUUID("VoiceGeneration",voiceGeneration);return tag;}
-    @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup){if(equipment().retired())return new CompoundTag();var tag=saveWithoutMetadata(lookup);tag.remove("PlacedOutputId");tag.remove("RememberedMediaRoute");tag.remove("BackupMediaRoute");tag.remove("MediaPriorities");tag.putBoolean("UsingPriority",usingPriority);tag.putUUID("VoiceGeneration",voiceGeneration);return tag;}
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return equipment().retired()?null:ClientboundBlockEntityDataPacket.create(this);}
     @Override public Component getDisplayName(){return Component.translatable("block.custommusic."+equipment().id);}
-    @Override public AbstractContainerMenu createMenu(int id,Inventory inv,Player player){return new SpeakerMenu(id,inv,this);}
+    @Override public AbstractContainerMenu createMenu(int id,Inventory inv,Player player){return equipment().retired()?null:new SpeakerMenu(id,inv,this);}
 }

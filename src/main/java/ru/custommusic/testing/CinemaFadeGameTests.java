@@ -28,10 +28,10 @@ public final class CinemaFadeGameTests {
   h.assertTrue(m.clickMenuButton(actor,1)&&c.running&&l.getBlockState(p).getValue(CinemaControllerBlock.POWER)==15,"No immediate snap at start");
   return new Rig(p,c,actor,m);
  }
- @GameTest(template="test_empty",batch="fade_disconnect",timeoutTicks=140) public static void physicalLampStepsAndRestoresAfterDisconnect(GameTestHelper h){
+ @GameTest(template="test_empty",batch="fade_disconnect",timeoutTicks=140) public static void controllerSignalStepsAndRestoresAfterDisconnect(GameTestHelper h){
   var r=start(h);var l=h.getLevel();
-  h.runAfterDelay(15,()->{int v=l.getBlockState(r.p).getValue(CinemaControllerBlock.POWER);h.assertTrue(v<15&&v>3&&l.getBlockState(r.p.north()).getValue(CinemaLightBlock.LEVEL)==v,"Actual intermediate lamp and controller signal");l.setBlockAndUpdate(r.p.east(),Blocks.AIR.defaultBlockState());});
-  h.runAfterDelay(70,()->{h.assertTrue(!r.c.running&&l.getBlockState(r.p).getValue(CinemaControllerBlock.POWER)==15&&l.getBlockState(r.p.north()).getValue(CinemaLightBlock.LEVEL)==15,"Lost cable restores pre-show output");h.succeed();});
+  h.runAfterDelay(15,()->{int v=l.getBlockState(r.p).getValue(CinemaControllerBlock.POWER);h.assertTrue(v<15&&v>3&&l.getBestNeighborSignal(r.p.north())==v&&l.getBlockState(r.p.north()).getLightEmission()==0,"Actual intermediate controller redstone signal; retired lamp stays inert");l.setBlockAndUpdate(r.p.east(),Blocks.AIR.defaultBlockState());});
+  h.runAfterDelay(70,()->{h.assertTrue(!r.c.running&&l.getBlockState(r.p).getValue(CinemaControllerBlock.POWER)==15&&l.getBestNeighborSignal(r.p.north())==15&&l.getBlockState(r.p.north()).getLightEmission()==0,"Lost cable restores pre-show output");h.succeed();});
  }
  @GameTest(template="test_empty",batch="fade_stop",timeoutTicks=120) public static void manualStopRestoresObservedOutput(GameTestHelper h){
   var r=start(h);var l=h.getLevel();
@@ -40,11 +40,11 @@ public final class CinemaFadeGameTests {
    h.assertTrue(copy.gradualLight&&copy.lightBusy()&&copy.saveWithoutMetadata(l.registryAccess()).getCompound("CinemaFade").equals(nbt.getCompound("CinemaFade")),"Transition ownership survives serialization");
    h.assertTrue(!r.c.getUpdateTag(l.registryAccess()).contains("CinemaFade"),"No ownership in tracking state");r.c.removeComponentsFromTag(nbt);h.assertTrue(!nbt.contains("CinemaFade")&&!nbt.contains("Running"),"No stale show ownership in portable data");
    h.assertTrue(r.menu.clickMenuButton(r.actor,2)&&!r.c.running&&l.getBlockState(r.p).getValue(CinemaControllerBlock.POWER)==v,"Stop starts return without jumping");});
-  h.runAfterDelay(70,()->{h.assertTrue(!r.c.lightBusy()&&l.getBlockState(r.p).getValue(CinemaControllerBlock.POWER)==15&&l.getBlockState(r.p.north()).getValue(CinemaLightBlock.LEVEL)==15,"Real lamp returned after manual stop");h.succeed();});
+  h.runAfterDelay(70,()->{h.assertTrue(!r.c.lightBusy()&&l.getBlockState(r.p).getValue(CinemaControllerBlock.POWER)==15&&l.getBestNeighborSignal(r.p.north())==15&&l.getBlockState(r.p.north()).getLightEmission()==0,"Real controller redstone returned after manual stop; retired lamp stays inert");h.succeed();});
  }
  @GameTest(template="test_empty",batch="fade_manual",timeoutTicks=120) public static void manualSignalChangeDuringShowIsPreservedWhenStopped(GameTestHelper h){
   var r=start(h);var l=h.getLevel();
   h.runAfterDelay(15,()->{int v=l.getBlockState(r.p).getValue(CinemaControllerBlock.POWER);h.assertTrue(v<15&&v>3,"Dimming started");l.setBlock(r.p,l.getBlockState(r.p).setValue(CinemaControllerBlock.POWER,7),3);h.assertTrue(r.menu.clickMenuButton(r.actor,2)&&!r.c.running,"Stop authorized");});
-  h.runAfterDelay(65,()->{h.assertTrue(l.getBlockState(r.p).getValue(CinemaControllerBlock.POWER)==7&&l.getBlockState(r.p.north()).getValue(CinemaLightBlock.LEVEL)==7,"External change retained after stop, including future ticks");h.succeed();});
+  h.runAfterDelay(65,()->{h.assertTrue(l.getBlockState(r.p).getValue(CinemaControllerBlock.POWER)==7&&l.getBestNeighborSignal(r.p.north())==7&&l.getBlockState(r.p.north()).getLightEmission()==0,"External change retained after stop, including future ticks");h.succeed();});
  }
 }

@@ -23,7 +23,7 @@ CONTRACT = json.loads((Path(__file__).resolve().parent / 'integrated_recipe_cont
 COMPONENT_ALTS = CONTRACT['componentAliases']
 OUTPUT_ALIASES = ALTS | COMPONENT_ALTS
 LEGACY_OUTPUTS = set(CONTRACT['oldSha256'])
-RETIRED_OUTPUTS = frozenset(CM+x for x in ('multimedia_computer','wireless_transmitter','wireless_receiver'))
+RETIRED_OUTPUTS = frozenset(CM+x for x in ('computer_tower','computer_monitor','portable_laptop','dj_controller','cinema_light','schedule_controller','wireless_transmitter','wireless_receiver'))
 
 # Stable recipe IDs, crafting stations and categories; old research levels are not part of this contract.
 # Changing these is a planned migration, not a cost adjustment. Task #41 adds the pocket_remote without changing P2 prices.
@@ -161,7 +161,8 @@ def order(graph):
 
 def active_engineering(recipes, create, include_retired=False):
     """Mirror the effective table: optional Create aliases depend on installed mods,
-    legacy standalone PC and wireless TX/RX outputs never appear during ordinary play (by result, not ID).
+    retired outputs never appear during ordinary play (by result, not ID).
+    Both historical standalone PC recipes are active again; station/laptop recipes stay historical.
     The override is only for the offline compatibility ledger, not a runtime option.
     """
     return {k:r for k,r in recipes.items() if r.group not in (SHAPED, SHAPELESS)
@@ -173,7 +174,7 @@ def material_batches(recipes, create, include_retired=False):
 
     Each batch is a conservative offline acquisition round, NOT an in-game tier
     or prerequisite. Any affordable recipe is available immediately. Do not assume
-    the player has legacy PCs, unlocked knowledge, or arbitrary modded materials.
+    the player already has retired devices, unlocked knowledge, or arbitrary modded materials.
     Quantities are verified separately by the exact whole/marginal cost ledger.
     """
     active = active_engineering(recipes, create, include_retired)
@@ -263,15 +264,15 @@ def validate(recipes):
                     graph[r.result].add(i)
     order(graph)  # all alternatives, including routes not selected in a particular bill
     require({k for k,r in recipes.items() if r.result in RETIRED_OUTPUTS}==
-            {'multimedia_computer','component_computer','wireless_transmitter','wireless_receiver'}, 'retired recipe set changed')
+            set(('computer_tower','computer_monitor','portable_laptop','dj_controller','cinema_light','schedule_controller','wireless_transmitter','wireless_receiver')), 'retired recipe set changed')
     batches = []
     for create in (False,True):
         historical=material_batches(recipes, create, include_retired=True)
         active=material_batches(recipes, create)
         require(sum(map(len,historical))==len(recipes)-3-(0 if create else len(ALTS)),
                 'changed historical engineering coverage')
-        require(sum(map(len,active))==sum(map(len,historical))-4,
-                'only the four historical PC and wireless recipes are unavailable')
+        require(sum(map(len,active))==sum(map(len,historical))-len(RETIRED_OUTPUTS),
+                'only eight explicitly retired device outputs are unavailable')
         batches.append([len(batch) for batch in active])
     # Preserve the explicit wood tag (oak is just one of many valid planks) and both beginner alternatives.
     require((('#minecraft:planks',),4) in recipes['engineering_table'].parts, 'table needs four tagged planks')
@@ -315,7 +316,7 @@ def main():
     if args.ledger:
         print(json.dumps(costs, sort_keys=True, indent=2))
     else:
-        print(f'PASS: {len(recipes)} saved recipe IDs (96 player-facing with Create, 94 without); all 91/93 active engineering recipes obtainable from materials (3 vanilla bootstrap recipes); '
+        print(f'PASS: {len(recipes)} saved recipe IDs (92 player-facing with Create, 90 without); all 87/89 active engineering recipes obtainable from materials (3 vanilla bootstrap recipes); '
               f'{sum(map(len,costs.values()))} exact first-unit and marginal bills.')
 
 

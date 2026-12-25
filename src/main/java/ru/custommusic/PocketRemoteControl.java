@@ -13,9 +13,9 @@ final class PocketRemoteControl {
     private PocketRemoteControl(){}
 
     static PocketRemoteLink.Kind kind(BlockEntity entity){
-        if(entity instanceof SpeakerEntity)return PocketRemoteLink.Kind.SPEAKER;
+        if(entity instanceof SpeakerEntity speaker)return speaker.equipment().retired()?null:PocketRemoteLink.Kind.SPEAKER;
         if(entity instanceof MusicEntity source&&!source.writer())return source.radio()?PocketRemoteLink.Kind.RADIO:PocketRemoteLink.Kind.PLAYER;
-        if(entity instanceof ComputerEntity)return PocketRemoteLink.Kind.COMPUTER;
+        if(entity instanceof ComputerEntity computer)return computer.isTower()?null:PocketRemoteLink.Kind.COMPUTER;
         return null;
     }
 
@@ -67,7 +67,7 @@ final class PocketRemoteControl {
     }
 
     static boolean action(BlockEntity entity,int action){
-        if(entity==null||entity.isRemoved()||!(entity.getLevel() instanceof ServerLevel))return false;
+        if(entity==null||entity.isRemoved()||kind(entity)==null||!(entity.getLevel() instanceof ServerLevel))return false;
         if(action==PocketRemoteMenu.CONTROL){
             if(entity instanceof SpeakerEntity speaker){speaker.enabled=!speaker.enabled;speaker.sync();return true;}
             if(entity instanceof MusicEntity source&&!source.writer()&&source.playing){source.action(9,0);return true;} // Pause only: never start a decoder.

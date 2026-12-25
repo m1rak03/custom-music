@@ -14,7 +14,7 @@ public final class MediaClientIndex {
  private static final Map<BlockPos,SpeakerEntity> SPEAKERS=new HashMap<>();
  private static final Map<BlockPos,MusicEntity> MUSIC=new HashMap<>();
  private static final Map<BlockPos,DisplayEntity> DISPLAYS=new HashMap<>();
- public static void loaded(BlockEntity e){if(!(e.getLevel() instanceof ClientLevel level))return;if(world!=level){clear();world=level;}if(e instanceof SpeakerEntity s)SPEAKERS.put(e.getBlockPos(),s);else if(e instanceof MusicEntity m)MUSIC.put(e.getBlockPos(),m);else if(e instanceof DisplayEntity d)DISPLAYS.put(e.getBlockPos(),d);}
+ public static void loaded(BlockEntity e){if(!(e.getLevel() instanceof ClientLevel level))return;if(world!=level){clear();world=level;}if(e instanceof SpeakerEntity s){if(s.equipment().retired())SPEAKERS.remove(e.getBlockPos());else SPEAKERS.put(e.getBlockPos(),s);}else if(e instanceof MusicEntity m)MUSIC.put(e.getBlockPos(),m);else if(e instanceof DisplayEntity d)DISPLAYS.put(e.getBlockPos(),d);}
  public static void removed(BlockEntity e){if(e instanceof SpeakerEntity)SPEAKERS.remove(e.getBlockPos(),e);else if(e instanceof MusicEntity)MUSIC.remove(e.getBlockPos(),e);else if(e instanceof DisplayEntity)DISPLAYS.remove(e.getBlockPos(),e);}
  public static Collection<DisplayEntity> displays(){return DISPLAYS.values();}
  public static Collection<SpeakerEntity> speakers(){return SPEAKERS.values();}public static Collection<MusicEntity> music(){return MUSIC.values();}

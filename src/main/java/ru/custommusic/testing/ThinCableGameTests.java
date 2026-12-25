@@ -74,6 +74,24 @@ public final class ThinCableGameTests {
             else {AudioNetworks.flush(level);var s=(SpeakerEntity)level.getBlockEntity(start.east(3));h.assertTrue(start.west().equals(s.source),"Audio graph discovers source across pull");}
         }h.succeed();
     }
+    @GameTest(template="test_empty",batch="r3_thin")
+    public static void confirmedCablePullCannotBeBlockedByItsOwnFirstSegment(GameTestHelper h){
+        var level=h.getLevel();var start=h.absolutePos(new BlockPos(2,2,2));
+        for(boolean media:new boolean[]{false,true}){
+            var at=media?start.south(3):start;floor(h,at);
+            var actor=actor(h,at,media,false,4);
+            // Eye ray is collinear with the middle of all three 1/16th cable centres.
+            // Before placing, no collider is on the line. The first placed segment
+            // alone would block the normal ray to positions two and three.
+            actor.setPos(at.getX()-.95,at.getY()+.5-actor.getEyeHeight(),at.getZ()+.5);
+            select(actor,at);
+            h.assertTrue(level.getBlockState(at).isAir()&&actor.getMainHandItem().getCount()==4,"Preview remains side effect free");
+            press(actor,at.east(2).below(),Direction.UP);
+            var block=media?CustomMusic.MEDIA_CABLE.get():CustomMusic.AUDIO_CABLE.get();
+            for(int i=0;i<3;i++)h.assertTrue(level.getBlockState(at.east(i)).is(block),"Previously laid segment cannot obstruct later confirmed cell "+i);
+            h.assertTrue(actor.getMainHandItem().getCount()==1,"Exactly three cable items consumed");
+        }h.succeed();
+    }
     public static final class PlacementGuard {
         private final FakePlayer actor;private final BlockPos denied;
         PlacementGuard(FakePlayer actor,BlockPos denied){this.actor=actor;this.denied=denied;}

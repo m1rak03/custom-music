@@ -59,6 +59,9 @@ jobs:
           python -B scripts/test_live_speaker_load.py
           python -B scripts/test_projector_auto_route.py
           python -B scripts/test_projector_field_regressions.py
+          python -B scripts/test_picture_render_state.py
+          python -B scripts/test_webwall_lease_pixels.py
+          python -B scripts/test_computer_source_navigation.py
           node scripts/test_pc_local_video.mjs
           python -B scripts/test_local_mix_contracts.py
           node scripts/test_local_mix_dom_gain.mjs

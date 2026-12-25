@@ -24,7 +24,7 @@ public final class SpeakerControlsRenderer implements BlockEntityRenderer<Speake
  @Override public int getViewDistance(){return 24;}
  @Override public AABB getRenderBoundingBox(SpeakerEntity e){return new AABB(e.getBlockPos()).inflate(.045);}
  @Override public void render(SpeakerEntity e,float partial,PoseStack ps,MultiBufferSource buffers,int light,int overlay){
-   if(e.isRemoved()||e.getLevel()==null||!(e.getBlockState().getBlock() instanceof SpeakerBlock)){motion.remove(e);return;}
+   if(e.isRemoved()||e.equipment().retired()||e.getLevel()==null||!(e.getBlockState().getBlock() instanceof SpeakerBlock)){motion.remove(e);return;}
    var facing=e.getBlockState().getValue(SpeakerBlock.FACING);var c=SpeakerFaceGeometry.Cabinet.valueOf(e.equipment().name());
    if(c.plane()==0&&!ExteriorPanelSpace.visible(e.getLevel(),e.getBlockPos(),facing))return;
    var frame=motion.computeIfAbsent(e,k->new SpeakerFaceGeometry.Motion()).update((double)e.getLevel().getGameTime()+Math.clamp(partial,0,1.0f),

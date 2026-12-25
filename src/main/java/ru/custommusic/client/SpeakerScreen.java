@@ -10,7 +10,6 @@ public final class SpeakerScreen extends ScalableControlMenuScreen<SpeakerMenu>{
  private SpeakerEntity eqTarget;
  private final SpeakerResponseView response=new SpeakerResponseView();
  private Button eqButton;
- private Button localDj;
  private SpeakerEntity probeTarget;
  private void leaveEq(){
     if(!SpeakerWiringProbe.current(minecraft.player,menu,eqTarget)){super.onClose();return;}
@@ -98,24 +97,20 @@ public final class SpeakerScreen extends ScalableControlMenuScreen<SpeakerMenu>{
  private Button button(int x,int y,int width,String label,int id){return addRenderableWidget(new StudioUi.ActionButton(leftPos+x,topPos+y,width,18,label,()->action(id)));}
  protected void init(){imageHeight=probeTarget!=null?176:eqTarget!=null?227:238;super.init();if(eqTarget!=null){initEq();return;}if(probeTarget!=null){initProbe();return;}
      redstone=addRenderableWidget(StudioUi.button(Component.translatable("speaker.redstone.custommusic.off"),b->action(21)).bounds(leftPos+166,topPos+3,114,18).build());
-     localDj=addRenderableWidget(StudioUi.button(LocalMixScreen.tr("dj"),b->{
-         var w=menu.speaker();if(w==null||w.equipment()!=AudioEquipment.DJ||minecraft.player==null||!menu.stillValid(minecraft.player)||LocalPlaybackGain.current()==null)return;
-         minecraft.player.closeContainer();minecraft.setScreen(new LocalMixScreen(menu,w));
-     }).bounds(leftPos+156,topPos+24,124,18).build());
      power=button(10,24,83,"…",0);
      eqButton=addRenderableWidget(StudioUi.button(Component.literal("EQ"),b->{var current=menu.speaker();if(SpeakerWiringProbe.current(minecraft.player,menu,current)){eqTarget=current;rebuildWidgets();}}).bounds(leftPos+96,topPos+24,55,18).tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("eq.custommusic.title"))).build());
      test=addRenderableWidget(StudioUi.button(probe("title"),b->openProbe()).bounds(leftPos+156,topPos+24,124,18).tooltip(net.minecraft.client.gui.components.Tooltip.create(probe("scope"))).build());for(int row=0;row<6;row++){int id=row==0?1:row==1?5:row==2?7:row==3?9:row==4?11:13;minus[row]=button(10,47+row*22,25,"−",id);plus[row]=button(255,47+row*22,25,"+",id+1);}source=button(10,184,130,tr("source"),3);unlink=button(150,184,130,tr("unlink"),4);group=button(10,184,270,tr("group"),15);prev=button(10,207,70,"<",17);pause=button(85,207,120,tr("pause"),16);next=button(210,207,70,">",18);video=button(10,207,130,Component.translatable("cinema.custommusic.video_input").getString(),20);channel=button(150,207,130,"…",19);containerTick();}
  protected void containerTick(){super.containerTick();
      if(eqTarget!=null){if(!SpeakerWiringProbe.current(minecraft.player,menu,eqTarget))super.onClose();return;}
      if(probeTarget!=null){if(!probeCurrent())invalidateProbe();else if(--probeTicks<=0)readProbe();return;}
-     if(power==null)return;var w=menu.speaker();boolean emits=w==null||w.equipment().emits(),control=w!=null&&w.equipment().transport();boolean dj=w!=null&&w.equipment()==AudioEquipment.DJ;
+     if(power==null)return;var w=menu.speaker();boolean emits=w==null||w.equipment().emits(),control=w!=null&&w.equipment().transport();
      redstone.visible=w!=null&&emits;redstone.active=redstone.visible;
      if(redstone.visible){
          String key="speaker.redstone.custommusic."+w.redstoneMode().name().toLowerCase(java.util.Locale.ROOT);
          redstone.setMessage(Component.translatable("speaker.redstone.custommusic.mode",Component.translatable(key)));
          redstone.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(key+"_tip")));
      }
-     test.visible=w!=null&&emits;test.active=test.visible;eqButton.visible=eqButton.active=test.visible;localDj.visible=dj;localDj.active=dj&&LocalPlaybackGain.current()!=null;power.setWidth(test.visible?83:dj?140:270);source.visible=emits||dj;unlink.visible=emits;group.visible=!emits;group.setX(leftPos+(dj?150:10));group.setWidth(dj?130:270);prev.visible=pause.visible=next.visible=control;video.visible=channel.visible=emits;if(w!=null){channel.setMessage(Component.translatable("cinema.custommusic.channel."+w.mediaRole.name().toLowerCase()));source.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("speaker.custommusic.network."+w.networkState)));}minus[1].active=plus[1].active=emits;minus[5].active=plus[5].active=w!=null&&(w.equipment()==AudioEquipment.SUB||!emits);if(w!=null)power.setMessage(Component.translatable(w.enabled?"speaker.custommusic.on":"speaker.custommusic.off"));}
+     test.visible=w!=null&&emits;test.active=test.visible;eqButton.visible=eqButton.active=test.visible;power.setWidth(test.visible?83:270);source.visible=emits;unlink.visible=emits;group.visible=!emits;group.setX(leftPos+10);group.setWidth(270);prev.visible=pause.visible=next.visible=control;video.visible=channel.visible=emits;if(w!=null){channel.setMessage(Component.translatable("cinema.custommusic.channel."+w.mediaRole.name().toLowerCase()));source.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("speaker.custommusic.network."+w.networkState)));}minus[1].active=plus[1].active=emits;minus[5].active=plus[5].active=w!=null&&(w.equipment()==AudioEquipment.SUB||!emits);if(w!=null)power.setMessage(Component.translatable(w.enabled?"speaker.custommusic.on":"speaker.custommusic.off"));}
  protected void renderBg(GuiGraphics g,float p,int x,int y){StudioUi.frame(g,leftPos,topPos,imageWidth,imageHeight);}
  protected void renderLabels(GuiGraphics g,int x,int y){if(eqTarget!=null){drawEq(g);return;}if(probeTarget!=null){drawProbe(g);return;}g.drawString(font,font.plainSubstrByWidth(title.getString(),redstone!=null&&redstone.visible?148:imageWidth-20),10,7,StudioUi.INK,false);var w=menu.speaker();if(w==null)return;String[] lines={tr("volume")+": "+w.volumePercent+"%",tr("range")+": "+(w.equipment().emits()?w.soundRange:"—"),tr("bass")+": "+w.bassDb+" "+Component.translatable("unit.custommusic.db").getString(),tr("mid")+": "+w.midDb+" "+Component.translatable("unit.custommusic.db").getString(),tr("treble")+": "+w.trebleDb+" "+Component.translatable("unit.custommusic.db").getString(),tr("cutoff")+": "+w.cutoff+" "+Component.translatable("unit.custommusic.hz").getString()};for(int i=0;i<6;i++)StudioUi.centered(g,font,lines[i],145,52+i*22,StudioUi.INK);}
 }

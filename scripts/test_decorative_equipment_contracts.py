@@ -18,9 +18,13 @@ def data(p):return json.loads(p.read_text(encoding='utf-8'))
 class EquipmentRetirement(unittest.TestCase):
  def test_creative_and_authoritative_crafting_share_one_exact_filter(self):
   registry=text('CustomMusic.java');menu=text('EngineeringMenu.java')
-  predicate=re.search(r'boolean retiredCatalogueItem\(Item item\)\{return ([^;]+);}',registry)[1]
-  self.assertEqual(set(re.findall(r'item==(\w+)\.get\(\)',predicate)),
-                   {'COMPUTER_ITEM','TRANSMITTER_ITEM','WIRELESS_RECEIVER_ITEM'})
+  predicate=re.search(r'boolean retiredCatalogueItem\(Item item\)\s*\{\s*return ([^;]+);}',registry)[1]
+  terms=set(re.sub(r'\s+','',predicate).split('||'))
+  self.assertEqual(terms,{'item==TRANSMITTER_ITEM.get()', 'item==WIRELESS_RECEIVER_ITEM.get()',
+                         'item==COMPUTER_TOWER_ITEM.get()', 'item==COMPUTER_MONITOR_ITEM.get()', 'item==LAPTOP.get()',
+                         'item==CINEMA_LIGHT_ITEM.get()', 'item==SCHEDULE_CONTROLLER_ITEM.get()',
+                         'item==EQUIPMENT.get(AudioEquipment.DJ).get().asItem()'})
+  self.assertIn('icon(()->newItemStack(COMPUTER_ITEM.get()))',re.sub(r'\s+','',registry))
   self.assertIn('if(!retiredCatalogueItem(item.get()))out.accept(item.get())',registry)
   self.assertIn('return !CustomMusic.retiredCatalogueItem(recipe.result().getItem())',menu)
   self.assertIn('.filter(h->activeRecipe(h.value()))',menu)
@@ -59,11 +63,12 @@ class EquipmentRetirement(unittest.TestCase):
    self.assertIn('CableGraph.Kind.SPEAKER',source)
    self.assertNotIn('WirelessBlock',source)
    self.assertNotIn('WirelessEntity',source)
-  for token in ('ComputerBlock','ProjectorBlock','DisplayBlock','SpeakerBlock'):
+  for token in ('CustomMusic.COMPUTER.get()','ProjectorBlock','DisplayBlock','SpeakerBlock'):
    self.assertIn(token,media)
-  self.assertIn('StationLinks.monitor',text('ComputerEntity.java'))
-  self.assertIn('VideoSessions',text('client/ComputerMonitorRenderer.java'))
-  self.assertIn('DesktopLocalCapture',text('client/ComputerMonitorRenderer.java'))
+  self.assertIn('CustomMusic.COMPUTER.get()',audio)
+  self.assertTrue((J/'ComputerEntity.java').is_file())
+  for name in ('computer_tower','computer_monitor','portable_laptop'):
+   self.assertTrue((A/'models/item'/(name+'.json')).is_file(),'saved item art retained: '+name)
   self.assertTrue((J/'client/DisplayVisualPolicy.java').is_file())
 
  def test_decorative_items_are_separate_recipes_with_same_reviewed_costs(self):
@@ -78,7 +83,8 @@ class EquipmentRetirement(unittest.TestCase):
     self.assertEqual(1,r['result']['count'])
     self.assertNotIn('custommusic:console_gamepad',{v['ingredient'].get('item') for v in r['materials']})
    self.assertNotIn(r['result']['id'],balance.RETIRED_OUTPUTS)
-  self.assertTrue({'wireless_receiver','wireless_transmitter'}.isdisjoint(reachable))
+  self.assertTrue({'multimedia_computer','component_computer'}<=reachable)
+  self.assertTrue({x.removeprefix(balance.CM) for x in balance.RETIRED_OUTPUTS}.isdisjoint(reachable))
 
  def test_console_art_and_author_credit_survive_without_session_led(self):
   names=('aurora_console','ember_console','console_gamepad')

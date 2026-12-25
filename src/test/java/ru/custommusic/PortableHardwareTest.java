@@ -8,16 +8,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PortableHardwareTest {
     @TempDir Path temp;
-    @Test void exactReciprocalIdentityAndAdjacentPlacement(){
-        UUID a=UUID.randomUUID(),b=UUID.randomUUID(),c=UUID.randomUUID();var ab=new StationBinding(b,8);var ba=new StationBinding(a,7);
-        assertTrue(StationBinding.reciprocal(a,7,ab,b,8,ba));
-        assertFalse(StationBinding.reciprocal(a,7,ab,c,8,ba));assertFalse(StationBinding.reciprocal(a,7,ab,b,8,null));assertFalse(StationBinding.reciprocal(a,7,ab,b,9,ba));
-        assertTrue(StationBinding.adjacent(4,4,4,5,4,4));assertFalse(StationBinding.adjacent(4,4,4,5,5,4));
-    }
-    @Test void privateIdentityAndPowerPersistAcrossChanges(){
-        UUID a=UUID.randomUUID(),b=UUID.randomUUID();var state=PortableLaptopState.create(a);var on=state.togglePower().cycleTheme();
-        assertTrue(on.mayUse(a));assertFalse(on.mayUse(b));assertEquals(state.id(),on.id());assertEquals(state.owner(),on.owner());assertTrue(on.powered());assertEquals(1,on.theme());
-        assertFalse(on.togglePower().powered());assertThrows(IllegalArgumentException.class,()->new PortableLaptopState(a,b,true,9));
+    @Test void retiredStationPeerDataIsAnOpaqueIdentity(){
+        UUID id=UUID.randomUUID();var old=new StationBinding(id,8);
+        assertEquals(id,old.id());assertEquals(8,old.position());assertThrows(NullPointerException.class,()->new StationBinding(null,8));
     }
     @Test void localNoteAndTextDriveAreBoundedAndIsolated()throws Exception{
         var a=new PortableNoteStore(temp.resolve("a"));var b=new PortableNoteStore(temp.resolve("b"));

@@ -8,7 +8,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid = CustomMusic.ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClientSetup {
-    @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event){event.registerBlockEntityRenderer(CustomMusic.WEB_DISPLAY_ENTITY.get(),WebDisplayRenderer::new);event.registerBlockEntityRenderer(CustomMusic.DISPLAY_ENTITY.get(),DisplayRenderer::new);event.registerBlockEntityRenderer(CustomMusic.COMPUTER_MONITOR_ENTITY.get(),ComputerMonitorRenderer::new);event.registerBlockEntityRenderer(CustomMusic.PROJECTION_SCREEN_ENTITY.get(),ProjectionScreenRenderer::new);event.registerBlockEntityRenderer(CustomMusic.ENTITY.get(),RadioRenderer::new);event.registerBlockEntityRenderer(CustomMusic.CINEMA_ENTITY.get(),CinemaPanelRenderer::new);event.registerBlockEntityRenderer(CustomMusic.SPEAKER_ENTITY.get(),SpeakerControlsRenderer::new);}
+    @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event){event.registerBlockEntityRenderer(CustomMusic.WEB_DISPLAY_ENTITY.get(),WebDisplayRenderer::new);event.registerBlockEntityRenderer(CustomMusic.DISPLAY_ENTITY.get(),DisplayRenderer::new);event.registerBlockEntityRenderer(CustomMusic.PROJECTION_SCREEN_ENTITY.get(),ProjectionScreenRenderer::new);event.registerBlockEntityRenderer(CustomMusic.ENTITY.get(),RadioRenderer::new);event.registerBlockEntityRenderer(CustomMusic.CINEMA_ENTITY.get(),CinemaPanelRenderer::new);event.registerBlockEntityRenderer(CustomMusic.SPEAKER_ENTITY.get(),SpeakerControlsRenderer::new);}
     @SubscribeEvent public static void localMixKey(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event){event.register(LocalPlaybackGain.OPEN);}
     @SubscribeEvent public static void screens(RegisterMenuScreensEvent event) {
         event.register(CustomMusic.WEB_MENU.get(),WebMenuScreen::new);WebWallNetwork.client=WebWallClient::lease;WebWallNetwork.input=WebWallClient::input;WebDisplayEntity.loaded=WebWallClient::loaded;
@@ -16,10 +16,8 @@ public final class ClientSetup {
         event.register(CustomMusic.MENU.get(), MusicScreen::new);
         event.register(CustomMusic.ENGINEERING_MENU.get(), EngineeringScreen::new);
         event.register(CustomMusic.SPEAKER_MENU.get(), SpeakerScreen::new);
-        event.register(CustomMusic.SCHEDULE_MENU.get(), ScheduleControllerScreen::new);
         event.register(CustomMusic.POCKET_REMOTE_MENU.get(), PocketRemoteScreen::new);
         event.register(CustomMusic.LOCATOR_MENU.get(),StructureLocatorScreen::new);
-        event.register(CustomMusic.LAPTOP_MENU.get(),PortableLaptopScreen::new);
         event.register(CustomMusic.COMPUTER_MENU.get(),ComputerScreen::new);event.register(CustomMusic.STORAGE_MENU.get(),ServerStorageScreen::new);ServerStorageNetwork.client=StorageClient::receive;
         BrowserNetwork.storageRoute=StorageClient::isLocalMedia;
         event.register(CustomMusic.CINEMA_MENU.get(),CinemaControllerScreen::new);

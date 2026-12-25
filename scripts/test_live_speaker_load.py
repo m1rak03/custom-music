@@ -33,6 +33,7 @@ class Proof {
  static class ServerLevel extends Level{ChunkSource chunks=new ChunkSource();ChunkSource getChunkSource(){return chunks;}}
  static class AudioNetworks{static int changed;static void changed(Level l,BlockPos p){changed++;}}
  Level level;BlockPos worldPosition=new BlockPos(4),source,preferredSource;String networkState;CompoundTag sourceData;boolean sourceRadio;MusicEntity remote;
+ boolean retired,clearedMedia; record Eq(boolean retired){} Eq equipment(){return new Eq(retired);} void clearActiveMediaRoute(){check(retired,"ordinary speaker unexpectedly cleared retired media path");clearedMedia=true;}
  boolean isRemoved(){return false;}
  '''+helper+'''
  void load(CompoundTag tag,HolderLookup.Provider lookup){source=tag.contains("Source")?'''+tail+'''
@@ -47,6 +48,9 @@ class Proof {
   p.level=new Level();var proxy=new MusicEntity(new BlockPos(8),true);p.remote=proxy;p.load(tag,new HolderLookup.Provider());
   check(p.remote==proxy&&proxy.updates==1&&p.source.equals(new BlockPos(8))&&"connected".equals(p.networkState),"client tracking semantics were changed");
   check(AudioNetworks.changed==1,"client attempted server graph update");
+  p.retired=true;p.level=l;p.remote=new MusicEntity(new BlockPos(8),true);p.load(tag,new HolderLookup.Provider());
+  check(p.remote==null&&p.source==null&&p.clearedMedia&&AudioNetworks.changed==1,"retired DJ accepted saved active route");
+
  }
 }
 ''')

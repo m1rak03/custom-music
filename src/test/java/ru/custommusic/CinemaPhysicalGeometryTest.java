@@ -26,18 +26,7 @@ final class CinemaPhysicalGeometryTest {
    double moving=m.update(11,200);assertTrue(moving>a&&moving<b);assertEquals(moving,m.update(11,200));
    assertEquals(b,m.update(100,200));assertEquals(a,m.update(0,25));
  }
- @Test void bothShutterLatchesAreSmallAndNotAWallWideSwitch(){
-   assertTrue(CinemaPhysicalGeometry.latch("NORTH",12.5/16.,6.5/16.,0));
-   assertTrue(CinemaPhysicalGeometry.latch("SOUTH",3.5/16.,6.5/16.,1));
-   assertFalse(CinemaPhysicalGeometry.latch("NORTH",.5,.5,0));
-   assertFalse(CinemaPhysicalGeometry.latch("SOUTH",3.5/16.,6.5/16.,0));
-   assertFalse(CinemaPhysicalGeometry.latch("UP",12.5/16.,6.5/16.,0));
- }
- @Test void emissionTracksLatestInputAndZoomNeverExceedsMenuLimits(){
-   for(int redstone=0;redstone<=15;redstone++){
-     assertEquals(0,CinemaPhysicalGeometry.emission(redstone,true));
-     assertEquals(redstone,CinemaPhysicalGeometry.emission(redstone,false));
-   }
+ @Test void zoomNeverExceedsMenuLimits(){
    assertEquals(25,CinemaPhysicalGeometry.zoom(25,true));assertEquals(200,CinemaPhysicalGeometry.zoom(200,false));
    assertEquals(105,CinemaPhysicalGeometry.zoom(100,false));assertEquals(95,CinemaPhysicalGeometry.zoom(100,true));
    assertNotEquals(CinemaPhysicalGeometry.angle(25),CinemaPhysicalGeometry.angle(200));

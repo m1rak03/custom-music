@@ -57,6 +57,7 @@ public final class EngineeringBalanceGameTests {
             medium_tv video 1 @chassis @display_matrix @receiver @circuit glass_pane*4
             membrane audio 2 paper*2 leather string
             memory_module computers 1 @circuit*2 redstone*3 lapis_lazuli iron_nugget*2
+            multimedia_computer computers 1 @chassis @memory_module*2 @circuit*2 @coil glass*2
             old_tv video 1 @chassis @circuit glass_pane*3 @coil redstone
             old_tv_channels video 1 @chassis @circuit glass_pane*3 @coil @receiver
             optical_fiber cables 4 glass*3 lapis_lazuli copper_ingot
@@ -118,6 +119,7 @@ public final class EngineeringBalanceGameTests {
             if (key.getNamespace().equals(CustomMusic.ID) && !Set.of("cm_acoustic_damper","cm_backlight_strip","cm_battery_pack","cm_chassis_rail","cm_controller_pcb","cm_controller_shell","cm_cooling_fin","cm_cooling_module","cm_cpu_die","cm_cpu_package","cm_direction_sensor","cm_display_driver","cm_ferrite_core","cm_haptic_motor","cm_input_matrix","cm_laptop_hinge","cm_lens_element","cm_lithium_cell","cm_locator_processor","cm_memory_board","cm_memory_ic","cm_motherboard","cm_navigation_board","cm_optical_coupler","cm_power_capacitor","cm_power_regulator","cm_radio_filter","cm_rf_module","cm_switch_bank","cm_thumbstick","component_case","component_computer","component_graphics","component_headset","component_power","component_radio","component_remote","component_screen").contains(key.getPath())) indices.put(key, i);
         }
         boolean create = ModList.get().isLoaded("create");
+        var retired=Set.of("computer_tower","computer_monitor","portable_laptop","dj_controller","cinema_light","schedule_controller","wireless_transmitter","wireless_receiver");
         var tested = new HashSet<ResourceLocation>();
         var outputs = new HashSet<Item>();
         for (String line : PRICES.strip().lines().toList()) {
@@ -128,7 +130,7 @@ public final class EngineeringBalanceGameTests {
                 h.assertTrue(!indices.containsKey(key) && level.getRecipeManager().byKey(key).isEmpty(), "Create absent: " + key);
                 continue;
             }
-            if(row[0].equals("wireless_receiver")||row[0].equals("wireless_transmitter")){
+            if(retired.contains(row[0])){
                 var historic=(EngineeringRecipe)level.getRecipeManager().byKey(key).orElseThrow().value();
                 var expected=item("@"+row[0]);var costs=Arrays.stream(row).skip(3).map(PricePart::parse).toList();
                 h.assertTrue(historic.result().is(expected)&&historic.result().getCount()==Integer.parseInt(row[2])
@@ -137,7 +139,7 @@ public final class EngineeringBalanceGameTests {
                     var cost=costs.get(i);var part=historic.materials().get(i);
                     h.assertTrue(cost.count()==part.count()&&cost.types().equals(Arrays.stream(part.ingredient().getItems()).map(ItemStack::getItem).collect(Collectors.toSet())),"Historical material price remains unchanged: "+key);
                 }
-                h.assertTrue(!indices.containsKey(key)&&menu.recipes.stream().noneMatch(holder->holder.value().result().is(expected)),"No retired wireless output in current engineering menu or an alias: "+key);
+                h.assertTrue(CustomMusic.retiredCatalogueItem(expected)&&!indices.containsKey(key)&&menu.recipes.stream().noneMatch(holder->holder.value().result().is(expected)),"No retired device output in current engineering menu or an alias: "+key);
                 continue;
             }
             h.assertTrue(indices.containsKey(key) && tested.add(key), "Unique, loaded recipe: " + key);
@@ -146,6 +148,7 @@ public final class EngineeringBalanceGameTests {
             var expected = item("@" + (optional ? row[0].substring("create_".length()) : row[0]));
             var batch = Integer.parseInt(row[2]);
             h.assertTrue(recipe.result().is(expected) && recipe.result().getCount()==batch && recipe.category().equals(row[1]), "Result, batch, category: " + key);
+            h.assertTrue(!CustomMusic.retiredCatalogueItem(expected),"Active output must not be retired: "+key);
             outputs.add(expected);
             var costs = Arrays.stream(row).skip(3).map(PricePart::parse).toList();
             h.assertTrue(recipe.materials().size()==costs.size(), "Exact number of input groups: " + key);
@@ -173,7 +176,7 @@ public final class EngineeringBalanceGameTests {
             h.assertTrue(menu.parts.isEmpty() && player.getInventory().countItem(expected)==batch && player.getInventory().countItem(Items.DIRT)==7, "Exact debit and grant; unrelated stack intact: " + key);
             h.assertTrue(!menu.clickMenuButton(player,0) && player.getInventory().countItem(expected)==batch, "No free repeat for " + key);
         }
-        h.assertTrue(tested.equals(indices.keySet()) && tested.size()==(create ? 56 : 54) && outputs.size()==54, "All active non-A3 prices exercised; retired standalone and wireless recipes retained in historical contract, not menu");
+        h.assertTrue(tested.equals(indices.keySet()) && tested.size()==(create ? 51 : 49) && outputs.size()==49, "All active non-A3 prices exercised; standalone recipe restored; eight retired device recipes kept historical, not menu");
         outputs.add(CustomMusic.TRANSMITTER_ITEM.get());outputs.add(CustomMusic.WIRELESS_RECEIVER_ITEM.get());
         for (String id : EngineeringComponents.IDS) outputs.add(item("@"+id));
         for (var holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {

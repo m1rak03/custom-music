@@ -67,10 +67,10 @@ public final class GameConsoleGameTests {
   h.succeed();
  }
  @GameTest(template="test_empty",batch="console_decoration")
- public static void obsoleteDisplayLeaseCannotObstructStationOrWiredTv(GameTestHelper h){
+ public static void obsoleteDisplayLeaseCannotObstructStandaloneOrWiredTv(GameTestHelper h){
   var l=h.getLevel();var t=h.absolutePos(new BlockPos(1,1,1));var m=t.east();var tv=t.south(2);
   var actor=new Actor(l);actor.setPos(t.south().getCenter());
-  var towerBlock=CustomMusic.COMPUTER_TOWER.get();var monitorBlock=CustomMusic.COMPUTER_MONITOR.get();
+  var towerBlock=CustomMusic.COMPUTER.get();var monitorBlock=CustomMusic.COMPUTER_MONITOR.get();
   l.setBlockAndUpdate(t,towerBlock.defaultBlockState());towerBlock.setPlacedBy(l,t,l.getBlockState(t),actor,ItemStack.EMPTY);
   l.setBlockAndUpdate(m,monitorBlock.defaultBlockState().setValue(ComputerMonitorBlock.ON,true));monitorBlock.setPlacedBy(l,m,l.getBlockState(m),actor,ItemStack.EMPTY);
   l.setBlockAndUpdate(t.south(),CustomMusic.MEDIA_CABLE.get().defaultBlockState());l.setBlockAndUpdate(tv,CustomMusic.DISPLAYS.get(DisplayType.SMALL).get().defaultBlockState());
@@ -80,13 +80,14 @@ public final class GameConsoleGameTests {
   for(var tag:java.util.List.of(monitorTag,displayTag)){tag.putUUID("ConsoleLease",UUID.randomUUID());tag.putLong("ConsolePos",m.east().asLong());}
   monitor.loadWithComponents(monitorTag,l.registryAccess());display.loadWithComponents(displayTag,l.registryAccess());
   h.assertTrue(!monitor.getUpdateTag(l.registryAccess()).contains("ConsoleLease")&&!display.getUpdateTag(l.registryAccess()).contains("ConsoleLease"),"Legacy transient console leases never track again");
-  l.getBlockState(m).useWithoutItem(l,actor,new BlockHitResult(m.getCenter(),Direction.NORTH,m,false));
-  h.assertTrue(monitor.station()==tower&&actor.containerMenu instanceof ComputerMenu,"Ordinary monitor use still pairs actual modular station");
+  h.assertTrue(!l.getBlockState(m).useWithoutItem(l,actor,new BlockHitResult(m.getCenter(),Direction.NORTH,m,false)).consumesAction(),"Retired monitor cannot open menus");
+  l.getBlockState(t).useWithoutItem(l,actor,new BlockHitResult(t.getCenter(),Direction.NORTH,t,false));
+  h.assertTrue(actor.containerMenu instanceof ComputerMenu,"Standalone PC opens real desktop without monitor");
   var menu=(ComputerMenu)actor.containerMenu;
-  h.assertTrue(menu.clickMenuButton(actor,0)&&tower.isPowered(),"Old display lease does not obstruct the functional station");
+  h.assertTrue(menu.clickMenuButton(actor,0)&&tower.isPowered(),"Old display lease does not obstruct the functional standalone PC");
   MediaNetworks.flush(l);
   h.assertTrue(tower.id.equals(display.computerId)&&t.equals(display.computer)&&display.capabilities().contains(MultimediaEndpoint.Capability.VIDEO_OUTPUT),
-   "Existing cable-connected TV remains a real video receiver for the station");
+   "Existing cable-connected TV remains a real video receiver for the standalone computer");
   h.succeed();
  }
 }

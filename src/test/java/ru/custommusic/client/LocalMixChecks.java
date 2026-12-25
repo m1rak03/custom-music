@@ -19,23 +19,14 @@ public final class LocalMixChecks {
   var many=new LocalMixState();for(int i=0;i<32;i++)ok(many.add("world:w"+i,1,2,3,4));
   ok(!many.add("world:overflow",1,2,3,4));ok(many.add("world:w0",2,3,4,4));
   for(int i=1;i<8;i++)ok(m.add(dim,i*10,8,2,4));ok(!m.add(dim,800,0,0,4));ok(m.remove(dim,7));ok(m.zones(dim).size()==7);
-  var a=new LocalMixState.Key(UUID.randomUUID(),2,"t1");var b=new LocalMixState.Key(UUID.randomUUID(),2,"t2");
-  var c=new LocalMixState.Key(a.source(),3,"t1");var live=Set.of(a,b);
-  ok(!m.assign(0,a,Set.of()));ok(m.assign(0,a,live));ok(!m.assign(1,a,live));ok(m.assign(1,b,live));
-  m.cross(0);near(m.gain(a),1);near(m.gain(b),0);near(m.gain(c),1);
-  m.cross(50);near(m.gain(a)*m.gain(a)+m.gain(b)*m.gain(b),1);near(m.gain(a),m.gain(b));
-  m.level(0,40);near(m.gain(a),.4*Math.sqrt(.5));m.cross(200);near(m.gain(a),0);near(m.gain(b),1);
-  m.retain(Set.of(c,b));ok(m.selected(0)==null);near(m.gain(a),1);ok(m.selected(1).equals(b));
-  ok(m.assign(1,null,live));near(m.gain(b),1);ok(m.assign(1,b,live));
-  m.level(1,-200);m.cross(-40);near(m.gain(b),0);ok(m.level(1)==0&&m.cross()==0);
-  m.cross(64);m.level(1,38);Path file=dir.resolve("mix.bin");m.save(file);
-  // Existing files may contain the retired personal-audio bit; preserve it inert and don't change room behavior.
-  byte[] old=Files.readAllBytes(file);old[4]|=2;Files.write(file,old);
+  Path file=dir.resolve("mix.bin");m.save(file);
+  // Existing file header has old DJ crossfader/gain values; preserve them as inert bytes.
+  byte[] old=Files.readAllBytes(file);old[4]|=2;old[5]=64;old[6]=40;old[7]=38;Files.write(file,old);
   var copy=LocalMixState.load(file);ok(copy.enabled);near(copy.room(dim,.5,.5,.5,true),1);
-  copy.save(file);ok((Files.readAllBytes(file)[4]&2)!=0);ok(copy.zones(dim).size()==7);near(copy.room(dim,.5,.5,.5,false),0);
-  ok(copy.selected(1)==null);ok(copy.cross()==64&&copy.level(0)==40&&copy.level(1)==38);
+  copy.save(file);ok(Arrays.equals(Arrays.copyOf(old,8),Arrays.copyOf(Files.readAllBytes(file),8)));
+  ok(copy.zones(dim).size()==7);near(copy.room(dim,.5,.5,.5,false),0);
   byte[] valid=Files.readAllBytes(file);
-  ok(!new String(valid,java.nio.charset.StandardCharsets.ISO_8859_1).contains(b.source().toString()));Files.write(file,new byte[]{0,0,0,0},StandardOpenOption.APPEND);
+  Files.write(file,new byte[]{0,0,0,0},StandardOpenOption.APPEND);
   ok(LocalMixState.load(file).zones(dim).isEmpty());Files.write(file,Arrays.copyOf(valid,valid.length-2));ok(LocalMixState.load(file).zones(dim).isEmpty());
   Files.write(file,new byte[100_000]);ok(LocalMixState.load(file).zones(dim).isEmpty());
  }

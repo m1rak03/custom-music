@@ -47,16 +47,10 @@ public final class LocalPlaybackGain {
         var mc=Minecraft.getInstance();if(!current(mc))return 1;
         return state.room(mc.level.dimension().location().toString(),mc.player.getX(),mc.player.getY(),mc.player.getZ(),personal);
     }
-    static float sourceGain(LocalMixState.Key key,boolean personal){
-        float room=roomGain(personal);return personal||key==null||current()==null?room:room*state.gain(key);
-    }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event){
         var mc=Minecraft.getInstance();boolean ready=enter(mc);
-        if(ready){
-            if(dirty&&System.nanoTime()-retry>=0)flush();
-            if(state.selected(0)!=null||state.selected(1)!=null)state.retain(ClientMusic.localMixerDecks().keySet());
-        }
-        while(OPEN.consumeClick())if(ready&&mc.screen==null)mc.setScreen(new LocalMixScreen(null,null));
+        if(ready&&dirty&&System.nanoTime()-retry>=0)flush();
+        while(OPEN.consumeClick())if(ready&&mc.screen==null)mc.setScreen(new LocalMixScreen());
     }
     @SubscribeEvent public static void unload(LevelEvent.Unload event){if(event.getLevel() instanceof net.minecraft.client.multiplayer.ClientLevel)SESSION.unload(event.getLevel(),LocalPlaybackGain::reset);}
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){SESSION.logout(LocalPlaybackGain::reset);}

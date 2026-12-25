@@ -33,6 +33,13 @@ final class CuriosBeltTestSupport {
         h.assertTrue(speed.getModifier(id)!=null&&speed.getModifier(id).operation()==AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
             &&Math.abs(speed.getModifier(id).amount()-.10)<1e-9&&Math.abs(speed.getValue()-before*1.10)<1e-8,
             "Actual functional Curios belt equips exactly one +10% speed multiplier");
+        // A saved/externally added equal permanent value must never be mistaken for our transient lease.
+        speed.removeModifier(id);
+        speed.addPermanentModifier(new AttributeModifier(id,.10,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        h.assertTrue(speed.save().toString().contains(id.toString()),"Fixture persists a previously added equal modifier");
+        PortablePlayerBelt.refresh(player);
+        h.assertTrue(speed.getModifier(id)!=null&&Math.abs(speed.getValue()-before*1.10)<1e-8
+            &&!speed.save().toString().contains(id.toString()),"Exactly equal foreign modifier is replaced with a nonpersistent instance");
         // The same item in inventory and repeated refresh never stack; datapacks may add more functional belts too.
         player.getInventory().setItem(17,item.copy());
         belt.getActiveStates().set(1,true);equipment.setStackInSlot(1,item.copy());

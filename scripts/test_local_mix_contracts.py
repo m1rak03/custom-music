@@ -10,7 +10,7 @@ def source(name):
 
 class LocalMixContracts(unittest.TestCase):
     def test_existing_voice_endpoints_opt_in_to_numeric_gain(self):
-        for name, gain in {'MusicSound':'sourceGain(djKey(),false)',
+        for name, gain in {'MusicSound':'roomGain(false)',
             'DesktopAudio':'roomGain(false)', 'VideoAudio':'roomGain(false)',
             'SharedVideoClient':'roomGain(false)'}.items():
             self.assertIn('LocalPlaybackGain.'+gain,source(name), name)
@@ -22,16 +22,16 @@ class LocalMixContracts(unittest.TestCase):
         for forbidden in ('getSoundManager()', 'requestDownload(', 'AudioStream', 'Network.send(',
                           'runLocalVideoScript(', '.play(', 'openStream(', 'setSoundSourceVolume('):
             self.assertNotIn(forbidden,model)
-        picker=source('ClientMusic').split('static Map<LocalMixState.Key,LocalMixState.Deck> localMixerDecks(){',1)[1].split('public static int outputCount()',1)[0]
-        self.assertIn('PLAYBACK.forEach(',picker); self.assertIn('.isActive(voice)',picker)
-        for forbidden in ('CACHE','new MusicSound','requestDownload','getBlockEntity','Files.'):
-            self.assertNotIn(forbidden,picker)
-        sound=source('MusicSound')
-        self.assertIn('file!=null&&radioUrl.isEmpty()',sound)
-        self.assertIn('trackId.equals(DiscData.id(',sound)
+        # The retired DJ path must not enumerate playing tracks or apply a hidden deck multiplier.
+        for name in ('LocalMixState','LocalMixScreen','LocalPlaybackGain','ClientMusic','MusicSound','SpeakerScreen'):
+            text=source(name)
+            for token in ('localMixerDecks(', 'djKey(', 'djDeck(', 'cycleDeck(', 'localDj', 'LocalMixState.Key'):
+                self.assertNotIn(token,text,name)
+        self.assertIn('roomGain(false)',source('MusicSound'))
+        self.assertIn('new LocalMixScreen()',source('LocalPlaybackGain'))
     def test_every_locale_supplies_all_labels(self):
         base=ROOT/'src/main/resources/assets/custommusic/lang'
-        keys=set('quiet dj radius here remove empty cross disc unsaved choose'.split())
+        keys=set('quiet radius here remove empty unsaved'.split())
         for file in base.glob('*.json'):
             d=json.loads(file.read_text())
             self.assertEqual(keys,{k.split('.')[-1] for k in d if k.startswith('localmix.custommusic.')},file)

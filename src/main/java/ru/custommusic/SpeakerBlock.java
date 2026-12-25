@@ -25,12 +25,12 @@ public final class SpeakerBlock extends BaseEntityBlock {
     @Override protected BlockState rotate(BlockState state,Rotation r){return state.setValue(FACING,r.rotate(state.getValue(FACING)));}
     @Override protected BlockState mirror(BlockState state,Mirror m){return rotate(state,m.getRotation(state.getValue(FACING)));}
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context){
-        double[] b=switch(AudioEquipment.of(state)){case SMALL->new double[]{3,0,4,13,12,12};case HOME->new double[]{2,0,3,14,15,13};case WALL->new double[]{2,2,11,14,15,16};case OUTDOOR->new double[]{0,0,1,16,15,14};case CONCERT->new double[]{0,0,1,16,16,15};case ARRAY->new double[]{1,0,5,15,16,13};case SUB->new double[]{0,0,0,16,13,16};case AMPLIFIER->new double[]{1,0,2,15,7,14};case DJ->new double[]{0,0,1,16,6,15};case CONTROLLER->new double[]{1,0,1,15,13,15};};
-        return switch(state.getValue(FACING)){case EAST->Block.box(16-b[5],b[1],b[0],16-b[2],b[4],b[3]);case SOUTH->Block.box(16-b[3],b[1],16-b[5],16-b[0],b[4],16-b[2]);case WEST->Block.box(b[2],b[1],16-b[3],b[5],b[4],16-b[0]);default->Block.box(b[0],b[1],b[2],b[3],b[4],b[5]);};
+        return SpeakerCabinetShapes.get(AudioEquipment.of(state),state.getValue(FACING));
     }    @Override protected RenderShape getRenderShape(BlockState state){return RenderShape.MODEL;}
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state){return new SpeakerEntity(pos,state);}
-    @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack){super.setPlacedBy(level,pos,state,placer,stack);if(!level.isClientSide&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker){speaker.resetPlacedOutputId();speaker.resetPlacedMediaRoute();speaker.cycleSource();}}
+    @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack){super.setPlacedBy(level,pos,state,placer,stack);if(!level.isClientSide&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker&&!speaker.equipment().retired()){speaker.resetPlacedOutputId();speaker.resetPlacedMediaRoute();speaker.cycleSource();}}
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit){
+        if(AudioEquipment.of(state).retired())return InteractionResult.PASS;
         if(level instanceof net.minecraft.server.level.ServerLevel serverLevel&&player instanceof ServerPlayer server&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker){
             var action=SpeakerFaceControls.interact(serverLevel,state,pos,server,speaker,hit);
             if(action==SpeakerFaceControls.Result.DENIED)return InteractionResult.FAIL;
@@ -56,6 +56,13 @@ public final class SpeakerBlock extends BaseEntityBlock {
         if(!level.isClientSide&&level.getBlockEntity(pos) instanceof SpeakerEntity speaker)speaker.redstoneNeighborChanged();
     }
     @Override protected void tick(BlockState state,net.minecraft.server.level.ServerLevel level,BlockPos pos,net.minecraft.util.RandomSource random){
+        if(AudioEquipment.of(state).retired()){
+            for(var d:Direction.values()){
+                AudioCableBlock.removeRetiredArms(level,pos.relative(d));
+                MediaCableBlock.removeRetiredArms(level,pos.relative(d));
+            }
+            return;
+        }
         if(level.getBlockEntity(pos) instanceof SpeakerEntity speaker)speaker.updateComparator();
     }
     @Override protected void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moving){super.onPlace(state,level,pos,old,moving);if(!state.is(old.getBlock())){ru.custommusic.network.AudioNetworks.changed(level,pos);ru.custommusic.network.MediaNetworks.changed(level,pos);}}    @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving){if(!state.is(next.getBlock())){ru.custommusic.network.AudioNetworks.changed(level,pos);ru.custommusic.network.MediaNetworks.changed(level,pos);}super.onRemove(state,level,pos,next,moving);}}

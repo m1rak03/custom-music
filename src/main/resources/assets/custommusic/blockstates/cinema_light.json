@@ -4,52 +4,52 @@
       "model": "custommusic:block/cinema_light_off"
     },
     "power=1,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=2,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=3,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=4,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=5,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=6,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=7,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=8,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=9,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=10,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=11,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=12,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=13,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=14,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "power=15,shutter_closed=false": {
-      "model": "custommusic:block/cinema_light"
+      "model": "custommusic:block/cinema_light_off"
     },
     "shutter_closed=true": {
-      "model": "custommusic:block/cinema_light_shutter"
+      "model": "custommusic:block/cinema_light_off"
     }
   }
 }

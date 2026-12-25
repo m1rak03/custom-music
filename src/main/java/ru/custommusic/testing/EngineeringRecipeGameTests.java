@@ -24,9 +24,16 @@ public class EngineeringRecipeGameTests {
     public static void overlappingMaterialsAllocateWithoutDoubleSpend(GameTestHelper h){
         var broad=Ingredient.of(Items.IRON_INGOT,Items.GOLD_INGOT);var narrow=Ingredient.of(Items.IRON_INGOT);
         var recipe=new EngineeringRecipe("tools",List.of(new EngineeringRecipe.Part(broad,2),new EngineeringRecipe.Part(narrow,2)),new ItemStack(Items.COMPASS));
-        h.assertTrue(recipe.consumption(List.of(new ItemStack(Items.IRON_INGOT,2)))==null,"One stack cannot pay twice");
+        var insufficient=List.of(new ItemStack(Items.IRON_INGOT,2));
+        h.assertTrue(recipe.consumption(insufficient)==null,"One stack cannot pay twice");
+        var allocation=recipe.allocation(insufficient);
+        h.assertTrue(!allocation.complete()&&Arrays.stream(allocation.supplied()).sum()==2
+            &&Arrays.stream(allocation.supplied()).anyMatch(n->n<2),"The material panel must show an allocated shortage, not two green 2/2 rows");
         int[] used=recipe.consumption(List.of(new ItemStack(Items.IRON_INGOT,2),new ItemStack(Items.GOLD_INGOT,2),new ItemStack(Items.DIRT,12)));
-        h.assertTrue(used!=null&&used[0]==2&&used[1]==2&&used[2]==0,"Alternative ingredients do not depend on inventory order");h.succeed();
+        h.assertTrue(used!=null&&used[0]==2&&used[1]==2&&used[2]==0,"Alternative ingredients do not depend on inventory order");
+        var full=recipe.allocation(List.of(new ItemStack(Items.IRON_INGOT,2),new ItemStack(Items.GOLD_INGOT,2)));
+        h.assertTrue(full.complete()&&Arrays.equals(full.supplied(),new int[]{2,2}),"Exact max-flow reassignment makes both visible rows payable");
+        h.succeed();
     }
     @GameTest(template="test_empty")
     public static void recipeNetworkAndJsonRoundTrip(GameTestHelper h){

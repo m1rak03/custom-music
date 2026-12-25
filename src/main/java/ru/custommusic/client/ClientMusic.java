@@ -53,14 +53,6 @@ public final class ClientMusic {
     private static final List<SpeakerEntity> speakers = new ArrayList<>();
     private record Output(MusicEntity source,SpeakerEntity speaker) {}
 
-    /** Only entries already playing on this client. No world scan, file lookup, playback start or remote metadata. */
-    static Map<LocalMixState.Key,LocalMixState.Deck> localMixerDecks(){
-        var mc=Minecraft.getInstance();var result=new LinkedHashMap<LocalMixState.Key,LocalMixState.Deck>();
-        if(mc.isSameThread()&&mc.player!=null&&mc.level!=null)PLAYBACK.forEach(voice->{
-            if(result.size()>=256||!mc.getSoundManager().isActive(voice))return;
-            var deck=voice.djDeck();if(deck!=null)result.putIfAbsent(deck.key(),deck);
-        });return result;
-    }
     public static int outputCount(){return PLAYBACK.size();}
     /** Release the exact old channel before the existing preferred-media allocator attempts a replacement. */
     static void yieldSpeaker(SpeakerEntity speaker){

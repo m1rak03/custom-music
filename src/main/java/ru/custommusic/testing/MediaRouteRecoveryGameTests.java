@@ -101,6 +101,31 @@ public final class MediaRouteRecoveryGameTests {
         h.assertTrue(!dn.contains("RememberedMediaRoute")&&!dn.contains("ComputerId")&&!sn.contains("RememberedMediaRoute")&&!sn.contains("MediaComputerId"),"Copied receivers cannot inherit prior route authority");
         h.succeed();
     }
+    private static void boundaryPort(GameTestHelper h,net.minecraft.world.level.block.Block portBlock){
+        var l=h.getLevel();var origin=h.absolutePos(new BlockPos(1,1,1));
+        var port=new BlockPos((origin.getX()&~15)+15,origin.getY(),origin.getZ());
+        var cable=port.east();
+        l.setBlockAndUpdate(port,portBlock.defaultBlockState());
+        l.setBlockAndUpdate(cable,CustomMusic.MEDIA_CABLE.get().defaultBlockState());
+        l.setBlockAndUpdate(cable.east(),CustomMusic.COMPUTER.get().defaultBlockState());
+        MediaNetworks.flush(l);
+        var portChunk=l.getChunkAt(port);var cableChunk=l.getChunkAt(cable);
+        h.assertTrue(MediaNetworks.connected(l,port).contains(cable),"Loaded adjacent-chunk port indexed");
+        // Same production reindex callbacks, without unloading the shared GameTestServer chunk.
+        MediaNetworks.reindexForTest(l,cableChunk,false);
+        h.assertTrue(MediaNetworks.connected(l,port).isEmpty(),"Port with no loaded cable is no longer indexed, even before physical chunk eviction");
+        MediaNetworks.reindexForTest(l,cableChunk,true);
+        h.assertTrue(MediaNetworks.connected(l,port).contains(cable),"Later cable-chunk load marks the previously loaded neighbouring port dirty");
+        MediaNetworks.reindexForTest(l,portChunk,false);
+        h.assertTrue(!MediaNetworks.connected(l,cable).contains(port),"Unloaded port never remains a phantom endpoint");
+        MediaNetworks.reindexForTest(l,portChunk,true);
+        h.assertTrue(MediaNetworks.connected(l,cable).contains(port),"Opposite loading order also reconnects");
+        h.succeed();
+    }
+    @GameTest(template="test_empty",batch="media_route_chunk_boundary")
+    public static void storagePortTracksAdjacentCableChunkLifecycle(GameTestHelper h){boundaryPort(h,CustomMusic.STORAGE.get());}
+    @GameTest(template="test_empty",batch="media_route_chunk_boundary")
+    public static void webWallPortTracksAdjacentCableChunkLifecycle(GameTestHelper h){boundaryPort(h,CustomMusic.WEB_DISPLAY.get());}
     @GameTest(template="test_empty",batch="media_route_recovery_restart")
     public static void optionalRealWorldRestartFixture(GameTestHelper h){
         // Opt-in only in an isolated GameTestServer world. Its fixed spawn area is

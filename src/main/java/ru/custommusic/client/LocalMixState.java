@@ -5,13 +5,11 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.regex.Pattern;
 
-/** Listener preferences; deck identities are ephemeral and are never serialized. */
+/** Independent local quiet zones. Previous mixer header bytes remain inert for saved file compatibility. */
 final class LocalMixState {
     static final int MAX_DIMS=32, MAX_ZONES=8, MIN_RADIUS=4, MAX_RADIUS=64;
     private static final int MAGIC=0x434d5831,MAX_BYTES=32768;
     private static final Pattern DIM=Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
-    record Key(UUID source,int revision,String track){}
-    record Deck(Key key,String title){}
     record Zone(int x,int y,int z,int radius) {
         boolean contains(double px,double py,double pz){
             double dx=px-(x+.5),dy=py-(y+.5),dz=pz-(z+.5);
@@ -21,9 +19,8 @@ final class LocalMixState {
     boolean enabled=true;
     // Retain the retired personal-audio flag in existing preference files only.
     private boolean legacyPersonalFlag;
-    private int cross=50;
-    private final int[] levels={100,100};
-    private final Key[] selected=new Key[2];
+    private int legacyCross=50;
+    private final int[] legacyLevels={100,100};
     private final Map<String,List<Zone>> rooms=new LinkedHashMap<>();
     private static boolean validDim(String d){return d!=null&&d.length()<=128&&DIM.matcher(d).matches();}
     List<Zone> zones(String d){return List.copyOf(rooms.getOrDefault(d,List.of()));}
@@ -43,23 +40,6 @@ final class LocalMixState {
         var rows=rooms.get(dim);if(rows!=null)for(var zone:rows)if(zone.contains(x,y,z))return 0;
         return 1;
     }
-    boolean assign(int i,Key key,Set<Key> live){
-        if(i<0||i>1||key!=null&&(!live.contains(key)||key.equals(selected[1-i])))return false;
-        selected[i]=key;return true;
-    }
-    void retain(Set<Key> live){for(int i=0;i<2;i++)if(selected[i]!=null&&!live.contains(selected[i]))selected[i]=null;}
-    Key selected(int i){return selected[i];}
-    int cross(){return cross;}
-    void cross(int v){cross=Math.clamp(v,0,100);}
-    int level(int i){return levels[i];}
-    void level(int i,int v){levels[i]=Math.clamp(v,0,100);}
-    float gain(Key key){
-        if(key==null)return 1;
-        double angle=Math.PI*cross/200;
-        if(key.equals(selected[0]))return cross==100?0:(float)(levels[0]/100d*Math.cos(angle));
-        if(key.equals(selected[1]))return cross==0?0:(float)(levels[1]/100d*Math.sin(angle));
-        return 1;
-    }
     private static int percent(DataInputStream in)throws IOException{
         int x=in.readUnsignedByte();if(x>100)throw new IOException("value");return x;
     }
@@ -70,7 +50,7 @@ final class LocalMixState {
             var in=new DataInputStream(new ByteArrayInputStream(data));
             if(in.readInt()!=MAGIC)return m;
             var loaded=new LocalMixState();int flags=in.readUnsignedByte();if(flags>3)return m;
-            loaded.enabled=(flags&1)!=0;loaded.legacyPersonalFlag=(flags&2)!=0;loaded.cross=percent(in);loaded.levels[0]=percent(in);loaded.levels[1]=percent(in);
+            loaded.enabled=(flags&1)!=0;loaded.legacyPersonalFlag=(flags&2)!=0;loaded.legacyCross=percent(in);loaded.legacyLevels[0]=percent(in);loaded.legacyLevels[1]=percent(in);
             int dims=in.readUnsignedByte();if(dims>MAX_DIMS)return m;
             for(int d=0;d<dims;d++){
                 String name=in.readUTF();int count=in.readUnsignedByte();if(!validDim(name)||loaded.rooms.containsKey(name)||count<1||count>MAX_ZONES)return m;
@@ -83,7 +63,7 @@ final class LocalMixState {
         Path parent=file.toAbsolutePath().getParent();Files.createDirectories(parent);Path tmp=Files.createTempFile(parent,"mix-",".tmp");
         try{
             try(var out=new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(tmp)))){
-                out.writeInt(MAGIC);out.writeByte((enabled?1:0)|(legacyPersonalFlag?2:0));out.writeByte(cross);out.writeByte(levels[0]);out.writeByte(levels[1]);out.writeByte(rooms.size());
+                out.writeInt(MAGIC);out.writeByte((enabled?1:0)|(legacyPersonalFlag?2:0));out.writeByte(legacyCross);out.writeByte(legacyLevels[0]);out.writeByte(legacyLevels[1]);out.writeByte(rooms.size());
                 for(var entry:rooms.entrySet()){out.writeUTF(entry.getKey());out.writeByte(entry.getValue().size());for(var z:entry.getValue()){out.writeInt(z.x);out.writeInt(z.y);out.writeInt(z.z);out.writeByte(z.radius);}}
             }
             try{Files.move(tmp,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}

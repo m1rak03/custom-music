@@ -16,7 +16,7 @@ public class EngineeringBlock extends Block {
         if(level instanceof net.minecraft.server.level.ServerLevel serverLevel&&player instanceof ServerPlayer server){
             if(!WorkshopControls.validHit(pos,hit)||!level.hasChunkAt(pos)||level.getBlockState(pos)!=state)return InteractionResult.FAIL;
             var q=hit.getLocation();
-            var target=server.getMainHandItem().isEmpty()&&server.getOffhandItem().isEmpty()
+            var target=ExteriorControlHand.canOperate(server,state)
               ?WorkshopGeometry.table(state.getValue(NOTEBOOK_OPEN),hit.getDirection().name(),q.x-pos.getX(),q.y-pos.getY(),q.z-pos.getZ())
               :WorkshopGeometry.Table.CRAFT;
             if(target!=WorkshopGeometry.Table.CRAFT&&!WorkshopControls.direct(server,serverLevel,pos,q))return InteractionResult.FAIL;

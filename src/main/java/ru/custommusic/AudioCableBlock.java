@@ -17,7 +17,7 @@ public final class AudioCableBlock extends Block {
     public AudioCableBlock(Properties p){super(p);BlockState state=stateDefinition.any();for(var property:CONNECTIONS.values())state=state.setValue(property,false);registerDefaultState(state);}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){builder.add(CONNECTIONS.values().toArray(BooleanProperty[]::new));}
-    private boolean connects(BlockState state){return state.getBlock() instanceof ComputerBlock||state.getBlock() instanceof AudioCableBlock||state.is(CustomMusic.PLAYER.get())||state.is(CustomMusic.RADIO.get())||state.getBlock() instanceof SpeakerBlock;}
+    private boolean connects(BlockState state){return state.is(CustomMusic.COMPUTER.get())||state.getBlock() instanceof AudioCableBlock||state.is(CustomMusic.PLAYER.get())||state.is(CustomMusic.RADIO.get())||state.getBlock() instanceof SpeakerBlock&&!AudioEquipment.of(state).retired();}
     /** One-shot saved blockstate migration used as either of the adjacent chunks loads.
      * Old decorative boxes must not show a misleading attached cable arm. */
     public static void removeRetiredArms(ServerLevel level,BlockPos p){
@@ -28,7 +28,7 @@ public final class AudioCableBlock extends Block {
             var prop=CONNECTIONS.get(d);var neighbor=p.relative(d);
             if(!state.getValue(prop)||!level.hasChunkAt(neighbor))continue;
             var other=level.getBlockState(neighbor);
-            if(other.is(CustomMusic.TRANSMITTER.get())||other.is(CustomMusic.RECEIVER_BLOCK.get()))next=next.setValue(prop,false);
+            if(other.is(CustomMusic.TRANSMITTER.get())||other.is(CustomMusic.RECEIVER_BLOCK.get())||other.is(CustomMusic.COMPUTER_TOWER.get())||other.getBlock() instanceof SpeakerBlock&&AudioEquipment.of(other).retired())next=next.setValue(prop,false);
         }
         if(next!=state)level.setBlock(p,next,2);
     }

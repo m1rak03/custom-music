@@ -43,6 +43,12 @@ public record EngineeringRecipe(String category, List<Part> materials, ItemStack
     }
     /** Capacity-constrained matching also handles overlapping item tags without double spending. */
     public int[] consumption(List<ItemStack> stacks) {
+        var allocation=allocation(stacks);return allocation.complete()?allocation.used():null;
+    }
+    /** A single max-flow result drives both the exact debit and the visible material counts.
+     * Independent raw tag counts can otherwise show every part green while reusing the same stack. */
+    public record Allocation(int[] used,int[] supplied,boolean complete){}
+    public Allocation allocation(List<ItemStack> stacks) {
         int n=stacks.size(), m=materials.size(), end=n+m+1;
         int[][] capacity=new int[end+1][end+1];
         int total=0;
@@ -60,8 +66,10 @@ public record EngineeringRecipe(String category, List<Part> materials, ItemStack
             int amount=Integer.MAX_VALUE;for(int w=end;w!=0;w=prev[w])amount=Math.min(amount,capacity[prev[w]][w]);
             for(int w=end;w!=0;w=prev[w]){capacity[prev[w]][w]-=amount;capacity[w][prev[w]]+=amount;}flow+=amount;
         }
-        if(flow!=total)return null;
-        int[] used=new int[n];for(int s=0;s<n;s++)used[s]=stacks.get(s).getCount()-capacity[0][s+1];return used;
+        int[] used=new int[n],supplied=new int[m];
+        for(int s=0;s<n;s++)used[s]=stacks.get(s).getCount()-capacity[0][s+1];
+        for(int p=0;p<m;p++)supplied[p]=materials.get(p).count-capacity[n+p+1][end];
+        return new Allocation(used,supplied,flow==total);
     }
     public boolean matches(RecipeInput input,Level level){List<ItemStack> stacks=new ArrayList<>();for(int i=0;i<input.size();i++)stacks.add(input.getItem(i));return consumption(stacks)!=null;}
     public ItemStack assemble(RecipeInput input,HolderLookup.Provider lookup){return result.copy();}

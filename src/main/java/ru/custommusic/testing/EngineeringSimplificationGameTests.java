@@ -189,12 +189,26 @@ public final class EngineeringSimplificationGameTests {
    replacement.add(new RecipeHolder<>(id(COIL),new EngineeringRecipe(starter.category(),starter.materials(),new ItemStack(Items.COMPASS))));manager.replaceRecipes(replacement);
    menu.parts.clearContent();menu=open(h,p,pos);fill(menu,select(h,p,menu,COIL));
    h.assertTrue(menu.clickMenuButton(p,0)&&p.getInventory().countItem(Items.COMPASS)==1,"Ordinary custom datapack output remains usable");
-   replacement.removeIf(r->r.id().equals(id(COIL)));
-   replacement.add(new RecipeHolder<>(id(COIL),new EngineeringRecipe(starter.category(),starter.materials(),new ItemStack(CustomMusic.COMPUTER_ITEM.get()))));manager.replaceRecipes(replacement);
-   deniedUnchanged(h,p,menu,pos,"custommusic:multimedia_computer");
-   menu.parts.clearContent();menu=open(h,p,pos);
-   h.assertTrue(menu.recipes.stream().noneMatch(r->r.id().equals(id(COIL))||r.value().result().is(CustomMusic.COMPUTER_ITEM.get())),
-       "Both known recipes and arbitrary same-ID aliases for retired standalone computers are absent from actual active menu");
+   h.assertTrue(menu.recipes.stream().filter(r->r.value().result().is(CustomMusic.COMPUTER_ITEM.get())).count()==2,
+       "Both reviewed standalone PC recipes are available again");
+   for(String name:List.of("computer_tower", "computer_monitor", "portable_laptop", "dj_controller", "cinema_light", "schedule_controller", "wireless_transmitter", "wireless_receiver")){
+    String retired="custommusic:"+name;
+    // Start from a real affordable recipe each time. Its stale menu must not use
+    // either its old output or an arbitrary replacement with a retired result.
+    replacement.removeIf(r->r.id().equals(id(COIL)));
+    replacement.add(new RecipeHolder<>(id(COIL),new EngineeringRecipe(starter.category(),starter.materials(),new ItemStack(Items.COMPASS))));
+    manager.replaceRecipes(replacement);
+    menu.parts.clearContent();p.getInventory().clearContent();menu=open(h,p,pos);fill(menu,select(h,p,menu,COIL));
+    h.assertTrue(menu.ready(),"Actual payable recipe before reload: "+name);
+    replacement.removeIf(r->r.id().equals(id(COIL)));
+    replacement.add(new RecipeHolder<>(id(COIL),new EngineeringRecipe(starter.category(),starter.materials(),new ItemStack(item(retired)))));
+    manager.replaceRecipes(replacement);
+    deniedUnchanged(h,p,menu,pos,retired);
+    h.assertTrue(menu.selected()==null,"Old selected recipe cannot resolve retired alias: "+name);
+    menu.parts.clearContent();menu=open(h,p,pos);
+    h.assertTrue(menu.recipes.stream().noneMatch(r->r.id().equals(id(COIL))||r.value().result().is(item(retired))),
+       "Known recipe and arbitrary output alias hidden: "+name);
+   }
   }finally{manager.replaceRecipes(original);}
   h.succeed();
  }

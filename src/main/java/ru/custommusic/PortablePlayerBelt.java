@@ -31,7 +31,9 @@ public final class PortablePlayerBelt {
         var previous=speed.getModifier(ID);
         if(!worn||!valid(player)){
             if(previous!=null)speed.removeModifier(ID);
-        }else if(!BONUS.equals(previous)){
+        }else if(previous!=BONUS){
+            // A restored or externally added permanent modifier can have equal record values.
+            // Only our own installed instance is known to be transient; scrub an equal foreign copy too.
             if(previous!=null)speed.removeModifier(ID);
             speed.addTransientModifier(BONUS); // same ID for every copy; other mods' speed modifiers remain untouched
         }

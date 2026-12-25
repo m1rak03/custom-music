@@ -15,7 +15,7 @@ public final class SpeakerFaceControls {
  public enum Result {GUI,DENIED,ENABLE,VOLUME,BASS,UNCHANGED}
  private SpeakerFaceControls(){}
  public static Result interact(ServerLevel level,BlockState captured,BlockPos pos,ServerPlayer player,SpeakerEntity expected,BlockHitResult hit){
-   if(level==null||captured==null||pos==null||player==null||expected==null||hit==null||hit.isInside()||
+   if(level==null||captured==null||pos==null||player==null||expected==null||expected.equipment().retired()||hit==null||hit.isInside()||
       !pos.equals(hit.getBlockPos())||hit.getType()!=HitResult.Type.BLOCK||hit.getLocation()==null||hit.getDirection()==null)return Result.DENIED;
    var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
    if(chunk==null||chunk.getBlockState(pos)!=captured||!(captured.getBlock() instanceof SpeakerBlock)||

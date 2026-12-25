@@ -23,6 +23,23 @@ public class CableGameTests {
         var chunk=level.getChunkAt(base);AudioNetworks.reindexForTest(level,chunk,false);AudioNetworks.reindexForTest(level,chunk,true);h.assertTrue(base.equals(speaker.source)&&speaker.sourceEntity()!=null,"Chunk indexing restores routes from saved blocks");h.succeed();}
     @GameTest(template="test_empty",batch="audio_source_isolated")
     public static void sourceChangesPropagateWithoutTopologyTraversal(GameTestHelper h){var l=h.getLevel();BlockPos base=h.absolutePos(new BlockPos(1,1,1));l.setBlockAndUpdate(base,CustomMusic.PLAYER.get().defaultBlockState());wire(h,base.east());l.setBlockAndUpdate(base.east(2),CustomMusic.SMALL_SPEAKER.get().defaultBlockState());AudioNetworks.flush(l);long before=AudioNetworks.traversals(l);var music=(MusicEntity)l.getBlockEntity(base);music.action(6,9);AudioNetworks.flush(l);var speaker=(SpeakerEntity)l.getBlockEntity(base.east(2));h.assertTrue(speaker.getUpdateTag(l.registryAccess()).getCompound("SourceData").getInt("bassDb")==9,"Remote state is synchronized");h.assertTrue(before==AudioNetworks.traversals(l),"Playback updates reuse graph cache");h.succeed();}
+    @GameTest(template="test_empty",batch="audio_source_isolated")
+    public static void switchedAndDisconnectedSpeakerFollowsOnlyCurrentSource(GameTestHelper h){
+        var l=h.getLevel();var base=h.absolutePos(new BlockPos(1,1,1));var other=base.east(2);
+        l.setBlockAndUpdate(base,CustomMusic.PLAYER.get().defaultBlockState());wire(h,base.east());
+        l.setBlockAndUpdate(other,CustomMusic.PLAYER.get().defaultBlockState());
+        var at=base.east().south();l.setBlockAndUpdate(at,CustomMusic.SMALL_SPEAKER.get().defaultBlockState());AudioNetworks.flush(l);
+        var speaker=(SpeakerEntity)l.getBlockEntity(at);var first=speaker.sourceEntity();
+        h.assertTrue(first!=null,"Initial connected source");
+        speaker.cycleSource();var second=speaker.sourceEntity();h.assertTrue(second!=null&&second!=first,"Current source switched");
+        second.action(6,7);AudioNetworks.flush(l);
+        h.assertTrue(speaker.getUpdateTag(l.registryAccess()).getCompound("SourceData").getInt("bassDb")==7,"New subscription receives source state");
+        first.action(6,9);AudioNetworks.flush(l);
+        h.assertTrue(speaker.sourceEntity()==second&&speaker.getUpdateTag(l.registryAccess()).getCompound("SourceData").getInt("bassDb")==7,"Previous subscription removed");
+        AudioNetworks.disconnect(speaker);second.action(6,12);AudioNetworks.flush(l);
+        h.assertTrue(speaker.sourceEntity()==null&&!speaker.getUpdateTag(l.registryAccess()).contains("SourceData"),"Disconnected output no longer receives either source");
+        h.succeed();
+    }
     @GameTest(template="test_empty")
     public static void cableHasEngineeringRecipeOnly(GameTestHelper h){var m=h.getLevel().getRecipeManager();h.assertTrue(m.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(CustomMusic.ID,"audio_cable")).orElseThrow().value() instanceof EngineeringRecipe,"Cable recipe registered");h.assertTrue(m.getAllRecipesFor(RecipeType.CRAFTING).stream().noneMatch(r->r.value().getResultItem(h.getLevel().registryAccess()).is(CustomMusic.AUDIO_CABLE_ITEM.get())),"No workbench recipe");h.succeed();}
     @GameTest(template="test_empty")

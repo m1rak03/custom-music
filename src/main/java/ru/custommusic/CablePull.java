@@ -1,6 +1,8 @@
 package ru.custommusic;
 
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -91,14 +93,32 @@ public final class CablePull {
         var ctx=new BlockPlaceContext(new UseOnContext(p,InteractionHand.MAIN_HAND,face.hit()));
         return !p.serverLevel().getBlockState(face.pos).isAir()&&ctx.getClickedPos().equals(face.target());
     }
-    private static boolean free(ServerPlayer p,Block block,BlockPos pos){
+    private static boolean free(ServerPlayer p,Block block,BlockPos pos){return free(p,block,pos,Set.of());}
+    private static boolean free(ServerPlayer p,Block block,BlockPos pos,Set<BlockPos> laid){
         var l=p.serverLevel();if(!within(p,pos)||!l.getBlockState(pos).isAir()||!l.getFluidState(pos).isEmpty())return false;
         // Preflight even arms that will only connect after the next block is placed.
         BlockState conservative=block.defaultBlockState();
         for(var port:AudioCableBlock.CONNECTIONS.values())conservative=conservative.setValue(port,true);
         if(!l.isUnobstructed(conservative,pos,CollisionContext.empty()))return false;
-        var ray=l.clip(new ClipContext(p.getEyePosition(),pos.getCenter(),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
-        return ray.getType()==HitResult.Type.MISS||ray.getBlockPos().equals(pos);
+        return clearSight(p,block,pos,laid);
+    }
+    private static boolean clearSight(ServerPlayer p,Block block,BlockPos pos,Set<BlockPos> laid){
+        var level=p.serverLevel();var from=p.getEyePosition();var end=pos.getCenter();
+        // While laying this already confirmed line, its own prior successful
+        // segments can obstruct a later target along the same ray. Skip those
+        // cells only, then ray-test the rest of the original sight segment.
+        for(int i=0;i<=laid.size();i++){
+            var ray=level.clip(new ClipContext(from,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
+            if(ray.getType()==HitResult.Type.MISS||ray.getBlockPos().equals(pos))return true;
+            var cell=ray.getBlockPos();
+            if(!laid.contains(cell)||!level.getBlockState(cell).is(block))return false;
+            double t=CablePullSight.pastCell(from.x,from.y,from.z,end.x,end.y,end.z,cell.getX(),cell.getY(),cell.getZ());
+            if(!Double.isFinite(t)||t<=0||t>=1)return false;
+            var next=from.lerp(end,t);
+            if(next.equals(from))return false;
+            from=next;
+        }
+        return false;
     }
     private static Direction toward(BlockPos a,BlockPos b){
         return Direction.fromDelta(b.getX()-a.getX(),b.getY()-a.getY(),b.getZ()-a.getZ());
@@ -115,22 +135,22 @@ public final class CablePull {
     static int place(ServerPlayer p,Block block,Face start,Face end){
         var cells=plan(start.target(),end.target());
         if(!ready(p,block,start,end,cells))return 0;
-        int n=0;var l=p.serverLevel();
+        int n=0;var l=p.serverLevel();Set<BlockPos> laid=new HashSet<>();
         for(var pos:cells){
             Face surface=n==0?start:new Face(cells.get(n-1),toward(cells.get(n-1),pos));
-            if(!usable(p,block)||!free(p,block,pos)||!faceReady(p,surface))break;
+            if(!usable(p,block)||!free(p,block,pos,laid)||!faceReady(p,surface))break;
             ItemStack held=p.getMainHandItem();var hit=surface.hit();
             var event=CommonHooks.onRightClickBlock(p,InteractionHand.MAIN_HAND,surface.pos,hit);
             if(event.isCanceled()||event.getUseItem().isFalse()||event.getUseBlock().isFalse())break;
             var context=new UseOnContext(p,InteractionHand.MAIN_HAND,hit);
             if(held.onItemUseFirst(context)!=InteractionResult.PASS)break;
             // Do not open an adjacent machine. Only the held cable item performs the placement.
-            if(p.getMainHandItem()!=held||!usable(p,block)||!faceReady(p,surface)||!free(p,block,pos))break;
+            if(p.getMainHandItem()!=held||!usable(p,block)||!faceReady(p,surface)||!free(p,block,pos,laid))break;
             int count=held.getCount();boolean creative=p.getAbilities().instabuild;
             var result=held.useOn(context); // NeoForge UseItemOnBlock/EntityPlace + vanilla BlockItem (including consumption).
             if(creative&&p.getMainHandItem()==held)held.setCount(count); // Same restoration as vanilla game mode.
             if(!result.consumesAction()||!l.getBlockState(pos).is(block))break;
-            n++;
+            laid.add(pos);n++;
         }
         return n;
     }

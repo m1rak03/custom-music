@@ -95,15 +95,6 @@ public final class DesktopLocalCapture {
         return sourceTexture!=null?sourceTexture.getId():texture.getId();
     }
 
-    /** Existing local opt-in capture on the exact paired terminal; no network lease is requested. */
-    static int textureForStation(ComputerEntity tower){
-        var mc=Minecraft.getInstance();
-        if(tower==null||mc.level==null||mc.player==null||tower.getLevel()!=mc.level||tower.isRemoved()||
-                !tower.stationReady()||!tower.powered||!tower.presenting||!tower.canView(mc.player)||!enabledFor(tower.id)||
-                !mc.level.dimension().location().toString().equals(dimension)||System.currentTimeMillis()-lastCapture>PREVIEW_TTL_MS)return 0;
-        return sourceTexture!=null?sourceTexture.getId():texture!=null?texture.getId():0;
-    }
-
     static double textureAspect(int id) {
         if(id>0&&sourceTexture!=null&&sourceTexture.getId()==id)return sourceTexture.aspect();
         // The completed Minecraft desktop snapshot is explicitly converted to these fixed dimensions.

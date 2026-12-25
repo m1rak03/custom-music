@@ -18,6 +18,19 @@ public final class MediaCableBlock extends Block {
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){builder.add(CONNECTIONS.values().toArray(BooleanProperty[]::new));}
     private boolean connects(BlockState s){return ru.custommusic.network.MediaNetworks.kind(s)!=null;}
+    /** Remove the stale saved arm of a retired DJ desk without changing cable geometry or texture. */
+    public static void removeRetiredArms(ServerLevel level,BlockPos p){
+        if(!level.hasChunkAt(p))return;
+        BlockState state=level.getBlockState(p),next=state;
+        if(!(state.getBlock() instanceof MediaCableBlock))return;
+        for(var d:Direction.values()){
+            var prop=CONNECTIONS.get(d);var neighbor=p.relative(d);
+            if(!state.getValue(prop)||!level.hasChunkAt(neighbor))continue;
+            var other=level.getBlockState(neighbor);
+            if(other.is(CustomMusic.COMPUTER_TOWER.get())||other.getBlock() instanceof SpeakerBlock&&AudioEquipment.of(other).retired())next=next.setValue(prop,false);
+        }
+        if(next!=state)level.setBlock(p,next,2);
+    }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context){BlockState state=defaultBlockState();for(Direction d:Direction.values())state=state.setValue(CONNECTIONS.get(d),connects(context.getLevel().getBlockState(context.getClickedPos().relative(d))));return state;}
     @Override protected BlockState updateShape(BlockState state,Direction direction,BlockState neighbour,LevelAccessor level,BlockPos pos,BlockPos next){return state.setValue(CONNECTIONS.get(direction),connects(neighbour));}
     @Override protected void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moving){super.onPlace(state,level,pos,old,moving);if(!state.is(old.getBlock()))MediaNetworks.changed(level,pos);}
