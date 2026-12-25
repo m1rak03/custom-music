@@ -2,11 +2,11 @@
 
 [![CustomMusic technical checks](https://github.com/m1rak03/custom-music/actions/workflows/technical-checks.yml/badge.svg?branch=dot%2Ftechnical-network-stabilization)](https://github.com/m1rak03/custom-music/actions/workflows/technical-checks.yml)
 
-![Current radio panel schematic and source textures for a circuit, gamepad and locator. Not gameplay.](docs/images/preview-1.0/hero.png)
+![Earlier radio panel schematic and source textures for a circuit, gamepad and locator. Not gameplay.](docs/images/preview-1.0/hero.png)
 
 [Русский README](README.md) · [Detailed 1.0 tour (Russian)](docs/guides/START-1.0.ru.md) · [Documentation](docs/README.md) · [Published releases](https://github.com/m1rak03/custom-music/releases)
 
-Build your own multimedia workshop in Minecraft: start with a record player, craft a radio, wire your speakers, put together a computer and design a cinema or arcade room.
+Build your own multimedia workshop in Minecraft: start with a record player, craft a radio, wire your speakers, put together a computer and design a cinema or decorated entertainment room.
 
 **Minecraft 1.21.1 · NeoForge 21.1.262 · Java 21**
 
@@ -14,24 +14,28 @@ Build your own multimedia workshop in Minecraft: start with a record player, cra
 
 ## Feature tour
 
-- **Radio and sound:** click physical controls, use four device presets, adjust volume or toggle the decorative antenna; connect speakers, headphones and local listening zones. The dial is an internet-station selector, not actual terrestrial FM/AM reception.
-- **Engineering:** all ordinary recipes are available immediately, with six categories, search and material previews. No levels or prior research are required. The source tree retains 100 recipe IDs: 97 engineering and three vanilla crafting recipes. Two historical all-in-one PC recipes are hidden for compatibility. The active catalog has 93 engineering recipes without Create or 95 with it. Actual material costs remain, and Create is optional.
+The current unpublished candidate uses wired audio only. Old wireless transmitters and receivers remain in existing saves but no longer relay sound. Headphones are decorative; first equip in the head slot unlocks Music Lover. Aurora and Ember consoles and their separate gamepad are decorations with no games or screen pairing. The portable player by cossano has no playback; it grants +10% movement speed only in a functional Curios belt slot when the optional Curios mod is installed.
+
+- **Radio and sound:** click physical controls, use four device presets, adjust volume or toggle the decorative antenna; connect wired speakers and local listening zones. The dial is an internet-station selector, not actual terrestrial FM/AM reception.
+- **Engineering:** all ordinary recipes are available immediately, with six categories, search and material previews. No levels or prior research are required. The source tree retains 100 recipe IDs: 97 engineering and three vanilla crafting recipes. Four historical recipes (two all-in-one PCs, one transmitter and one receiver) are retained for compatibility but hidden. The active catalog has 91 engineering recipes without Create or 93 with it. Actual material costs remain, and Create is optional.
 - **Computers:** place one accessible tower next to a monitor in either orientation, use the monitor to assemble/open the desktop and switch on its power. Sneak-use repairs a broken link. Old standalone PCs still work in existing worlds but no longer appear in the creative inventory or the engineering-table recipes. A separately crafted portable laptop has its own local applications; not all stationary network functions are available on a laptop.
-- **Arcade:** independent Aurora and Ember consoles, a separately crafted gamepad and compatible screen. Play Signal Rally (racing), Relay Runner (platforming) or Relay Workshop (two-robot puzzle with a single-player fallback and server-implemented two-player input).
+- **Decoration:** Aurora and Ember consoles and their separately crafted gamepad are decorative, with no games or pairing. Headphones unlock Music Lover when first equipped; the portable player grants +10% movement speed only in a functional Curios belt slot.
 - **Structure locator:** choose dimension and a vanilla/mod structure, scan already loaded terrain and follow coordinates/directional guidance. It does not generate chunks or predict unexplored terrain from the world seed.
 - **Shared announcements:** an authorized organizer can open a bounded server-scoped mix of already allowed sounds; listeners explicitly opt in via the configurable J key. This is not a new audio broadcast or microphone stream.
-- **Accessibility:** all 15 registered mod menus have native, own, or delegated scale handling (100–200%, fitted to small viewports), including mod inventories, desktop and its own browser controls. Keyboard focus and activation do not change the external site DOM, other mods or vanilla UI.
+- **Accessibility:** the remaining mod menus have native, own, or delegated scale handling (100–200%, fitted to small viewports), including mod inventories, desktop and its own browser controls. Keyboard focus and activation do not change the external site DOM, other mods or vanilla UI.
 - **Media networks and cinema:** thinner wired cables (keybinding G for a bounded, confirmed straight run), a read-only wired network map, diagnostics, output groups, source switching/backup, screen sharing, projectors, viewing access, local subtitles and library management.
 
-![Isometric schematic of exact source model geometry for both consoles and the cosmetic headset. Not gameplay.](docs/images/preview-1.0/models.png)
+![Historical isometric schematic of previous source model geometry for both consoles and the cosmetic headset. Not gameplay.](docs/images/preview-1.0/models.png)
 
 ![Current radio source geometry and texture schematic. Not gameplay.](docs/images/preview-1.0/radio-panel.png)
 
-Console idea credited to **Naygiger**; shower-head cosmetic headset idea credited to **Autsvig**. These designs use original assets, not branded games or copyrighted soundtracks. Credits appear via Shift on relevant items; the cosmetic skin does not change headset functionality.
+Console idea credited to **Naygiger**; shower-head cosmetic headset idea credited to **Autsvig**. These designs use original assets, not branded games or copyrighted soundtracks. Credits appear via Shift on relevant items; the headset and its skin are decorative.
 
-[Console controls](docs/game-consoles.ru.md) · [Relay Runner](docs/games/relay-runner.ru.md) · [Relay Workshop and guest controls](docs/relay-workshop.ru.md) · [Headphone cosmetic instructions](docs/headphone-cosmetics.md) · [Thin cables](docs/thin-cables.md) · [Structure locator](docs/structure-locator.md)
+[Console decorations](docs/game-consoles.ru.md) · [Headphone cosmetic instructions](docs/headphone-cosmetics.md) · [Thin cables](docs/thin-cables.md) · [Structure locator](docs/structure-locator.md)
 
 ![Thirty engineering component sprites from the actual source tree, enlarged for inspection. Not an inventory screenshot.](docs/images/preview-1.0/components.png)
+
+![Side-by-side console model and texture preview; not gameplay.](docs/images/preview-1.0/consoles-decorative-comparison.png)
 
 ## Install the published release
 

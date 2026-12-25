@@ -18,10 +18,6 @@ public final class ComputerMonitorRenderer implements BlockEntityRenderer<Comput
  public ComputerMonitorRenderer(BlockEntityRendererProvider.Context context){}
  @Override public void render(ComputerMonitorEntity e,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
   var mc=Minecraft.getInstance();var player=mc.player;var facing=e.getBlockState().getValue(ComputerMonitorBlock.FACING);
-  var frame=e.consoleFrame();
-  if(frame!=null&&e.consoleView(player)){
-   GameConsoleDisplay.drawFrame(frame,facing,WIDTH,HEIGHT,CENTER,-.202f,100,pose,buffers);return;
-  }
   var tower=e.station();
   if(player==null||tower==null||tower.getLevel()!=mc.level||!tower.isPowered()||!tower.canView(player)||!tower.presenting)return;
   var session=VideoSessions.session(tower.id);

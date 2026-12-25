@@ -15,12 +15,10 @@ public final class ClientSetup {
         event.register(CustomMusic.DISPLAY_MENU.get(),DisplayScreen::new);event.register(CustomMusic.PROJECTOR_MENU.get(),ProjectorScreen::new);
         event.register(CustomMusic.MENU.get(), MusicScreen::new);
         event.register(CustomMusic.ENGINEERING_MENU.get(), EngineeringScreen::new);
-        event.register(CustomMusic.GAME_CONSOLE_MENU.get(), GameConsoleScreen::new);
         event.register(CustomMusic.SPEAKER_MENU.get(), SpeakerScreen::new);
         event.register(CustomMusic.SCHEDULE_MENU.get(), ScheduleControllerScreen::new);
         event.register(CustomMusic.POCKET_REMOTE_MENU.get(), PocketRemoteScreen::new);
         event.register(CustomMusic.LOCATOR_MENU.get(),StructureLocatorScreen::new);
-        event.register(CustomMusic.WIRELESS_MENU.get(),WirelessScreen::new);
         event.register(CustomMusic.LAPTOP_MENU.get(),PortableLaptopScreen::new);
         event.register(CustomMusic.COMPUTER_MENU.get(),ComputerScreen::new);event.register(CustomMusic.STORAGE_MENU.get(),ServerStorageScreen::new);ServerStorageNetwork.client=StorageClient::receive;
         BrowserNetwork.storageRoute=StorageClient::isLocalMedia;
@@ -28,7 +26,6 @@ public final class ClientSetup {
         MediaDeviceHooks.loaded=MediaClientIndex::loaded;MediaDeviceHooks.removed=MediaClientIndex::removed;
         Network.client = ClientMusic::receive;
         DesktopRelayNetwork.client = DesktopRelayClient::lease;
-        WirelessDiscoveryNetwork.client=WirelessScreen::receive;
         MediaPublicationNetwork.client = ComputerScreen::publicationLease;
         PublishedLibraryNetwork.client = ComputerScreen::publishedResult;
         PublicationSpaceNetwork.client = PublicationSpaceScreen::receive;
@@ -47,7 +44,6 @@ public final class ClientSetup {
         AnnouncementAudienceNetwork.clientMix=AnnouncementAudienceClient::receiveMix;
         StructureLocatorNetwork.client=StructureLocatorScreen::receive;
         NetworkTemplateNetwork.client=NetworkTemplateScreen::receive;
-        HeadphonesItem.open=()->net.minecraft.client.Minecraft.getInstance().setScreen(new HeadphonesScreen());
         GuideBookItem.open=()->net.minecraft.client.Minecraft.getInstance().setScreen(new GuideScreen());
     }
 }

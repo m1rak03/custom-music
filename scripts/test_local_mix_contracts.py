@@ -10,10 +10,9 @@ def source(name):
 
 class LocalMixContracts(unittest.TestCase):
     def test_existing_voice_endpoints_opt_in_to_numeric_gain(self):
-        for name, gain in {'MusicSound':'sourceGain(djKey(),personal)',
+        for name, gain in {'MusicSound':'sourceGain(djKey(),false)',
             'DesktopAudio':'roomGain(false)', 'VideoAudio':'roomGain(false)',
-            'SharedVideoClient':'roomGain(false)', 'HeadphonesClient':'roomGain(true)',
-            'WirelessHeadsetSound':'roomGain(true)'}.items():
+            'SharedVideoClient':'roomGain(false)'}.items():
             self.assertIn('LocalPlaybackGain.'+gain,source(name), name)
         for name in ('MusicSound', 'DesktopAudio', 'VideoAudio'):
             self.assertIn('LocalZoneAudio.gain(speaker)',source(name), name)
@@ -32,7 +31,7 @@ class LocalMixContracts(unittest.TestCase):
         self.assertIn('trackId.equals(DiscData.id(',sound)
     def test_every_locale_supplies_all_labels(self):
         base=ROOT/'src/main/resources/assets/custommusic/lang'
-        keys=set('quiet dj phones radius here remove empty cross disc unsaved choose'.split())
+        keys=set('quiet dj radius here remove empty cross disc unsaved choose'.split())
         for file in base.glob('*.json'):
             d=json.loads(file.read_text())
             self.assertEqual(keys,{k.split('.')[-1] for k in d if k.startswith('localmix.custommusic.')},file)

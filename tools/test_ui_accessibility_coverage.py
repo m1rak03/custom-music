@@ -8,7 +8,7 @@ def read(name):return (JAVA/(name+'.java')).read_text()
 class NativeUiCoverage(unittest.TestCase):
     def test_registered_mod_menu_surfaces_explicit_native_or_delegated_scale(self):
         names=set(re.findall(r'event\.register\(CustomMusic\.\w*MENU\.get\(\),\s*(\w+)::new\)',read('ClientSetup')))
-        expected={'WebMenuScreen','DisplayScreen','ProjectorScreen','MusicScreen','EngineeringScreen','GameConsoleScreen','SpeakerScreen','ScheduleControllerScreen','PocketRemoteScreen','StructureLocatorScreen','WirelessScreen','PortableLaptopScreen','ComputerScreen','ServerStorageScreen','CinemaControllerScreen'}
+        expected={'WebMenuScreen','DisplayScreen','ProjectorScreen','MusicScreen','EngineeringScreen','SpeakerScreen','ScheduleControllerScreen','PocketRemoteScreen','StructureLocatorScreen','PortableLaptopScreen','ComputerScreen','ServerStorageScreen','CinemaControllerScreen'}
         self.assertEqual(names,expected)
         for screen in names-{'WebMenuScreen','ComputerScreen','ServerStorageScreen'}:
             self.assertRegex(read(screen),r'extends Scalable(?:ControlMenu|NativeInventory)Screen')
@@ -22,7 +22,7 @@ class NativeUiCoverage(unittest.TestCase):
         self.assertIn('extends ScalableNativeInventoryScreen',read('EngineeringScreen'))
         self.assertIn('extends ScalableNativeInventoryScreen',read('MusicScreen'))
     def test_secondary_dialogs_and_owned_browser_wrappers_covered(self):
-        for name in ('ChannelScreen','DesktopAppearanceScreen','DesktopShortcutScreen','DeviceAccessScreen','HeadphoneBluetoothScreen','HeadphoneProfileScreen','HeadphoneTimerScreen','HeadphonesScreen','LocalMixScreen','RecentAppsScreen','WebDevicesScreen'):
+        for name in ('ChannelScreen','DesktopAppearanceScreen','DesktopShortcutScreen','DeviceAccessScreen','LocalMixScreen','RecentAppsScreen','WebDevicesScreen'):
             self.assertIn('extends ScalableMenuScreen',read(name))
         for name in ('AccessibleBrowserScreen','ExpandedBrowserScreen','LaptopBrowserScreen','SharedBrowserScreen','WebControlScreen'):
             source=read(name)

@@ -69,7 +69,7 @@ def audit(root=ROOT,integrated=False):
  graph=defaultdict(set)
  for r in recipes.values():graph[r.result]|={i for a,n in r.parts for i in a if i in results}
  list(TopologicalSorter(graph).static_order())
- # Conservative material acquisition without assuming possession of retired PC or knowledge.
+ # Conservative material acquisition without assuming possession of retired devices or knowledge.
  # Keep a separate offline historical cost/reachability view for saved recipe compatibility.
  outcomes={}
  for create in (False,True):

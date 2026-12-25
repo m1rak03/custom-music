@@ -53,9 +53,8 @@ public final class CustomMusic {
     public static final DeferredBlock<GameConsoleBlock> AURORA_CONSOLE=BLOCKS.register("aurora_console",()->new GameConsoleBlock(false,BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredBlock<GameConsoleBlock> EMBER_CONSOLE=BLOCKS.register("ember_console",()->new GameConsoleBlock(true,BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredItem<BlockItem> AURORA_CONSOLE_ITEM=ITEMS.registerSimpleBlockItem(AURORA_CONSOLE),EMBER_CONSOLE_ITEM=ITEMS.registerSimpleBlockItem(EMBER_CONSOLE);
-    public static final DeferredItem<GamePadItem> CONSOLE_GAMEPAD=ITEMS.register("console_gamepad",GamePadItem::new);
+    public static final DeferredItem<Item> CONSOLE_GAMEPAD=ITEMS.register("console_gamepad",()->new Item(new Item.Properties().stacksTo(1)));
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<GameConsoleEntity>> GAME_CONSOLE_ENTITY=ENTITIES.register("game_console",()->BlockEntityType.Builder.of(GameConsoleEntity::new,AURORA_CONSOLE.get(),EMBER_CONSOLE.get()).build(null));
-    public static final DeferredHolder<MenuType<?>,MenuType<GameConsoleMenu>> GAME_CONSOLE_MENU=MENUS.register("game_console",()->IMenuTypeExtension.create((id,inv,b)->new GameConsoleMenu(id,inv,b.readBlockPos(),b.readUUID(),b.readUUID(),b.readUUID(),b.readEnum(net.minecraft.world.InteractionHand.class),b.readBoolean())));
     public static final DeferredBlock<CinemaControllerBlock> CINEMA=BLOCKS.register("cinema_controller",()->new CinemaControllerBlock(BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL)));
     public static final DeferredItem<BlockItem> CINEMA_ITEM=ITEMS.registerSimpleBlockItem(CINEMA);
     public static final DeferredBlock<CinemaLightBlock> CINEMA_LIGHT=BLOCKS.register("cinema_light",()->new CinemaLightBlock(BlockBehaviour.Properties.of().strength(2).sound(SoundType.GLASS).noOcclusion().lightLevel(CinemaLightBlock::emission)));
@@ -75,12 +74,14 @@ public final class CustomMusic {
     public static final DeferredItem<BlockItem> MEDIA_CABLE_ITEM=ITEMS.registerSimpleBlockItem(MEDIA_CABLE);
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<DisplayEntity>> DISPLAY_ENTITY=ENTITIES.register("display",()->BlockEntityType.Builder.of(DisplayEntity::new,DISPLAYS.values().stream().map(b->(Block)b.get()).toArray(Block[]::new)).build(null));
     public static final DeferredHolder<MenuType<?>,MenuType<DisplayMenu>> DISPLAY_MENU=MENUS.register("display",()->IMenuTypeExtension.create((id,inv,data)->new DisplayMenu(id,inv,data.readBlockPos())));
+    /** Registered IDs are preserved for old worlds; the modern catalogue excludes only these retired outputs. */
+    public static boolean retiredCatalogueItem(Item item){return item==COMPUTER_ITEM.get()||item==TRANSMITTER_ITEM.get()||item==WIRELESS_RECEIVER_ITEM.get();}
     public static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,ID);
-    public static final DeferredHolder<CreativeModeTab,CreativeModeTab> TAB=TABS.register("multimedia",()->CreativeModeTab.builder(CreativeModeTab.Row.TOP,0).title(net.minecraft.network.chat.Component.translatable("itemGroup.custommusic")).icon(()->new ItemStack(COMPUTER_TOWER_ITEM.get())).withTabsBefore(CreativeModeTabs.FUNCTIONAL_BLOCKS).displayItems((params,out)->{for(var item:ITEMS.getEntries())if(item.get()!=COMPUTER_ITEM.get())out.accept(item.get());}).build());    public static final DeferredBlock<WirelessBlock> TRANSMITTER=BLOCKS.register("wireless_transmitter",()->new WirelessBlock(BlockBehaviour.Properties.of().strength(3).lightLevel(st->st.getValue(WirelessBlock.PANEL_STATE)==2?2:0)));
-    public static final DeferredBlock<WirelessBlock> RECEIVER_BLOCK=BLOCKS.register("wireless_receiver",()->new WirelessBlock(BlockBehaviour.Properties.of().strength(3).lightLevel(st->st.getValue(WirelessBlock.PANEL_STATE)==2?2:0)));
+    public static final DeferredHolder<CreativeModeTab,CreativeModeTab> TAB=TABS.register("multimedia",()->CreativeModeTab.builder(CreativeModeTab.Row.TOP,0).title(net.minecraft.network.chat.Component.translatable("itemGroup.custommusic")).icon(()->new ItemStack(COMPUTER_TOWER_ITEM.get())).withTabsBefore(CreativeModeTabs.FUNCTIONAL_BLOCKS).displayItems((params,out)->{for(var item:ITEMS.getEntries())if(!retiredCatalogueItem(item.get()))out.accept(item.get());}).build());    public static final DeferredBlock<WirelessBlock> TRANSMITTER=BLOCKS.register("wireless_transmitter",()->new WirelessBlock(BlockBehaviour.Properties.of().strength(3)));
+    public static final DeferredBlock<WirelessBlock> RECEIVER_BLOCK=BLOCKS.register("wireless_receiver",()->new WirelessBlock(BlockBehaviour.Properties.of().strength(3)));
     public static final DeferredItem<BlockItem> TRANSMITTER_ITEM=ITEMS.registerSimpleBlockItem(TRANSMITTER),WIRELESS_RECEIVER_ITEM=ITEMS.registerSimpleBlockItem(RECEIVER_BLOCK);
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<WirelessEntity>> WIRELESS_ENTITY=ENTITIES.register("wireless",()->BlockEntityType.Builder.of(WirelessEntity::new,TRANSMITTER.get(),RECEIVER_BLOCK.get()).build(null));
-    public static final DeferredHolder<MenuType<?>,MenuType<WirelessMenu>> WIRELESS_MENU=MENUS.register("wireless",()->IMenuTypeExtension.create((id,inv,data)->new WirelessMenu(id,inv,data.readBlockPos())));    public static final DeferredBlock<AudioCableBlock> AUDIO_CABLE=BLOCKS.register("audio_cable",()->new AudioCableBlock(BlockBehaviour.Properties.of().strength(0.8f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredBlock<AudioCableBlock> AUDIO_CABLE=BLOCKS.register("audio_cable",()->new AudioCableBlock(BlockBehaviour.Properties.of().strength(0.8f).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredItem<BlockItem> AUDIO_CABLE_ITEM=ITEMS.registerSimpleBlockItem(AUDIO_CABLE);
     public static final DeferredBlock<SpeakerBlock> SMALL_SPEAKER=BLOCKS.register("small_speaker",()->new SpeakerBlock(BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD).noOcclusion()));
     public static final DeferredItem<BlockItem> SMALL_SPEAKER_ITEM=ITEMS.registerSimpleBlockItem(SMALL_SPEAKER);
@@ -130,8 +131,6 @@ public final class CustomMusic {
         bus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event)->{if(event.getConfig().getSpec()==ru.custommusic.network.AudioNetworkConfig.SPEC)ru.custommusic.network.AudioNetworks.reloadLimits();});
         TABS.register(bus); RECIPE_TYPES.register(bus); RECIPE_SERIALIZERS.register(bus); BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus);
         bus.addListener(WebWallNetwork::register);bus.addListener(Network::register);bus.addListener(ServerStorageNetwork::register);
-        bus.addListener(GameConsoleNetwork::register);
-        bus.addListener(PortablePlayerNetwork::register);
         bus.addListener(SharedVideoNetwork::register);
         bus.addListener(MediaNetworkMapNetwork::register);
         bus.addListener(ServerStatusNetwork::register);
@@ -142,7 +141,6 @@ public final class CustomMusic {
         bus.addListener(StructureLocatorNetwork::register);
         bus.addListener(RemoteBrowserNetwork::register);
         bus.addListener(DesktopRelayNetwork::register);
-        bus.addListener(WirelessDiscoveryNetwork::register);
         bus.addListener(MediaPublicationNetwork::register);
         bus.addListener(PublishedLibraryNetwork::register);
         bus.addListener(PublicationSpaceNetwork::register);

@@ -23,7 +23,7 @@ CONTRACT = json.loads((Path(__file__).resolve().parent / 'integrated_recipe_cont
 COMPONENT_ALTS = CONTRACT['componentAliases']
 OUTPUT_ALIASES = ALTS | COMPONENT_ALTS
 LEGACY_OUTPUTS = set(CONTRACT['oldSha256'])
-RETIRED_OUTPUTS = frozenset({CM+'multimedia_computer'})
+RETIRED_OUTPUTS = frozenset(CM+x for x in ('multimedia_computer','wireless_transmitter','wireless_receiver'))
 
 # Stable recipe IDs, crafting stations and categories; old research levels are not part of this contract.
 # Changing these is a planned migration, not a cost adjustment. Task #41 adds the pocket_remote without changing P2 prices.
@@ -161,7 +161,7 @@ def order(graph):
 
 def active_engineering(recipes, create, include_retired=False):
     """Mirror the effective table: optional Create aliases depend on installed mods,
-    legacy standalone PC outputs never appear during ordinary play (by result, not ID).
+    legacy standalone PC and wireless TX/RX outputs never appear during ordinary play (by result, not ID).
     The override is only for the offline compatibility ledger, not a runtime option.
     """
     return {k:r for k,r in recipes.items() if r.group not in (SHAPED, SHAPELESS)
@@ -263,15 +263,15 @@ def validate(recipes):
                     graph[r.result].add(i)
     order(graph)  # all alternatives, including routes not selected in a particular bill
     require({k for k,r in recipes.items() if r.result in RETIRED_OUTPUTS}==
-            {'multimedia_computer','component_computer'}, 'retired standalone PC recipe set changed')
+            {'multimedia_computer','component_computer','wireless_transmitter','wireless_receiver'}, 'retired recipe set changed')
     batches = []
     for create in (False,True):
         historical=material_batches(recipes, create, include_retired=True)
         active=material_batches(recipes, create)
         require(sum(map(len,historical))==len(recipes)-3-(0 if create else len(ALTS)),
                 'changed historical engineering coverage')
-        require(sum(map(len,active))==sum(map(len,historical))-2,
-                'exactly the two historical standalone PC recipes are unavailable')
+        require(sum(map(len,active))==sum(map(len,historical))-4,
+                'only the four historical PC and wireless recipes are unavailable')
         batches.append([len(batch) for batch in active])
     # Preserve the explicit wood tag (oak is just one of many valid planks) and both beginner alternatives.
     require((('#minecraft:planks',),4) in recipes['engineering_table'].parts, 'table needs four tagged planks')
@@ -315,7 +315,7 @@ def main():
     if args.ledger:
         print(json.dumps(costs, sort_keys=True, indent=2))
     else:
-        print(f'PASS: {len(recipes)} saved recipe IDs (98 player-facing with Create, 96 without); all 93/95 active engineering recipes obtainable from materials (3 vanilla bootstrap recipes); '
+        print(f'PASS: {len(recipes)} saved recipe IDs (96 player-facing with Create, 94 without); all 91/93 active engineering recipes obtainable from materials (3 vanilla bootstrap recipes); '
               f'{sum(map(len,costs.values()))} exact first-unit and marginal bills.')
 
 

@@ -24,7 +24,7 @@ final class EquipmentPanelAccess {
         if(!ExteriorControlHand.canOperate(p,state))return EquipmentPanelLayout.Action.GUI;
         var v=hit.getLocation();
         return EquipmentPanelLayout.hit(kind,
-            EquipmentPanelLayout.Facing.valueOf(state.getValue(WirelessBlock.FACING).name()),
+            EquipmentPanelLayout.Facing.valueOf(state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).name()),
             EquipmentPanelLayout.Face.valueOf(hit.getDirection().name()),v.x-pos.getX(),v.y-pos.getY(),v.z-pos.getZ(),p.isShiftKeyDown());
     }
 }

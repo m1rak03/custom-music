@@ -1,9 +1,6 @@
 package ru.custommusic;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.*;
-import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
@@ -27,15 +24,6 @@ public final class GameConsoleBlock extends BaseEntityBlock {
   boolean z=s.getValue(FACING).getAxis()==Direction.Axis.Z;
   return tower?(z?Block.box(6,0,4,10,13,12):Block.box(4,0,6,12,13,10)):(z?Block.box(2,0,4,14,4,12):Block.box(4,0,2,12,4,14));
  }
- /** A console with no controller should tell the player the first physical step. */
- @Override protected net.minecraft.world.InteractionResult useWithoutItem(BlockState s,Level l,BlockPos pos,Player actor,net.minecraft.world.phys.BlockHitResult hit){
-  if(!actor.getMainHandItem().isEmpty()||!actor.getOffhandItem().isEmpty())return net.minecraft.world.InteractionResult.PASS;
-  if(!l.isClientSide)actor.displayClientMessage(net.minecraft.network.chat.Component.translatable("console.custommusic.setup_pad"),true);
-  return net.minecraft.world.InteractionResult.sidedSuccess(l.isClientSide);
- }
+ // FACING and legacy LIT remain valid even for worlds saved during the arcade build.
  public BlockEntity newBlockEntity(BlockPos p,BlockState s){return new GameConsoleEntity(p,s);}
- public void setPlacedBy(Level l,BlockPos p,BlockState s,LivingEntity actor,ItemStack stack){super.setPlacedBy(l,p,s,actor,stack);
-  if(!l.isClientSide&&l.getBlockEntity(p) instanceof GameConsoleEntity c)c.placed(actor instanceof Player player?player.getUUID():null);
- }
- public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l,BlockState s,BlockEntityType<T> t){return l.isClientSide?null:createTickerHelper(t,CustomMusic.GAME_CONSOLE_ENTITY.get(),(level,pos,state,c)->c.tick());}
 }

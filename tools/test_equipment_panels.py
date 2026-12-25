@@ -1,4 +1,4 @@
-"""Static resource regression: all facing/state combinations resolve model pieces."""
+"""Static resource regression: existing storage and old saved wireless states resolve model pieces; retained wireless geometry no longer implies functional controls."""
 import unittest
 import itertools
 import json
@@ -25,7 +25,7 @@ class EquipmentPanelModels(unittest.TestCase):
                     self.assertEqual(sum(m['model'].endswith('equipment_panel_led_'+str(led)) for m in matched),1)
                     if dev=='wireless_transmitter':self.assertEqual(sum(m['model'].endswith('equipment_range_'+str(step)) for m in matched),1)
                     for m in matched:self.assertTrue((ASSET/('models/'+m['model'].split(':')[1]+'.json')).exists())
-    def test_actual_button_geometry_matches_half_open_hit_rectangles(self):
+    def test_existing_button_mesh_geometry_is_preserved(self):
         for dev,n in [('wireless_transmitter',3),('wireless_receiver',3),('server_storage',2)]:
             elements=self.read(f'models/block/{dev}.json')['elements']
             body_buttons=elements[1:n+1]

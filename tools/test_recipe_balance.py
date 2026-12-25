@@ -14,17 +14,21 @@ class RecipeBalanceTests(unittest.TestCase):
     def test_shipped_pack(self):
         b.validate(self.recipes)
 
-    def test_only_retired_pc_outputs_are_hidden_and_all_active_recipes_reachable(self):
+    def test_only_retired_pc_and_wireless_outputs_hidden_all_active_recipes_reachable(self):
         for create in (False,True):
             active=b.active_engineering(self.recipes,create)
-            self.assertEqual(len(active),95 if create else 93)
+            self.assertEqual(len(active),93 if create else 91)
             self.assertEqual({k for k,r in self.recipes.items() if r.result==b.CM+'multimedia_computer'}, {'multimedia_computer','component_computer'})
-            self.assertTrue(all(r.result!=b.CM+'multimedia_computer' for r in active.values()))
+            self.assertTrue(all(r.result not in b.RETIRED_OUTPUTS for r in active.values()))
+            self.assertEqual(b.RETIRED_OUTPUTS,{b.CM+x for x in ('multimedia_computer','wireless_transmitter','wireless_receiver')})
+            self.assertNotIn(b.CM+'receiver',b.RETIRED_OUTPUTS)
             reachable=set().union(*b.material_batches(self.recipes,create))
             self.assertEqual(reachable,set(active))
             self.assertIn('computer_tower',reachable)
             self.assertIn('computer_monitor',reachable)
             self.assertIn('portable_laptop',reachable)
+            self.assertTrue({'receiver','headphones','portable_music_player','aurora_console','ember_console','console_gamepad'}<=reachable)
+            self.assertTrue({'wireless_transmitter','wireless_receiver'}.isdisjoint(reachable))
 
     def test_material_catalogue_has_no_runtime_research_manifest(self):
         self.assertFalse((b.DATA/'progression/stages.json').exists())
@@ -76,12 +80,13 @@ class RecipeBalanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             b.validate({k: v for k, v in self.recipes.items() if k != 'create_membrane'})
 
-    def test_hidden_pc_cannot_be_required_material_for_an_active_recipe(self):
-        # This mutant is acyclic and every material ID exists. A raw DAG check or
-        # granting old PC as starter stock would falsely accept it.
-        radio=replace(self.recipes['radio'],parts=(((b.CM+'multimedia_computer',),1),))
-        with self.assertRaisesRegex(ValueError,'unobtainable materials'):
-            b.validate({**self.recipes,'radio':radio})
+    def test_retired_output_cannot_be_required_material_for_an_active_recipe(self):
+        # These mutants are acyclic with valid material IDs. A raw DAG check or
+        # granting retired outputs as starter stock would falsely accept them.
+        for item in ('multimedia_computer','wireless_transmitter','wireless_receiver'):
+            bad=replace(self.recipes['headphones'],parts=(((b.CM+item,),1),))
+            with self.subTest(item=item), self.assertRaisesRegex(ValueError,'unobtainable materials'):
+                b.validate({**self.recipes,'headphones':bad})
 
     def test_fraction_and_shared_surplus(self):
         # Two copper coils needed by two branches together: round only after aggregation.

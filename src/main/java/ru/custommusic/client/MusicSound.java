@@ -16,7 +16,7 @@ public final class MusicSound extends AbstractTickableSoundInstance {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CustomMusic.ID, "disc_stream");
     private final MusicEntity entity;
     private final Path file;
-    private final SpeakerEntity speaker;private final boolean personal;
+    private final SpeakerEntity speaker;
     private record StreamKey(String dimension,net.minecraft.core.BlockPos source,int revision,String track){}
     private static final SharedAudioStreams<StreamKey> STREAMS=new SharedAudioStreams<>();
     private final StreamKey streamKey;
@@ -32,7 +32,7 @@ public final class MusicSound extends AbstractTickableSoundInstance {
             .filter(c->!Character.isISOControl(c)&&Character.getType(c)!=Character.FORMAT).limit(80).forEach(title::appendCodePoint);
         return new LocalMixState.Deck(key,title.toString());
     }
-    boolean routesSpeaker(SpeakerEntity candidate){return !personal&&candidate!=null&&speaker==candidate;}
+    boolean routesSpeaker(SpeakerEntity candidate){return candidate!=null&&speaker==candidate;}
     public static void clearStreams(){STREAMS.clear();}
     private final long position;
     public final String trackId;
@@ -45,16 +45,15 @@ public final class MusicSound extends AbstractTickableSoundInstance {
     private final String radioUrl;
     public volatile String error = "";
     public MusicSound(MusicEntity entity, Path file) { this(entity,file,null); }
-    public MusicSound(MusicEntity entity, Path file, SpeakerEntity speaker){this(entity,file,speaker,false);}
-    public MusicSound(MusicEntity entity, Path file, SpeakerEntity speaker,boolean personal) {
+    public MusicSound(MusicEntity entity, Path file, SpeakerEntity speaker) {
         super(SoundEvent.createVariableRangeEvent(ID), SoundSource.RECORDS, SoundInstance.createUnseededRandom());
-        this.entity = entity; this.file = file; this.speaker=speaker;this.personal=personal; this.position = entity.position();
+        this.entity = entity; this.file = file; this.speaker=speaker; this.position = entity.position();
         this.radioUrl=entity.liveRadio()?entity.radioUrl:"";
         this.trackId = radioUrl.isEmpty()?DiscData.id(entity.getItem(entity.selected)):"radio:"+radioUrl; this.revision = entity.revision;
-        localDeck=!personal&&file!=null&&radioUrl.isEmpty()&&!trackId.isEmpty()?new LocalMixState.Key(entity.remotePlacementId(),revision,trackId):null;
+        localDeck=file!=null&&radioUrl.isEmpty()&&!trackId.isEmpty()?new LocalMixState.Key(entity.remotePlacementId(),revision,trackId):null;
         streamKey=new StreamKey(entity.getLevel().dimension().location().toString(),entity.getBlockPos(),revision,trackId);
         x = entity.getBlockPos().getX() + .5; y = entity.getBlockPos().getY() + .5; z = entity.getBlockPos().getZ() + .5;
-        relative = personal; attenuation = Attenuation.NONE; looping = false;
+        relative = false; attenuation = Attenuation.NONE; looping = false;
         updateMix();
     }
     @Override public WeighedSoundEvents resolve(SoundManager manager) {
@@ -66,12 +65,12 @@ public final class MusicSound extends AbstractTickableSoundInstance {
         String sharedError=STREAMS.error(streamKey);if(!sharedError.isBlank())error=ru.custommusic.Texts.resolve(sharedError);
         volume = (speaker==null?entity.volumePercent:speaker.volumePercent) / 100f; bass = entity.bassDb;
                 var baseSettings=new EqualizedStream.Settings(Math.clamp(bass+(speaker==null?0:speaker.bassDb),-12,12),speaker==null?0:speaker.midDb,speaker==null?0:speaker.trebleDb,speaker!=null&&speaker.equipment()==AudioEquipment.SUB,speaker==null?120:speaker.cutoff);
-                eqSettings=!personal&&speaker!=null?LocalZoneAudio.apply(baseSettings,LocalZoneAudio.offsetsFor(speaker)):baseSettings;
+                eqSettings=speaker!=null?LocalZoneAudio.apply(baseSettings,LocalZoneAudio.offsetsFor(speaker)):baseSettings;
         var position=ru.custommusic.compat.MovingAudio.worldPosition(entity.getLevel(),speaker==null?entity.getBlockPos():speaker.getBlockPos());
         x=position.x; y=position.y; z=position.z;
         var mc=Minecraft.getInstance();double distance=mc.player==null?0:ru.custommusic.compat.MovingAudio.worldPosition(entity.getLevel(),mc.player.position()).distanceTo(position);
-        int radius=speaker==null?32:speaker.soundRange;volume*= (float)(personal?1:speaker==null?Math.clamp(1-distance/Math.max(1,radius),0,1):Math.pow(Math.clamp(1-distance/Math.max(1,radius),0,1),.70)*1.30)*(float)(personal?1:mixNormalizer);if(personal)volume*=HeadphonesClient.volume/100f;volume=Math.min(1f,volume);if(!personal&&speaker!=null)volume*=LocalZoneAudio.gain(speaker)*AnnouncementDuckingClient.gain(speaker,null,personal);
-        volume*=LocalPlaybackGain.sourceGain(djKey(),personal);
+        int radius=speaker==null?32:speaker.soundRange;volume*= (float)(speaker==null?Math.clamp(1-distance/Math.max(1,radius),0,1):Math.pow(Math.clamp(1-distance/Math.max(1,radius),0,1),.70)*1.30)*(float)mixNormalizer;volume=Math.min(1f,volume);if(speaker!=null)volume*=LocalZoneAudio.gain(speaker)*AnnouncementDuckingClient.gain(speaker,null,false);
+        volume*=LocalPlaybackGain.sourceGain(djKey(),false);
     }
     @Override public boolean canStartSilent() { return true; }
     @Override public CompletableFuture<AudioStream> getStream(SoundBufferLibrary library, Sound sound, boolean looping) {
@@ -95,7 +94,7 @@ public final class MusicSound extends AbstractTickableSoundInstance {
         }, net.minecraft.Util.nonCriticalIoPool());
     }
     @Override public void tick() {
-        if (cancelled || personal&&!HeadphonesClient.carried() || entity.isRemoved() || !entity.playing || entity.revision != revision || speaker!=null&&(speaker.isRemoved()||!speaker.enabled||speaker.sourceEntity()!=entity)) stop();
+        if (cancelled || entity.isRemoved() || !entity.playing || entity.revision != revision || speaker!=null&&(speaker.isRemoved()||!speaker.enabled||speaker.sourceEntity()!=entity)) stop();
         else updateMix();
     }
     public void dispose() {

@@ -8,6 +8,8 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.chunk.LevelChunk;
 import ru.custommusic.network.AudioNetworks;
 import java.util.Objects;
 
@@ -59,7 +61,7 @@ public final class SpeakerEntity extends BlockEntity implements MenuProvider {
     private boolean sourceRadio;
     private MusicEntity remote;
     public SpeakerEntity(BlockPos pos,BlockState state){super(CustomMusic.SPEAKER_ENTITY.get(),pos,state);soundRange=AudioEquipment.of(state).defaultRange;}
-    @Override public void onLoad(){super.onLoad();MediaDeviceHooks.loaded.accept(this);if(level!=null&&!level.isClientSide){source=null;sourceData=null;networkState="pending";
+    @Override public void onLoad(){super.onLoad();MediaDeviceHooks.loaded.accept(this);if(level!=null&&!level.isClientSide){clearActiveSource();
         if(level instanceof net.minecraft.server.level.ServerLevel server){
             if(rememberedRoute!=null&&rememberedRoute.valid()){
                 if(preferredMedia==null&&rememberedRoute.explicit()){preferredMedia=rememberedRoute.id();mediaPreferred=true;}
@@ -73,6 +75,7 @@ public final class SpeakerEntity extends BlockEntity implements MenuProvider {
         if(redstone.mode()==SpeakerRedstone.Mode.PULSE)redstone.observe(redstoneSignal());
         if(redstone.mode()==SpeakerRedstone.Mode.COMPARATOR){lastComparatorSignal=-1;level.scheduleTick(worldPosition,getBlockState().getBlock(),1);}
         AudioNetworks.changed(level,worldPosition);}}
+    private void clearActiveSource(){source=null;sourceData=null;sourceRadio=false;networkState="pending";remote=null;}
     private void clearActiveMediaRoute(){usingPriority=false;usingBackup=false;fallback.clear();mediaComputer=null;mediaComputerId=null;mediaState="pending";}
     void resetPlacedMediaRoute(){priorities=java.util.List.of();preferredMedia=null;mediaPreferred=false;rememberedRoute=null;backupRoute=null;clearActiveMediaRoute();ru.custommusic.network.MediaNetworks.changed(level,worldPosition);}
     @Override public void setRemoved(){MediaDeviceHooks.removed.accept(this);super.setRemoved();}
@@ -96,6 +99,17 @@ public final class SpeakerEntity extends BlockEntity implements MenuProvider {
         else if(level==null||!level.isClientSide){needsOutputIdSave=true;}
         redstone.select(equipment().emits()?SpeakerRedstone.Mode.read(tag.getInt("RedstoneMode")):SpeakerRedstone.Mode.OFF);
         mediaRole=AudioChannelRole.read(tag.getInt("MediaRole"));mediaPreferred=tag.getBoolean("MediaPreferred");mediaState=tag.getString("MediaState");preferredMedia=tag.hasUUID("PreferredMedia")?tag.getUUID("PreferredMedia"):null;mediaComputer=tag.contains("MediaComputer")?BlockPos.of(tag.getLong("MediaComputer")):null;mediaComputerId=tag.hasUUID("MediaComputerId")?tag.getUUID("MediaComputerId"):null;soundRange=equipment().emits()?(tag.contains("SoundRange")?Math.clamp(tag.getInt("SoundRange"),1,256):equipment().defaultRange):0;bassDb=Math.clamp(tag.getInt("Bass"),-12,12);midDb=Math.clamp(tag.getInt("Mid"),-12,12);trebleDb=Math.clamp(tag.getInt("Treble"),-12,12);cutoff=tag.contains("Cutoff")?Math.clamp(tag.getInt("Cutoff"),60,200):120;enabled=!tag.contains("Enabled")||tag.getBoolean("Enabled");volumePercent=tag.contains("Volume")?Math.clamp(tag.getInt("Volume"),0,100):100;autoConnect=!tag.contains("AutoConnect")||tag.getBoolean("AutoConnect");source=tag.contains("Source")?BlockPos.of(tag.getLong("Source")):null;preferredSource=tag.contains("PreferredSource")?BlockPos.of(tag.getLong("PreferredSource")):source;networkState=tag.contains("NetworkState")?tag.getString("NetworkState"):"pending";sourceData=tag.contains("SourceData")?tag.getCompound("SourceData").copy():null;sourceRadio=tag.getBoolean("SourceRadio");
+        // Loading data into an already-placed speaker (e.g. /data merge) need
+        // not invoke onLoad. Saved route snapshots are not server authorization.
+        // Retain preferredSource above; only the loaded wired graph can restore
+        // the effective source. CHECK never creates or loads a block entity.
+        if(level instanceof ServerLevel server){
+            clearActiveSource();
+            var chunk=server.getChunkSource().getChunkNow(worldPosition.getX()>>4,worldPosition.getZ()>>4);
+            if(!isRemoved()&&chunk!=null&&chunk.getBlockEntity(worldPosition,LevelChunk.EntityCreationType.CHECK)==this)
+                AudioNetworks.changed(server,worldPosition);
+            return;
+        }
         // Keep a client's proxy identity across volume/EQ updates to avoid restarting its output.
         if(remote!=null&&source!=null&&remote.getBlockPos().equals(source)&&sourceData!=null&&remote.radio()==sourceRadio)remote.loadWithComponents(sourceData,lookup);else remote=null;
     }

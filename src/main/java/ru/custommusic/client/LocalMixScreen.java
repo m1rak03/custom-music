@@ -17,7 +17,7 @@ final class LocalMixScreen extends ScalableMenuScreen {
     private final Object listener,world,connection;
     private int x,y,w,radius=16,zoneIndex;
     private final Button[] decks=new Button[2];
-    private Button enabled,phones,add,remove,zone;
+    private Button enabled,add,remove,zone;
     static Component tr(String id,Object...args){return Component.translatable("localmix.custommusic."+id,args);}
     LocalMixScreen(SpeakerMenu origin,SpeakerEntity desk){
         super(tr(desk==null?"quiet":"dj"));this.origin=origin;this.desk=desk;
@@ -44,8 +44,7 @@ final class LocalMixScreen extends ScalableMenuScreen {
         if(!current())return;
         w=Math.min(viewWidth()-12,320);x=(viewWidth()-w)/2;y=Math.max(2,(viewHeight()-153)/2);
         if(desk==null){
-            enabled=button(0,16,w/2-2,title,()->{model.enabled=!model.enabled;LocalPlaybackGain.changed(model);});
-            phones=button(w/2+2,16,w-w/2-2,tr("phones"),()->{model.headphones=!model.headphones;LocalPlaybackGain.changed(model);});
+            enabled=button(0,16,w,title,()->{model.enabled=!model.enabled;LocalPlaybackGain.changed(model);});
             slider(37,tr("radius"),radius,4,64,i->radius=i);
             add=button(0,58,w,tr("here"),()->{
                 var p=minecraft.player.blockPosition();if(model.add(dim(),p.getX(),p.getY(),p.getZ(),radius)){zoneIndex=model.zones(dim()).size()-1;LocalPlaybackGain.changed(model);}
@@ -76,7 +75,6 @@ final class LocalMixScreen extends ScalableMenuScreen {
         if(desk==null){
             if(enabled==null)return;
             caption(enabled,title.copy().append(": ").append(Component.translatable(model.enabled?"options.on":"options.off")));
-            caption(phones,tr("phones").copy().append(": ").append(Component.translatable(model.headphones?"options.on":"options.off")));
             var rows=model.zones(dim());zoneIndex=Math.clamp(zoneIndex,0,Math.max(0,rows.size()-1));
             remove.active=!rows.isEmpty();zone.active=rows.size()>1;
             var p=minecraft.player.blockPosition();

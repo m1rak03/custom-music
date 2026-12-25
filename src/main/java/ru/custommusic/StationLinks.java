@@ -44,7 +44,7 @@ final class StationLinks {
     static boolean bindAdjacent(ServerPlayer player,ComputerMonitorEntity m,boolean repair){
         if(!reach(player,m)||!m.canConfigure(player))return false;
         var existing=tower(m);if(existing!=null){existing.checkStationAvailability();return true;}
-        if(!repair&&(m.peer()!=null||m.consoleFrame()!=null))return false; // Do not take over stale or playing console endpoints on ordinary use.
+        if(!repair&&m.peer()!=null)return false; // Do not take over stale workstation bindings on ordinary use.
         var list=new ArrayList<ComputerEntity>();
         for(Direction side:Direction.values()){
             if(loaded(m.getLevel(),m.getBlockPos().relative(side)) instanceof ComputerEntity c&&c.isTower()&&(repair||c.stationPeer==null)&&reach(player,c)

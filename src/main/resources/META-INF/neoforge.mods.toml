@@ -23,5 +23,12 @@ side="BOTH"
 
 
 
+[[dependencies.custommusic]]
+modId="curios"
+type="optional"
+versionRange="[9.5.1,10)"
+ordering="AFTER"
+side="BOTH"
+
 [[mixins]]
 config="custommusic.mixins.json"

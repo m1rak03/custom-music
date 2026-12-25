@@ -23,12 +23,12 @@ public final class HeadphoneCosmeticGameTests{
  @GameTest(template="test_empty",batch="headphone_cosmetic")public static void inPlaceChangePreservesEveryOtherComponentAndConsumesExactlyOne(GameTestHelper h){
   var l=h.getLevel();var pos=h.absolutePos(new BlockPos(2,1,2));l.setBlockAndUpdate(pos,CustomMusic.ENGINEERING.get().defaultBlockState());
   var p=new Actor(l);p.setPos(pos.getCenter());var m=new EngineeringMenu(53,p.getInventory(),pos);p.containerMenu=m;
-  var headphones=new ItemStack(CustomMusic.HEADPHONES.get());HeadphonesItem.ensureId(headphones);var id=HeadphonesItem.identifier(headphones);
-  var tag=headphones.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();tag.putString("ExternalPairing","paired-a");var nested=new CompoundTag();nested.putInt("Volume",47);nested.putBoolean("Flag",true);tag.put("OtherModData",nested);
+  var headphones=new ItemStack(CustomMusic.HEADPHONES.get());var id=UUID.randomUUID();
+  var tag=headphones.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();tag.putUUID("HeadphonesId",id);tag.putString("ExternalPairing","paired-a");var nested=new CompoundTag();nested.putInt("Volume",47);nested.putBoolean("Flag",true);tag.put("OtherModData",nested);
   headphones.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));headphones.set(DataComponents.CUSTOM_NAME,Component.literal("Owner headset"));
   var before=headphones.copy();var kit=new ItemStack(CustomMusic.HEADPHONE_FINISH.get(),3);m.parts.setItem(0,headphones);m.parts.setItem(1,kit);
   h.assertTrue(m.finishReady(HeadphoneFinish.Style.SHOWER_HEAD)&&m.clickMenuButton(p,EngineeringMenu.APPLY_SHOWER_SKIN),"Explicit current table action");
-  h.assertTrue(m.parts.getItem(0)==headphones&&headphones.getCount()==1&&kit.getCount()==2&&HeadphonesItem.skin(headphones)==HeadphoneFinish.Style.SHOWER_HEAD&&id.equals(HeadphonesItem.identifier(headphones)),"Same item and identity, one kit spent");
+  h.assertTrue(m.parts.getItem(0)==headphones&&headphones.getCount()==1&&kit.getCount()==2&&HeadphonesItem.skin(headphones)==HeadphoneFinish.Style.SHOWER_HEAD&&id.equals(headphones.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getUUID("HeadphonesId")),"Same item and identity, one kit spent");
   var comparison=headphones.copy();var raw=comparison.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();raw.remove(HeadphonesItem.SKIN_KEY);comparison.set(DataComponents.CUSTOM_DATA,CustomData.of(raw));
   h.assertTrue(ItemStack.matches(before,comparison),"All original custom data, component patches and name preserved");
   h.assertTrue(!m.clickMenuButton(p,EngineeringMenu.APPLY_SHOWER_SKIN)&&kit.getCount()==2,"Repainting same skin is rejected");

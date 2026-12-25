@@ -14,7 +14,7 @@ public final class LocalMixChecks {
   near(m.room(dim,.5,.5,.5,false),1);ok(!m.add(dim,0,0,0,3));ok(!m.add(dim,0,0,0,65));
   ok(m.add(dim,0,0,0,4));ok(!m.add(dim,0,0,0,4));near(m.room(dim,4.5,.5,.5,false),0);
   near(m.room(dim,4.51,.5,.5,false),1);near(m.room(dim,.5,.5,.5,true),1);near(m.room(nether,.5,.5,.5,false),1);
-  m.headphones=true;near(m.room(dim,.5,.5,.5,true),0);m.enabled=false;near(m.room(dim,.5,.5,.5,false),1);m.enabled=true;
+  near(m.room(dim,.5,.5,.5,true),1);m.enabled=false;near(m.room(dim,.5,.5,.5,false),1);m.enabled=true;
   near(m.room(dim,Double.NaN,0,0,false),1);ok(!m.add("../bad",0,0,0,4));ok(!m.add(dim,Integer.MAX_VALUE,0,0,4));ok(!m.add(dim,0,Integer.MIN_VALUE,0,4));
   var many=new LocalMixState();for(int i=0;i<32;i++)ok(many.add("world:w"+i,1,2,3,4));
   ok(!many.add("world:overflow",1,2,3,4));ok(many.add("world:w0",2,3,4,4));
@@ -29,7 +29,10 @@ public final class LocalMixChecks {
   ok(m.assign(1,null,live));near(m.gain(b),1);ok(m.assign(1,b,live));
   m.level(1,-200);m.cross(-40);near(m.gain(b),0);ok(m.level(1)==0&&m.cross()==0);
   m.cross(64);m.level(1,38);Path file=dir.resolve("mix.bin");m.save(file);
-  var copy=LocalMixState.load(file);ok(copy.headphones&&copy.enabled);ok(copy.zones(dim).size()==7);near(copy.room(dim,.5,.5,.5,false),0);
+  // Existing files may contain the retired personal-audio bit; preserve it inert and don't change room behavior.
+  byte[] old=Files.readAllBytes(file);old[4]|=2;Files.write(file,old);
+  var copy=LocalMixState.load(file);ok(copy.enabled);near(copy.room(dim,.5,.5,.5,true),1);
+  copy.save(file);ok((Files.readAllBytes(file)[4]&2)!=0);ok(copy.zones(dim).size()==7);near(copy.room(dim,.5,.5,.5,false),0);
   ok(copy.selected(1)==null);ok(copy.cross()==64&&copy.level(0)==40&&copy.level(1)==38);
   byte[] valid=Files.readAllBytes(file);
   ok(!new String(valid,java.nio.charset.StandardCharsets.ISO_8859_1).contains(b.source().toString()));Files.write(file,new byte[]{0,0,0,0},StandardOpenOption.APPEND);

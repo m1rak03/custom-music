@@ -22,20 +22,24 @@ public final class ComputerGameTests {
  @GameTest(template="test_empty") public static void creativeTabAndComputerRecipe(GameTestHelper h){h.assertTrue(CustomMusic.TAB.get().row()==net.minecraft.world.item.CreativeModeTab.Row.TOP,"Dedicated tab is on top row");net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(h.getLevel().enabledFeatures(),true,h.getLevel().registryAccess());
  h.assertTrue(CustomMusic.TAB.get().getIconItem().is(CustomMusic.COMPUTER_TOWER_ITEM.get()),"Modern tower tab icon");
  var shown=CustomMusic.TAB.get().getDisplayItems();
- h.assertTrue(shown.stream().noneMatch(i->i.is(CustomMusic.COMPUTER_ITEM.get()))&&shown.stream().anyMatch(i->i.is(CustomMusic.COMPUTER_TOWER_ITEM.get()))&&shown.stream().anyMatch(i->i.is(CustomMusic.COMPUTER_MONITOR_ITEM.get())),"Legacy PC hidden; both station components available");
+ var retired=java.util.Set.of(CustomMusic.COMPUTER_ITEM.get(),CustomMusic.TRANSMITTER_ITEM.get(),CustomMusic.WIRELESS_RECEIVER_ITEM.get());
+ h.assertTrue(shown.size()==CustomMusic.ITEMS.getEntries().size()-3&&shown.stream().noneMatch(i->retired.contains(i.getItem())),"Only three retired outputs hidden from creative");
+ h.assertTrue(shown.stream().anyMatch(i->i.is(CustomMusic.COMPUTER_TOWER_ITEM.get()))&&shown.stream().anyMatch(i->i.is(CustomMusic.COMPUTER_MONITOR_ITEM.get()))&&shown.stream().anyMatch(i->i.is(CustomMusic.RECEIVER.get())),"Both station components and ordinary receiver remain");
  var level=h.getLevel();var m=level.getRecipeManager();
- for(String key:java.util.List.of("multimedia_computer","component_computer")){
-  var old=m.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(CustomMusic.ID,key)).orElseThrow().value();
-  h.assertTrue(old instanceof EngineeringRecipe r&&r.result().is(CustomMusic.COMPUTER_ITEM.get()),"Legacy data retained: "+key);
+ var historical=java.util.Map.of("multimedia_computer",CustomMusic.COMPUTER_ITEM.get(),"component_computer",CustomMusic.COMPUTER_ITEM.get(),
+      "wireless_transmitter",CustomMusic.TRANSMITTER_ITEM.get(),"wireless_receiver",CustomMusic.WIRELESS_RECEIVER_ITEM.get());
+ for(var entry:historical.entrySet()){
+  var old=m.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(CustomMusic.ID,entry.getKey())).orElseThrow().value();
+  h.assertTrue(old instanceof EngineeringRecipe r&&r.result().is(entry.getValue()),"Legacy data retained: "+entry.getKey());
  }
  var pos=h.absolutePos(new BlockPos(1,1,1));level.setBlockAndUpdate(pos,CustomMusic.ENGINEERING.get().defaultBlockState());
  var p=new FakePlayer(level,new GameProfile(UUID.randomUUID(),"legacyPCRecipe"));p.setPos(pos.getCenter());var table=new EngineeringMenu(11,p.getInventory(),pos);p.containerMenu=table;
- h.assertTrue(table.recipes.stream().noneMatch(r->r.value().result().is(CustomMusic.COMPUTER_ITEM.get())),"Neither legacy recipe visible or addressable");
- for(var target:java.util.List.of(CustomMusic.COMPUTER_TOWER_ITEM.get(),CustomMusic.COMPUTER_MONITOR_ITEM.get())){
+ h.assertTrue(table.recipes.stream().noneMatch(r->retired.contains(r.value().result().getItem())),"No historical retired recipe visible or addressable");
+ for(var target:java.util.List.of(CustomMusic.COMPUTER_TOWER_ITEM.get(),CustomMusic.COMPUTER_MONITOR_ITEM.get(),CustomMusic.RECEIVER.get())){
   int i=0;while(i<table.recipes.size()&&!table.recipes.get(i).value().result().is(target))i++;
   h.assertTrue(i<table.recipes.size()&&table.clickMenuButton(p,i+1),"Modern equipment can be selected");
   var recipe=table.selected();for(int slot=0;slot<recipe.materials().size();slot++){var part=recipe.materials().get(slot);var sample=part.ingredient().getItems()[0].copy();sample.setCount(part.count());table.parts.setItem(slot,sample);}
   h.assertTrue(table.ready()&&table.clickMenuButton(p,0)&&p.getInventory().countItem(target)==1,"Modern equipment can be crafted through real menu");
  }
- h.assertTrue(!table.clickMenuButton(p,table.recipes.size()+1)&&p.getInventory().countItem(CustomMusic.COMPUTER_ITEM.get())==0,"Invalid/out-of-range packets do not manufacture a legacy computer");h.assertTrue(m.getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING).stream().noneMatch(r->r.value().getResultItem(h.getLevel().registryAccess()).is(CustomMusic.COMPUTER_ITEM.get())),"No workbench recipe");h.succeed();}
+ h.assertTrue(!table.clickMenuButton(p,table.recipes.size()+1)&&retired.stream().allMatch(item->p.getInventory().countItem(item)==0),"Invalid/out-of-range packets do not manufacture retired outputs");h.assertTrue(m.getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING).stream().noneMatch(r->retired.contains(r.value().getResultItem(h.getLevel().registryAccess()).getItem())),"No workbench bypass for retired outputs");h.succeed();}
 }

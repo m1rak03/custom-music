@@ -38,13 +38,13 @@ FM Radio searches public MP3 broadcasts and presents them on a virtual FM dial. 
 
 The real MCEF/Chromium mini browser stays inside Minecraft. Website playback starts locally; clicking Share screen explicitly sends the selected application to connected displays and their routed audio outputs. External browser navigation only happens when the player explicitly chooses the external-browser button. The mod does not change OS browser defaults.
 
-## Cables and wireless links
+## Wired cables
 
 Connect Audio Cable to any of the six sides of an audio device. Adjacent cables connect automatically; branches and loops are supported. Default limits are 256 cable blocks and 64 devices per loaded component. Change them in the world's `serverconfig/custommusic-audio-network.toml`. Oversized components are disabled until split or reduced.
 
 Connectivity is cached and updated after block/chunk changes. Unloaded server chunks interrupt paths; reloading restores them. The mod does not force-load chunks. A nearby speaker receives the source state even when the source chunk is absent on the listener's client.
 
-A Wireless Transmitter joins a source network; a Wireless Receiver joins a speaker network. Place both devices yourself. Copy the transmitter UUID from its screen and paste it into the receiver binding field. Names are labels only: matching names or knowing another owner's UUID cannot authorize a connection. Both endpoints must have the same owner. Default range is 64 blocks; the transmitter GUI allows 1–128. Settings and binding persist. The link disappears when out of range or unloaded, and reconnects automatically. The bridge is bidirectional; wired and wireless branches can coexist.
+Wireless transmitters and receivers are retired: old blocks remain compatible as inert objects, as audio now travels over cables only.
 
 ## Speakers, DSP and group controls
 

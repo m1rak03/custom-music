@@ -14,7 +14,6 @@ import java.util.*;
 /** Loaded-only wired topology. Edits/chunk events invalidate cached graph; frames never touch this graph. */
 @EventBusSubscriber(modid=CustomMusic.ID)
 public final class MediaNetworks {
- public enum Transport { WIRED, WIRELESS } // Future wireless edges require authenticated endpoint IDs, never names.
  private static final Map<ServerLevel,State> STATES=new IdentityHashMap<>();
  private static final class State {
   final CableGraph<BlockPos> graph=new CableGraph<>(p->{List<BlockPos> n=new ArrayList<>(6);for(var d:Direction.values())n.add(p.relative(d));return n;},256,64);

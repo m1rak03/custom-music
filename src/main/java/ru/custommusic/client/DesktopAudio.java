@@ -55,7 +55,7 @@ public final class DesktopAudio {
   }
   for(var row:wanted.entrySet()){
    if(map.containsKey(row.getKey()))continue;
-   if(count()+ClientMusic.outputCount()+VideoAudio.outputCount()+HeadphonesClient.outputCount()>=MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS))break;
+   if(count()+ClientMusic.outputCount()+VideoAudio.outputCount()>=MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS))break;
    var voice=new Voice(id,row.getKey(),row.getValue(),pcm);
    map.put(row.getKey(),voice);
    mc.getSoundManager().play(voice);

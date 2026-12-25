@@ -2,7 +2,7 @@ package ru.custommusic;
 import net.minecraft.core.*;import net.minecraft.world.*;import net.minecraft.world.entity.*;import net.minecraft.world.entity.player.*;import net.minecraft.world.item.*;import net.minecraft.world.level.*;import net.minecraft.world.level.block.*;import net.minecraft.world.level.block.entity.*;import net.minecraft.world.level.block.state.*;import net.minecraft.world.phys.*;import net.minecraft.server.level.*;
 public final class ServerStorageBlock extends BaseEntityBlock {
  public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING=net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
- public static final net.minecraft.world.level.block.state.properties.IntegerProperty PANEL_STATE=WirelessBlock.PANEL_STATE;
+ public static final net.minecraft.world.level.block.state.properties.IntegerProperty PANEL_STATE=net.minecraft.world.level.block.state.properties.IntegerProperty.create("panel_state",0,2);
  public ServerStorageBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(PANEL_STATE,0));}
  @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState>b){b.add(FACING,PANEL_STATE);}
  @Override public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext c){return defaultBlockState().setValue(FACING,c.getHorizontalDirection().getOpposite());}

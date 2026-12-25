@@ -128,6 +128,18 @@ public final class EngineeringBalanceGameTests {
                 h.assertTrue(!indices.containsKey(key) && level.getRecipeManager().byKey(key).isEmpty(), "Create absent: " + key);
                 continue;
             }
+            if(row[0].equals("wireless_receiver")||row[0].equals("wireless_transmitter")){
+                var historic=(EngineeringRecipe)level.getRecipeManager().byKey(key).orElseThrow().value();
+                var expected=item("@"+row[0]);var costs=Arrays.stream(row).skip(3).map(PricePart::parse).toList();
+                h.assertTrue(historic.result().is(expected)&&historic.result().getCount()==Integer.parseInt(row[2])
+                    &&historic.category().equals(row[1])&&historic.materials().size()==costs.size(),"Historical recipe has exact category and output: "+key);
+                for(int i=0;i<costs.size();i++){
+                    var cost=costs.get(i);var part=historic.materials().get(i);
+                    h.assertTrue(cost.count()==part.count()&&cost.types().equals(Arrays.stream(part.ingredient().getItems()).map(ItemStack::getItem).collect(Collectors.toSet())),"Historical material price remains unchanged: "+key);
+                }
+                h.assertTrue(!indices.containsKey(key)&&menu.recipes.stream().noneMatch(holder->holder.value().result().is(expected)),"No retired wireless output in current engineering menu or an alias: "+key);
+                continue;
+            }
             h.assertTrue(indices.containsKey(key) && tested.add(key), "Unique, loaded recipe: " + key);
             h.assertTrue(menu.clickMenuButton(player, indices.get(key)+1), "Menu selects " + key);
             var recipe = menu.selected();
@@ -161,7 +173,8 @@ public final class EngineeringBalanceGameTests {
             h.assertTrue(menu.parts.isEmpty() && player.getInventory().countItem(expected)==batch && player.getInventory().countItem(Items.DIRT)==7, "Exact debit and grant; unrelated stack intact: " + key);
             h.assertTrue(!menu.clickMenuButton(player,0) && player.getInventory().countItem(expected)==batch, "No free repeat for " + key);
         }
-        h.assertTrue(tested.equals(indices.keySet()) && tested.size()==(create ? 58 : 56) && outputs.size()==56, "All active non-A3 prices exercised; obsolete standalone recipe retained in static contract, not menu");
+        h.assertTrue(tested.equals(indices.keySet()) && tested.size()==(create ? 56 : 54) && outputs.size()==54, "All active non-A3 prices exercised; retired standalone and wireless recipes retained in historical contract, not menu");
+        outputs.add(CustomMusic.TRANSMITTER_ITEM.get());outputs.add(CustomMusic.WIRELESS_RECEIVER_ITEM.get());
         for (String id : EngineeringComponents.IDS) outputs.add(item("@"+id));
         for (var holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             var result = holder.value().getResultItem(level.registryAccess());

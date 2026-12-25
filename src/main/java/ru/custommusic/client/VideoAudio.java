@@ -36,7 +36,7 @@ public final class VideoAudio {
   if(voices==null)voices=VOICES.computeIfAbsent(session.id,k->new HashMap<>());
   Set<BlockPos> retained=new HashSet<>();
   
-  for(var s:speakers)if(s.getBlockPos().distToCenterSqr(mc.player.position())<s.soundRange*(double)s.soundRange){var p=s.getBlockPos();retained.add(p);Voice voice=voices.get(p);if(voice==null||voice.speaker!=s||voice.session!=session||!mc.getSoundManager().isActive(voice)){if(voice!=null)voice.dispose();if(VOICES.values().stream().mapToInt(Map::size).sum()+DesktopAudio.count()+ClientMusic.outputCount()+HeadphonesClient.outputCount()>=MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS))continue;voice=new Voice(session,s);voices.put(p,voice);mc.getSoundManager().play(voice);}}
+  for(var s:speakers)if(s.getBlockPos().distToCenterSqr(mc.player.position())<s.soundRange*(double)s.soundRange){var p=s.getBlockPos();retained.add(p);Voice voice=voices.get(p);if(voice==null||voice.speaker!=s||voice.session!=session||!mc.getSoundManager().isActive(voice)){if(voice!=null)voice.dispose();if(VOICES.values().stream().mapToInt(Map::size).sum()+DesktopAudio.count()+ClientMusic.outputCount()>=MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS))continue;voice=new Voice(session,s);voices.put(p,voice);mc.getSoundManager().play(voice);}}
   for(var p:List.copyOf(voices.keySet()))if(!retained.contains(p))voices.remove(p).dispose();
   double total=0;
   for(var v:voices.values())total+=v.gain();

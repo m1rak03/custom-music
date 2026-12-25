@@ -10,7 +10,7 @@
 
 - [Экскурсия по 1.0: устройства, управление, рецепты, галерея исходных ресурсов](guides/START-1.0.ru.md)
 - [English overview](../README.en.md)
-- [Игровые приставки и подключение геймпадов](game-consoles.ru.md) · [Relay Runner](games/relay-runner.ru.md) · [Relay Workshop](relay-workshop.ru.md)
+- [Декоративные приставки и геймпад](game-consoles.ru.md) · [Архив Relay Runner](games/relay-runner.ru.md) · [Архив Relay Workshop](relay-workshop.ru.md)
 - [Локатор структур](structure-locator.md) · [Тонкие кабели](thin-cables.md) · [Скин наушников by Autsvig](headphone-cosmetics.md)
 - [Общие объявления J](shared-announcements.ru.md) · [Локальные профили и масштаб интерфейса](listening-profiles-and-panel-scale.md)
 - [Политика разработки и выпуска](guides/RELEASE-PROCESS.md) · [Технический CI](https://github.com/m1rak03/custom-music/actions/workflows/technical-checks.yml)
@@ -18,7 +18,7 @@
 
 ## Руководства
 
-- [DJ, избранное радио и личные наушники 1.21](guides/AUDIO-EXTRAS.md)
+- [DJ и избранное радио (история 1.21)](guides/AUDIO-EXTRAS.md)
 - [Сеть браузера — CustomMusic 1.11.0](guides/BROWSER-NETWORK.md)
 - [Браузер CustomMusic 1.10.0](guides/BROWSER.md)
 - [Проводное аудио — 1.6.0](guides/CABLES.md)
@@ -48,7 +48,7 @@
 - [Текстуры версии 1.3.0](guides/TEXTURES.md)
 - [Очередь общего видео 1.20](guides/VIDEO-QUEUE.md)
 - [Локальное видео — 1.15.0](guides/VIDEO.md)
-- [Беспроводное аудио — 1.7.0](guides/WIRELESS.md)
+- [Архив беспроводного аудио — 1.7.0](guides/WIRELESS.md)
 
 ## Сценарии ручных проверок
 

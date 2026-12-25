@@ -13,6 +13,11 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 repositories {
     maven { url = uri('libs/maven') }
     mavenCentral()
+    // Optional API only; never bundle Curios into CustomMusic.
+    maven {
+        url = uri('https://maven.theillusivec4.top/')
+        content { includeGroup 'top.theillusivec4.curios' }
+    }
 }
 neoForge {
     version = '21.1.262'
@@ -67,6 +72,8 @@ neoForge {
     mods { custommusic { sourceSet(sourceSets.main) } }
 }
 dependencies {
+    compileOnly('top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1:api') { transitive = false }
+    if(project.hasProperty('withCurios')) runtimeOnly 'top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1'
     implementation 'org.tukaani:xz:1.10'
     jarJar('org.tukaani:xz:[1.10,1.11)') { version { prefer '1.10' } }
     compileOnly 'com.cinemamod:mcef-neoforge:2.1.6-1.21.1'

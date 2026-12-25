@@ -1,4 +1,4 @@
-"""Offline resource checks for the portable music player; no client or media playback."""
+"""Offline resource checks for the decorative portable belt player; no client or media playback."""
 import json
 import unittest
 from pathlib import Path
@@ -13,7 +13,7 @@ ID = 'custommusic:' + NAME
 
 
 class PortablePlayerResources(unittest.TestCase):
-    def test_item_model_with_wearable_controls_and_complete_atlas(self):
+    def test_decorative_wearable_model_and_complete_atlas(self):
         path = ASSETS / 'models/item' / (NAME + '.json')
         self.assertTrue(path.is_file(), 'item model is missing')
         model = json.loads(path.read_text())

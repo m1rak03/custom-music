@@ -1,6 +1,3 @@
 {
-  "parent": "custommusic:block/ember_console",
-  "textures": {
-    "led": "custommusic:block/ember_console_body"
-  }
+  "parent": "custommusic:block/ember_console"
 }
