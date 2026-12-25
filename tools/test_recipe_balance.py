@@ -17,7 +17,7 @@ class RecipeBalanceTests(unittest.TestCase):
 
     def test_all_route_bills_and_marginal_create_tradeoff(self):
         records = {(p,k): row for p,k,row in b.ledger(self.recipes)}
-        self.assertEqual(len(records), 394)
+        self.assertEqual(len(records), 398)
         copper = b.MC+'copper_ingot'
         for path in [('base', 'coil'), ('create_both', 'create_coil')]:
             self.assertEqual(records[path]['marginal_per_unit_exact'][copper], '3/2')

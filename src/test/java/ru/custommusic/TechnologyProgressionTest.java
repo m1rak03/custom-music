@@ -46,7 +46,7 @@ class TechnologyProgressionTest {
     @Test void bundledManifestHasExactThirtyMilestonesEightySixKnownResultsAndFiveLevels() throws IOException {
         var graph = bundled();
         assertEquals(30, graph.milestones().size());
-        assertEquals(86, graph.recipeGates().size());
+        assertEquals(87, graph.recipeGates().size());
         assertEquals(Set.of(0,1,2,3,4), graph.milestones().stream().map(Milestone::tier).collect(java.util.stream.Collectors.toSet()));
         assertEquals(Set.of(0,1,2,3,4), graph.recipeGates().stream().map(RecipeGate::tier).collect(java.util.stream.Collectors.toSet()));
         assertTrue(graph.tracks(table()));
@@ -398,7 +398,7 @@ class TechnologyProgressionTest {
     @Test void everyActualEngineeringRecipeReachableInFiveWavesWithAndWithoutCreate() throws Exception {
         var graph=bundled();
         var all=actualRecipes();
-        assertEquals(96,all.size());
+        assertEquals(97,all.size());
         assertEquals(2,all.stream().filter(ActualRecipe::createOnly).count());
         var byOutput=graph.recipeGates().stream().collect(java.util.stream.Collectors.toMap(RecipeGate::resultId,g->g));
         assertEquals(byOutput.keySet(),all.stream().map(ActualRecipe::result).collect(java.util.stream.Collectors.toSet()));
@@ -430,10 +430,10 @@ class TechnologyProgressionTest {
                 assertTrue(waves<=5,"No unintended locked/deadlocked branches");
             }
             assertEquals(5,waves);
-            assertEquals((create?96:94)-(modernOnly?2:0),crafted.size());
-            assertEquals(86-(modernOnly?1:0),available.size());
+            assertEquals((create?97:95)-(modernOnly?2:0),crafted.size());
+            assertEquals(87-(modernOnly?1:0),available.size());
             assertEquals(30,ledger.completed().size());
-            assertEquals(86,ledger.unlocked().size());
+            assertEquals(87,ledger.unlocked().size());
         }
     }
 }

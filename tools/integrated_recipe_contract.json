@@ -889,6 +889,14 @@
       ]
     },
     {
+      "resultId": "custommusic:portable_music_player",
+      "tier": 2,
+      "requires": [
+        "custommusic:acoustics",
+        "custommusic:electronics"
+      ]
+    },
+    {
       "resultId": "custommusic:multimedia_computer",
       "tier": 2,
       "requires": [
@@ -2782,6 +2790,46 @@
         "id": "custommusic:headphone_finish",
         "count": 1
       }
+    },
+    "portable_music_player": {
+      "type": "custommusic:engineering",
+      "category": "audio",
+      "materials": [
+        {
+          "ingredient": {
+            "item": "custommusic:player"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_battery_pack"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:membrane"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:coil"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "custommusic:cm_controller_shell"
+          },
+          "count": 1
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "custommusic:portable_music_player"
+      }
     }
   },
   "componentAliases": {
@@ -2801,7 +2849,8 @@
   "nonstackable": [
     "portable_laptop",
     "structure_locator",
-    "console_gamepad"
+    "console_gamepad",
+    "portable_music_player"
   ],
   "approvedSourceRevision": "f23af3a8ab714fe4c32994b69cae5fe1850586e2"
 }

@@ -64,6 +64,7 @@ public final class EngineeringBalanceGameTests {
             outdoor_speaker audio 1 @chassis @coil*3 @membrane*2 @circuit copper_ingot*4
             player audio 1 note_block iron_ingot*2 copper_ingot*2
             pocket_remote radio 1 @receiver @circuit iron_nugget*2 stone_button*3
+            portable_music_player audio 1 @player @cm_battery_pack @membrane @coil @cm_controller_shell
             portable_laptop computers 1 @computer_tower @computer_monitor @cm_memory_board @cm_battery_pack @cm_laptop_hinge*2
             projection_screen video 8 white_wool*2 iron_nugget*4 string*2
             radio radio 1 @coil*2 @circuit*2 @membrane @antenna @chassis @receiver
@@ -161,7 +162,7 @@ public final class EngineeringBalanceGameTests {
             h.assertTrue(menu.parts.isEmpty() && player.getInventory().countItem(expected)==batch && player.getInventory().countItem(Items.DIRT)==7, "Exact debit and grant; unrelated stack intact: " + key);
             h.assertTrue(!menu.clickMenuButton(player,0) && player.getInventory().countItem(expected)==batch, "No free repeat for " + key);
         }
-        h.assertTrue(tested.equals(indices.keySet()) && tested.size()==(create ? 58 : 56) && outputs.size()==56, "All original and additional non-A3 prices exercised; independent 38-entry A3 fixture");
+        h.assertTrue(tested.equals(indices.keySet()) && tested.size()==(create ? 59 : 57) && outputs.size()==57, "All original and additional non-A3 prices exercised; independent 38-entry A3 fixture");
         for (String id : EngineeringComponents.IDS) outputs.add(item("@"+id));
         for (var holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             var result = holder.value().getResultItem(level.registryAccess());

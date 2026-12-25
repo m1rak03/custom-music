@@ -30,7 +30,7 @@ public final class Mp3AudioStream implements AudioStream {
         this(Mp3.withoutId3(input),0,bass,cancelled,false);
     }
     public Mp3AudioStream(Path path,long seekMs,IntSupplier bass,BooleanSupplier cancelled,boolean stereo)throws IOException{this(Mp3.open(path),seekMs,bass,cancelled,stereo);}
-    private Mp3AudioStream(InputStream input,long seekMs,IntSupplier bass,BooleanSupplier cancelled,boolean stereo) throws IOException {
+    Mp3AudioStream(InputStream input,long seekMs,IntSupplier bass,BooleanSupplier cancelled,boolean stereo) throws IOException {
         this.bass = bass; this.cancelled = cancelled;
         this.input = input; stream = new Bitstream(input);
         try {

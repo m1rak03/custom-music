@@ -1,0 +1,40 @@
+{
+  "type": "custommusic:engineering",
+  "category": "audio",
+  "materials": [
+    {
+      "ingredient": {
+        "item": "custommusic:player"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_battery_pack"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:membrane"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:coil"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "custommusic:cm_controller_shell"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "custommusic:portable_music_player"
+  }
+}

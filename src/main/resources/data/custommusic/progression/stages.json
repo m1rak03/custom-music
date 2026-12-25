@@ -804,6 +804,14 @@
       ]
     },
     {
+      "resultId": "custommusic:portable_music_player",
+      "tier": 2,
+      "requires": [
+        "custommusic:acoustics",
+        "custommusic:electronics"
+      ]
+    },
+    {
       "resultId": "custommusic:multimedia_computer",
       "tier": 2,
       "requires": [

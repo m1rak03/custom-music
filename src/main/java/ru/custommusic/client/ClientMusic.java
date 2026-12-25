@@ -116,7 +116,7 @@ public final class ClientMusic {
         String identity=state.identity();
         if (headsetVoice!=null && !identity.equals(headsetVoiceKey))clearHeadsetVoice();
         if(headsetVoice==null && now>=headsetRetryAfter &&
-                PLAYBACK.size()+HeadphonesClient.outputCount()+VideoAudio.outputCount()<
+                outputCount()+HeadphonesClient.outputCount()+DesktopAudio.count()+VideoAudio.outputCount()<
                         MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS)) {
             headsetVoice=new WirelessHeadsetSound(file,state.radioUrl(),state.position(),
                     state.route().volume(),state.route().bass());
@@ -142,7 +142,7 @@ public final class ClientMusic {
             var deck=voice.djDeck();if(deck!=null)result.putIfAbsent(deck.key(),deck);
         });return result;
     }
-    public static int outputCount(){return PLAYBACK.size();}
+    public static int outputCount(){return PLAYBACK.size()+PortablePlayerClient.count()+(headsetVoice==null?0:1);}
     /** Release the exact old channel before the existing preferred-media allocator attempts a replacement. */
     static void yieldSpeaker(SpeakerEntity speaker){
         var mc=Minecraft.getInstance();if(mc.level==null||speaker==null||speaker.getLevel()!=mc.level)return;
@@ -321,7 +321,7 @@ public final class ClientMusic {
                 && now-headsetRoute.receivedAt()<=HEADSET_TIMEOUT_MS && HeadphonesClient.carried()
                 && !HeadphonesClient.playing() && !HeadphonesClient.loading
                 && (headsetRoute.radioUrl().length()>0 || Files.exists(CACHE.resolve(headsetRoute.track()+".mp3")));
-        outputs.sort(java.util.Comparator.comparingDouble(o->o.personal()?-1:listener.distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(mc.level,o.speaker()==null?o.source().getBlockPos():o.speaker().getBlockPos()))));int budget=Math.max(0,MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS)-VideoAudio.outputCount()-DesktopAudio.count()-HeadphonesClient.outputCount()-(reserveHeadset?1:0));if(outputs.size()>budget)outputs.subList(budget,outputs.size()).clear();
+        outputs.sort(java.util.Comparator.comparingDouble(o->o.personal()?-1:listener.distanceToSqr(ru.custommusic.compat.MovingAudio.worldPosition(mc.level,o.speaker()==null?o.source().getBlockPos():o.speaker().getBlockPos()))));int budget=Math.max(0,MediaLimitsConfig.value(MediaLimitsConfig.OUTPUTS)-PortablePlayerClient.count()-VideoAudio.outputCount()-DesktopAudio.count()-HeadphonesClient.outputCount()-(reserveHeadset?1:0));if(outputs.size()>budget)outputs.subList(budget,outputs.size()).clear();
         MusicSound.mixNormalizer=1;
         PLAYBACK.forEach(MusicSound::updateMix);
         mc.getSoundManager().updateSourceVolume(SoundSource.RECORDS,mc.options.getSoundSourceVolume(SoundSource.RECORDS));

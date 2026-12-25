@@ -88,6 +88,7 @@ public final class CustomMusic {
     static {for(var type:AudioEquipment.values())if(type!=AudioEquipment.SMALL){var block=BLOCKS.register(type.id,()->new SpeakerBlock(BlockBehaviour.Properties.of().strength(3).sound(SoundType.WOOD).noOcclusion()));EQUIPMENT.put(type,block);ITEMS.registerSimpleBlockItem(block);}}
     public static net.minecraft.world.level.block.Block[] audioBlocks(){var list=new java.util.ArrayList<net.minecraft.world.level.block.Block>();list.add(SMALL_SPEAKER.get());for(var b:EQUIPMENT.values())list.add(b.get());return list.toArray(net.minecraft.world.level.block.Block[]::new);}    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<SpeakerEntity>> SPEAKER_ENTITY=ENTITIES.register("speaker",()->BlockEntityType.Builder.of(SpeakerEntity::new,audioBlocks()).build(null));
     public static final DeferredHolder<MenuType<?>,MenuType<SpeakerMenu>> SPEAKER_MENU=MENUS.register("speaker",()->IMenuTypeExtension.create((id,inv,data)->new SpeakerMenu(id,inv,data.readBlockPos())));
+    public static final DeferredItem<PortableMusicPlayerItem> PORTABLE_MUSIC_PLAYER=ITEMS.register("portable_music_player",PortableMusicPlayerItem::new);
     public static final DeferredItem<HeadphonesItem> HEADPHONES=ITEMS.register("headphones",HeadphonesItem::new);
     public static final DeferredBlock<ScheduleControllerBlock> SCHEDULE_CONTROLLER=BLOCKS.register("schedule_controller",()->new ScheduleControllerBlock(BlockBehaviour.Properties.of().strength(2).sound(SoundType.METAL).noOcclusion().lightLevel(st->st.getValue(ScheduleControllerBlock.ARMED)?3:0)));
     public static final DeferredItem<BlockItem> SCHEDULE_CONTROLLER_ITEM=ITEMS.registerSimpleBlockItem(SCHEDULE_CONTROLLER);
@@ -131,6 +132,7 @@ public final class CustomMusic {
         TABS.register(bus); RECIPE_TYPES.register(bus); RECIPE_SERIALIZERS.register(bus); BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus);
         bus.addListener(WebWallNetwork::register);bus.addListener(Network::register);bus.addListener(ServerStorageNetwork::register);
         bus.addListener(GameConsoleNetwork::register);
+        bus.addListener(PortablePlayerNetwork::register);
         bus.addListener(SharedVideoNetwork::register);
         bus.addListener(MediaNetworkMapNetwork::register);
         bus.addListener(ServerStatusNetwork::register);

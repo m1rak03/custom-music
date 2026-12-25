@@ -3,13 +3,13 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: ['dot/technical-network-stabilization']
+    branches: ['dot/technical-network-stabilization', 'dot/cossano-player-1.0.0']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  # Keep the one explicitly marked stable push independent of duplicate PR checks.
-  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ (github.event_name == 'push' && github.ref == 'refs/heads/dot/technical-network-stabilization' && contains(github.event.head_commit.message, '[prepare-stable-artifact]')) && 'stable-artifact' || 'checks' }}
+  # Keep explicitly marked artifact pushes independent of duplicate PR checks.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ (github.event_name == 'push' && github.ref == 'refs/heads/dot/technical-network-stabilization' && contains(github.event.head_commit.message, '[prepare-stable-artifact]')) && 'stable-artifact' || (github.event_name == 'push' && github.ref == 'refs/heads/dot/cossano-player-1.0.0' && contains(github.event.head_commit.message, '[prepare-cossano-candidate]')) && 'cossano-candidate' || 'checks' }}
   cancel-in-progress: true
 jobs:
   build-and-test:
@@ -45,6 +45,7 @@ jobs:
           python -B -m unittest discover -s tools -p 'test_engineering_components.py' -v
           python -B -m unittest discover -s tools -p 'test_equipment_panels.py' -v
           python -B -m unittest discover -s tools -p 'test_item_refresh.py' -v
+          python -B -m unittest discover -s tools -p 'test_portable_player_assets.py' -v
           python -B -m unittest discover -s tools -p 'test_portable_lifecycle_safety.py' -v
           python -B -m unittest discover -s tools -p 'test_ui_accessibility_coverage.py' -v
       - name: Check console authorization and local mixing contracts
@@ -77,6 +78,23 @@ jobs:
         with:
           name: CustomMusic-1.0.0-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/custommusic-stable/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      # Candidate only: never create a Release/tag, and never replace the published 1.0.0.
+      - name: Prepare checked Cossano 1.0.0 candidate JAR
+        id: cossano-candidate
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/dot/cossano-player-1.0.0' && contains(github.event.head_commit.message, '[prepare-cossano-candidate]') }}
+        shell: bash
+        run: |
+          python -B tools/prepare_stable_artifact.py prepare --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output "$RUNNER_TEMP/custommusic-cossano-candidate"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Upload exact checked candidate JAR (not a release)
+        if: ${{ success() && steps.cossano-candidate.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: CustomMusic-Cossano-candidate-1.0.0-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/custommusic-cossano-candidate/
           if-no-files-found: error
           retention-days: 7
           compression-level: 0

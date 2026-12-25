@@ -28,7 +28,7 @@ class ProgressionPayloadTest {
         var tiers=new HashMap<String,Integer>();for(var m:graph.milestones())tiers.put(m.id(),m.tier());
         var stages=evaluation.stages().stream().map(s->new Stage(s.id(),tiers.get(s.id()),s.completed(),s.evidenceReady(),s.missingPrerequisites())).toList();
         var gates=graph.recipeGates().stream().map(g->{var status=graph.gate(g.resultId(),TechnologyProgression.Mode.GATED,TechnologyProgression.Actor.SURVIVAL,evaluation.next());return new Gate(g.resultId(),status.status(),status.missingMilestones());}).toList();
-        assertEquals(30,stages.size());assertEquals(86,gates.size());
+        assertEquals(30,stages.size());assertEquals(87,gates.size());
         var packet=new Snapshot(-1,17,Mode.GATED,true,false,stages,gates);var b=buffer();try{Snapshot.CODEC.encode(b,packet);assertTrue(b.readableBytes()<16*1024);assertEquals(packet,Snapshot.CODEC.decode(b));assertEquals(0,b.readableBytes());}finally{b.release();}
     }
     @Test void rejectsInvalidCountsEnumsIdsReferencesAndAmbiguousAvailability(){
