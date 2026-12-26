@@ -12,7 +12,14 @@ public final class WebDisplayNetworks {
  public static void flush(ServerLevel l){var s=STATES.get(l);if(s==null||s.dirty.isEmpty())return;s.builds++;for(var p:List.copyOf(s.dirty)){if(l.hasChunkAt(p)&&l.getBlockState(p).getBlock() instanceof WebDisplayBlock){if(s.tiles.size()<4096)s.tiles.add(p);else if(l.getBlockEntity(p) instanceof WebDisplayEntity e)e.apply(p,1,1,false,e.tile,e.owner,e.url,e.navigation);}else s.tiles.remove(p);}s.dirty.clear();var remaining=new HashSet<>(s.tiles);
  while(!remaining.isEmpty()){var start=remaining.iterator().next();remaining.remove(start);if(!l.hasChunkAt(start)||!(l.getBlockState(start).getBlock() instanceof WebDisplayBlock))continue;var facing=l.getBlockState(start).getValue(WebDisplayBlock.FACING);var right=facing.getCounterClockWise();var dirs=new Direction[]{right,right.getOpposite(),Direction.UP,Direction.DOWN};var tiles=new HashSet<BlockPos>();var queue=new ArrayDeque<BlockPos>();tiles.add(start);queue.add(start);int min=u(start,right),max=min,bottom=start.getY(),top=bottom;boolean boundary=false;
  while(!queue.isEmpty()){var p=queue.remove();min=Math.min(min,u(p,right));max=Math.max(max,u(p,right));bottom=Math.min(bottom,p.getY());top=Math.max(top,p.getY());for(var d:dirs){var at=p.relative(d);if(!l.hasChunkAt(at)){boundary=true;continue;}if(l.getBlockState(at).getBlock() instanceof WebDisplayBlock&&l.getBlockState(at).getValue(WebDisplayBlock.FACING)==facing){if(!s.tiles.contains(at)){boundary=true;continue;}if(remaining.remove(at)){tiles.add(at);queue.add(at);}}}}
- int width=max-min+1,height=top-bottom+1;boolean valid=!boundary&&width<=32&&height<=32&&tiles.size()<=1024&&tiles.size()==width*height;var anchor=start.relative(right,min-u(start,right)).atY(bottom);var e=(WebDisplayEntity)l.getBlockEntity(anchor);if(e==null)continue;
+ int width=max-min+1,height=top-bottom+1;boolean valid=!boundary&&width<=32&&height<=32&&tiles.size()<=1024&&tiles.size()==width*height;var anchor=start.relative(right,min-u(start,right)).atY(bottom);
+ // The bounding-box corner can be air, a foreign block entity, or an unloaded
+ // position when the component is incomplete. Never use a nonmember as its controller.
+ if(!tiles.contains(anchor)||!(l.getBlockEntity(anchor) instanceof WebDisplayEntity e)||e.isRemoved()){
+  for(var at:tiles)if(l.getBlockEntity(at) instanceof WebDisplayEntity tile&&!tile.isRemoved())
+   tile.apply(at,1,1,false,tile.tile,tile.owner,tile.url,tile.navigation);
+  continue;
+ }
  var prior=tiles.stream().map(l::getBlockEntity).filter(WebDisplayEntity.class::isInstance).map(WebDisplayEntity.class::cast).filter(t->t.valid&&tiles.contains(t.anchor)).sorted(Comparator.<WebDisplayEntity>comparingInt(t->-t.width*t.height).thenComparing(t->t.surface)).findFirst().orElse(null);UUID identity=prior==null?e.tile:prior.surface,owner=prior==null?e.owner:prior.owner;String url=prior==null?e.url:prior.url;long navigation=prior==null?e.navigation:prior.navigation;
  for(var at:tiles)if(l.getBlockEntity(at) instanceof WebDisplayEntity tile)tile.apply(anchor,width,height,valid,identity,owner,url,navigation);
  }}

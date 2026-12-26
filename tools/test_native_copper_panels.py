@@ -23,6 +23,33 @@ class NativeCopperPanels(unittest.TestCase):
         self.assertLess(radio.index("renderBackground("),radio.index("widget.render("))
         self.assertLess(radio.index("widget.render("),radio.index("renderLabels("))
 
+    def test_delegated_panels_respect_cancelled_screen_initialization(self):
+        # NeoForge's cancellable ScreenEvent.Init.Pre can leave the wrapper's
+        # panel uncreated, or the detached web screen's widgets unavailable.
+        for name in ("WebMenuScreen","ServerStorageScreen"):
+            source=read(name)
+            with self.subTest(screen=name):
+                self.assertIn("if(panel!=null)panel.tick()",source)
+                self.assertIn("if(panel!=null)panel.render(g,x,y,p)",source)
+                self.assertIn("else StudioUi.unavailablePanel(",source)
+                self.assertIn("panel!=null&&panel.mouseClicked(",source)
+                self.assertIn("panel!=null&&panel.mouseReleased(",source)
+                self.assertIn("if(panel!=null)panel.mouseMoved(",source)
+                self.assertIn("panel!=null&&panel.mouseDragged(",source)
+                self.assertIn("panel!=null&&panel.mouseScrolled(",source)
+                self.assertIn("panel!=null&&panel.keyReleased(",source)
+                self.assertIn("panel!=null&&panel.charTyped(",source)
+        self.assertIn("if(k==256){onClose();return true;}",read("WebMenuScreen"))
+        web=read("WebControlScreen")
+        self.assertIn("address!=null&&children().contains(address)",web)
+        self.assertIn("if(!hasControls())return;",web)
+        self.assertIn("if(!hasControls()){StudioUi.unavailablePanel(",web)
+        for signature in ("mouseClicked(double","mouseReleased(double","mouseDragged(double","mouseScrolled(double",
+                          "keyReleased(int","charTyped(char"):
+            method=web.split(signature,1)[1].split("{",1)[1]
+            self.assertTrue(method.startswith("if(!hasControls())return false;"),signature)
+        self.assertIn("if(!hasControls()){if(key==256){onClose();return true;}return false;}",web)
+
     def test_visual_sections_use_shared_palette_not_separate_colors(self):
         for name in ("EngineeringScreen","MusicScreen","SpeakerScreen","DisplayScreen","ProjectorScreen",
                      "CinemaControllerScreen","PocketRemoteScreen","StructureLocatorScreen","StoragePanel"):

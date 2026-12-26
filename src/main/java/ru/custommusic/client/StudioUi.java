@@ -37,6 +37,15 @@ public final class StudioUi {
         if(width>=24&&head>=4)g.fill(8,head-2,22,head-1,COPPER);
     }
 
+    /** A mod may cancel ScreenEvent.Init.Pre. Never force it to run again just
+     * to draw controls; keep the outer screen escapable with a bounded fallback. */
+    static void unavailablePanel(GuiGraphics g,Font font,int width,int height,Component reason){
+        background(g,width,height);
+        int y=Math.max(4,height/2-9),budget=Math.max(0,width-16);
+        centeredLabel(g,font,reason,width/2,y,budget,RED);
+        centeredLabel(g,font,Component.literal("Esc · ").append(Component.translatable("gui.back")),width/2,y+13,budget,MUTED);
+    }
+
     /** Drop-in styled builder; the actual Button API and action stay native. */
     public static Builder button(Component label,Button.OnPress action){return new Builder(label,action);}
     public static final class Builder {

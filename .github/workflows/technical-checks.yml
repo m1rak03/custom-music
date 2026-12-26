@@ -117,7 +117,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
-      - name: Real client engineering framebuffer smoke (isolated test world)
+      - name: Real client engineering and display framebuffer smoke (isolated test world)
         if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/dot/block-texture-refresh-1.0.0' && contains(github.event.head_commit.message, '[prepare-user-qa-candidate]') }}
         timeout-minutes: 25
         shell: bash

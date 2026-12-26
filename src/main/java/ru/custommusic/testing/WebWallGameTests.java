@@ -3,6 +3,43 @@ import ru.custommusic.*;import ru.custommusic.network.*;import net.minecraft.cor
 @net.neoforged.neoforge.gametest.GameTestHolder(CustomMusic.ID) @net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
 public final class WebWallGameTests {
  @GameTest(template="test_empty") public static void rectangleIdentitySplitAndNoTickRebuild(GameTestHelper h){var l=h.getLevel();var b=h.absolutePos(new BlockPos(2,1,2));for(int x=0;x<3;x++)for(int y=0;y<2;y++)l.setBlockAndUpdate(b.offset(x,y,0),CustomMusic.WEB_DISPLAY.get().defaultBlockState());WebDisplayNetworks.flush(l);var first=(WebDisplayEntity)l.getBlockEntity(b);h.assertTrue(first.valid&&first.width==3&&first.height==2,"Six panels form one web surface");UUID id=first.surface;var anchor=first.anchor;WebDisplayNetworks.address((WebDisplayEntity)l.getBlockEntity(anchor),"https://example.org/",true);l.setBlockAndUpdate(b.east(3),CustomMusic.WEB_DISPLAY.get().defaultBlockState());l.setBlockAndUpdate(b.east(3).above(),CustomMusic.WEB_DISPLAY.get().defaultBlockState());WebDisplayNetworks.flush(l);h.assertTrue(first.surface.equals(id)&&first.width==4&&first.url.equals("https://example.org/"),"Expanding keeps browser identity and address");long builds=WebDisplayNetworks.rebuilds(l);for(int n=0;n<20;n++)WebDisplayNetworks.flush(l);h.assertTrue(builds==WebDisplayNetworks.rebuilds(l),"No idle topology rebuild");l.removeBlock(b.east(),false);l.removeBlock(b.east().above(),false);WebDisplayNetworks.flush(l);var right=(WebDisplayEntity)l.getBlockEntity(b.east(2));h.assertTrue(first.valid&&right.valid&&!first.surface.equals(right.surface),"Split surfaces get independent IDs");var copy=new WebDisplayEntity(first.getBlockPos(),first.getBlockState());copy.loadWithComponents(first.saveWithoutMetadata(l.registryAccess()),l.registryAccess());h.assertTrue(copy.surface.equals(first.surface)&&copy.url.equals(first.url),"Browser identity and URL persist");h.succeed();}
+ // The geometric bottom-left corner need not belong to an incomplete wall.
+ private static void missingCorner(GameTestHelper h,boolean foreignEntity){
+  var l=h.getLevel();var corner=h.absolutePos(new BlockPos(4,1,4));
+  var facing=Direction.NORTH;var right=facing.getCounterClockWise();
+  var state=CustomMusic.WEB_DISPLAY.get().defaultBlockState().setValue(WebDisplayBlock.FACING,facing);
+  var others=List.of(corner.above(),corner.relative(right),corner.relative(right).above());
+  UUID owner=UUID.randomUUID();
+  l.setBlockAndUpdate(corner,state);
+  for(var p:others)l.setBlockAndUpdate(p,state);
+  ((WebDisplayEntity)l.getBlockEntity(corner)).owner=owner;
+  WebDisplayNetworks.flush(l);
+  for(var p:others){
+   var tile=(WebDisplayEntity)l.getBlockEntity(p);
+   h.assertTrue(tile.valid&&tile.anchor.equals(corner)&&owner.equals(tile.owner),"Initially all four tiles share the complete, owned rectangle");
+  }
+  if(foreignEntity){
+   l.setBlockAndUpdate(corner,net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+   h.assertTrue(l.getBlockEntity(corner) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity,"Missing corner contains a genuine foreign block entity");
+  }else l.removeBlock(corner,false);
+  // This is the same flush invoked by right-clicking a web display;
+  // the old code threw on the chest and silently retained valid=true on air.
+  WebDisplayNetworks.flush(l);
+  for(var p:others){
+   var tile=(WebDisplayEntity)l.getBlockEntity(p);
+   h.assertTrue(!tile.valid&&!tile.controller()&&owner.equals(tile.owner),"Every remaining tile invalidates without transferring ownership");
+  }
+  h.assertTrue(WebDisplayNetworks.controllers(l).stream().noneMatch(w->w.anchor.equals(corner)||others.contains(w.anchor)),"Incomplete wall cannot supply a controller");
+  l.setBlockAndUpdate(corner,state);((WebDisplayEntity)l.getBlockEntity(corner)).owner=owner;
+  WebDisplayNetworks.flush(l);
+  for(var p:others){
+   var tile=(WebDisplayEntity)l.getBlockEntity(p);
+   h.assertTrue(tile.valid&&tile.anchor.equals(corner)&&tile.width==2&&tile.height==2&&owner.equals(tile.owner),"Restoring the corner reconstitutes the complete rectangle");
+  }
+  h.succeed();
+ }
+ @GameTest(template="test_empty") public static void webWallMissingCornerForeignEntity(GameTestHelper h){missingCorner(h,true);}
+ @GameTest(template="test_empty") public static void webWallMissingCornerAir(GameTestHelper h){missingCorner(h,false);}
  @GameTest(template="test_empty") public static void keyboardComputerAndValidation(GameTestHelper h){var l=h.getLevel();var b=h.absolutePos(new BlockPos(3,1,3));l.setBlockAndUpdate(b,CustomMusic.WEB_DISPLAY.get().defaultBlockState());l.setBlockAndUpdate(b.north(),CustomMusic.MEDIA_CABLE.get().defaultBlockState());l.setBlockAndUpdate(b.north(2),CustomMusic.COMPUTER.get().defaultBlockState());l.setBlockAndUpdate(b.east().north(),CustomMusic.WEB_KEYBOARD.get().defaultBlockState());WebDisplayNetworks.flush(l);MediaNetworks.flush(l);var wall=(WebDisplayEntity)l.getBlockEntity(b);var c=(ComputerEntity)l.getBlockEntity(b.north(2));c.powered=true;var p=new FakePlayer(l,new GameProfile(UUID.randomUUID(),"webControl"));p.setPos(c.getBlockPos().getCenter());p.containerMenu=new ComputerMenu(1,p.getInventory(),c.getBlockPos());h.assertTrue(WebWallNetwork.attached(l,c.getBlockPos(),wall)&&WebWallNetwork.canControl(p,wall),"Wired PC controls wall");var keyboard=(WebKeyboardEntity)l.getBlockEntity(b.east().north());keyboard.target=wall.anchor;keyboard.surface=wall.surface;p.setPos(keyboard.getBlockPos().getCenter());p.containerMenu=new WebMenu(2,p.getInventory(),wall.anchor,keyboard.getBlockPos());h.assertTrue(WebWallNetwork.canControl(p,wall),"Paired keyboard controls same surface");keyboard.surface=UUID.randomUUID();h.assertTrue(!WebWallNetwork.canControl(p,wall),"Matching position alone never pairs another surface");h.assertTrue(!WebWallNetwork.validUrl("javascript:alert(1)")&&!WebWallNetwork.validUrl("file:///C:/private.txt")&&WebWallNetwork.validUrl(WebDisplayEntity.HOME)&&WebWallNetwork.validUrl("https://example.org/#section"),"Safe navigation protocols");var bad=new WebWallNetwork.Request(wall.anchor,wall.surface,WebWallNetwork.INPUT,0,Double.NaN,0,0,0,0,"");h.assertTrue(!WebWallNetwork.validInput(bad),"Non-finite input rejected");h.succeed();}
  @GameTest(template="test_empty") public static void panelUsesFiveAdvancedNodesAndEveryNewComponentHasAConsumer(GameTestHelper h){
   var recipes=h.getLevel().getRecipeManager().getAllRecipesFor(CustomMusic.ENGINEERING_TYPE.get());
