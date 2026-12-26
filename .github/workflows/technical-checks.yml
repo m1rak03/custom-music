@@ -117,6 +117,32 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+      - name: Real client engineering framebuffer smoke (isolated test world)
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/dot/block-texture-refresh-1.0.0' && contains(github.event.head_commit.message, '[prepare-user-qa-candidate]') }}
+        timeout-minutes: 25
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0
+          run="$RUNNER_TEMP/custommusic-engineering-client"
+          mkdir -p "$run"
+          touch "$run/ENGINEERING_SMOKE_ALLOWED"
+          printf 'onboardAccessibility:false\nlang:ru_ru\npauseOnLostFocus:false\n' > "$run/options.txt"
+          timeout 1100s xvfb-run -a -s '-screen 0 1280x800x24' bash ./gradlew --no-daemon --console=plain -PpythonExe=python3 -PengineeringSmoke -PcustommusicRunDir="$run" runClient
+          test ! -f "$run/engineering-failure.txt"
+          grep -q '^PASS:' "$run/engineering-captures/result.txt"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/dot/block-texture-refresh-1.0.0' && contains(github.event.head_commit.message, '[prepare-user-qa-candidate]') }}
+        with:
+          name: CustomMusic-real-engineering-ui-smoke
+          path: |
+            ${{ runner.temp }}/custommusic-engineering-client/engineering-captures/
+            ${{ runner.temp }}/custommusic-engineering-client/engineering-failure.txt
+            ${{ runner.temp }}/custommusic-engineering-client/logs/
+            ${{ runner.temp }}/custommusic-engineering-client/crash-reports/
+          if-no-files-found: warn
       # Manual-test repair candidate only. Never publish or replace a Release/tag.
       - name: Prepare checked real-client repair candidate JAR
         id: user-qa-candidate

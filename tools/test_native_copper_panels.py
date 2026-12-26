@@ -7,6 +7,22 @@ CLIENT=Path(__file__).resolve().parents[1]/"src/main/java/ru/custommusic/client"
 def read(name):return (CLIENT/(name+".java")).read_text()
 
 class NativeCopperPanels(unittest.TestCase):
+    def test_native_background_callback_paints_panel_in_front_of_canvas_once(self):
+        # NeoForge 21.1.262 calls renderBackground, posts its background event, then
+        # renders widgets and native slots. It does NOT issue a second renderBg call.
+        # Engineering's costs, material icons and empty slot outlines all live in renderBg.
+        import re
+        callback=re.search(r"void\s+renderBackground\s*\([^)]*\)\s*\{([^}]*)\}",read("ScalableControlMenuScreen")).group(1)
+        draws=re.findall(r"(StudioUi\.background|renderBg|super\.renderBackground)\s*\(",callback)
+        self.assertEqual(draws,["StudioUi.background","renderBg"])
+        self.assertRegex(callback,r"renderBg\s*\(\s*g\s*,\s*partial\s*,\s*x\s*,\s*y\s*\)")
+        # Internet radio bypasses vanilla slots on purpose; use the same callback,
+        # without painting the panel twice (would also repeat fake-item rendering).
+        radio=read("MusicScreen").split("void renderPanel(",1)[1].split("super.renderPanel(",1)[0]
+        self.assertEqual(re.findall(r"\b(renderBackground|renderBg)\s*\(",radio),["renderBackground"])
+        self.assertLess(radio.index("renderBackground("),radio.index("widget.render("))
+        self.assertLess(radio.index("widget.render("),radio.index("renderLabels("))
+
     def test_visual_sections_use_shared_palette_not_separate_colors(self):
         for name in ("EngineeringScreen","MusicScreen","SpeakerScreen","DisplayScreen","ProjectorScreen",
                      "CinemaControllerScreen","PocketRemoteScreen","StructureLocatorScreen","StoragePanel"):

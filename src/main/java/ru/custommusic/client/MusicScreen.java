@@ -240,7 +240,7 @@ public class MusicScreen extends ScalableNativeInventoryScreen<MusicMenu> {
     }
     @Override protected void renderPanel(GuiGraphics g,int mouseX,int mouseY,float partial) {
         if(internet) {
-            renderBackground(g,mouseX,mouseY,partial);renderBg(g,partial,mouseX,mouseY);
+            renderBackground(g,mouseX,mouseY,partial);
             for(var widget:renderables)widget.render(g,mouseX,mouseY,partial);
             g.pose().pushPose();g.pose().translate(leftPos,topPos,0);renderLabels(g,mouseX,mouseY);g.pose().popPose();return;
         }

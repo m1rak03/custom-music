@@ -25,8 +25,13 @@ abstract class ScalableControlMenuScreen<M extends AbstractContainerMenu> extend
    logicalWidth=Math.max(1,(int)Math.ceil(w/geometry.scale()));logicalHeight=Math.max(1,(int)Math.ceil(h/geometry.scale()));
    leftPos=geometry.left();topPos=geometry.top();
  }
- /** Paint the canvas before vanilla lays out slots/widgets; do not blur already drawn mod content. */
- @Override public void renderBackground(GuiGraphics g,int x,int y,float partial){StudioUi.background(g,width,height);}
+ /** Replace the vanilla backdrop, not its call to the container's own background.
+  * NeoForge draws widgets and slot items after this callback; frames, empty slots
+  * and engineering ingredients must already be in place at that point. */
+ @Override public final void renderBackground(GuiGraphics g,int x,int y,float partial){
+   StudioUi.background(g,width,height);
+   renderBg(g,partial,x,y);
+ }
  protected void beforePanelRender(){}
  /** Render both vanilla slots and mod widgets on the same logical canvas. */
  protected void renderPanel(GuiGraphics g,int x,int y,float p){super.render(g,x,y,p);}
