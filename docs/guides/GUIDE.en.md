@@ -1,3 +1,5 @@
+> **Current 1.0.0 repair candidate:** use the [current English README](../../README.en.md) and [verification record](../reports/VERIFICATION-1.0-ui-display.md) for the exact JAR and known limits. The version-specific guide below is historical; retired hardware and earlier runtime assumptions do not describe the current active catalogue.
+
 > **1.25.0 setup:** [one JAR, screen sharing, LAN and Porthole](../history/ONE-JAR-1.25.0.md). Older version-specific validation notes below are historical results, not a validation claim for this build.
 
 [Серверная медиатека / Server media library](MEDIA-LIBRARY.md) — 1.17.0.
@@ -22,7 +24,7 @@ Technical equipment is made exclusively at the Engineering Table. Categories, se
 
 Use a **normal crafting table** for the three starter items. For the Engineering Table, the top row is iron ingot / empty / iron ingot, the middle is plank / crafting table / plank, and the bottom is plank / empty / plank. A blank disc is iron ingot / redstone dust / iron ingot vertically in one column. The handbook is a shapeless recipe: book + either redstone dust or red dye. For your first listening setup, make the writer and player at the Engineering Table. Both use note blocks, not diamond jukeboxes.
 
-The current candidate uses ordinary engineering recipes without research and level locks. Select a category or search, check the required materials, and craft. The actual recipe costs are unchanged. With Create installed, optional bulk recipes make six coils from one copper block or four speaker membranes from one phantom membrane; ordinary alternatives remain available without Create. See the [historical P2 price comparison](RECIPE-BALANCE.md). The dedicated **CustomMusic · Multimedia** creative tab hides the old all-in-one PC, which remains compatible with earlier saves.
+The current candidate uses ordinary engineering recipes without research and level locks. Select a category or search, check the required materials, and craft. The actual recipe costs are unchanged. With Create installed, optional bulk recipes make six coils from one copper block or four speaker membranes from one phantom membrane; ordinary alternatives remain available without Create. See the [historical P2 price comparison](RECIPE-BALANCE.md). In the current candidate, the standalone multimedia computer is visible again; the retired separate tower, station monitor and laptop are hidden. The ingredients, result preview and slot frames were verified in a real client. [Current verification](../reports/VERIFICATION-1.0-ui-display.md).
 
 ## MP3 discs and player
 

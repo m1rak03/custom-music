@@ -107,9 +107,13 @@ On Windows, use `.\gradlew.bat --no-daemon --console=plain -x downloadAssets -Pp
 
 ## Verification and limits
 
-Automated Java, resource, recipe and locale tests, dedicated-server GameTests (including optional Curios), and packaged-JAR checks are configured in the [technical workflow](.github/workflows/technical-checks.yml). **Verified Copper Workshop candidate:** [CI 51840747835](https://github.com/m1rak03/custom-music/actions/runs/51840747835), commit `0424ca09d36bda50d7aaa217934e5fa561b142ef`. 643 unit tests passed, 1 opt-in test skipped, zero failures; dedicated GameTests 217/217 without Curios and 217/217 with Curios. Verified JAR: 96,507,955 bytes; SHA-256 `3a5114aa873d27f25a597d753e6774649d0f984d6e9036fedacfdd686258c6f9`. This is a candidate, not a new public release.
+Automated Java, resource, recipe and locale tests, dedicated-server GameTests (including optional Curios), and real-client UI checks are configured in the [technical workflow](.github/workflows/technical-checks.yml).
 
-Historically the original published 1.0.0 passed compilation, unit tests, packaged-JAR verification and 204/204 dedicated-server GameTests in its [exact CI run](https://github.com/m1rak03/custom-music/actions/runs/51775801716). This is not validation of the new candidate. Geometry and server tests do not establish real GPU rendering, audible sound, Windows CEF behavior, simultaneous real-player clients or measured FPS/TPS.
+**Verified Copper Workshop candidate:** [CI 51926738264](https://github.com/m1rak03/custom-music/actions/runs/51926738264), commit `fb286e3f57f20412a2a1ebd3872919d65981ed9c`. 643 of 644 unit tests passed (one opt-in test skipped, zero failures or errors); 219/219 required dedicated GameTests passed without Curios and 219/219 with Curios. 92 additional Python checks passed. Verified JAR: 96,508,464 bytes; SHA-256 `14abacccbb3b0bccad7cf70b8f09e9736696226b1ba9c42f97d3ca629add9195`. The file supplied to the owner is `CustomMusic-1.21.1-1.0.0-ui-display-fix.jar`; its embedded mod version is still 1.0.0. This is a candidate, not a new public release.
+
+A real Minecraft client on Linux/Mesa rendered all six radio ingredients and their counts, the result icon and inventory slot frames, and verified exact crafting and duplicate-click protection. Ordinary client interaction opened all six TV/monitor types and the composite web-display menu; the monitor and web menu reopened at 200% scale. Both canceled web-menu initialization paths recovered safely. The run produced 17 actual game screenshots and logs. [Full verification record](docs/reports/VERIFICATION-1.0-ui-display.md).
+
+Historically the original published 1.0.0 passed compilation, unit tests, packaged-JAR verification and 204/204 dedicated-server GameTests in its [exact CI run](https://github.com/m1rak03/custom-music/actions/runs/51775801716). That does not validate the new file. The Linux client had no MCEF: web-menu and host state were tested, not Windows Chromium/CEF, external sites, audible sound, the user's full modpack/shaders or two real networked players. Real FPS/TPS have not been measured.
 
 ## Documentation and license
 
