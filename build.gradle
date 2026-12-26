@@ -83,7 +83,15 @@ dependencies {
     jarJar('dnsjava:dnsjava:[3.7.1,3.8)') { transitive = false }
     // Keep the original MCEF mod and its manifest intact inside our one installable JAR.
     jarJar 'com.cinemamod:mcef-neoforge:[2.1.6-1.21.1,2.1.7)'
-    if (!project.hasProperty('packedSmoke')) additionalRuntimeClasspath 'javazoom:jlayer:1.0.1'
+    // ModDevGradle's development launcher does not expose nested jarJar libraries
+    // automatically. Forge resolves subscriber/lambda method descriptors before
+    // testing any smoke flags. Keep the dev launcher classpath complete without
+    // duplicating the release JAR's embedded libraries in packed smoke runs.
+    if (!project.hasProperty('packedSmoke')) {
+        additionalRuntimeClasspath 'javazoom:jlayer:1.0.1'
+        additionalRuntimeClasspath('dnsjava:dnsjava:3.7.1') { transitive = false }
+        additionalRuntimeClasspath 'org.tukaani:xz:1.10'
+    }
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

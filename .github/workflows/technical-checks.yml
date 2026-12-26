@@ -130,7 +130,8 @@ jobs:
           mkdir -p "$run"
           touch "$run/ENGINEERING_SMOKE_ALLOWED"
           printf 'onboardAccessibility:false\nlang:ru_ru\npauseOnLostFocus:false\n' > "$run/options.txt"
-          timeout 1100s xvfb-run -a -s '-screen 0 1280x800x24' bash ./gradlew --no-daemon --console=plain -PpythonExe=python3 -PengineeringSmoke -PcustommusicRunDir="$run" runClient
+          python -B -m unittest discover -s tools -p 'test_native_client_smoke_runner.py' -v
+          python -B tools/run_native_client_smoke.py --run-dir "$run" --timeout 1100 -- xvfb-run -a -s '-screen 0 1280x800x24' bash ./gradlew --no-daemon --console=plain -PpythonExe=python3 -PengineeringSmoke -PcustommusicRunDir="$run" runClient
           test ! -f "$run/engineering-failure.txt"
           grep -q '^PASS:' "$run/engineering-captures/result.txt"
       - uses: actions/upload-artifact@v4
@@ -140,6 +141,7 @@ jobs:
           path: |
             ${{ runner.temp }}/custommusic-engineering-client/engineering-captures/
             ${{ runner.temp }}/custommusic-engineering-client/engineering-failure.txt
+            ${{ runner.temp }}/custommusic-engineering-client/runner-result.txt
             ${{ runner.temp }}/custommusic-engineering-client/logs/
             ${{ runner.temp }}/custommusic-engineering-client/crash-reports/
           if-no-files-found: warn
